@@ -159,8 +159,8 @@ microphone.short = "Microphone: Dardoను ఆన్ చేయండి"
 microphone.full = "మీరు చెప్పేది Dardoకు వినిపించడం లేదు. System Settings > Privacy & Security > Microphoneలో Dardoను ఆన్ చేయండి."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardoకు మీరు ఎంచుకున్న యాప్‌లలోనే అనుమతి"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "మీరు ఎంచుకున్న యాప్‌లను మాత్రమే ఉపయోగించడానికి macOS Dardoను అనుమతిస్తోంది. అది టైప్ చేసేది పోవచ్చు. System Settings > Privacy & Security > System & App Protection Overrideలో మొత్తం Macను ఉపయోగించడానికి దానికి అనుమతి ఇవ్వండి. లేదా ఆ యాప్‌లలో ఒకదానిలో పని చేయడానికి, Dardo సెట్టింగ్‌లలో “నా విండోల వెనుక పని చేయాలి”ని ఆన్ చేయండి."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "మీరు ఎంచుకున్న యాప్‌లను మాత్రమే ఉపయోగించడానికి macOS Dardoను అనుమతిస్తోంది. అది టైప్ చేసేది పోవచ్చు. System Settings > Privacy & Security > System & App Protection Overrideలో మొత్తం Macను ఉపయోగించడానికి దానికి అనుమతి ఇవ్వండి. లేదా ఆ యాప్‌లలో ఒకదానిలో పని చేయడానికి, Dardo సెట్టింగ్‌లలో “పని చేసేటప్పుడు నన్ను Mac వాడుకోనివ్వాలి”ని ఆన్ చేయండి."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "మీరు మౌస్ లేదా కీబోర్డ్ ఎప్పుడు ఉపయోగిస్తున్నారో Dardoకు తెలియడం లేదు. System Settings > Privacy & Security > Input Monitoringలో Dardoను (మీ టెర్మినల్‌ను కాదు) ఆన్ చేయండి. ఇప్పటికే ఆన్‌లో ఉందా? అక్కడ - బటన్‌తో దాన్ని తీసేయండి. తర్వాత Dardoను క్విట్ చేసి, మళ్లీ తెరవండి."
 # en: Dardo could not stop for you
@@ -1390,6 +1390,10 @@ still = "అది ముందుకు కదలడం లేదు: {name}"
 which = "ఏది?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "ఇది దానంతట అదే ముగియదు: {name}. నేను దేనికోసం ఎదురుచూడాలి?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} స్పందించడం లేదు, కాబట్టి అక్కడ ఏం జరుగుతోందో నాకు కనిపించడం లేదు. కాసేపటి తర్వాత నాకు మళ్లీ చెప్పండి."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} స్పందించడం లేదు, కాబట్టి పని ఎంతవరకు వచ్చిందో నాకు కనిపించడం లేదు. ప్రయత్నిస్తూనే ఉంటాను."
 
 [asks]
 # en: Close this tab
@@ -1445,6 +1449,10 @@ send_money = "డబ్బు పంపుతాను"
 send_written = "{field} బాక్స్‌లో ఉన్నదాన్ని పంపుతాను"
 # en: Publish it
 publish = "దీన్ని పబ్లిష్ చేస్తాను"
+# en: Send a picture of your screen
+send_screen = "మీ స్క్రీన్ ఇమేజ్‌ను పంపుతాను"
+# en: Send a picture of your screen to {who}
+send_screen_to = "{who}కి మీ స్క్రీన్ ఇమేజ్‌ను పంపుతాను"
 
 # en: Run {command}
 run = "{command} కమాండ్‌ను రన్ చేస్తాను"
@@ -1520,6 +1528,12 @@ may_be_paid_unnamed = "నేను ఇప్పటికే ఒకదాన్�
 may_run = "ఇది {command} కమాండ్‌ను రన్ చేయవచ్చు."
 # en: This was hidden in codes.
 was_hidden = "ఇది కోడ్‌లలో దాచి ఉంది."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "ఇది {place} నుండి వస్తుంది, ఇది ఏం చేస్తుందో ఎవరూ చూడలేరు."
+# en: Nobody can see what it does.
+nobody_sees = "ఈ కమాండ్ ఏం చేస్తుందో ఎవరూ చూడలేరు."
+# en: This was hidden in pieces.
+in_pieces = "ఇది ముక్కలు ముక్కలుగా దాచి ఉంది."
 
 # en: I heard {heard}. {question}
 heard = "{heard} అని నాకు వినిపించింది. {question}"
@@ -2194,6 +2208,16 @@ none_found = "ఈ పదాలు దేనిలోనూ లేవు"
 # en: Good to know
 facts = "తెలుసుకోవాల్సినవి"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "మాట్లాడటం, ఆపడం"
@@ -2436,6 +2460,11 @@ from_now_on.does = "ఇకపై ప్రతిసారీ Martaకు మర�
 # en: shows you all of it
 what_it_remembers.does = "మీ గురించి గుర్తున్నవన్నీ చూపిస్తుంది"
 
+# en: once you have told it who she is
+about_somebody.first = "ఆమె ఎవరో మీరు ముందే చెప్పి ఉంటే"
+# en: opens what it keeps about her
+about_somebody.does = "ఆమె గురించి గుర్తున్నవన్నీ తెరుస్తుంది"
+
 # en: after you told it
 forget_one.first = "మీరు ముందే అది చెప్పి ఉంటే"
 # en: forgets just that
@@ -2519,8 +2548,15 @@ go_on.first = "మీరు దాన్ని ఆపిన తర్వాత"
 # en: takes up its list where it was
 go_on.does = "ఆగిన చోటి నుండి తన లిస్ట్‌ను కొనసాగిస్తుంది"
 
-# en: when you need your mouse
-behind_my_windows.first = "మీకు మౌస్ అవసరమైనప్పుడు"
+# en: when you need it
+behind_my_windows.first = "మీకు Mac అవసరమైనప్పుడు"
+# en: from now on, it is yours
+behind_my_windows.does = "ఇక నుండి మీ విండోల వెనుక పని చేస్తుంది, మీరు Mac వాడుకోవచ్చు"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "డౌన్‌లోడ్ లేదా టెర్మినల్‌లోని టెస్ట్‌ల కోసం"
+# en: waits, and tells you how it went
+when_it_is_over.does = "పూర్తయ్యే వరకు వేచి ఉండి, ఫలితం ఏమిటో చెబుతుంది"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "మూడు లేదా అంతకంటే ఎక్కువ పనులు చెబితే, ఎంతవరకు వచ్చిందో ఒక లిస్ట్ చూపిస్తుంది"
@@ -2587,6 +2623,12 @@ close_the_cards.does = "Dardo స్క్రీన్‌పై చూపిం�
 open_its_menu.says = "Shift, Command, Space"
 # en: opens its menu, in any app
 open_its_menu.does = "మీరు ఏ యాప్‌లో ఉన్నా దాని మెనూను తెరుస్తుంది"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Dardo కోసం వేరే AI కూడా ఆలోచించగలదు: “సాధారణం”లో ఎంచుకోండి"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "అది సమాధానాలు చదివి వినిపించగలదు: “సాధారణం”లో ఆన్ చేయండి"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "కార్డ్‌పై మౌస్ ఉంచండి: అది పోకుండా ఉంటుంది, కాపీ చేయవచ్చు"

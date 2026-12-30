@@ -173,8 +173,8 @@ microphone.short = "شغّل الميكروفون لـ Dardo"
 microphone.full = "لا يستطيع Dardo سماعك. في إعدادات النظام > الخصوصية والأمن > الميكروفون، شغّل Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "يُسمح لـ Dardo بالتطبيقات المختارة فقط"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "لا يسمح macOS لـ Dardo إلا باستخدام التطبيقات التي اخترتها، وقد يضيع ما يكتبه. اسمح له باستخدام الـ Mac كله في إعدادات النظام > الخصوصية والأمن > System & App Protection Override، أو شغّل «العمل خلف نوافذي» في إعدادات Dardo ليعمل في أحد هذه التطبيقات."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "لا يسمح macOS لـ Dardo إلا باستخدام التطبيقات التي اخترتها، وقد يضيع ما يكتبه. اسمح له باستخدام الـ Mac كله في إعدادات النظام > الخصوصية والأمن > System & App Protection Override، أو شغّل «السماح لي باستخدام الـ Mac أثناء عمل Dardo» في إعدادات Dardo ليعمل في أحد هذه التطبيقات."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "لا يستطيع Dardo معرفة متى تستخدم الماوس أو لوحة المفاتيح. في إعدادات النظام > الخصوصية والأمن > مراقبة الإدخال، شغّل Dardo (وليس الوحدة الطرفية). هل هو مشغّل بالفعل؟ أزِله من هناك بالزر -، ثم أنهِ Dardo وافتحه من جديد."
 # en: Dardo could not stop for you
@@ -617,8 +617,8 @@ microphone = "الميكروفون"
 system_default = "الإعداد الافتراضي للنظام"
 # en: One that is not connected
 not_connected = "ميكروفون غير متصل"
-# en: Work behind my windows
-works_behind = "العمل خلف نوافذي"
+# en: Let me use my Mac while it works
+works_behind = "السماح لي باستخدام الـ Mac أثناء عمل Dardo"
 # en: Text size of answers
 text_size = "حجم نص الإجابات"
 # en: Standard
@@ -651,6 +651,8 @@ in_screenshots = "إظهار Dardo في لقطات الشاشة وتسجيلات
 language = "اللغة"
 # en: As this Mac
 as_this_mac = "لغة هذا الـ Mac"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "يعمل خلف نوافذك، ويخبرك عندما ينتهي."
 
 # en: When it sends, deletes or closes
 when_it_acts = "عند الإرسال أو الحذف أو الإغلاق"
@@ -1496,6 +1498,10 @@ still = "لا يتقدّم: {name}"
 which = "أيّ واحد؟"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "هذا لا ينتهي من تلقاء نفسه: {name}. ماذا أنتظر؟"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "لا يستجيب {app}، لذلك لا أرى ما الذي يعمل هناك. اطلب مني ذلك مرة أخرى بعد قليل."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "لا يستجيب {app}، لذلك لا أرى كيف يسير العمل هناك. سأواصل المحاولة."
 
 [asks]
 # en: Close this tab
@@ -1551,6 +1557,10 @@ send_money = "سأرسل المال"
 send_written = "سأرسل ما كُتب في {field}"
 # en: Publish it
 publish = "سأنشره"
+# en: Send a picture of your screen
+send_screen = "سأرسل صورة لشاشتك"
+# en: Send a picture of your screen to {who}
+send_screen_to = "سأرسل صورة لشاشتك إلى {who}"
 
 # en: Run {command}
 run = "سأنفّذ {command}"
@@ -1626,6 +1636,12 @@ may_be_paid_unnamed = "ضغطتُ على شيء من قبل، ولا أعرف إ
 may_run = "قد يؤدي هذا إلى تنفيذ {command}."
 # en: This was hidden in codes.
 was_hidden = "كان هذا مخفيًا في رموز."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "يأتي هذا من {place}، ولا يمكن لأحد أن يرى ما يفعله."
+# en: Nobody can see what it does.
+nobody_sees = "ما يفعله هذا الأمر لا يمكن لأحد أن يراه."
+# en: This was hidden in pieces.
+in_pieces = "كان هذا مخفيًا في أجزاء متفرقة."
 
 # en: I heard {heard}. {question}
 heard = "سمعتُ {heard}. {question}"
@@ -2071,6 +2087,8 @@ not_heard = "لم أستطع سماع ذلك"
 only_a_script = "هذا النموذج يعيد نصًا جاهزًا فقط"
 # en: That did not work
 did_not_work = "لم ينجح ذلك"
+# en: That has been closed since
+is_closed = "أُغلق ذلك في هذه الأثناء"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2434,6 +2452,16 @@ none_found = "لا شيء يحتوي على هذه الكلمات"
 # en: Good to know
 facts = "معلومات مفيدة"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "التحدث والإيقاف"
@@ -2449,6 +2477,10 @@ stop.hears = "توقف"
 
 # en: Control twice
 hold_them.says = "ضغطتان على Control"
+# en: and hold while you talk
+hold_them.first = "مع الاستمرار في الضغط أثناء كلامك"
+# en: it hears nothing else
+hold_them.does = "لا يسمع شيئًا آخر"
 
 # en: Cancel
 cancel.says = "إلغاء"
@@ -2461,11 +2493,15 @@ cancel.does = "لا يرسل ولا يحذف ولا يدفع شيئًا"
 yes.says = "نعم"
 # en: when it asks you
 yes.first = "عندما يسألك"
+# en: does it. “Go on” works, too
+yes.does = "ينفّذ ذلك. ويمكنك قول «تابع» أيضًا"
 
 # en: Yes to all
 yes_to_all.says = "نعم للكل"
 # en: when it asks too much
 yes_to_all.first = "عندما يكثر من الأسئلة"
+# en: asks no more for that request
+yes_to_all.does = "لا يسألك عن شيء آخر في ذلك الطلب"
 # en: Delete “April invoice”
 yes_to_all.asks = "سأحذف «فاتورة أبريل»"
 
@@ -2473,6 +2509,8 @@ yes_to_all.asks = "سأحذف «فاتورة أبريل»"
 done.says = "تم"
 # en: when it shows you what only you can do
 done.first = "عندما يُريك أمرًا لا يستطيع فعله إلا أنت"
+# en: goes on from there
+done.does = "يتابع من هناك"
 
 # en: Stop listening
 stop_listening.says = "توقف عن الاستماع"
@@ -2495,6 +2533,9 @@ report.does = "يكتب ما حدث من خطأ، لترسله أنت"
 
 # en: Just talk: it listens from the start
 just_talk.does = "تحدّث فقط: إنه يستمع منذ البداية"
+
+# en: Hold the keys that mute it to say just one thing
+one_thing.does = "اضغط مطوّلًا على مفاتيح كتم الميكروفون لتقول شيئًا واحدًا فقط"
 
 # en: It can listen only while you hold the keys: see General
 only_the_keys.does = "يمكنك جعله يستمع أثناء ضغطك على المفاتيح فقط: انظر «عام»"
@@ -2525,6 +2566,8 @@ open_an_app.does = "إن كان التطبيق مفتوحًا، ينتقل إل�
 
 # en: Open wikipedia.org
 open_a_page.says = "افتح wikipedia.org"
+# en: goes to its tab, if it is open already
+open_a_page.does = "ينتقل إلى تبويب الصفحة إن كانت مفتوحة بالفعل"
 
 # en: Go to the Budget tab
 go_to_a_tab.says = "انتقل إلى تبويب الميزانية"
@@ -2579,11 +2622,15 @@ go_through_tabs.does = "يعرضها لك واحدًا بعد الآخر"
 other_window.says = "انتقل إلى النافذة الأخرى"
 # en: with two windows of an app
 other_window.first = "مع نافذتين من تطبيق واحد"
+# en: switches between them
+other_window.does = "يبدّل بينهما"
 
 # en: Press Save
 press_a_button.says = "اضغط على حفظ"
 # en: where there is one
 press_a_button.first = "حيث يوجد هذا الزر"
+# en: works for any button or menu, by its name
+press_a_button.does = "يصلح ذلك لأي زر أو قائمة تسمّيها"
 
 [learn.messages]
 # en: Messages
@@ -2602,9 +2649,13 @@ tell_somebody.announces = "سأرسل «سأتأخر» إلى ليلى"
 answer.says = "رد على كريم: أراك يوم الخميس"
 # en: with his message in front
 answer.first = "عندما تكون رسالته أمامك"
+# en: writes it like that, in that chat
+answer.does = "يكتب الرد كما قلته، في تلك المحادثة"
 
 # en: Write to Ana, but ask me first
 ask_me_first.says = "اكتب إلى ليلى، لكن اسألني أولًا"
+# en: waits for your yes, and works with anything you ask for
+ask_me_first.does = "ينتظر موافقتك، ويصلح ذلك مع كل ما تطلبه"
 
 # en: Write to each of these people
 write_to_each.says = "اكتب إلى كل واحد من هؤلاء"
@@ -2631,6 +2682,8 @@ title = "الكتابة"
 write_for_me.says = "اكتب قائمة تسوق"
 # en: where you can write
 write_for_me.first = "حيث يمكن الكتابة"
+# en: writes the text for you
+write_for_me.does = "يكتب لك النص"
 # en: Milk, bread, coffee, tomatoes
 write_for_me.types = "حليب، خبز، قهوة، طماطم"
 
@@ -2645,17 +2698,25 @@ dictate.does = "كلمة بكلمة، حتى دقيقتين"
 add_to_it.says = "أضف أنني سأتصل بك"
 # en: where you wrote something
 add_to_it.first = "حيث كتبت شيئًا"
+# en: puts it after that
+add_to_it.does = "يضيفه بعد ما كتبته"
 
 # en: Send it
 send_it.says = "أرسله"
 # en: after you dictated something
 send_it.first = "بعد إملاء شيء ما"
+# en: sends it at once
+send_it.does = "يرسله في الحال"
 
 # en: Undo
 undo.says = "تراجع"
+# en: “copy this” and “paste” work, too
+undo.does = "يمكنك أيضًا قول «انسخ هذا» أو «الصق»"
 
 # en: Press enter
 press_a_key.says = "اضغط على مفتاح الإدخال"
+# en: or any other key
+press_a_key.first = "أو أي مفتاح آخر"
 
 # en: In a form it knows what a list says, even one that looks empty
 reads_lists.does = "في الاستمارات يعرف ما تعرضه القائمة المنسدلة، حتى لو بدت فارغة"
@@ -2673,6 +2734,8 @@ on_my_screen.answers = "رسالة بريد من منى: تسأل هل ما زا
 
 # en: When is lunch with Marta?
 when_is.says = "متى الغداء مع منى؟"
+# en: if it is in your calendar
+when_is.first = "إن كان في تقويمك"
 # en: looks it up, and tells you
 when_is.does = "يبحث عن الموعد ويخبرك به"
 
@@ -2690,6 +2753,8 @@ show_me.does = "يشير إليها، ولا ينقر على شيء"
 
 # en: Scroll down
 scroll.says = "مرّر إلى الأسفل"
+# en: “a bit more” and “back to the top” work, too
+scroll.does = "يمكنك أيضًا قول «مرّر قليلًا لأسفل» أو «ارجع إلى أعلى الصفحة»"
 
 # en: Go to the part about prices
 go_to_a_part.says = "انتقل إلى قسم الأسعار"
@@ -2700,6 +2765,8 @@ go_to_a_part.does = "«القسم التالي» للمتابعة"
 
 # en: Click the first link
 first_link.says = "انقر على أول رابط"
+# en: or any other, by its name
+first_link.first = "أو أي رابط آخر، باسمه"
 
 # en: Go back
 go_back.says = "ارجع إلى الصفحة السابقة"
@@ -2715,12 +2782,17 @@ again.first = "بعده مباشرة"
 # en: repeats the last scroll, volume or brightness
 again.does = "يكرّر آخر تمرير أو تغيير للصوت أو السطوع"
 
+# en: In the app in front, the AI sees no passwords, cards or codes
+sees_no_secrets.does = "في التطبيق الذي أمامك، لا يرى الذكاء الاصطناعي كلمات السر ولا بطاقات الدفع ولا رموز التحقق"
+
 [learn.mac]
 # en: Your Mac
 title = "الـ Mac الخاص بك"
 
 # en: Turn on Night Shift
 settings_of_the_mac.says = "شغّل الإضاءة الدافئة"
+# en: or any other setting of your Mac
+settings_of_the_mac.first = "أو أي إعداد آخر في الـ Mac"
 # en: Night Shift is on.
 settings_of_the_mac.answers = "الإضاءة الدافئة مشغّلة الآن."
 
@@ -2733,11 +2805,15 @@ turn_on_a_switch.does = "يضغط على مفتاح التبديل إن كان �
 
 # en: Louder
 louder.says = "ارفع الصوت"
+# en: “quieter” and “mute the sound” work, too
+louder.does = "يمكنك أيضًا قول «اخفض الصوت» أو «اكتم الصوت»"
 
 # en: Pause the music
 pause_the_music.says = "أوقف الموسيقى"
 # en: while it plays
 pause_the_music.first = "أثناء تشغيلها"
+# en: “next song” and “previous song” work, too
+pause_the_music.does = "يمكنك أيضًا قول «الأغنية التالية» أو «الأغنية السابقة»"
 
 # en: More brightness
 brightness.says = "ارفع السطوع"
@@ -2752,9 +2828,13 @@ title = "الملفات"
 
 # en: Open the Downloads folder
 open_a_folder.says = "افتح مجلد التنزيلات"
+# en: or any other folder
+open_a_folder.first = "أو أي مجلد آخر"
 
 # en: Tidy Downloads in the background
 in_the_background.says = "رتّب التنزيلات في الخلفية"
+# en: works on it, and you keep the mouse
+in_the_background.does = "يعمل على ذلك، ويبقى الماوس لك"
 
 # en: Press Export as PDF
 press_in_a_menu.says = "اضغط على تصدير كملف PDF"
@@ -2770,6 +2850,8 @@ take_a_picture.does = "يحفظ صورة للشاشة"
 
 # en: Copy the screen
 copy_the_screen.says = "انسخ الشاشة"
+# en: copies a picture of it, ready to paste
+copy_the_screen.does = "ينسخ صورة للشاشة، جاهزة للصق"
 
 [learn.list]
 # en: Your list
@@ -2777,6 +2859,8 @@ title = "قائمتك"
 
 # en: Put milk on my list
 put_on_the_list.says = "أضف الحليب إلى قائمتي"
+# en: puts it among what you have to do
+put_on_the_list.does = "يضيفه إلى ما عليك فعله"
 # en: Call Marta / Book the train / Buy milk
 put_on_the_list.to_do = "الاتصال بمنى / حجز القطار / شراء الحليب"
 
@@ -2787,6 +2871,13 @@ what_is_on_it.does = "يعرضها لك كلها"
 
 # en: I have the milk
 take_off_the_list.says = "اشتريت الحليب"
+# en: if it is on your list
+take_off_the_list.first = "إن كان في قائمتك"
+# en: takes it off
+take_off_the_list.does = "يحذفه منها"
+
+# en: The first thing on your list stays small in the corner, and a click opens it
+in_the_corner.does = "يبقى أول ما في قائمتك مصغّرًا في الزاوية، وتفتح القائمة بنقرة عليه"
 
 [learn.remember]
 # en: Remember
@@ -2794,6 +2885,8 @@ title = "التذكّر"
 
 # en: Remember that I use Safari
 remember.says = "تذكّر أنني أستخدم سفاري"
+# en: or anything it should know
+remember.first = "أو أي شيء ينبغي أن يعرفه"
 # en: goes by that from then on
 remember.does = "يراعي ذلك من الآن فصاعدًا"
 # en: I will remember it: you use Safari.
@@ -2808,6 +2901,13 @@ from_now_on.does = "يفعل ذلك هكذا في كل مرة"
 what_it_remembers.says = "ماذا تتذكّر عني؟"
 # en: shows you all of it
 what_it_remembers.does = "يعرض لك كل ذلك"
+
+# en: What do you know about Marta?
+about_somebody.says = "ماذا تعرف عن منى؟"
+# en: once you have told it who she is
+about_somebody.first = "بعد أن تخبره من هي"
+# en: opens what it keeps about her
+about_somebody.does = "يفتح ما يحفظه عنها"
 
 # en: Forget that I use Safari
 forget_one.says = "انسَ أنني أستخدم سفاري"
@@ -2825,9 +2925,15 @@ forget_all.does = "يسألك أولًا، ثم ينسى كل شيء"
 
 # en: Learn Siobhan
 learn_a_name.says = "تعلّم اسم جمانة"
+# en: or any name that you use
+learn_a_name.first = "أو أي اسم تستخدمه"
+# en: hears it, and spells it right
+learn_a_name.does = "يسمعه جيدًا، ويكتبه صحيحًا"
 
 # en: When I say mail, open Gmail
 shortcut.says = "عندما أقول البريد، افتح Gmail"
+# en: after that, just say “mail”
+shortcut.does = "بعد ذلك يكفي أن تقول «البريد»"
 
 # en: It keeps only what you tell it yourself
 only_what_you_say.does = "لا يحفظ إلا ما تخبره به بنفسك"
@@ -2835,8 +2941,8 @@ only_what_you_say.does = "لا يحفظ إلا ما تخبره به بنفسك"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "لا يحفظ أبدًا كلمة سر أو رمزًا أو مفتاحًا أو بطاقة دفع"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "ما يتذكّره موجود في ملف على الـ Mac لديك، ويُرسَل إلى Claude مع ما تطلبه"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "ما يتذكّره موجود في ملف على الـ Mac لديك، ويُرسَل إلى الذكاء الاصطناعي مع ما تطلبه"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "ما يتذكّره ليس إذنًا بأي شيء: ما زال يسأل قبل أن يدفع"
@@ -2858,6 +2964,8 @@ buy.pays = "$14.90 / مقهى نورا"
 buy_it.says = "اشترِ هذا"
 # en: at the last button of a shop
 buy_it.first = "عند الزر الأخير في متجر إلكتروني"
+# en: a card shows how much it is, and in which shop
+buy_it.does = "تظهر على الشاشة بطاقة فيها المبلغ واسم المتجر"
 
 # en: Yes, pay
 yes_pay.says = "نعم، ادفع"
@@ -2918,13 +3026,49 @@ go_on.first = "بعد أن أوقفته"
 # en: takes up its list where it was
 go_on.does = "يتابع قائمته من حيث توقّف"
 
-# en: Work behind my windows
-behind_my_windows.says = "اعمل خلف نوافذي"
-# en: when you need your mouse
-behind_my_windows.first = "عندما تحتاج إلى الماوس"
+# en: Let me use my Mac while you work
+behind_my_windows.says = "دعني أستخدم الـ Mac أثناء عملك"
+# en: when you need it
+behind_my_windows.first = "عندما تحتاج إليه"
+# en: from now on, it is yours
+behind_my_windows.does = "من الآن فصاعدًا، هو لك"
+
+# en: Tell me when the download is over
+when_it_is_over.says = "أخبرني عندما ينتهي التنزيل"
+# en: or the tests in the terminal
+when_it_is_over.first = "أو الاختبارات في الوحدة الطرفية"
+# en: waits, and tells you how it went
+when_it_is_over.does = "ينتظر، ثم يخبرك كيف جرى الأمر"
+
+# en: Every 10 minutes, see if Ana wrote
+every_so_often.says = "تحقّق كل 10 دقائق إن كانت ليلى قد كتبت"
+# en: with her chat open
+every_so_often.first = "عندما تكون محادثتها مفتوحة"
+# en: tells you once she has
+every_so_often.does = "يخبرك عندما تكتب"
+
+# en: Every 50 minutes, tell me to get up
+remind_me.says = "ذكّرني كل 50 دقيقة بأن أنهض"
+# en: or anything you like
+remind_me.first = "أو بأي شيء تريده"
+# en: until you say “stop”
+remind_me.does = "إلى أن تقول «توقف»"
+
+# en: Show me the list
+show_list.says = "أرني القائمة"
+# en: during a long job
+show_list.first = "أثناء مهمة طويلة"
+# en: shows every step, and goes on working
+show_list.does = "يعرض كل الخطوات، ويواصل العمل"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "اطلب ثلاثة أشياء أو أكثر، وستُظهر قائمة إلى أين وصل"
+
+# en: Rest the pointer on its bar: the list opens, and it waits
+rest_on_it.does = "ضع المؤشر على شريطه: تُفتح القائمة، وينتظر"
+
+# en: A ring in the menu bar shows when it is due: click it
+its_ring.does = "حلقة في شريط القوائم تبيّن متى يحين الموعد التالي: انقر عليها"
 
 # en: What you ask for meanwhile waits its turn
 waits_its_turn.does = "ما تطلبه أثناء ذلك ينتظر دوره"
@@ -2957,19 +3101,27 @@ tell_it_yes.does = "يجيب عن سؤاله"
 
 # en: with the terminal open
 tell_me_when_done.first = "عندما تكون الوحدة الطرفية مفتوحة"
+# en: tells you as soon as it ends
+tell_me_when_done.does = "يخبرك فور انتهاء ما يعمل في التبويب الثاني"
 
 # en: with Claude Code in front
 when_it_finishes.first = "عندما يكون Claude Code أمامك"
+# en: writes it there then, and sends it
+when_it_finishes.does = "عندما ينتهي، يكتب له أن يشغّل الاختبارات ويرسل ذلك"
 
 # en: Three
 third_tab.says = "ثلاثة"
 # en: with the terminal open
 third_tab.first = "عندما تكون الوحدة الطرفية مفتوحة"
+# en: goes to the third tab
+third_tab.does = "ينتقل إلى التبويب الثالث"
 
 # en: Go to the third
 go_to_third.says = "انتقل إلى الثالثة"
 # en: in the terminal
 go_to_third.first = "في الوحدة الطرفية"
+# en: its number is enough
+go_to_third.does = "يكفي رقم التبويب"
 
 # en: Go to the last tab
 last_tab.says = "انتقل إلى آخر تبويب"
@@ -2990,9 +3142,13 @@ title = "Dardo"
 
 # en: What’s new?
 whats_new.says = "ما الجديد؟"
+# en: shows you the newest things to try
+whats_new.does = "يعرض لك أحدث ما يمكنك تجربته"
 
 # en: Open Dardo’s settings
 settings.says = "افتح إعدادات Dardo"
+# en: opens this window, with all of Dardo
+settings.does = "يفتح هذه النافذة، وفيها كل ما يخص Dardo"
 
 # en: Open Dardo’s history
 history.says = "افتح سجل Dardo"
@@ -3001,12 +3157,20 @@ history.does = "آخر 200 طلب لك، خطوة بخطوة"
 
 # en: How much have you used today?
 tokens.says = "كم استهلكت اليوم؟"
+# en: tells you the tokens, and what they cost
+tokens.does = "يخبرك بعدد الرموز المستخدمة وتكلفتها"
 
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "أخفِ السهم بجانب مؤشر الماوس"
+# en: or any other change to Dardo
+hide_the_arrow.first = "أو أي تغيير آخر في Dardo"
 
 # en: I want to mute you with Option and Space
 other_keys.says = "أريد إيقاف الاستماع بمفتاحي Option والمسافة"
+# en: or with any others
+other_keys.first = "أو بأي مفاتيح أخرى"
+# en: changes those keys
+other_keys.does = "يغيّر تلك المفاتيح"
 
 # en: Close the cards
 close_the_cards.says = "أغلق البطاقات"
@@ -3019,6 +3183,12 @@ close_the_cards.does = "يزيل ما وضعه Dardo على الشاشة"
 open_its_menu.says = "مفاتيح Shift وCommand والمسافة"
 # en: opens its menu, in any app
 open_its_menu.does = "تفتح قائمته، في أي تطبيق"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "يمكن لذكاء اصطناعي آخر أن يفكّر بدلًا من Dardo: اختره من «عام»"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "يمكنه أن ينطق إجاباته بصوت مسموع: شغّل ذلك من «عام»"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "أشِر إلى بطاقة بالمؤشر: تبقى، ويمكنك نسخها"

@@ -52,9 +52,9 @@ impl Waits {
                 continue;
             }
             let (id, told) = (one.id.clone(), self.told.clone());
-            let tell = move |sign, behind| {
+            let tell = move |sign, behind, name| {
                 let id = id.clone();
-                let _ = told.send(RepeatSign { id, sign, behind });
+                let _ = told.send(RepeatSign { id, sign, behind, name });
             };
             self.all.push(Wait {
                 id: one.id.clone(),

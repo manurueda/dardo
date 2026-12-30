@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use dardo_ends::file::{At, Open};
+use dardo_ends::file::{At, Lies, Open};
 use dardo_ends::follow::Exit;
 use dardo_ends::table::Table;
 use dardo_ends::thing::Born;
@@ -24,6 +24,9 @@ pub trait Runs: Send + Sync {
     /// The files that it has open to write in them.
     fn writes(&self, pid: i32) -> Vec<Open>;
     fn at(&self, path: &str) -> At;
+    /// Where the file of that number lies, whatever it is called now.
+    /// `folder`: one of the same disk.
+    fn lies(&self, file: u64, folder: &str) -> Lies;
     fn exits(&self) -> Box<dyn Exits>;
 }
 

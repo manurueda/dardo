@@ -162,8 +162,8 @@ microphone.short = "Zapněte Mikrofon pro Dardo"
 microphone.full = "Dardo vás neslyší. V Nastavení systému > Soukromí a zabezpečení > Mikrofon zapněte Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo smí používat jen vybrané aplikace"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "Dardo smí v macOS používat jen aplikace, které jste vybrali, a to, co píše, se může ztratit. Přístup k celému Macu mu dáte v Nastavení systému > Soukromí a zabezpečení > System & App Protection Override. Nebo v nastavení Dardo zapněte „Pracovat za mými okny“ a bude pracovat v jedné z těchto aplikací."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "Dardo smí v macOS používat jen aplikace, které jste vybrali, a to, co píše, se může ztratit. Přístup k celému Macu mu dáte v Nastavení systému > Soukromí a zabezpečení > System & App Protection Override. Nebo v nastavení Dardo zapněte „Nechat mě používat Mac, zatímco Dardo pracuje“ a bude pracovat v jedné z těchto aplikací."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo nepozná, kdy používáte myš nebo klávesnici. V Nastavení systému > Soukromí a zabezpečení > Monitorování vstupu zapněte Dardo (ne terminál). Už je zapnutý? Odeberte ho tam tlačítkem -, potom Dardo ukončete a znovu otevřete."
 # en: Dardo could not stop for you
@@ -594,8 +594,8 @@ microphone = "Mikrofon"
 system_default = "Systémová předvolba"
 # en: One that is not connected
 not_connected = "Nepřipojený"
-# en: Work behind my windows
-works_behind = "Pracovat za mými okny"
+# en: Let me use my Mac while it works
+works_behind = "Nechat mě používat Mac, zatímco Dardo pracuje"
 # en: Text size of answers
 text_size = "Velikost textu odpovědí"
 # en: Standard
@@ -628,6 +628,8 @@ in_screenshots = "Zobrazit Dardo na snímcích a záznamech obrazovky"
 language = "Jazyk"
 # en: As this Mac
 as_this_mac = "Podle tohoto Macu"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Pracuje za vašimi okny a dá vám vědět, až bude hotovo."
 
 # en: When it sends, deletes or closes
 when_it_acts = "Když něco odesílá, maže nebo zavírá"
@@ -1415,6 +1417,10 @@ still = "Nepokračuje to: {name}"
 which = "Které z nich?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "Tohle samo neskončí: {name}. Na co mám čekat?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} neodpovídá, takže nevidím, co se tam děje. Zeptejte se mě za chvíli znovu."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} neodpovídá, takže nevidím, jak to jde. Zkouším to dál."
 
 [asks]
 # en: Close this tab
@@ -1470,6 +1476,10 @@ send_money = "Pošlu peníze"
 send_written = "Odešlu, co je v poli {field}"
 # en: Publish it
 publish = "Zveřejním to"
+# en: Send a picture of your screen
+send_screen = "Odešlu snímek vaší obrazovky"
+# en: Send a picture of your screen to {who}
+send_screen_to = "Odešlu snímek vaší obrazovky příjemci {who}"
 
 # en: Run {command}
 run = "Spustím {command}"
@@ -1545,6 +1555,12 @@ may_be_paid_unnamed = "Už jsem něco stiskl a nevím, jestli je zaplaceno."
 may_run = "Tohle může spustit {command}."
 # en: This was hidden in codes.
 was_hidden = "Tohle bylo skryté v kódech."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "Tohle pochází z {place} a nikdo nemůže vidět, co to dělá."
+# en: Nobody can see what it does.
+nobody_sees = "Nikdo nemůže vidět, co to dělá."
+# en: This was hidden in pieces.
+in_pieces = "Tohle bylo skryté po kouscích."
 
 # en: I heard {heard}. {question}
 heard = "Slyšel jsem {heard}. {question}"
@@ -1924,6 +1940,8 @@ not_heard = "To jsem neslyšel"
 only_a_script = "Tento model jen přehrává scénář"
 # en: That did not work
 did_not_work = "To se nepodařilo"
+# en: That has been closed since
+is_closed = "Mezitím se to zavřelo"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2251,6 +2269,16 @@ none_found = "Nic neobsahuje tato slova"
 # en: Good to know
 facts = "Co je dobré vědět"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says}, {first}: {does}"
+# en: {says} {first}
+first = "{says}, {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "Mluvení a zastavení"
@@ -2493,6 +2521,11 @@ from_now_on.does = "martě bude pokaždé psát formálně"
 # en: shows you all of it
 what_it_remembers.does = "ukáže vám všechno, co si o vás pamatuje"
 
+# en: once you have told it who she is
+about_somebody.first = "když už jste mu řekli, kdo to je"
+# en: opens what it keeps about her
+about_somebody.does = "otevře, co o ní ví"
+
 # en: after you told it
 forget_one.first = "když už to ví"
 # en: forgets just that
@@ -2576,8 +2609,15 @@ go_on.first = "když jste ho zastavili"
 # en: takes up its list where it was
 go_on.does = "naváže v seznamu tam, kde skončil"
 
-# en: when you need your mouse
-behind_my_windows.first = "když potřebujete myš"
+# en: when you need it
+behind_my_windows.first = "když potřebujete Mac"
+# en: from now on, it is yours
+behind_my_windows.does = "od té chvíle je váš a Dardo pracuje za vašimi okny"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "nebo testy v terminálu"
+# en: waits, and tells you how it went
+when_it_is_over.does = "počká na stahování a řekne vám, jak to dopadlo"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "Požádejte o tři věci nebo víc a seznam ukáže, jak daleko je"
@@ -2644,6 +2684,12 @@ close_the_cards.does = "zavře to, co Dardo ukázal na obrazovce"
 open_its_menu.says = "Shift, Command a mezerník"
 # en: opens its menu, in any app
 open_its_menu.does = "otevře jeho nabídku v kterékoli aplikaci"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Za Dardo může myslet i jiná AI: vyberte ji na stránce „Obecné“"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Umí říkat odpovědi nahlas: zapnete to na stránce „Obecné“"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Ukažte na kartičku myší: zůstane a můžete ji zkopírovat"

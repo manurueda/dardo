@@ -121,6 +121,7 @@ mod tests {
             thing: name.into(),
             kind,
             name: name.into(),
+            size: None,
             app: Some(app.into()),
             near: None,
             endless: false,

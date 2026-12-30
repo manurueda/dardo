@@ -226,7 +226,8 @@ What counts, above all:
   you can. Dardo sends nothing of it anywhere, and while it records you, its menu
   says so. Each phrase goes after 7 days, and "Delete" takes all of them at once. A
   backup of your Mac, such as Time Machine, can hold them for longer.
-- **What we learn of you.** Nothing, until you say so. After your yes to "Send anonymous
+- **What we learn of you.** From 0.6.0, nothing: it asks for none of what follows yet.
+  Later, nothing until you say so. After your yes to "Send anonymous
   usage data" we get on which days Dardo was open, and of each thing that you asked for
   how it ended, how long it took and in how many steps, which check of ours stopped it,
   in what language you spoke, and whether your plan, a key, your own server or another
@@ -246,11 +247,13 @@ What counts, above all:
   asks for nothing of this, and has nothing to press.
 - **Your keys.** What `dardo key` asks you for goes into the Keychain of macOS, the
   Credential Manager of Windows or the keyring of a Linux desktop, and into no file of
-  Dardo. It is read when that service is to think for you, and goes only to the address
-  that your settings had for it when you saved it. If they name another one later, also
-  by somebody else's hand, it stays where it is. Then Dardo names that address, and asks
-  you again before your screen goes there and before you type a key for it. A program that
-  runs as you can ask for your keys there, too: macOS asks you first, the other two do not.
+  Dardo. A key that you paste into the app, at its first start or later in its settings,
+  goes there as well, once that service has answered with it. It is read when that service
+  is to think for you, and goes only to the address that your settings had for it when you
+  saved it. If they name another one later, also by somebody else's hand, it stays where
+  it is. Then Dardo names that address, and asks you again before your screen goes there
+  and before you type a key for it. A program that runs as you can ask for your keys there,
+  too: macOS asks you first, the other two do not.
   A key in a variable of your environment goes to whatever address the settings name, and
   can be read by every program that you start after that. Claude Code and Codex get none
   of them.

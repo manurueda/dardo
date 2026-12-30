@@ -160,8 +160,8 @@ microphone.short = "Ative o Microfone para o Dardo"
 microphone.full = "O Dardo não consegue ouvir você. Em Ajustes do Sistema > Privacidade e Segurança > Microfone, ative o Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "O Dardo só pode usar os apps escolhidos"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "O macOS só deixa o Dardo usar os apps que você escolheu, e o que ele digita pode se perder. Libere o Mac inteiro para ele em Ajustes do Sistema > Privacidade e Segurança > System & App Protection Override (é o nome em inglês), ou ligue “Trabalhar atrás das minhas janelas” nos ajustes do Dardo para ele trabalhar em um desses apps."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "O macOS só deixa o Dardo usar os apps que você escolheu, e o que ele digita pode se perder. Libere o Mac inteiro para ele em Ajustes do Sistema > Privacidade e Segurança > System & App Protection Override (é o nome em inglês), ou ligue “Me deixar usar o Mac enquanto o Dardo trabalha” nos ajustes do Dardo para ele trabalhar em um desses apps."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "O Dardo não consegue saber quando você usa o mouse ou o teclado. Em Ajustes do Sistema > Privacidade e Segurança > Monitoração de Entrada, ative o Dardo (não o seu terminal). Já está ativado? Remova-o dali com -, depois encerre o Dardo e abra de novo."
 # en: Dardo could not stop for you
@@ -588,8 +588,8 @@ microphone = "Microfone"
 system_default = "Padrão do sistema"
 # en: One that is not connected
 not_connected = "Um que não está conectado"
-# en: Work behind my windows
-works_behind = "Trabalhar atrás das minhas janelas"
+# en: Let me use my Mac while it works
+works_behind = "Me deixar usar o Mac enquanto o Dardo trabalha"
 # en: Text size of answers
 text_size = "Tamanho do texto das respostas"
 # en: Standard
@@ -622,6 +622,8 @@ in_screenshots = "Mostrar o Dardo em capturas de tela e gravações"
 language = "Idioma"
 # en: As this Mac
 as_this_mac = "O mesmo deste Mac"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Ele trabalha atrás das suas janelas e avisa quando terminar."
 
 # en: When it sends, deletes or closes
 when_it_acts = "Quando ele envia, apaga ou fecha"
@@ -1411,6 +1413,10 @@ still = "Não avança mais: {name}"
 which = "Qual?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "Isso não termina sozinho: {name}. O que devo esperar?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} não responde, então não vejo o que está em andamento ali. Peça de novo daqui a pouco."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} não responde, então não vejo como está indo. Continuo tentando."
 
 [asks]
 # en: Close this tab
@@ -1466,6 +1472,10 @@ send_money = "Enviar o dinheiro"
 send_written = "Enviar o que está em {field}"
 # en: Publish it
 publish = "Publicar isso"
+# en: Send a picture of your screen
+send_screen = "Enviar uma imagem da sua tela"
+# en: Send a picture of your screen to {who}
+send_screen_to = "Enviar uma imagem da sua tela para {who}"
 
 # en: Run {command}
 run = "Executar {command}"
@@ -1541,6 +1551,12 @@ may_be_paid_unnamed = "Já apertei algo e não sei se o pagamento foi feito."
 may_run = "Isso pode executar {command}."
 # en: This was hidden in codes.
 was_hidden = "Isso estava escondido em códigos."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "Isso vem de {place}, e ninguém consegue ver o que faz."
+# en: Nobody can see what it does.
+nobody_sees = "Ninguém consegue ver o que isso faz."
+# en: This was hidden in pieces.
+in_pieces = "Isso estava escondido em pedaços."
 
 # en: I heard {heard}. {question}
 heard = "Ouvi {heard}. {question}"
@@ -1898,6 +1914,8 @@ not_heard = "Não consegui ouvir isso"
 only_a_script = "Este modelo só repete um roteiro"
 # en: That did not work
 did_not_work = "Isso não deu certo"
+# en: That has been closed since
+is_closed = "Isso já foi fechado"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2213,6 +2231,16 @@ none_found = "Nada com essas palavras"
 # en: Good to know
 facts = "Bom saber"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "Falar e parar"
@@ -2228,6 +2256,10 @@ stop.hears = "Para"
 
 # en: Control twice
 hold_them.says = "Control duas vezes"
+# en: and hold while you talk
+hold_them.first = "e segure enquanto fala"
+# en: it hears nothing else
+hold_them.does = "não ouve nada além disso"
 
 # en: Cancel
 cancel.says = "Cancela"
@@ -2240,11 +2272,15 @@ cancel.does = "não envia, não apaga nem paga nada"
 yes.says = "Sim"
 # en: when it asks you
 yes.first = "quando ele perguntar"
+# en: does it. “Go on” works, too
+yes.does = "faz o que perguntou. Também vale “continua”"
 
 # en: Yes to all
 yes_to_all.says = "Sim para tudo"
 # en: when it asks too much
 yes_to_all.first = "quando ele perguntar demais"
+# en: asks no more for that request
+yes_to_all.does = "não pergunta mais nesse pedido"
 # en: Delete “April invoice”
 yes_to_all.asks = "Apagar “Fatura de abril”"
 
@@ -2252,6 +2288,8 @@ yes_to_all.asks = "Apagar “Fatura de abril”"
 done.says = "Feito"
 # en: when it shows you what only you can do
 done.first = "quando ele mostrar algo que só você pode fazer"
+# en: goes on from there
+done.does = "continua a partir daí"
 
 # en: Stop listening
 stop_listening.says = "Para de ouvir"
@@ -2274,6 +2312,9 @@ report.does = "escreve o que deu errado, para você enviar"
 
 # en: Just talk: it listens from the start
 just_talk.does = "É só falar: ele ouve desde o começo"
+
+# en: Hold the keys that mute it to say just one thing
+one_thing.does = "Segure as teclas que desligam o microfone do Dardo para dizer uma coisa só"
 
 # en: It can listen only while you hold the keys: see General
 only_the_keys.does = "Pode ouvir só enquanto você segura as teclas: veja em Geral"
@@ -2304,6 +2345,8 @@ open_an_app.does = "se já estiver aberto, vai até ele"
 
 # en: Open wikipedia.org
 open_a_page.says = "Abre wikipedia.org"
+# en: goes to its tab, if it is open already
+open_a_page.does = "vai para a aba do site, se já estiver aberto"
 
 # en: Go to the Budget tab
 go_to_a_tab.says = "Vai para a aba Orçamento"
@@ -2358,11 +2401,15 @@ go_through_tabs.does = "mostra uma depois da outra"
 other_window.says = "Vai para a outra janela"
 # en: with two windows of an app
 other_window.first = "com duas janelas do mesmo app"
+# en: switches between them
+other_window.does = "passa de uma para a outra"
 
 # en: Press Save
 press_a_button.says = "Aperta Salvar"
 # en: where there is one
 press_a_button.first = "onde houver esse botão"
+# en: works for any button or menu, by its name
+press_a_button.does = "vale para qualquer botão ou menu, pelo nome"
 
 [learn.messages]
 # en: Messages
@@ -2381,9 +2428,13 @@ tell_somebody.announces = "Enviar “Vou me atrasar” para a Ana"
 answer.says = "Responde ao Bruno: até quinta"
 # en: with his message in front
 answer.first = "com a mensagem dele na frente"
+# en: writes it like that, in that chat
+answer.does = "escreve assim mesmo, nessa conversa"
 
 # en: Write to Ana, but ask me first
 ask_me_first.says = "Escreve para a Ana, mas me pergunta antes"
+# en: waits for your yes, and works with anything you ask for
+ask_me_first.does = "espera o seu sim, e vale para tudo o que você pedir"
 
 # en: Write to each of these people
 write_to_each.says = "Escreve para cada pessoa daqui"
@@ -2410,6 +2461,8 @@ title = "Escrever"
 write_for_me.says = "Escreve uma lista de compras"
 # en: where you can write
 write_for_me.first = "onde dá para escrever"
+# en: writes the text for you
+write_for_me.does = "escreve o texto para você"
 # en: Milk, bread, coffee, tomatoes
 write_for_me.types = "Leite, pão, café, tomate"
 
@@ -2424,17 +2477,25 @@ dictate.does = "palavra por palavra, até dois minutos"
 add_to_it.says = "Acrescenta que eu te ligo"
 # en: where you wrote something
 add_to_it.first = "onde você escreveu algo"
+# en: puts it after that
+add_to_it.does = "escreve isso logo depois"
 
 # en: Send it
 send_it.says = "Envia isso agora"
 # en: after you dictated something
 send_it.first = "depois de ditar algo"
+# en: sends it at once
+send_it.does = "envia na hora"
 
 # en: Undo
 undo.says = "Desfaz"
+# en: “copy this” and “paste” work, too
+undo.does = "“copia isso” e “cola aqui” também funcionam"
 
 # en: Press enter
 press_a_key.says = "Aperta Enter"
+# en: or any other key
+press_a_key.first = "ou qualquer outra tecla"
 
 # en: In a form it knows what a list says, even one that looks empty
 reads_lists.does = "Em um formulário, ele lê cada lista, mesmo que pareça vazia"
@@ -2452,6 +2513,8 @@ on_my_screen.answers = "Um e-mail da Marta: ela pergunta se o almoço de quinta 
 
 # en: When is lunch with Marta?
 when_is.says = "Quando é o almoço com a Marta?"
+# en: if it is in your calendar
+when_is.first = "se estiver no seu calendário"
 # en: looks it up, and tells you
 when_is.does = "procura e conta para você"
 
@@ -2469,6 +2532,8 @@ show_me.does = "aponta para ele e não clica em nada"
 
 # en: Scroll down
 scroll.says = "Rola para baixo"
+# en: “a bit more” and “back to the top” work, too
+scroll.does = "“mais um pouco” e “volta para o topo” também funcionam"
 
 # en: Go to the part about prices
 go_to_a_part.says = "Vai para a parte dos preços"
@@ -2479,6 +2544,8 @@ go_to_a_part.does = "“próxima seção” passa para a seguinte"
 
 # en: Click the first link
 first_link.says = "Clica no primeiro link"
+# en: or any other, by its name
+first_link.first = "ou em outro, pelo nome"
 
 # en: Go back
 go_back.says = "Volta uma página"
@@ -2494,12 +2561,17 @@ again.first = "logo em seguida"
 # en: repeats the last scroll, volume or brightness
 again.does = "repete a última rolagem, volume ou brilho"
 
+# en: In the app in front, the AI sees no passwords, cards or codes
+sees_no_secrets.does = "No app da frente, a IA não vê senhas, cartões nem códigos"
+
 [learn.mac]
 # en: Your Mac
 title = "Seu Mac"
 
 # en: Turn on Night Shift
 settings_of_the_mac.says = "Liga o Night Shift"
+# en: or any other setting of your Mac
+settings_of_the_mac.first = "ou qualquer outro ajuste do Mac"
 # en: Night Shift is on.
 settings_of_the_mac.answers = "O Night Shift está ligado."
 
@@ -2512,11 +2584,15 @@ turn_on_a_switch.does = "aperta o interruptor, se estiver desligado"
 
 # en: Louder
 louder.says = "Aumenta o volume"
+# en: “quieter” and “mute the sound” work, too
+louder.does = "“diminui o volume” e “tira o som” também funcionam"
 
 # en: Pause the music
 pause_the_music.says = "Pausa a música"
 # en: while it plays
 pause_the_music.first = "enquanto ela toca"
+# en: “next song” and “previous song” work, too
+pause_the_music.does = "“próxima música” e “música anterior” também funcionam"
 
 # en: More brightness
 brightness.says = "Aumenta o brilho"
@@ -2531,9 +2607,13 @@ title = "Arquivos"
 
 # en: Open the Downloads folder
 open_a_folder.says = "Abre a pasta Downloads"
+# en: or any other folder
+open_a_folder.first = "ou qualquer outra pasta"
 
 # en: Tidy Downloads in the background
 in_the_background.says = "Organiza os Downloads em segundo plano"
+# en: works on it, and you keep the mouse
+in_the_background.does = "cuida disso, e o mouse fica com você"
 
 # en: Press Export as PDF
 press_in_a_menu.says = "Aperta Exportar como PDF"
@@ -2549,6 +2629,8 @@ take_a_picture.does = "salva uma imagem da tela"
 
 # en: Copy the screen
 copy_the_screen.says = "Copia a tela"
+# en: copies a picture of it, ready to paste
+copy_the_screen.does = "copia uma imagem dela, pronta para colar"
 
 [learn.list]
 # en: Your list
@@ -2556,6 +2638,8 @@ title = "Sua lista"
 
 # en: Put milk on my list
 put_on_the_list.says = "Põe leite na minha lista"
+# en: puts it among what you have to do
+put_on_the_list.does = "coloca entre as coisas que você tem para fazer"
 # en: Call Marta / Book the train / Buy milk
 put_on_the_list.to_do = "Ligar para a Marta / Reservar o trem / Comprar leite"
 
@@ -2566,6 +2650,13 @@ what_is_on_it.does = "mostra a lista inteira"
 
 # en: I have the milk
 take_off_the_list.says = "Já comprei o leite"
+# en: if it is on your list
+take_off_the_list.first = "se estiver na sua lista"
+# en: takes it off
+take_off_the_list.does = "tira da lista"
+
+# en: The first thing on your list stays small in the corner, and a click opens it
+in_the_corner.does = "A primeira coisa da sua lista fica pequena no canto, e um clique abre a lista"
 
 [learn.remember]
 # en: Remember
@@ -2573,6 +2664,8 @@ title = "Lembrar"
 
 # en: Remember that I use Safari
 remember.says = "Lembra que eu uso o Safari"
+# en: or anything it should know
+remember.first = "ou qualquer coisa que ele deva saber"
 # en: goes by that from then on
 remember.does = "daí em diante, leva isso em conta"
 # en: I will remember it: you use Safari.
@@ -2587,6 +2680,13 @@ from_now_on.does = "faz assim todas as vezes"
 what_it_remembers.says = "O que você lembra de mim?"
 # en: shows you all of it
 what_it_remembers.does = "mostra tudo"
+
+# en: What do you know about Marta?
+about_somebody.says = "O que você sabe sobre a Marta?"
+# en: once you have told it who she is
+about_somebody.first = "depois de contar a ele quem ela é"
+# en: opens what it keeps about her
+about_somebody.does = "abre o que ele guarda sobre ela"
 
 # en: Forget that I use Safari
 forget_one.says = "Esquece que eu uso o Safari"
@@ -2604,9 +2704,15 @@ forget_all.does = "pergunta antes, e só então esquece tudo"
 
 # en: Learn Siobhan
 learn_a_name.says = "Aprende o nome Kauã"
+# en: or any name that you use
+learn_a_name.first = "ou qualquer nome que você use"
+# en: hears it, and spells it right
+learn_a_name.does = "ouve e escreve certo"
 
 # en: When I say mail, open Gmail
 shortcut.says = "Quando eu disser e-mail, abre o Gmail"
+# en: after that, just say “mail”
+shortcut.does = "depois, é só dizer “e-mail”"
 
 # en: It keeps only what you tell it yourself
 only_what_you_say.does = "Ele guarda só o que você diz a ele"
@@ -2614,8 +2720,8 @@ only_what_you_say.does = "Ele guarda só o que você diz a ele"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "Ele nunca guarda senhas, códigos, chaves nem cartões"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "Fica em um arquivo no seu Mac e vai para o Claude junto com o que você pede"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "Fica em um arquivo no seu Mac e vai para a IA junto com o que você pede"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "O que ele lembra não autoriza nada: antes de pagar, ele pergunta do mesmo jeito"
@@ -2637,6 +2743,8 @@ buy.pays = "R$ 14,90 / Café Nora"
 buy_it.says = "Compra isso"
 # en: at the last button of a shop
 buy_it.first = "no último botão de uma loja"
+# en: a card shows how much it is, and in which shop
+buy_it.does = "mostra na tela quanto custa e em qual loja"
 
 # en: Yes, pay
 yes_pay.says = "Sim, confirma o pagamento"
@@ -2697,13 +2805,49 @@ go_on.first = "depois de você interromper"
 # en: takes up its list where it was
 go_on.does = "retoma a lista de onde estava"
 
-# en: Work behind my windows
-behind_my_windows.says = "Trabalha atrás das minhas janelas"
-# en: when you need your mouse
-behind_my_windows.first = "quando você precisa do mouse"
+# en: Let me use my Mac while you work
+behind_my_windows.says = "Me deixa usar o Mac enquanto você trabalha"
+# en: when you need it
+behind_my_windows.first = "quando você precisar dele"
+# en: from now on, it is yours
+behind_my_windows.does = "daí em diante, ele é seu"
+
+# en: Tell me when the download is over
+when_it_is_over.says = "Me avisa quando o download terminar"
+# en: or the tests in the terminal
+when_it_is_over.first = "ou os testes no terminal"
+# en: waits, and tells you how it went
+when_it_is_over.does = "espera e conta como foi"
+
+# en: Every 10 minutes, see if Ana wrote
+every_so_often.says = "A cada 10 minutos, vê se a Ana escreveu"
+# en: with her chat open
+every_so_often.first = "com a conversa dela aberta"
+# en: tells you once she has
+every_so_often.does = "avisa assim que ela escrever"
+
+# en: Every 50 minutes, tell me to get up
+remind_me.says = "A cada 50 minutos, me lembra de levantar"
+# en: or anything you like
+remind_me.first = "ou o que você quiser"
+# en: until you say “stop”
+remind_me.does = "até você dizer “para”"
+
+# en: Show me the list
+show_list.says = "Me mostra a lista"
+# en: during a long job
+show_list.first = "durante uma tarefa longa"
+# en: shows every step, and goes on working
+show_list.does = "mostra todos os passos e continua trabalhando"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "Peça três coisas ou mais, e uma lista mostra em que ponto ele está"
+
+# en: Rest the pointer on its bar: the list opens, and it waits
+rest_on_it.does = "Aponte para a barra do Dardo: a lista abre, e ele espera"
+
+# en: A ring in the menu bar shows when it is due: click it
+its_ring.does = "Um anel na barra de menus vai enchendo até a próxima vez: clique nele"
 
 # en: What you ask for meanwhile waits its turn
 waits_its_turn.does = "O que você pedir enquanto isso espera a vez"
@@ -2736,19 +2880,27 @@ tell_it_yes.does = "responde à pergunta dele"
 
 # en: with the terminal open
 tell_me_when_done.first = "com o terminal aberto"
+# en: tells you as soon as it ends
+tell_me_when_done.does = "avisa assim que terminar"
 
 # en: with Claude Code in front
 when_it_finishes.first = "com o Claude Code na frente"
+# en: writes it there then, and sends it
+when_it_finishes.does = "então escreve isso para ele e envia"
 
 # en: Three
 third_tab.says = "Três"
 # en: with the terminal open
 third_tab.first = "com o terminal aberto"
+# en: goes to the third tab
+third_tab.does = "vai para a terceira aba"
 
 # en: Go to the third
 go_to_third.says = "Vai para a terceira"
 # en: in the terminal
 go_to_third.first = "no terminal"
+# en: its number is enough
+go_to_third.does = "basta o número"
 
 # en: Go to the last tab
 last_tab.says = "Vai para a última aba"
@@ -2769,9 +2921,13 @@ title = "Dardo"
 
 # en: What’s new?
 whats_new.says = "O que tem de novo?"
+# en: shows you the newest things to try
+whats_new.does = "mostra as últimas novidades para experimentar"
 
 # en: Open Dardo’s settings
 settings.says = "Abre os ajustes do Dardo"
+# en: opens this window, with all of Dardo
+settings.does = "abre esta janela, com tudo sobre o Dardo"
 
 # en: Open Dardo’s history
 history.says = "Abre o histórico do Dardo"
@@ -2780,12 +2936,20 @@ history.does = "os seus últimos 200 pedidos, passo a passo"
 
 # en: How much have you used today?
 tokens.says = "Quanto você gastou hoje?"
+# en: tells you the tokens, and what they cost
+tokens.does = "diz quantos tokens foram e quanto custam"
 
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "Esconde a seta do lado do meu mouse"
+# en: or any other change to Dardo
+hide_the_arrow.first = "ou qualquer outra mudança no Dardo"
 
 # en: I want to mute you with Option and Space
 other_keys.says = "Quero desligar o microfone com Option e Espaço"
+# en: or with any others
+other_keys.first = "ou com outras teclas"
+# en: changes those keys
+other_keys.does = "passa a usar essas"
 
 # en: Close the cards
 close_the_cards.says = "Fecha os cartões"
@@ -2798,6 +2962,12 @@ close_the_cards.does = "limpa o que o Dardo pôs na tela"
 open_its_menu.says = "Shift, Command e Espaço"
 # en: opens its menu, in any app
 open_its_menu.does = "abre o menu dele, em qualquer app"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Outra IA pode pensar pelo Dardo: escolha em Geral"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Ele pode falar as respostas em voz alta: ligue isso em Geral"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Aponte para um cartão: ele fica, e você pode copiar"

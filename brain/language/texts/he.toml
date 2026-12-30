@@ -165,8 +165,8 @@ microphone.short = "יש להפעיל ״מיקרופון״ עבור Dardo"
 microphone.full = "ל-Dardo אין אפשרות לשמוע אותך. בהגדרות המערכת > פרטיות ואבטחה > מיקרופון יש להפעיל את Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "מותרים ל-Dardo רק היישומים שבחרת"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "מערכת macOS מאפשרת ל-Dardo להשתמש רק ביישומים שבחרת, ומה שהוא מקליד עלול ללכת לאיבוד. יש לאפשר לו את כל ה-Mac בהגדרות המערכת > פרטיות ואבטחה > System & App Protection Override, או להפעיל בהגדרות של Dardo ״עבודה מאחורי החלונות שלי״ כדי שיעבוד באחד מהיישומים האלה."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "מערכת macOS מאפשרת ל-Dardo להשתמש רק ביישומים שבחרת, ומה שהוא מקליד עלול ללכת לאיבוד. יש לאפשר לו את כל ה-Mac בהגדרות המערכת > פרטיות ואבטחה > System & App Protection Override, או להפעיל בהגדרות של Dardo ״לאפשר לי להשתמש ב-Mac בזמן ש-Dardo עובד״ כדי שיעבוד באחד מהיישומים האלה."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "ל-Dardo אין אפשרות לדעת מתי העכבר או המקלדת בשימוש. בהגדרות המערכת > פרטיות ואבטחה > ניטור קלט יש להפעיל את Dardo (ולא את המסוף). הוא כבר מופעל? יש להסיר אותו שם בכפתור -, ואז לסיים את Dardo ולפתוח אותו מחדש."
 # en: Dardo could not stop for you
@@ -597,8 +597,8 @@ microphone = "מיקרופון"
 system_default = "ברירת המחדל של המערכת"
 # en: One that is not connected
 not_connected = "מיקרופון שאינו מחובר"
-# en: Work behind my windows
-works_behind = "עבודה מאחורי החלונות שלי"
+# en: Let me use my Mac while it works
+works_behind = "לאפשר לי להשתמש ב-Mac בזמן ש-Dardo עובד"
 # en: Text size of answers
 text_size = "גודל הטקסט בתשובות"
 # en: Standard
@@ -631,6 +631,8 @@ in_screenshots = "הצגת Dardo בצילומי מסך ובהקלטות"
 language = "שפה"
 # en: As this Mac
 as_this_mac = "כמו ה-Mac הזה"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "הוא עובד מאחורי החלונות שלך ואומר לך כשהוא מסיים."
 
 # en: When it sends, deletes or closes
 when_it_acts = "בעת שליחה, מחיקה או סגירה"
@@ -1418,6 +1420,10 @@ still = "אין התקדמות: {name}"
 which = "איזה מהם?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "זה לא מסתיים מעצמו: {name}. לאיזה סימן לחכות?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "אין תגובה מ-{app}, ולכן אני לא רואה מה רץ שם. אפשר לבקש ממני שוב בעוד רגע."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "אין תגובה מ-{app}, ולכן אני לא רואה איך זה מתקדם. אני ממשיך לנסות."
 
 [asks]
 # en: Close this tab
@@ -1473,6 +1479,10 @@ send_money = "שולח את הכסף"
 send_written = "שולח את מה שכתוב ב-{field}"
 # en: Publish it
 publish = "מפרסם את זה"
+# en: Send a picture of your screen
+send_screen = "שולח תמונה של המסך שלך"
+# en: Send a picture of your screen to {who}
+send_screen_to = "שולח תמונה של המסך שלך אל {who}"
 
 # en: Run {command}
 run = "מריץ את {command}"
@@ -1548,6 +1558,12 @@ may_be_paid_unnamed = "כבר לחצתי על משהו, ואני לא יודע �
 may_run = "זה עלול להריץ את {command}."
 # en: This was hidden in codes.
 was_hidden = "זה היה מוסתר בקודים."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "זה מגיע מ-{place}, ואף אחד לא יכול לראות מה זה עושה."
+# en: Nobody can see what it does.
+nobody_sees = "אף אחד לא יכול לראות מה הפקודה הזו עושה."
+# en: This was hidden in pieces.
+in_pieces = "זה היה מוסתר בחלקים."
 
 # en: I heard {heard}. {question}
 heard = "שמעתי {heard}. {question}"
@@ -1927,6 +1943,8 @@ not_heard = "לא הצלחתי לשמוע את זה"
 only_a_script = "המודל הזה רק חוזר על טקסט מוכן"
 # en: That did not work
 did_not_work = "זה לא הצליח"
+# en: That has been closed since
+is_closed = "זה כבר נסגר"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2254,6 +2272,16 @@ none_found = "אין שום דבר עם המילים האלה"
 # en: Good to know
 facts = "כדאי לדעת"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "דיבור ועצירה"
@@ -2496,6 +2524,11 @@ from_now_on.does = "כותב ל-Marta בשפה רשמית בכל פעם"
 # en: shows you all of it
 what_it_remembers.does = "מראה לך את כל מה שהוא זוכר עליך"
 
+# en: once you have told it who she is
+about_somebody.first = "אחרי שסיפרת לו מי זאת"
+# en: opens what it keeps about her
+about_somebody.does = "פותח את כל מה שהוא זוכר עליה"
+
 # en: after you told it
 forget_one.first = "אחרי שסיפרת לו על זה"
 # en: forgets just that
@@ -2579,8 +2612,15 @@ go_on.first = "אחרי שעצרת אותו"
 # en: takes up its list where it was
 go_on.does = "חוזר לרשימה שלו מהמקום שבו נעצר"
 
-# en: when you need your mouse
-behind_my_windows.first = "כשהעכבר נחוץ לך"
+# en: when you need it
+behind_my_windows.first = "כשה-Mac נחוץ לך"
+# en: from now on, it is yours
+behind_my_windows.does = "מעכשיו הוא עובד מאחורי החלונות שלך, ואפשר להשתמש ב-Mac"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "להורדה או לבדיקות במסוף"
+# en: waits, and tells you how it went
+when_it_is_over.does = "מחכה לסיום, ואומר לך איך זה הלך"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "כשמבקשים שלושה דברים או יותר, רשימה מראה לאן הוא הגיע"
@@ -2647,6 +2687,12 @@ close_the_cards.does = "מנקה את מה ש-Dardo הציג על המסך"
 open_its_menu.says = "רווח עם Shift ו-Command"
 # en: opens its menu, in any app
 open_its_menu.does = "פותח את התפריט שלו, בכל יישום"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "בינה מלאכותית אחרת יכולה לחשוב במקום Dardo: אפשר לבחור אותה ב״כללי״"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "הוא יכול להקריא את התשובות שלו בקול: אפשר להפעיל ב״כללי״"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "הצבעה על כרטיס משאירה אותו, ואז אפשר להעתיק אותו"

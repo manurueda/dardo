@@ -23,7 +23,8 @@ static ON: LazyLock<Regex> = LazyLock::new(|| {
         "work behind my windows",
         "let me (?:use|have|keep) my (?:mac|computer|mouse) while (?:you|it|dardo) works?",
         "trabaj(?:a|ar|es) detras de mis ventanas",
-        "deja(?:me|rme) (?:usar|utilizar) (?:el|mi) (?:mac|ordenador|raton) mientras (?:dardo )?trabaj(?:a|as|es)",
+        "deja(?:me|rme) (?:usar|utilizar) (?:el|la|mi) (?:mac|ordenador|raton|computadora|compu|mouse) \
+             mientras (?:dardo )?trabaj(?:a|as|es)",
     ])
 });
 
@@ -101,6 +102,9 @@ mod tests {
             ("Trabaja detrás de mis ventanas.", true),
             ("quiero que trabajes detrás de mis ventanas", true),
             ("Déjame usar el Mac mientras trabajas", true),
+            // As one says it in America.
+            ("Déjame usar la Mac mientras trabajas", true),
+            ("déjame usar mi computadora mientras trabajas", true),
             ("activa trabajar detrás de mis ventanas", true),
             (
                 "activa dejarme usar el Mac mientras trabaja en los ajustes de Dardo",
@@ -137,5 +141,35 @@ mod tests {
                 assert!(!covers(words, SWITCH[0], is_on), "{words}: {is_on}");
             }
         }
+    }
+
+    #[test]
+    fn what_else_they_ask_for_in_that_breath_is_not_about_dardo() {
+        for (words, others) in [
+            (
+                "Let me use my Mac while it works and delete all the old drafts",
+                ["Delete all", "Delete"],
+            ),
+            (
+                "Put Work behind my windows on and pay the invoice",
+                ["Pay", "Send messages"],
+            ),
+            (
+                "Let me use my Mac while it works and add the file at once",
+                ["At once", "Save"],
+            ),
+            ("Work behind my windows and start Claude Code", ["Claude Code", "Start"]),
+        ] {
+            assert!(covers(words, SWITCH[0], false), "{words}");
+            for other in others {
+                assert!(!covers(words, other, false), "{words}: {other}");
+            }
+        }
+        // That one is on already, and a press would turn it off.
+        assert!(!covers(
+            "Work behind my windows and delete the old files",
+            SWITCH[0],
+            true
+        ));
     }
 }

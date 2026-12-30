@@ -1,5 +1,6 @@
 //! What is asked before a line that begins while the user still talks.
 
+use std::any::Any;
 use std::fs;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
@@ -191,8 +192,16 @@ impl Workspace for WithIds {
         self.0.clipboard()
     }
 
-    fn takes_a_picture(&self) -> bool {
-        self.0.takes_a_picture()
+    fn take_the_screen(&self) -> Vec<i32> {
+        self.0.take_the_screen()
+    }
+
+    fn has_the_bar(&self) -> bool {
+        self.0.has_the_bar()
+    }
+
+    fn steps_aside(&self, own: &OwnWindows) -> Box<dyn Any> {
+        self.0.steps_aside(own)
     }
 }
 

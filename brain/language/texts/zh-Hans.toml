@@ -156,8 +156,8 @@ microphone.short = "请为 Dardo 打开麦克风权限"
 microphone.full = "Dardo 听不见你说话。请在“系统设置 > 隐私与安全 > 麦克风”中打开 Dardo 的开关。"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo 只能使用你选的应用"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS 只让 Dardo 使用你选的应用，它打的字可能会丢失。请在“系统设置 > 隐私与安全 > System & App Protection Override”中允许它使用整台 Mac，或者在 Dardo 的设置里打开“在我的窗口后面干活”，让它在其中一个应用里干活。"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS 只让 Dardo 使用你选的应用，它打的字可能会丢失。请在“系统设置 > 隐私与安全 > System & App Protection Override”中允许它使用整台 Mac，或者在 Dardo 的设置里打开“它干活时让我照常用 Mac”，让它在其中一个应用里干活。"
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "你使用鼠标或键盘时，Dardo 无法察觉。请在“系统设置 > 隐私与安全 > 输入监控”中打开 Dardo 的开关（不是终端的）。开关已经开着？先用 - 把它移除，然后退出 Dardo，再重新打开。"
 # en: Dardo could not stop for you
@@ -176,6 +176,12 @@ stopped = "Dardo 停止运行了"
 stopped_because.none = "Dardo 停止运行了。它会自己重新启动。"
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo 停止运行了。{why} 它会自己重新启动。"
+# en: {what}: {why}
+because = "{what}：{why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}。如果一直这样，请退出 Dardo 再重新打开。"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "我又试了 {count} 秒，还会接着试"
 
 # en: I can't hear you: the lid is closed
 lid.short = "听不见你说话：盖子合上了"
@@ -274,6 +280,8 @@ notes_not_deleted = "Dardo 没能删除它的笔记：{why}。"
 diary_not_deleted = "Dardo 没能删除它的日志：{why}。"
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo 没能删除旧的任务清单：{why}。"
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo 没能删除已发送数据的清单：{why}。"
 
 # en: Report this
 report_it = "报告这个问题"
@@ -330,6 +338,51 @@ installer_does_not_say = "安装程序没有说明原因。"
 says = "Claude Code 提示：{said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code 没有说明原因。"
+
+[who_thinks]
+# en: Who thinks
+who = "谁来思考"
+# en: This Mac
+this_mac = "这台 Mac"
+# en: Your server
+your_server = "你的服务器"
+# en: Others
+others = "其他"
+# en: Choose who thinks.
+choose = "请选择谁来思考。"
+# en: Choose
+choose_one = "选择"
+
+# en: Needs a paid Claude plan
+needs_claude = "需要 Claude 付费订阅"
+# en: Needs Codex, from OpenAI
+needs_codex = "需要 OpenAI 的 Codex"
+# en: Needs Ollama
+needs_ollama = "需要 Ollama"
+# en: Get it
+get_it = "获取"
+# en: Your browser did not open. The page is {page}
+no_browser = "浏览器没有打开。网页地址是 {page}"
+# en: With your {name} plan
+with_plan = "用你的 {name} 订阅"
+
+# en: Paste your {name} key
+paste_key = "粘贴你的 {name} API 密钥"
+# en: That key does not work. Paste another
+wrong_key = "这个密钥不能用。请粘贴另一个"
+# en: Create one
+make_key = "创建密钥"
+# en: Address of your server
+address = "你的服务器地址"
+# en: No answer. Check the address
+no_answer = "没有回应。请检查地址"
+# en: Which model?
+which_model = "用哪个模型？"
+
+# en: Find another
+find_another = "查找其他 AI"
+# en: None is called that
+none_found = "没有叫这个名字的"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -423,6 +476,14 @@ steps_of_a_note = "打开一条写着步骤的备忘录，说“照这条备忘�
 # en: Press {drawn_keys} to talk
 to_talk = "按 {drawn_keys} 就能说话"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "发送匿名使用数据，不含声音、屏幕内容和文字"
+# en: Done
+done = "完成"
+# en: Thank you. Change it in **Settings**.
+thanks = "谢谢。可以在**设置**里更改。"
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "你的屏幕和声音都留在这台 Mac 上。"
@@ -434,6 +495,8 @@ while_live = "在听你说话的时候，Dardo 会把{what}发送给 {to}。"
 when_asked = "你让它做事的时候，Dardo 会把{what}发送给 {to}。"
 # en: Your voice stays on this Mac.
 voice_stays = "你的声音留在这台 Mac 上。"
+# en: Dardo sends {what} to {to}.
+sends = "Dardo 会把{what}发送给 {to}。"
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Dardo 大约每小时向 GitHub 查询一次有没有新版本，而且只接受由作者签名的版本。"
 
@@ -505,14 +568,20 @@ search_history = "搜索历史记录"
 # en: Back
 back = "返回"
 
+# en: When it listens
+when_it_listens = "什么时候听我说话"
+# en: All the time
+all_the_time = "一直听"
+# en: While I hold the keys
+while_i_hold = "我按住按键时"
 # en: Microphone
 microphone = "麦克风"
 # en: System default
 system_default = "系统默认"
 # en: One that is not connected
 not_connected = "未连接的麦克风"
-# en: Work behind my windows
-works_behind = "在我的窗口后面干活"
+# en: Let me use my Mac while it works
+works_behind = "它干活时让我照常用 Mac"
 # en: Text size of answers
 text_size = "回答的文字大小"
 # en: Standard
@@ -545,6 +614,8 @@ in_screenshots = "在截屏和录屏中显示 Dardo"
 language = "语言"
 # en: As this Mac
 as_this_mac = "跟随系统"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "它在你的窗口后面干活，做完会告诉你。"
 
 # en: When it sends, deletes or closes
 when_it_acts = "发送、删除或关闭时"
@@ -587,6 +658,31 @@ what_is_sent = "会发送什么"
 read = "查看"
 # en: Read what is sent
 read_what_is_sent = "查看会发送什么"
+# en: Send anonymous usage data
+usage = "发送匿名使用数据"
+# en: The data that was sent
+was_sent = "已发送的数据"
+# en: See
+see = "查看"
+# en: See the data that was sent
+see_what_was_sent = "查看已发送的数据"
+
+# en: Data sent
+sent = "已发送的数据"
+# en: An example
+for_example = "示例"
+# en: Something you asked for, done
+got_done = "你的要求：已完成"
+# en: Something you asked for, not done
+failed = "你的要求：没做成"
+# en: Something you asked for, stopped
+was_stopped = "你的要求：中途停止"
+# en: Something you asked for, with a question
+had_a_question = "你的要求：以提问结束"
+# en: Dardo was open
+was_there = "Dardo 打开过"
+# en: What you wrote to Dardo
+from_them = "你写给 Dardo 的话"
 
 # en: When I say {says}, {means}
 when_i_say = "当我说{says}时，{means}"
@@ -731,6 +827,8 @@ twice = "两下 {key}"
 
 # en: Mute and unmute
 mutes = "开关麦克风"
+# en: Hold to talk
+holds = "按住说话"
 # en: Other keys…
 others = "其他按键…"
 # en: Press {drawn_keys}
@@ -741,6 +839,12 @@ cancel = "取消"
 how_with_control = "按两下 Control 关掉麦克风，再按两下重新打开。麦克风关着时只想说一件事，第二下按住不放就行。"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "按 {keys} 关掉麦克风，再按一次重新打开。麦克风关着时只想说一件事，按住不放就行。"
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "按两下 Control，第二下按住不放，再说话。"
+# en: Press {keys} and hold to talk.
+how_to_hold = "按住 {keys} 说话。"
+# en: Press {drawn_keys} and hold to talk
+to_hold = "按住 {drawn_keys} 说话"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "请同时再按一个键，比如空格键或某个字母。"
@@ -1050,6 +1154,8 @@ erased = "擦掉了一个图形"
 cleared = "擦掉了所有图形"
 # en: Wrote a report on GitHub, for you to send
 reported = "在 GitHub 上写好了一份报告，等你发送"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "给 Dardo 的开发者写好了一段话，等你发送"
 
 # en: Wrote what is no command: {line}
 no_command = "写了一行不是命令的内容：{line}"
@@ -1200,6 +1306,67 @@ send_each_so = "每次看到{what}，都在 {app} 上给{who}发{text}，不再�
 go_on.other = "已在 {app} 上给{who}发了 {count} 次{text}。继续发，不再问你，可以吗？"
 # en: a text about {what}
 new_words = "关于{what}的消息"
+# en: To {who}
+card_to = "发给{who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "每 {time}发一次，不再问你，直到你叫停。"
+# en: Every {time} without asking, until {end}.
+card_until.other = "每 {time}发一次，不再问你，直到 {end}。"
+# en: Every {time} without asking, until {what}.
+card_until_so = "每 {time}发一次，不再问你，直到看到{what}。"
+# en: {count} times, every {time}, without asking.
+card_times.other = "一共发 {count} 次，每 {time}一次，不再问你。"
+# en: Without asking, once I see {what}.
+card_once_so = "看到{what}后发一次，不再问你。"
+# en: Without asking, each time I see {what}.
+card_each_so = "每次看到{what}就发，不再问你。"
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "发满 {count} 条后，我会问你要不要继续。"
+# en: Send it?
+card_asks = "要发送吗？"
+# en: I have sent it {count} times.
+card_sent.other = "已经发了 {count} 次。"
+# en: Go on without asking?
+card_goes_on = "接着发，不再问你，可以吗？"
+# en: A text about {what}
+card_new_words = "关于{what}的消息"
+
+# en: Waiting
+watches = "等待"
+# en: I tell you when the download is done
+waits_download = "下载一完成我就告诉你"
+# en: I tell you when the tests are done
+waits_tests = "测试一跑完我就告诉你"
+# en: I tell you when {name} is done
+waits = "{name} 一结束我就告诉你"
+# en: {waits}. Then: {then}
+and_then = "{waits}。然后：{then}"
+# en: The download is done
+over_download = "下载完成了"
+# en: The tests are done
+over_tests = "测试跑完了"
+# en: {name} is done
+over = "{name} 做完了"
+# en: It is over
+is_over = "结束了"
+# en: It ended with an error: {name}
+failed = "出错后结束了：{name}"
+# en: It was stopped before its end: {name}
+cut_short = "没做完就被停下了：{name}"
+# en: It is over: {name}
+ended = "结束了：{name}"
+# en: It is done, or it asks you something: {name}
+rests = "做完了，或者有事问你：{name}"
+# en: It is stuck: {name}
+still = "卡住了：{name}"
+# en: Which one?
+which = "是哪一个？"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "这个不会自己结束：{name}。要我等什么？"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} 没有回应，我看不到里面在做什么。请过一会儿再跟我说一次。"
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} 没有回应，我看不到进展如何。我会接着试。"
 
 [asks]
 # en: Close this tab
@@ -1255,6 +1422,10 @@ send_money = "把钱转出去"
 send_written = "发送{field}里的内容"
 # en: Publish it
 publish = "发布"
+# en: Send a picture of your screen
+send_screen = "发送整个屏幕的截图"
+# en: Send a picture of your screen to {who}
+send_screen_to = "把整个屏幕的截图发给{who}"
 
 # en: Run {command}
 run = "运行{command}"
@@ -1330,6 +1501,12 @@ may_be_paid_unnamed = "我已经点击过一个地方，但没法确定付款有
 may_run = "这可能会运行{command}。"
 # en: This was hidden in codes.
 was_hidden = "这段内容原本藏在编码里。"
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "内容来自{place}，没有人能看到它会做什么。"
+# en: Nobody can see what it does.
+nobody_sees = "没有人能看到它会做什么。"
+# en: This was hidden in pieces.
+in_pieces = "这段内容原本被拆成几块藏了起来。"
 
 # en: I heard {heard}. {question}
 heard = "我听到的是{heard}。{question}"
@@ -1639,6 +1816,11 @@ nothing_failed = "没有出什么问题，所以我什么都不发送。"
 # en: It’s public. Read it, then press Create.
 read_the_report = "内容是公开的。先看一遍，再点 Create。"
 
+# en: Send to Dardo
+send_to_dardo = "发送给 Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "已发送，谢谢。"
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "花的时间太长，所以停下了"
@@ -1660,6 +1842,8 @@ not_heard = "我没听清"
 only_a_script = "这个模型只会照脚本重放"
 # en: That did not work
 did_not_work = "没做成"
+# en: That has been closed since
+is_closed = "它后来被关掉了"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1677,6 +1861,8 @@ no_sign_in = "还没有登录 {name}。请在终端里输入{command}并登录�
 
 # en: {name} needs a key.
 no_key = "使用 {name} 需要 API 密钥。"
+# en: Give it one in the settings, under {page}.
+give_key = "请在设置的“{page}”里填写 API 密钥。"
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "请在终端里输入{command}并按回车，然后重新启动 Dardo。"
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1721,6 +1907,8 @@ no_room = "{model}装不下 Dardo 要告诉它的全部内容。"
 more_room = "请在运行模型的程序里重新加载这个模型，把上下文长度设为 20,000 或更大。"
 # en: To see which there are, type {command} in a terminal.
 see_models = "在终端里输入{command}可以查看有哪些模型。"
+# en: Take another one in the settings, under {page}.
+take_another = "请在设置的“{page}”里换一个模型。"
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} 没有能接收图片的模型，而 Dardo 需要把屏幕给模型看。"
 # en: To get one, type {command} in a terminal.
@@ -1732,6 +1920,8 @@ write_model = "{name} 没有说明你在那里有哪些模型。请输入其中�
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "使用 {name} 需要一个地址（例如 {example}）。"
+# en: Write it in the settings, under {page}.
+give_address = "请在设置的“{page}”里填写地址。"
 # en: That is no address. One looks like {example}.
 is_no_address = "这不是地址。请输入正确的地址（例如 {example}）。"
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1773,6 +1963,9 @@ not_kept = "{name} 能正常回答，但 Dardo 没能把这项设置保存下来
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "每走一步，{name} 都会按整段对话重新收费。"
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo 用 {name} 思考。请用有 {plan} 订阅的账号登录。"
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1855,6 +2048,8 @@ erase = "擦掉这个图形"
 erase_in_window = "擦掉这个窗口里的图形"
 # en: Erase all drawings
 erase_all = "擦掉所有图形"
+# en: Opens your browser, where you sign in
+opens_sign_in = "打开浏览器，在那里登录"
 
 [spoken]
 # en: Dardo: {says}
@@ -1952,6 +2147,16 @@ none_found = "没有包含这些词的内容"
 # en: Good to know
 facts = "小提示"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says}（{first}）：{does}"
+# en: {says} {first}
+first = "{says}（{first}）"
+# en: {says}: {does}
+does = "{says}：{does}"
+# en: {first}: {does}
+alone = "{first}，{does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "说话和叫停"
@@ -1967,6 +2172,10 @@ stop.hears = "停"
 
 # en: Control twice
 hold_them.says = "按两下 Control"
+# en: and hold while you talk
+hold_them.first = "说话时按住不放"
+# en: it hears nothing else
+hold_them.does = "别的它都不听"
 
 # en: Cancel
 cancel.says = "取消"
@@ -1979,11 +2188,15 @@ cancel.does = "什么都不发、不删、不付"
 yes.says = "好的"
 # en: when it asks you
 yes.first = "它问你的时候"
+# en: does it. “Go on” works, too
+yes.does = "照做。说“继续”也行"
 
 # en: Yes to all
 yes_to_all.says = "全部都可以"
 # en: when it asks too much
 yes_to_all.first = "它问得太多时"
+# en: asks no more for that request
+yes_to_all.does = "这次的要求，它不再问你"
 # en: Delete “April invoice”
 yes_to_all.asks = "删除“四月发票”"
 
@@ -1991,6 +2204,8 @@ yes_to_all.asks = "删除“四月发票”"
 done.says = "完成了"
 # en: when it shows you what only you can do
 done.first = "它指出只能由你来做的事时"
+# en: goes on from there
+done.does = "从那里接着做"
 
 # en: Stop listening
 stop_listening.says = "别听了"
@@ -2013,6 +2228,9 @@ report.does = "写好哪里出了错，由你发送"
 
 # en: Just talk: it listens from the start
 just_talk.does = "直接说就行：它从一开始就在听"
+
+# en: Hold the keys that mute it to say just one thing
+one_thing.does = "按住关麦克风的按键，就能只说一件事"
 
 # en: It can listen only while you hold the keys: see General
 only_the_keys.does = "可以设成只在你按住按键时听你说话：在“通用”里选择"
@@ -2043,6 +2261,8 @@ open_an_app.does = "已经开着的话，就切换过去"
 
 # en: Open wikipedia.org
 open_a_page.says = "打开 bilibili.com"
+# en: goes to its tab, if it is open already
+open_a_page.does = "标签页已经开着的话，就切换过去"
 
 # en: Go to the Budget tab
 go_to_a_tab.says = "切换到预算标签页"
@@ -2097,11 +2317,15 @@ go_through_tabs.does = "一个接一个给你看"
 other_window.says = "切换到另一个窗口"
 # en: with two windows of an app
 other_window.first = "一个应用开着两个窗口时"
+# en: switches between them
+other_window.does = "在两个窗口之间切换"
 
 # en: Press Save
 press_a_button.says = "点一下保存"
 # en: where there is one
 press_a_button.first = "有这个按钮的地方"
+# en: works for any button or menu, by its name
+press_a_button.does = "任何按钮或菜单都行，说出名称就好"
 
 [learn.messages]
 # en: Messages
@@ -2120,9 +2344,13 @@ tell_somebody.announces = "把“我要迟到了”发给小雨"
 answer.says = "回复阿杰：周四见"
 # en: with his message in front
 answer.first = "屏幕上是他的消息时"
+# en: writes it like that, in that chat
+answer.does = "照这样写进那个聊天里"
 
 # en: Write to Ana, but ask me first
 ask_me_first.says = "给小雨发消息，发之前先问我"
+# en: waits for your yes, and works with anything you ask for
+ask_me_first.does = "等你答应。不管让它做什么，都能这样说"
 
 # en: Write to each of these people
 write_to_each.says = "给这些人每人写一条消息"
@@ -2149,6 +2377,8 @@ title = "写东西"
 write_for_me.says = "写一份购物清单"
 # en: where you can write
 write_for_me.first = "能打字的地方"
+# en: writes the text for you
+write_for_me.does = "替你把内容写好"
 # en: Milk, bread, coffee, tomatoes
 write_for_me.types = "牛奶、面包、咖啡、西红柿"
 
@@ -2163,17 +2393,25 @@ dictate.does = "一字不差，最长两分钟"
 add_to_it.says = "加一句我会打给你"
 # en: where you wrote something
 add_to_it.first = "已经写了内容的地方"
+# en: puts it after that
+add_to_it.does = "接在后面写"
 
 # en: Send it
 send_it.says = "发出去"
 # en: after you dictated something
 send_it.first = "你口述完之后"
+# en: sends it at once
+send_it.does = "马上发出去"
 
 # en: Undo
 undo.says = "撤销"
+# en: “copy this” and “paste” work, too
+undo.does = "说“复制这个”和“粘贴”也行"
 
 # en: Press enter
 press_a_key.says = "按回车"
+# en: or any other key
+press_a_key.first = "别的键也行"
 
 # en: In a form it knows what a list says, even one that looks empty
 reads_lists.does = "表单里的下拉列表写着什么，它都知道，看着是空的也行"
@@ -2191,6 +2429,8 @@ on_my_screen.answers = "小美发来一封邮件：她问周四的午饭还算�
 
 # en: When is lunch with Marta?
 when_is.says = "我和小美什么时候吃午饭？"
+# en: if it is in your calendar
+when_is.first = "日历里有的话"
 # en: looks it up, and tells you
 when_is.does = "查一下，然后告诉你"
 
@@ -2208,6 +2448,8 @@ show_me.does = "只指出来，什么都不点"
 
 # en: Scroll down
 scroll.says = "往下翻"
+# en: “a bit more” and “back to the top” work, too
+scroll.does = "说“再往下一点”和“回到顶部”也行"
 
 # en: Go to the part about prices
 go_to_a_part.says = "翻到讲价格的那一部分"
@@ -2218,6 +2460,8 @@ go_to_a_part.does = "说“下一部分”就接着往下"
 
 # en: Click the first link
 first_link.says = "点一下第一个链接"
+# en: or any other, by its name
+first_link.first = "说出名称，别的链接也行"
 
 # en: Go back
 go_back.says = "返回上一页"
@@ -2233,12 +2477,17 @@ again.first = "刚做完的时候"
 # en: repeats the last scroll, volume or brightness
 again.does = "重复刚才的滚动、音量或亮度调节"
 
+# en: In the app in front, the AI sees no passwords, cards or codes
+sees_no_secrets.does = "在最前面的应用里，AI 看不到密码、银行卡和验证码"
+
 [learn.mac]
 # en: Your Mac
 title = "你的 Mac"
 
 # en: Turn on Night Shift
 settings_of_the_mac.says = "开启夜览"
+# en: or any other setting of your Mac
+settings_of_the_mac.first = "Mac 的其他设置也行"
 # en: Night Shift is on.
 settings_of_the_mac.answers = "夜览已开启。"
 
@@ -2251,11 +2500,15 @@ turn_on_a_switch.does = "开关要是关着，就按一下"
 
 # en: Louder
 louder.says = "大声一点"
+# en: “quieter” and “mute the sound” work, too
+louder.does = "说“小声一点”和“静音”也行"
 
 # en: Pause the music
 pause_the_music.says = "暂停音乐"
 # en: while it plays
 pause_the_music.first = "正在播放的时候"
+# en: “next song” and “previous song” work, too
+pause_the_music.does = "说“下一首”和“上一首”也行"
 
 # en: More brightness
 brightness.says = "屏幕亮一点"
@@ -2270,9 +2523,13 @@ title = "文件"
 
 # en: Open the Downloads folder
 open_a_folder.says = "打开下载文件夹"
+# en: or any other folder
+open_a_folder.first = "别的文件夹也行"
 
 # en: Tidy Downloads in the background
 in_the_background.says = "在后台整理下载文件夹"
+# en: works on it, and you keep the mouse
+in_the_background.does = "它干它的，鼠标还是归你用"
 
 # en: Press Export as PDF
 press_in_a_menu.says = "点一下导出为 PDF"
@@ -2288,6 +2545,8 @@ take_a_picture.does = "把屏幕存成一张图片"
 
 # en: Copy the screen
 copy_the_screen.says = "截图到剪贴板"
+# en: copies a picture of it, ready to paste
+copy_the_screen.does = "拷贝一张屏幕截图，可以直接粘贴"
 
 [learn.list]
 # en: Your list
@@ -2295,6 +2554,8 @@ title = "你的清单"
 
 # en: Put milk on my list
 put_on_the_list.says = "把牛奶加到我的清单上"
+# en: puts it among what you have to do
+put_on_the_list.does = "记进你要做的事里"
 # en: Call Marta / Book the train / Buy milk
 put_on_the_list.to_do = "给小美打电话 / 订火车票 / 买牛奶"
 
@@ -2305,6 +2566,13 @@ what_is_on_it.does = "全部显示给你看"
 
 # en: I have the milk
 take_off_the_list.says = "牛奶买好了"
+# en: if it is on your list
+take_off_the_list.first = "你的清单上有的话"
+# en: takes it off
+take_off_the_list.does = "就把它去掉"
+
+# en: The first thing on your list stays small in the corner, and a click opens it
+in_the_corner.does = "清单上的第一件事会缩小留在屏幕角落，点一下就打开"
 
 [learn.remember]
 # en: Remember
@@ -2312,6 +2580,8 @@ title = "记住"
 
 # en: Remember that I use Safari
 remember.says = "记住我用的是 Safari"
+# en: or anything it should know
+remember.first = "它该知道的事都行"
 # en: goes by that from then on
 remember.does = "以后都照这个来"
 # en: I will remember it: you use Safari.
@@ -2326,6 +2596,13 @@ from_now_on.does = "每次都这样做"
 what_it_remembers.says = "你记住了我哪些事？"
 # en: shows you all of it
 what_it_remembers.does = "全都给你看"
+
+# en: What do you know about Marta?
+about_somebody.says = "你知道小美的哪些事？"
+# en: once you have told it who she is
+about_somebody.first = "告诉过它小美是谁之后"
+# en: opens what it keeps about her
+about_somebody.does = "打开它记下的关于她的事"
 
 # en: Forget that I use Safari
 forget_one.says = "忘掉我用 Safari 这件事"
@@ -2343,9 +2620,15 @@ forget_all.does = "先问你，再全部忘掉"
 
 # en: Learn Siobhan
 learn_a_name.says = "学会王喆这个名字，两个吉的喆"
+# en: or any name that you use
+learn_a_name.first = "你常说的名字都行"
+# en: hears it, and spells it right
+learn_a_name.does = "听得出来，也写得对"
 
 # en: When I say mail, open Gmail
 shortcut.says = "当我说邮件时，打开 Gmail"
+# en: after that, just say “mail”
+shortcut.does = "以后只要说“邮件”就行"
 
 # en: It keeps only what you tell it yourself
 only_what_you_say.does = "它只记住你亲口告诉它的事"
@@ -2353,8 +2636,8 @@ only_what_you_say.does = "它只记住你亲口告诉它的事"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "它从不记住密码、验证码、密钥或银行卡"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "记住的事存在你 Mac 上的一个文件里，会随你的要求一起发给 Claude"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "记住的事存在你 Mac 上的一个文件里，会随你的要求一起发给 AI"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "记住的事不等于允许：付款之前，它还是会问"
@@ -2376,6 +2659,8 @@ buy.pays = "¥38 / 诺拉咖啡"
 buy_it.says = "买这个"
 # en: at the last button of a shop
 buy_it.first = "到了商店的最后一个按钮时"
+# en: a card shows how much it is, and in which shop
+buy_it.does = "用卡片显示多少钱、是哪家商店"
 
 # en: Yes, pay
 yes_pay.says = "好的，确认付款"
@@ -2436,13 +2721,49 @@ go_on.first = "你叫停它之后"
 # en: takes up its list where it was
 go_on.does = "从清单停下的地方接着做"
 
-# en: Work behind my windows
-behind_my_windows.says = "在我的窗口后面干活"
-# en: when you need your mouse
-behind_my_windows.first = "你要用鼠标的时候"
+# en: Let me use my Mac while you work
+behind_my_windows.says = "你干活的时候，让我用 Mac"
+# en: when you need it
+behind_my_windows.first = "你自己要用的时候"
+# en: from now on, it is yours
+behind_my_windows.does = "从现在起，Mac 随你用"
+
+# en: Tell me when the download is over
+when_it_is_over.says = "下载完了告诉我"
+# en: or the tests in the terminal
+when_it_is_over.first = "终端里的测试也行"
+# en: waits, and tells you how it went
+when_it_is_over.does = "等它结束，再告诉你结果"
+
+# en: Every 10 minutes, see if Ana wrote
+every_so_often.says = "每 10 分钟看看小雨有没有来消息"
+# en: with her chat open
+every_so_often.first = "和小雨的聊天开着时"
+# en: tells you once she has
+every_so_often.does = "她一来消息就告诉你"
+
+# en: Every 50 minutes, tell me to get up
+remind_me.says = "每 50 分钟叫我起来走走"
+# en: or anything you like
+remind_me.first = "想让它说什么都行"
+# en: until you say “stop”
+remind_me.does = "直到你说“停”"
+
+# en: Show me the list
+show_list.says = "给我看任务清单"
+# en: during a long job
+show_list.first = "它做长任务的时候"
+# en: shows every step, and goes on working
+show_list.does = "每一步都给你看，同时接着做"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "一次说三件或更多的事，就会有清单显示做到哪儿了"
+
+# en: Rest the pointer on its bar: the list opens, and it waits
+rest_on_it.does = "把鼠标停在它的进度条上：清单会打开，它也会等着"
+
+# en: A ring in the menu bar shows when it is due: click it
+its_ring.does = "菜单栏里的圆环显示还要多久到下一次：点一下看看"
 
 # en: What you ask for meanwhile waits its turn
 waits_its_turn.does = "它忙的时候你又提的事，会排队等着"
@@ -2475,19 +2796,27 @@ tell_it_yes.does = "替你回答它的问题"
 
 # en: with the terminal open
 tell_me_when_done.first = "终端开着的时候"
+# en: tells you as soon as it ends
+tell_me_when_done.does = "一结束就告诉你"
 
 # en: with Claude Code in front
 when_it_finishes.first = "Claude Code 在最前面时"
+# en: writes it there then, and sends it
+when_it_finishes.does = "到时候写进去，然后发送"
 
 # en: Three
 third_tab.says = "三"
 # en: with the terminal open
 third_tab.first = "终端开着的时候"
+# en: goes to the third tab
+third_tab.does = "切换到第三个标签页"
 
 # en: Go to the third
 go_to_third.says = "去第三个"
 # en: in the terminal
 go_to_third.first = "在终端里"
+# en: its number is enough
+go_to_third.does = "只说数字就够了"
 
 # en: Go to the last tab
 last_tab.says = "去最后一个标签页"
@@ -2508,9 +2837,13 @@ title = "Dardo"
 
 # en: What’s new?
 whats_new.says = "有什么新功能？"
+# en: shows you the newest things to try
+whats_new.does = "给你看最新可以试的功能"
 
 # en: Open Dardo’s settings
 settings.says = "打开 Dardo 的设置"
+# en: opens this window, with all of Dardo
+settings.does = "打开这个窗口，Dardo 的一切都在这里"
 
 # en: Open Dardo’s history
 history.says = "打开 Dardo 的历史记录"
@@ -2519,12 +2852,20 @@ history.does = "你最近的 200 个要求，每一步都在"
 
 # en: How much have you used today?
 tokens.says = "你今天用了多少？"
+# en: tells you the tokens, and what they cost
+tokens.does = "告诉你用了多少 token、花了多少钱"
 
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "隐藏我鼠标旁边的箭头"
+# en: or any other change to Dardo
+hide_the_arrow.first = "Dardo 的其他设置也行"
 
 # en: I want to mute you with Option and Space
 other_keys.says = "我想用 Option 加空格关掉你的麦克风"
+# en: or with any others
+other_keys.first = "别的按键也行"
+# en: changes those keys
+other_keys.does = "就换成这些按键"
 
 # en: Close the cards
 close_the_cards.says = "关掉卡片"
@@ -2537,6 +2878,12 @@ close_the_cards.does = "清掉 Dardo 放在屏幕上的东西"
 open_its_menu.says = "Shift、Command 和空格键"
 # en: opens its menu, in any app
 open_its_menu.does = "在任何应用里打开它的菜单"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "可以让别的 AI 替 Dardo 思考：在“通用”里选择"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "它可以用语音回答：在“通用”里打开"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "把鼠标移到卡片上：它会留着，还能拷贝"

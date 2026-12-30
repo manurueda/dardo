@@ -21,6 +21,7 @@ use crate::session::Plan;
 use crate::sharing::Sharing;
 use crate::show::now;
 use crate::view::{Fix, Problem, Rehearsal};
+use crate::words;
 
 /// It says it in the language that the windows have by then.
 pub(super) enum Broken {
@@ -137,8 +138,21 @@ impl App {
         open.close().await
     }
 
-    pub(super) async fn thinks(&mut self, news: Result<Thinker, String>) {
+    /// Somebody else thinks from now on, and nobody goes on with what they had asked for. They read what that was.
+    async fn break_off(&mut self) {
+        let asks = |order| words::asks(order, self.view.shown_in);
+        let asked: Vec<String> = self.orders.under_way().iter().map(asks).collect();
+        // Then it says what became of their money, and nothing else.
+        let is_paying = self.show.stage.is_paying();
         self.leave().await;
+        if !asked.is_empty() && !is_paying {
+            let stopped = self.tongue.texts().repeats.stopped(&asked.join(", "));
+            self.show.stage.say(&stopped, now());
+        }
+    }
+
+    pub(super) async fn thinks(&mut self, news: Result<Thinker, String>) {
+        self.break_off().await;
         self.broken = None;
         self.forget_limits();
         match news {

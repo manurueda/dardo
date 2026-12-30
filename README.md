@@ -33,14 +33,14 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <p align="center">
   <a href="https://github.com/manurueda/dardo/releases/latest"><img src="https://img.shields.io/github/v/release/manurueda/dardo?label=version&color=3f6bff" alt="The newest version"></a>
   <a href="#stars"><img src="https://img.shields.io/github/stars/manurueda/dardo?style=flat&color=3f6bff" alt="Stars"></a>
-  <a href="docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="More than 4,400 tests, all passing"></a>
+  <a href="docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-7%2C600%2B%20passing-2ea44f" alt="More than 7,600 tests, all passing"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="MIT licence"></a>
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
 <p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/en/howphone-dark.webp"><source media="(max-width: 600px)" srcset="assets/readme/en/howphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/how-dark.webp"><img src="assets/readme/en/how-light.webp" alt="You say it, it looks, it does it" width="720"></picture></p>
 
-<p align="center">It thinks with the Claude or ChatGPT plan you already have, or with a model of your own.</p>
+<p align="center">It thinks with the Claude or ChatGPT plan you already have, an API key, or a model of your own.</p>
 
 ## What you can say
 
@@ -79,8 +79,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>“Show me where the clock is”</td><td>Points at it, and clicks nothing</td></tr>
 <tr><td rowspan="2">📋 <b>Long jobs</b></td><td>“Find a train, put it in my calendar and tell Marta”</td><td>Does one after the other, and crosses them off a list</td></tr>
 <tr><td>“Do what this page says”</td><td>Reads all of its steps first, and crosses each off once it has seen that it worked</td></tr>
-<tr><td rowspan="2">🔁 <b>Repeat</b></td><td>“Every 10 minutes, see whether Ana has written”</td><td>Looks by itself, and tells you once she has</td></tr>
-<tr><td>“Every hour, tell me to get up”</td><td>Tells you at the top of the screen, until you say stop</td></tr>
+<tr><td rowspan="2">⏳ <b>Wait</b></td><td>“Every 10 minutes, see whether Ana has written”</td><td>Looks by itself, and tells you once she has</td></tr>
+<tr><td>“Tell me when the download is over”</td><td>Waits, and tells you how it went</td></tr>
 <tr><td rowspan="2">📌 <b>Keep</b></td><td>“Put milk on my list”</td><td>Writes it down. Your list stays small in a corner of the screen</td></tr>
 <tr><td>“Remember that I use Safari”</td><td>Goes by that from then on</td></tr>
 <tr><td>💳 <b>Pay</b></td><td>“Pay the water bill”</td><td>Goes there, tells you what it costs, and waits for your “yes, pay”</td></tr>
@@ -104,17 +104,17 @@ It understands 14 languages. “Open Notes”, “scroll down” and “press Sa
 </p>
 
 <details>
-<summary>More: how you cancel, how it points, its panel and your own shortcuts</summary>
+<summary>More: how you cancel, how it points, its menu and your own shortcuts</summary>
 <br>
 <div align="center">
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/cancel-dark.webp"><img src="assets/readme/en/cancel-light.webp" alt="Three seconds to change your mind." width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/where-dark.webp"><img src="assets/readme/en/where-light.webp" alt="Can’t find it? It points." width="410"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/window-dark.webp"><img src="assets/readme/en/window-light.webp" alt="Its window, open at what you can say: a list of pages at the left, and at the right the things to say, with what each does and a button to try it" width="830"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/window-dark.webp"><img src="assets/readme/en/window-light.webp" alt="Its window, open at what you can say: a list of pages at the left, and at the right tiles with what you can say, each with an example" width="830"></picture>
 
-**Settings** in the panel opens it. What you can say is in there, and many of those have a button to try them. So are your words, your shortcuts, what each new version brought, and all that you asked for, step by step.
+**Settings** in the menu opens it. What you can say is in there, and many of those have a button to try them. There is also what it knows about you, what each new version brought, and all that you asked for, step by step.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/box-dark.png"><img src="assets/box-light.png" alt="Its panel: how it is, with the keys and the switch that mute it, what did not work, Settings, how much of Claude and how many tokens it has used, and Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/word-dark.webp"><img src="assets/readme/en/word-light.webp" alt="One word is enough." width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/box-dark.png"><img src="assets/box-light.png" alt="Its menu: how it is, with the keys and the switch that mute it, what did not work, Settings, how much of Claude and how many tokens it has used, and Quit" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/en/word-dark.webp"><img src="assets/readme/en/word-light.webp" alt="One word is enough." width="410"></picture>
 
 Click the arrow in the menu bar. You see how it is, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.
 
@@ -171,7 +171,7 @@ From your last word until it says that it is done. On pages of our own: nobody g
 
 **It makes mistakes, and it makes them with your mouse.** In our own test it did 27 of 30 spoken tasks right.
 
-**It needs a paid Claude plan.** What you ask counts toward the limits of that plan. [Another model](#models) can do the thinking instead, but what you saw above was all done with Claude.
+**It is made for Claude.** What you saw above was all done with it, and what you ask counts toward the limits of your plan. [Another model](#models) can do the thinking, but so far each was only tried with a made-up server. A small one, on a computer without a graphics card, finished none of five spoken orders.
 
 **You can only talk to it.** There is no place to type. On Windows and Linux it is the other way round.
 
@@ -179,10 +179,10 @@ From your last word until it says that it is done. On pages of our own: nobody g
 
 ## Install
 
-You need a Mac with Apple silicon, macOS 14 or later, and a paid Claude plan: Pro or more.
+You need a Mac with Apple silicon, macOS 14 or later, and a paid Claude plan: Pro or more. Without one, [another model](#models) can think for it.
 
 1. [Download Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) and drag it to Applications.
-2. Open it and click **Allow**. macOS asks whether it may hear you, click and type for you, and see your screen.
+2. Open it, choose who thinks, and click **Allow**. macOS asks whether it may hear you, click and type for you, and see your screen.
 3. Wait for its ears, a speech model of 481 MB. Then say “open Notes”.
 4. Learn the brake: press Esc twice. Whatever Dardo is doing stops in less than 50 milliseconds.
 
@@ -217,9 +217,9 @@ They are in [docs/install.md](https://raw.githubusercontent.com/manurueda/dardo/
 <summary>Remove it</summary>
 
 1. If you turned on **Open at login** in its settings, turn it off.
-2. Click **Quit** in the panel, and drag Dardo from Applications to the Trash.
+2. Click **Quit** in the menu, and drag Dardo from Applications to the Trash.
 3. macOS still has its name under System Settings > Privacy & Security, in the lists for the microphone, for clicking and typing, and for the screen. Take it out there, or turn it off.
-4. Delete what it kept with the line below. The first folder has its settings, its memory and the speech model, the second the record, if you kept one, and the third what you wrote in `config.toml`.
+4. Delete what it kept with the line below. The first folder has its settings, its memory and the speech model, the second the record, if you kept one, and the third what you wrote in `config.toml`. If you gave it a key, delete what is called Dardo in **Keychain Access**, too.
 
 ```sh
 rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
@@ -233,12 +233,14 @@ If you added Dardo to Claude Code, `claude mcp remove dardo --scope user` takes 
 
 ## Models
 
-Claude Code with Sonnet 5.6 does the thinking, and Cohere Transcribe Nano writes down what you say, on your Mac. Another model can do the thinking, if it sees pictures: on your ChatGPT plan, with a key, or on your own computer. Dardo is made and tried with Claude, so tell me how it does with yours.
+Claude Code with Sonnet 5.6 does the thinking, and Cohere Transcribe Nano writes down what you say, on your Mac. Another model can do the thinking, if it sees pictures: on your ChatGPT plan, with a key, or on your own computer. Dardo is made and tried with Claude. [Little is known](docs/models.md) of the others, so tell me how it does with yours.
 
 <details>
 <summary>How to use another model</summary>
 
-Type this in a terminal, here for OpenAI, and start Dardo again:
+Open **Settings**, and press who thinks at the top of **General**. What is missing comes below, such as a key or an address.
+
+Or type this in a terminal, here for OpenAI, and start Dardo again:
 
 ```sh
 alias dardo=/Applications/Dardo.app/Contents/MacOS/Dardo
@@ -253,9 +255,9 @@ The second line asks for your key and saves it in the Keychain, without showing 
 | A Claude plan | `claude-code` | [Claude Code](https://code.claude.com), which the app gets for you |
 | A ChatGPT plan | `chatgpt` | [Codex CLI](https://github.com/openai/codex), signed in |
 | A model of your own | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | A model that sees pictures, with a context length of 20,000 or more. With Ollama, Dardo sees to that |
-| An API key | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | The key, which `dardo key` asks you for |
+| An API key | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | The key, which Dardo asks you for |
 
-With a key you pay for everything that it hears. Mute it, and it only hears what you say while you hold Control: press it twice, and keep it down the second time.
+With a key you pay for each thing that it hears and does not know by itself. Choose **While I hold the keys** in **General**, and it only hears what you say while you hold Control: press it twice, and keep it down the second time.
 
 With a plan, Dardo starts `claude` or `codex` as you would, and never reads how you are signed in. Check that the terms of your plan allow it.
 
@@ -273,7 +275,7 @@ Of the open models in Ollama, Dardo prefers `qwen3-vl:4b-instruct`. A model of t
 | 👀 **Sees** | A picture of the screen, and what macOS says is on it |
 | 🖱️ **Acts** | Real clicks and real keys. A click takes 2 ms |
 | 🔁 **Checks** | A step counts as done when the app shows it: the text is in its field, the tab is gone |
-| 🦀 **Is** | One program in Rust, 44 MB. No server, no account, no open port |
+| 🦀 **Is** | One program in Rust, 50 MB. No server, no account, no open port |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) follows one request through all of it, millisecond by millisecond.
 
@@ -290,9 +292,9 @@ Of Skydive no: it is [an alternative](#compare) to it. From Freefall it has what
 
 </details>
 <details>
-<summary><b>Does it cost me anything besides my Claude plan?</b></summary>
+<summary><b>Does it cost me anything besides my plan?</b></summary>
 
-No. There is no account to make, either.
+No. There is no account to make, either. With a key you pay its service for what you use.
 
 </details>
 <details>
@@ -316,7 +318,13 @@ Not in the app. In Claude Code you can: turn on **Let other programs use Dardo**
 <details>
 <summary><b>Do I have to hold a key while I talk?</b></summary>
 
-No: it listens until you mute it.
+No: it listens until you mute it. If you would rather, choose **While I hold the keys** in the settings.
+
+</details>
+<details>
+<summary><b>Can it speak to me?</b></summary>
+
+Yes, once you turn on **Speak out loud** in the settings. It reads you its answers and its questions, and is silent as soon as you speak.
 
 </details>
 <details>
@@ -334,7 +342,7 @@ Fourteen: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, 
 <details>
 <summary><b>Does it remember me?</b></summary>
 
-What you tell it to: “remember that my terminal is Ghostty”. “What do you remember about me?” shows you all of it, and “forget everything” takes it away. It is in a file on your Mac, and Claude reads it with what you say. It allows nothing: paying still waits for you.
+What you tell it to: “remember that my terminal is Ghostty”. When something sounds as if it were to hold for longer, it asks you once. “What do you remember about me?” opens all of it, to change or to delete. It is in a file on your Mac, and your AI reads it with what you say. It allows nothing: paying still waits for you.
 
 </details>
 <details>
@@ -357,7 +365,7 @@ There is a first preview of both, in a terminal: you type, and it has no voice y
 Dardo talks to these, and to nobody else:
 
 - **Claude**, through your own Claude Code: your words, once they are text, and pictures of your screen. It asks you before the first picture leaves. If you choose another model, whoever runs that one gets this instead.
-- **GitHub**, once an hour and when you open its panel: whether there is a newer version.
+- **GitHub**, once an hour and when you open its menu: whether there is a newer version.
 - **Hugging Face**, once: for the speech model.
 
 Your voice stays on your Mac. There are no statistics. In the app in front, the fields for passwords, cards and codes are black in the pictures and never read. [The reference](docs/REFERENCE.md#privacy-in-detail) has all of it.

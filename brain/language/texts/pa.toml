@@ -159,8 +159,8 @@ microphone.short = "Dardo ਲਈ Microphone ਚਾਲੂ ਕਰੋ"
 microphone.full = "Dardo ਤੁਹਾਨੂੰ ਨਹੀਂ ਸੁਣ ਸਕਦਾ। System Settings > Privacy & Security > Microphone ਵਿੱਚ Dardo ਨੂੰ ਚਾਲੂ ਕਰੋ।"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo ਸਿਰਫ਼ ਚੁਣੀਆਂ ਐਪਾਂ ਵਰਤ ਸਕਦਾ ਹੈ"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS Dardo ਨੂੰ ਸਿਰਫ਼ ਤੁਹਾਡੀਆਂ ਚੁਣੀਆਂ ਐਪਾਂ ਵਰਤਣ ਦਿੰਦਾ ਹੈ, ਅਤੇ ਇਹ ਜੋ ਟਾਈਪ ਕਰਦਾ ਹੈ, ਉਹ ਗੁਆਚ ਸਕਦਾ ਹੈ। System Settings > Privacy & Security > System & App Protection Override ਵਿੱਚ ਇਸਨੂੰ ਪੂਰੇ Mac ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ, ਜਾਂ ਉਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਇੱਕ ਐਪ ਵਿੱਚ ਕੰਮ ਕਰਨ ਲਈ Dardo ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ “ਮੇਰੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਕੰਮ ਕਰੋ” ਚਾਲੂ ਕਰੋ।"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS Dardo ਨੂੰ ਸਿਰਫ਼ ਤੁਹਾਡੀਆਂ ਚੁਣੀਆਂ ਐਪਾਂ ਵਰਤਣ ਦਿੰਦਾ ਹੈ, ਅਤੇ ਇਹ ਜੋ ਟਾਈਪ ਕਰਦਾ ਹੈ, ਉਹ ਗੁਆਚ ਸਕਦਾ ਹੈ। System Settings > Privacy & Security > System & App Protection Override ਵਿੱਚ ਇਸਨੂੰ ਪੂਰੇ Mac ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ, ਜਾਂ ਉਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਸੇ ਇੱਕ ਐਪ ਵਿੱਚ ਕੰਮ ਕਰਨ ਲਈ Dardo ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ “ਇਸਦੇ ਕੰਮ ਕਰਦਿਆਂ ਮੈਨੂੰ Mac ਵਰਤਣ ਦਿਓ” ਚਾਲੂ ਕਰੋ।"
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "ਤੁਸੀਂ ਮਾਊਸ ਜਾਂ ਕੀਬੋਰਡ ਕਦੋਂ ਵਰਤਦੇ ਹੋ, Dardo ਇਹ ਨਹੀਂ ਜਾਣ ਸਕਦਾ। System Settings > Privacy & Security > Input Monitoring ਵਿੱਚ Dardo ਨੂੰ ਚਾਲੂ ਕਰੋ (ਆਪਣੇ ਟਰਮੀਨਲ ਨੂੰ ਨਹੀਂ)। ਪਹਿਲਾਂ ਹੀ ਚਾਲੂ ਹੈ? ਉੱਥੇ - ਦਬਾ ਕੇ ਉਸਨੂੰ ਹਟਾਓ, ਫਿਰ Dardo ਨੂੰ ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।"
 # en: Dardo could not stop for you
@@ -1390,6 +1390,10 @@ still = "ਇਹ ਅਟਕ ਗਿਆ ਹੈ: {name}"
 which = "ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕਿਹੜਾ?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "ਇਹ ਆਪਣੇ ਆਪ ਪੂਰਾ ਨਹੀਂ ਹੁੰਦਾ: {name}। ਮੈਂ ਕਿਸ ਦੀ ਉਡੀਕ ਕਰਾਂ?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} ਤੋਂ ਕੋਈ ਜਵਾਬ ਨਹੀਂ ਆ ਰਿਹਾ, ਇਸ ਲਈ ਮੈਨੂੰ ਨਹੀਂ ਦਿਸ ਰਿਹਾ ਕਿ ਉੱਥੇ ਕੀ ਚੱਲ ਰਿਹਾ ਹੈ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਮੈਨੂੰ ਫਿਰ ਕਹੋ।"
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} ਤੋਂ ਕੋਈ ਜਵਾਬ ਨਹੀਂ ਆ ਰਿਹਾ, ਇਸ ਲਈ ਮੈਨੂੰ ਨਹੀਂ ਦਿਸ ਰਿਹਾ ਕਿ ਕੰਮ ਕਿੱਥੋਂ ਤੱਕ ਪਹੁੰਚਿਆ। ਮੈਂ ਕੋਸ਼ਿਸ਼ ਕਰਦਾ ਰਹਾਂਗਾ।"
 
 [asks]
 # en: Close this tab
@@ -1445,6 +1449,10 @@ send_money = "ਪੈਸੇ ਭੇਜ ਰਿਹਾ ਹਾਂ"
 send_written = "{field} ਵਿੱਚ ਜੋ ਲਿਖਿਆ ਹੈ, ਉਹ ਭੇਜ ਰਿਹਾ ਹਾਂ"
 # en: Publish it
 publish = "ਇਸਨੂੰ ਪਬਲਿਸ਼ ਕਰ ਰਿਹਾ ਹਾਂ"
+# en: Send a picture of your screen
+send_screen = "ਤੁਹਾਡੀ ਸਕ੍ਰੀਨ ਦੀ ਤਸਵੀਰ ਭੇਜ ਰਿਹਾ ਹਾਂ"
+# en: Send a picture of your screen to {who}
+send_screen_to = "{who} ਨੂੰ ਤੁਹਾਡੀ ਸਕ੍ਰੀਨ ਦੀ ਤਸਵੀਰ ਭੇਜ ਰਿਹਾ ਹਾਂ"
 
 # en: Run {command}
 run = "{command} ਚਲਾ ਰਿਹਾ ਹਾਂ"
@@ -1520,6 +1528,12 @@ may_be_paid_unnamed = "ਮੈਂ ਪਹਿਲਾਂ ਹੀ ਕੁਝ ਦਬਾ �
 may_run = "ਇਸ ਨਾਲ {command} ਚੱਲ ਸਕਦੀ ਹੈ।"
 # en: This was hidden in codes.
 was_hidden = "ਇਹ ਕੋਡਾਂ ਵਿੱਚ ਲੁਕਿਆ ਹੋਇਆ ਸੀ।"
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "ਇਹ {place} ਤੋਂ ਆਉਂਦਾ ਹੈ, ਅਤੇ ਕੋਈ ਨਹੀਂ ਦੇਖ ਸਕਦਾ ਕਿ ਇਹ ਕੀ ਕਰਦਾ ਹੈ।"
+# en: Nobody can see what it does.
+nobody_sees = "ਕੋਈ ਨਹੀਂ ਦੇਖ ਸਕਦਾ ਕਿ ਇਹ ਕਮਾਂਡ ਕੀ ਕਰਦੀ ਹੈ।"
+# en: This was hidden in pieces.
+in_pieces = "ਇਹ ਟੁਕੜਿਆਂ ਵਿੱਚ ਲੁਕਿਆ ਹੋਇਆ ਸੀ।"
 
 # en: I heard {heard}. {question}
 heard = "ਮੈਨੂੰ {heard} ਸੁਣਾਈ ਦਿੱਤਾ। {question}"
@@ -2194,6 +2208,16 @@ none_found = "ਇਹ ਸ਼ਬਦ ਕਿਤੇ ਨਹੀਂ ਮਿਲੇ"
 # en: Good to know
 facts = "ਕੰਮ ਦੀਆਂ ਗੱਲਾਂ"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "ਬੋਲਣਾ ਅਤੇ ਰੋਕਣਾ"
@@ -2436,6 +2460,11 @@ from_now_on.does = "ਇਸ ਤੋਂ ਬਾਅਦ Marta ਨੂੰ ਹਰ ਵਾ�
 # en: shows you all of it
 what_it_remembers.does = "ਤੁਹਾਡੇ ਬਾਰੇ ਇਸਨੂੰ ਜੋ ਕੁਝ ਯਾਦ ਹੈ, ਸਭ ਦਿਖਾਉਂਦਾ ਹੈ"
 
+# en: once you have told it who she is
+about_somebody.first = "ਜਦੋਂ ਤੁਸੀਂ ਇਸਨੂੰ ਦੱਸ ਚੁੱਕੇ ਹੋਵੋ ਕਿ ਉਹ ਕੌਣ ਹੈ"
+# en: opens what it keeps about her
+about_somebody.does = "ਉਸ ਬਾਰੇ ਇਸਨੂੰ ਜੋ ਕੁਝ ਯਾਦ ਹੈ, ਉਹ ਖੋਲ੍ਹਦਾ ਹੈ"
+
 # en: after you told it
 forget_one.first = "ਜੇ ਤੁਸੀਂ ਇਸਨੂੰ ਇਹ ਗੱਲ ਦੱਸੀ ਹੋਵੇ"
 # en: forgets just that
@@ -2519,8 +2548,15 @@ go_on.first = "ਜਦੋਂ ਤੁਸੀਂ ਇਸਨੂੰ ਰੋਕਿਆ ਹ�
 # en: takes up its list where it was
 go_on.does = "ਲਿਸਟ ਦਾ ਕੰਮ ਉੱਥੋਂ ਹੀ ਅੱਗੇ ਤੋਰਦਾ ਹੈ, ਜਿੱਥੇ ਰੁਕਿਆ ਸੀ"
 
-# en: when you need your mouse
-behind_my_windows.first = "ਜਦੋਂ ਤੁਹਾਨੂੰ ਮਾਊਸ ਚਾਹੀਦਾ ਹੋਵੇ"
+# en: when you need it
+behind_my_windows.first = "ਜਦੋਂ ਤੁਹਾਨੂੰ ਆਪਣਾ Mac ਚਾਹੀਦਾ ਹੋਵੇ"
+# en: from now on, it is yours
+behind_my_windows.does = "ਹੁਣ ਤੋਂ ਇਹ ਤੁਹਾਡੀਆਂ ਵਿੰਡੋਆਂ ਦੇ ਪਿੱਛੇ ਕੰਮ ਕਰਦਾ ਹੈ, ਅਤੇ ਤੁਸੀਂ Mac ਵਰਤ ਸਕਦੇ ਹੋ"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "ਡਾਊਨਲੋਡ ਜਾਂ ਟਰਮੀਨਲ ਦੇ ਟੈਸਟਾਂ ਲਈ"
+# en: waits, and tells you how it went
+when_it_is_over.does = "ਪੂਰਾ ਹੋਣ ਤੱਕ ਉਡੀਕ ਕਰਦਾ ਹੈ, ਅਤੇ ਦੱਸਦਾ ਹੈ ਕਿ ਨਤੀਜਾ ਕੀ ਰਿਹਾ"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "ਇਕੱਠੇ ਤਿੰਨ ਜਾਂ ਵੱਧ ਕੰਮ ਕਹੋ, ਤਾਂ ਇੱਕ ਲਿਸਟ ਦਿਖਾਉਂਦੀ ਹੈ ਕਿ ਕਿੰਨਾ ਹੋ ਗਿਆ"
@@ -2587,6 +2623,12 @@ close_the_cards.does = "Dardo ਨੇ ਸਕ੍ਰੀਨ ’ਤੇ ਜੋ ਕੁ�
 open_its_menu.says = "Shift, Command ਅਤੇ Space"
 # en: opens its menu, in any app
 open_its_menu.does = "ਇਸਦਾ ਮੀਨੂ ਖੋਲ੍ਹਦਾ ਹੈ, ਤੁਸੀਂ ਭਾਵੇਂ ਕਿਸੇ ਵੀ ਐਪ ਵਿੱਚ ਹੋਵੋ"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Dardo ਲਈ ਕੋਈ ਹੋਰ AI ਵੀ ਸੋਚ ਸਕਦਾ ਹੈ: “ਆਮ” ਪੇਜ ’ਤੇ ਚੁਣੋ"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "ਇਹ ਆਪਣੇ ਜਵਾਬ ਬੋਲ ਕੇ ਸੁਣਾ ਸਕਦਾ ਹੈ: “ਆਮ” ਪੇਜ ’ਤੇ ਚਾਲੂ ਕਰੋ"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "ਪੁਆਇੰਟਰ ਨੂੰ ਕਾਰਡ ’ਤੇ ਲੈ ਜਾਓ: ਕਾਰਡ ਟਿਕਿਆ ਰਹਿੰਦਾ ਹੈ, ਅਤੇ ਤੁਸੀਂ ਉਸਨੂੰ ਕਾਪੀ ਕਰ ਸਕਦੇ ਹੋ"

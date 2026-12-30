@@ -329,7 +329,9 @@ that needs 30, 150 or 400 ms to show the change, one step of a task takes 117,
 - Dardo beside Skydive, on the same tasks.
 - The programs for Windows and Linux on their systems.
 - Live with Gemini, OpenAI or Qwen.
-- Any model but Claude with this program. That goes for the open ones, and for
-  `gemini:gemini-helium` and `deepseek:deepseek-flash`, on which somebody with no
-  other key and no plan starts. [You can try one yourself](docs/models.md#try-one-yourself).
+- Any model but Claude with this program, beyond
+  [five jobs](docs/models.md#open-models-and-how-to-connect-one) with a small open one,
+  which came to the end of none. That goes for `gemini:gemini-helium` and
+  `deepseek:deepseek-flash`, too, on which somebody with no other key and no plan
+  starts. [You can try one yourself](docs/models.md#try-one-yourself).
 - Another Mac than this one.

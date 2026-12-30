@@ -33,14 +33,14 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <p align="center">
   <a href="https://github.com/manurueda/dardo/releases/latest"><img src="https://img.shields.io/github/v/release/manurueda/dardo?label=version&color=3f6bff" alt="最新バージョン"></a>
   <a href="#stars"><img src="https://img.shields.io/github/stars/manurueda/dardo?style=flat&color=3f6bff" alt="スター"></a>
-  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="4,400件を超えるテスト、すべて合格"></a>
+  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-7%2C600%2B%20passing-2ea44f" alt="7,600件を超えるテスト、すべて合格"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="MITライセンス"></a>
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
 <p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/ja/howphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/ja/howphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/how-dark.webp"><img src="../../assets/readme/ja/how-light.webp" alt="話しかけると、Dardoが画面を見て、やってくれます" width="720"></picture></p>
 
-<p align="center">考えるときは、すでにお持ちのClaudeかChatGPTのプラン、または自前のモデルを使います。</p>
+<p align="center">考えるときは、すでにお持ちのClaudeかChatGPTのプラン、APIキー、または自前のモデルを使います。</p>
 
 ## こんなことを頼めます
 
@@ -79,8 +79,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>「時計がどこにあるか教えて」</td><td>その場所を指します。クリックはしません</td></tr>
 <tr><td rowspan="2">📋 <b>長い用事</b></td><td>「電車を探して、カレンダーに入れて、<br>Martaさんに知らせて」</td><td>1つずつ順番に片付けて、<br>リストの済んだものに線を引きます</td></tr>
 <tr><td>「このページに書いてあるとおりにやって」</td><td>先に手順を全部読み、できたのを見届けて、<br>リストに1つずつ線を引きます</td></tr>
-<tr><td rowspan="2">🔁 <b>繰り返す</b></td><td>「10分ごとに、Anaさんから<br>連絡が来たか見て」</td><td>自分で見に行き、来たらすぐ知らせます</td></tr>
-<tr><td>「1時間ごとに、立つように言って」</td><td>画面の上で知らせます。<br>やめてと言うまで続けます</td></tr>
+<tr><td rowspan="2">⏳ <b>待つ</b></td><td>「10分ごとに、Anaさんから<br>連絡が来たか見て」</td><td>自分で見に行き、来たらすぐ知らせます</td></tr>
+<tr><td>「ダウンロードが終わったら教えて」</td><td>終わるまで待って、結果を知らせます</td></tr>
 <tr><td rowspan="2">📌 <b>覚える</b></td><td>「リストに牛乳を入れて」</td><td>書き留めます。<br>リストは画面の隅に小さく残ります</td></tr>
 <tr><td>「Safariを使っていると覚えておいて」</td><td>それからは、そのつもりで動きます</td></tr>
 <tr><td>💳 <b>払う</b></td><td>「水道代を払って」</td><td>支払いのページへ行き、金額を伝えて、<br>「はい、払って」を待ちます</td></tr>
@@ -104,17 +104,17 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </p>
 
 <details>
-<summary>ほかにも：止め方、場所の示し方、パネル、自分で決める合言葉</summary>
+<summary>ほかにも：止め方、場所の示し方、メニュー、自分で決める合言葉</summary>
 <br>
 <div align="center">
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/cancel-dark.webp"><img src="../../assets/readme/ja/cancel-light.webp" alt="気が変わったら、 3秒以内にどうぞ。" width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/where-dark.webp"><img src="../../assets/readme/ja/where-light.webp" alt="見つかりませんか？ 指して教えます。" width="410"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/window-dark.webp"><img src="../../assets/readme/ja/window-light.webp" alt="Dardoのウインドウ。頼めることのページを開いたところ。左にページの一覧、右に言い方が並び、それぞれに、何をするかの説明と、試すためのボタンがあります" width="830"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/window-dark.webp"><img src="../../assets/readme/ja/window-light.webp" alt="Dardoのウインドウ。言えることのページを開いたところ。左にページの一覧、右には言えることがタイルで並び、それぞれに例が1つ付いています" width="830"></picture>
 
-パネルの**設定**で開きます。どんなことを言えるかがそこにまとまっていて、多くには、その場で試せるボタンが付いています。覚えさせた単語、ショートカット、新しいバージョンごとの変更点もあり、これまでに頼んだことは、手順を1つずつたどれます。
+メニューの**設定**で開きます。どんなことを言えるかがそこにまとまっていて、多くには、その場で試せるボタンが付いています。Dardoがあなたについて知っていることや、新しいバージョンごとの変更点もあり、これまでに頼んだことは、手順を1つずつたどれます。
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardoのパネル。今の状態と、ミュートするキーとスイッチ、うまくいかなかったこと、設定、Claudeとトークンの使用量、終了" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/word-dark.webp"><img src="../../assets/readme/ja/word-light.webp" alt="ひと言で足ります。" width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="Dardoのメニュー。今の状態と、ミュートするキーとスイッチ、うまくいかなかったこと、設定、Claudeとトークンの使用量、終了" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/ja/word-dark.webp"><img src="../../assets/readme/ja/word-light.webp" alt="ひと言で足ります。" width="410"></picture>
 
 メニューバーの矢印をクリックしてください。今の状態、うまくいかなかったこと、今日使った量が見られます。マイクをミュートするには、上のスイッチを使うか、Controlキーを2回押します。やりかけのことは、そのまま続きます。
 
@@ -171,7 +171,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 **間違えます。しかも、あなたのマウスで。** 私たちのテストでは、声で頼んだ30件のうち27件がうまくいきました。
 
-**Claudeの有料プランが必要です。** 頼んだことは、そのプランの利用上限に数えられます。[ほかのモデル](#models)でも動きますが、ここまでに見たことの一部ができなくなります。
+**Claudeに合わせて作ってあります。** ここまでに見たことは、すべてClaudeでやったものです。頼んだことは、お使いのプランの利用上限に数えられます。[ほかのモデル](#models)に考えさせることもできますが、これまでは、どれも本物ではないテスト用のサーバーで試しただけです。グラフィックカードのないコンピュータで小さなモデルを1つ動かしてみたところ、声で頼んだ5件は、1件も最後までできませんでした。
 
 **声でしか頼めません。** 文字を打つ場所はありません。WindowsとLinuxでは、その逆です。
 
@@ -179,10 +179,10 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## インストール
 
-必要なのは、Appleシリコンを搭載したMac、macOS 14以降、そしてClaudeの有料プラン（Pro以上）です。
+必要なのは、Appleシリコンを搭載したMac、macOS 14以降、そしてClaudeの有料プラン（Pro以上）です。プランがなくても、[ほかのモデル](#models)に考えさせることができます。
 
 1. [Dardoをダウンロード](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip)して、「アプリケーション」フォルダにドラッグします。
-2. 開いて、**許可**をクリックします。声を聞いてよいか、代わりにクリックや文字入力をしてよいか、画面を見てよいかを、macOSがたずねます。
+2. 開いて、だれが考えるかを選び、**許可**をクリックします。声を聞いてよいか、代わりにクリックや文字入力をしてよいか、画面を見てよいかを、macOSがたずねます。
 3. 耳が届くのを待ちます。481MBの音声モデルです。届いたら「メモを開いて」と言ってください。
 4. ブレーキを覚えてください。Escを2回押します。Dardoが何をしていても、50ミリ秒もかからずに止まります。
 
@@ -217,9 +217,9 @@ They are in [docs/install.md](https://raw.githubusercontent.com/manurueda/dardo/
 <summary>削除する</summary>
 
 1. 設定で**ログイン時に開く**をオンにしていたら、オフにします。
-2. パネルの**終了**をクリックして、Dardoを「アプリケーション」からゴミ箱にドラッグします。
+2. メニューの**終了**をクリックして、Dardoを「アプリケーション」からゴミ箱にドラッグします。
 3. macOSには、まだDardoの名前が残っています。「システム設定」>「プライバシーとセキュリティ」の、マイク、クリックと文字入力、画面のそれぞれのリストです。そこから外すか、オフにしてください。
-4. Dardoが保存していたものは、下の1行で消します。1つ目のフォルダには設定と記憶と音声モデル、2つ目には記録（残すようにしていた場合）、3つ目には`config.toml`に書いたことが入っています。
+4. Dardoが保存していたものは、下の1行で消します。1つ目のフォルダには設定と記憶と音声モデル、2つ目には記録（残すようにしていた場合）、3つ目には`config.toml`に書いたことが入っています。APIキーを渡していたら、**キーチェーンアクセス**で「Dardo」という名前の項目も削除してください。
 
 ```sh
 rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
@@ -233,12 +233,14 @@ Claude CodeにDardoを追加していたら、`claude mcp remove dardo --scope u
 
 ## モデル
 
-考えるのはClaude Codeで動くSonnet 5.6、話した言葉をMacの中で文字にするのはCohere Transcribe Nanoです。Dardoの全部が使えるのは、Claudeのときだけです。ほかのモデルでは、話す間キーを押し続けます。長い頼みごとをしても、画面にリストは出ません。
+考えるのはClaude Codeで動くSonnet 5.6、話した言葉をMacの中で文字にするのはCohere Transcribe Nanoです。画像を見られるモデルなら、ほかのものにも考えさせることができます。ChatGPTのプランでも、APIキーでも、自分のコンピュータの中でもかまいません。Dardoは、Claudeに合わせて作り、Claudeで試しています。ほかのモデルのことは[まだほとんどわかっていない](../../docs/models.md)（英語）ので、あなたのモデルではどうだったか、教えてください。
 
 <details>
 <summary>ほかのモデルを使うには</summary>
 
-`~/.config/dardo/config.toml`というファイルを作ります。
+**設定**を開き、**一般**の一番上で、だれに考えさせるかを押して選びます。APIキーやアドレスなど、足りないものがあれば、その下に出ます。
+
+ターミナルで次のように打ってもかまいません（これはOpenAIの例です）。そのあと、Dardoをもう一度起動します。
 
 ```sh
 alias dardo=/Applications/Dardo.app/Contents/MacOS/Dardo
@@ -246,16 +248,16 @@ dardo key openai
 dardo use openai
 ```
 
-`provider`が考えます。`live_provider`は、Claude以外のモデルでは必ずoffにします。`stt`は、話した言葉を文字にします。この`parakeet:ultra`が知っているのはヨーロッパの25の言語で、日本語は入っていません。日本語で話すなら、`stt`の行は書かないでください。そうすれば、いつものCohere Transcribe Nanoが聞き取ります。
+2行目は、APIキーをたずねて、画面には出さずにキーチェーンに保存します。3行目で、これからだれが考えるかが決まります。`dardo models`と打つと、考える役を任せられるAIがすべて、それぞれに必要なものと一緒に出ます。
 
 | お持ちのもの | `dardo use` | 必要なもの |
 |---|---|---|
 | Claudeのプラン | `claude-code` | [Claude Code](https://code.claude.com)。アプリが取ってきます |
 | ChatGPTのプラン | `chatgpt` | [Codex CLI](https://github.com/openai/codex)。サインインしておきます |
-| 自前のモデル | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 画像を見られるモデル |
-| APIキー | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | `dardo serve`。アプリなしの、頭脳だけのものです。アプリはキーを受け付けません |
+| 自前のモデル | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 画像を見られて、コンテキスト長が20,000以上のモデル。Ollamaなら、長さはDardoが合わせます |
+| APIキー | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | APIキー。Dardoがたずねます |
 
-ずっと聞いている状態を、アプリでは**Live**と呼びます。`off`のときは、Controlキーを2回押し、2回目は話し終わるまで押したままにします。
+APIキーを使う場合は、Dardoが自分でわかる指示を除いて、聞こえたこと1つごとに料金がかかります。**一般**で**キーを押している間**を選ぶと、Controlキーを押しながら話したことだけを聞きます。Controlキーを2回押し、2回目は話し終わるまで押したままにします。
 
 プランを使う場合、Dardoは`claude`や`codex`を、手で起動するときと同じように起動します。どうサインインしているかを読むことはありません。プランの規約で認められているかどうかは、ご自分で確かめてください。
 
@@ -273,7 +275,7 @@ Ollamaのオープンなモデルの中では、Dardoは`qwen3-vl:4b-instruct`�
 | 👀 **見る** | 画面の画像と、そこに何があるかを教えるmacOSの情報 |
 | 🖱️ **動かす** | 本物のクリックと本物のキー入力。クリック1回に2ミリ秒 |
 | 🔁 **見直す** | アプリの画面に表れて、はじめて1つの手順が済んだことになります。<br>文字が欄に入っている、タブが閉じている、など |
-| 🦀 **正体** | Rustで書いた44MBのプログラム1つ。サーバーなし、アカウントなし、開いたポートなし |
+| 🦀 **正体** | Rustで書いた50MBのプログラム1つ。サーバーなし、アカウントなし、開いたポートなし |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md)（英語）では、1つの頼みごとがこの全部を通っていく様子を、1ミリ秒ずつ追っています。
 
@@ -290,9 +292,9 @@ Skydiveのコピーではありません。その[代わりになるもの](#com
 
 </details>
 <details>
-<summary><b>Claudeのプランのほかに、お金はかかりますか？</b></summary>
+<summary><b>プランのほかに、お金はかかりますか？</b></summary>
 
-かかりません。アカウントを作る必要もありません。
+かかりません。アカウントを作る必要もありません。APIキーを使う場合は、使った分の料金をそのサービスに支払います。
 
 </details>
 <details>
@@ -316,7 +318,13 @@ Dardoは話しかけて使うために作られていて、ブラウザやター
 <details>
 <summary><b>話す間、キーを押していないといけませんか？</b></summary>
 
-Claudeなら必要ありません。ミュートするまで聞いています。
+いいえ。ミュートするまで聞いています。押している間だけ聞いてほしいときは、設定で**キーを押している間**を選んでください。
+
+</details>
+<details>
+<summary><b>声で答えてくれますか？</b></summary>
+
+はい。設定で**声で答える**をオンにすると、答えと質問を読み上げます。あなたが話し始めると、すぐに黙ります。
 
 </details>
 <details>
@@ -334,7 +342,7 @@ Claudeなら必要ありません。ミュートするまで聞いています�
 <details>
 <summary><b>私のことを覚えますか？</b></summary>
 
-覚えてと言われたことは覚えます。たとえば「ターミナルはGhosttyだと覚えておいて」。「私のことで何を覚えてる？」と聞けば全部見せ、「全部忘れて」と言えば消します。お使いのMacのファイル1つに入っていて、Claudeは話しかけられた言葉と一緒にそれを読みます。覚えたことが何かの許可になることはありません。支払いは、これまでどおり返事を待ちます。
+覚えてと言われたことは覚えます。たとえば「ターミナルはGhosttyだと覚えておいて」。この先もずっとそうだと思えることを聞くと、覚えておくかどうかを1度だけたずねます。「私のことで何を覚えてる？」と聞けば全部が開き、直すことも消すこともできます。お使いのMacのファイル1つに入っていて、考えるAIは、話しかけられた言葉と一緒にそれを読みます。覚えたことが何かの許可になることはありません。支払いは、これまでどおり返事を待ちます。
 
 </details>
 <details>
@@ -356,8 +364,8 @@ Claudeなら必要ありません。ミュートするまで聞いています�
 
 Dardoがやり取りする相手は、次の3つだけです。
 
-- **Claude**：お使いのClaude Codeを通して、文字になった言葉と、画面の画像を送ります。最初の画像を送る前に、送ってよいかたずねます。
-- **GitHub**：1時間に1回と、パネルを開いたとき。新しいバージョンがあるかどうかを見ます。
+- **Claude**：お使いのClaude Codeを通して、文字になった言葉と、画面の画像を送ります。最初の画像を送る前に、送ってよいかたずねます。ほかのモデルを選ぶと、これを受け取るのはClaudeではなく、そのモデルを動かしているところになります。
+- **GitHub**：1時間に1回と、メニューを開いたとき。新しいバージョンがあるかどうかを見ます。
 - **Hugging Face**：1回だけ。音声モデルを取ってきます。
 
 あなたの声はMacから出ません。統計は取っていません。いちばん手前のアプリでは、パスワード、カード情報、確認コードの欄は画像の中で黒く塗られ、読まれることもありません。全部、[詳しい説明](../../docs/REFERENCE.md#privacy-in-detail)（英語）に書いてあります。

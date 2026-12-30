@@ -154,8 +154,8 @@ microphone.short = "「マイク」でDardoをオンに"
 microphone.full = "Dardoには声が聞こえません。「システム設定」>「プライバシーとセキュリティ」>「マイク」で、Dardoをオンにしてください。"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardoが使えるのは選んだアプリだけです"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOSがDardoに許しているのは、あなたが選んだアプリだけです。Dardoが打った文字が入らないこともあります。「システム設定」>「プライバシーとセキュリティ」>「System & App Protection Override」でMac全体を許可するか、Dardoの設定の「ウインドウの裏で作業する」をオンにして、選んだアプリのどれかで作業させてください。"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOSがDardoに許しているのは、あなたが選んだアプリだけです。Dardoが打った文字が入らないこともあります。「システム設定」>「プライバシーとセキュリティ」>「System & App Protection Override」でMac全体を許可するか、Dardoの設定の「Dardoの作業中もMacを使えるようにする」をオンにして、選んだアプリのどれかで作業させてください。"
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "マウスやキーボードが使われても、Dardoにはわかりません。「システム設定」>「プライバシーとセキュリティ」>「入力監視」で、（ターミナルではなく）Dardoをオンにしてください。すでにオンのときは、そこで「-」を押してDardoを外してから、Dardoを終了して開き直してください。"
 # en: Dardo could not stop for you
@@ -174,6 +174,12 @@ stopped = "Dardoが止まりました"
 stopped_because.none = "Dardoが止まりました。自動でまた起動します。"
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardoが止まりました。{why} 自動でまた起動します。"
+# en: {what}: {why}
+because = "{what}：{why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}。このまま変わらないときは、Dardoを終了して開き直してください。"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "{count}秒間くり返し試しました。このまま続けます"
 
 # en: I can't hear you: the lid is closed
 lid.short = "ふたが閉じていて、声が聞こえません"
@@ -272,6 +278,8 @@ notes_not_deleted = "Dardoは自分のメモを削除できません：{why}。"
 diary_not_deleted = "Dardoは日誌を削除できません：{why}。"
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardoは古い作業リストを削除できません：{why}。"
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardoは送られたデータの一覧を削除できません：{why}。"
 
 # en: Report this
 report_it = "これを報告"
@@ -328,6 +336,51 @@ installer_does_not_say = "インストーラは理由を示していません。
 says = "Claude Codeのメッセージ：{said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Codeは理由を示していません。"
+
+[who_thinks]
+# en: Who thinks
+who = "だれが考えるか"
+# en: This Mac
+this_mac = "このMac"
+# en: Your server
+your_server = "自分のサーバー"
+# en: Others
+others = "その他"
+# en: Choose who thinks.
+choose = "だれが考えるかを選んでください。"
+# en: Choose
+choose_one = "選ぶ"
+
+# en: Needs a paid Claude plan
+needs_claude = "Claudeの有料プランが必要です"
+# en: Needs Codex, from OpenAI
+needs_codex = "OpenAIのCodexが必要です"
+# en: Needs Ollama
+needs_ollama = "Ollamaが必要です"
+# en: Get it
+get_it = "入手"
+# en: Your browser did not open. The page is {page}
+no_browser = "ブラウザが開きませんでした。ページのアドレスは {page} です"
+# en: With your {name} plan
+with_plan = "{name}のプランで"
+
+# en: Paste your {name} key
+paste_key = "{name}のAPIキーを貼り付け"
+# en: That key does not work. Paste another
+wrong_key = "使えないキーです。別のキーを貼り付け"
+# en: Create one
+make_key = "キーを作成"
+# en: Address of your server
+address = "サーバーのアドレス"
+# en: No answer. Check the address
+no_answer = "応答がありません。アドレスを確認してください"
+# en: Which model?
+which_model = "どのモデルを使いますか？"
+
+# en: Find another
+find_another = "ほかのAIを検索"
+# en: None is called that
+none_found = "その名前のものはありません"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -421,6 +474,14 @@ steps_of_a_note = "手順を書いたメモを開いて、「このメモに書�
 # en: Press {drawn_keys} to talk
 to_talk = "話すには{drawn_keys}を押してください"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "匿名の使用状況データを送る（声、画面、文字は含みません）"
+# en: Done
+done = "完了"
+# en: Thank you. Change it in **Settings**.
+thanks = "ありがとうございます。**設定**で変更できます。"
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "あなたの画面と声は、このMacから出ません。"
@@ -432,6 +493,8 @@ while_live = "聞き取りがオンの間、Dardoは{what}を{to}に送ります
 when_asked = "何かを頼まれると、Dardoは{what}を{to}に送ります。"
 # en: Your voice stays on this Mac.
 voice_stays = "あなたの声はこのMacから出ません。"
+# en: Dardo sends {what} to {to}.
+sends = "Dardoは{what}を{to}に送ります。"
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Dardoは1時間に1回ほど、新しいバージョンがないかGitHubにたずね、作者が署名したものだけを受け取ります。"
 
@@ -503,14 +566,20 @@ search_history = "履歴を検索"
 # en: Back
 back = "戻る"
 
+# en: When it listens
+when_it_listens = "聞くタイミング"
+# en: All the time
+all_the_time = "いつも"
+# en: While I hold the keys
+while_i_hold = "キーを押している間"
 # en: Microphone
 microphone = "マイク"
 # en: System default
 system_default = "システムデフォルト"
 # en: One that is not connected
 not_connected = "接続されていないマイク"
-# en: Work behind my windows
-works_behind = "ウインドウの裏で作業する"
+# en: Let me use my Mac while it works
+works_behind = "Dardoの作業中もMacを使えるようにする"
 # en: Text size of answers
 text_size = "答えの文字サイズ"
 # en: Standard
@@ -543,6 +612,8 @@ in_screenshots = "スクリーンショットと画面収録にDardoを写す"
 language = "言語"
 # en: As this Mac
 as_this_mac = "このMacと同じ"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "ウインドウの裏で作業し、終わったら知らせます。"
 
 # en: When it sends, deletes or closes
 when_it_acts = "送る、消す、閉じるとき"
@@ -585,6 +656,31 @@ what_is_sent = "送られる内容"
 read = "読む"
 # en: Read what is sent
 read_what_is_sent = "送られる内容を読む"
+# en: Send anonymous usage data
+usage = "匿名の使用状況データを送る"
+# en: The data that was sent
+was_sent = "送られたデータ"
+# en: See
+see = "見る"
+# en: See the data that was sent
+see_what_was_sent = "送られたデータを見る"
+
+# en: Data sent
+sent = "送られたデータ"
+# en: An example
+for_example = "例"
+# en: Something you asked for, done
+got_done = "頼んだこと：完了"
+# en: Something you asked for, not done
+failed = "頼んだこと：失敗"
+# en: Something you asked for, stopped
+was_stopped = "頼んだこと：途中で停止"
+# en: Something you asked for, with a question
+had_a_question = "頼んだこと：質問で終了"
+# en: Dardo was open
+was_there = "Dardoが開いていました"
+# en: What you wrote to Dardo
+from_them = "Dardoに書いたこと"
 
 # en: When I say {says}, {means}
 when_i_say = "{says}と言ったら、{means}"
@@ -729,6 +825,8 @@ twice = "{key}を2回"
 
 # en: Mute and unmute
 mutes = "ミュートと解除"
+# en: Hold to talk
+holds = "押しながら話す"
 # en: Other keys…
 others = "ほかのキー…"
 # en: Press {drawn_keys}
@@ -739,6 +837,12 @@ cancel = "キャンセル"
 how_with_control = "Controlキーを2回押すとミュートし、もう2回押すと解除します。ミュートのまま1つだけ頼むには、2回目を押したまま話してください。"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "{keys}を押すとミュートし、もう一度押すと解除します。ミュートのまま1つだけ頼むには、押したまま話してください。"
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "Controlキーを2回押し、2回目を押したまま話してください。"
+# en: Press {keys} and hold to talk.
+how_to_hold = "{keys}を押したまま話してください。"
+# en: Press {drawn_keys} and hold to talk
+to_hold = "{drawn_keys}を押したまま話す"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "スペースや文字など、もう1つ別のキーを一緒に押してください。"
@@ -1048,6 +1152,8 @@ erased = "画面に描いたものを1つ消しました"
 cleared = "画面に描いたものをすべて消しました"
 # en: Wrote a report on GitHub, for you to send
 reported = "GitHubに報告を書きました。送るのはあなたです"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "Dardoの開発者へのメッセージを書きました。送るのはあなたです"
 
 # en: Wrote what is no command: {line}
 no_command = "命令ではないものを書きました：{line}"
@@ -1198,6 +1304,67 @@ send_each_so = "{text}を{who}に{app}で、{what}とわかるたびに尋ねず
 go_on.other = "{text}を{who}に{app}で{count}回送信しました。このまま尋ねずに続けますか？"
 # en: a text about {what}
 new_words = "{what}についてのメッセージ"
+# en: To {who}
+card_to = "宛先：{who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "あなたが止めるまで、{time}ごとに、尋ねずに送信します。"
+# en: Every {time} without asking, until {end}.
+card_until.other = "{end}まで、{time}ごとに、尋ねずに送信します。"
+# en: Every {time} without asking, until {what}.
+card_until_so = "{what}とわかるまで、{time}ごとに、尋ねずに送信します。"
+# en: {count} times, every {time}, without asking.
+card_times.other = "{time}ごとに、尋ねずに合計{count}回送信します。"
+# en: Without asking, once I see {what}.
+card_once_so = "{what}とわかったら、尋ねずに1回だけ送信します。"
+# en: Without asking, each time I see {what}.
+card_each_so = "{what}とわかるたびに、尋ねずに送信します。"
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "{count}通送ったら、続けるかどうかをたずねます。"
+# en: Send it?
+card_asks = "送信しますか？"
+# en: I have sent it {count} times.
+card_sent.other = "{count}回送信しました。"
+# en: Go on without asking?
+card_goes_on = "このまま尋ねずに続けますか？"
+# en: A text about {what}
+card_new_words = "{what}についてのメッセージ"
+
+# en: Waiting
+watches = "待ちます"
+# en: I tell you when the download is done
+waits_download = "ダウンロードが終わったら知らせます"
+# en: I tell you when the tests are done
+waits_tests = "テストが終わったら知らせます"
+# en: I tell you when {name} is done
+waits = "{name}が終わったら知らせます"
+# en: {waits}. Then: {then}
+and_then = "{waits}。そのあと：{then}"
+# en: The download is done
+over_download = "ダウンロードが終わりました"
+# en: The tests are done
+over_tests = "テストが終わりました"
+# en: {name} is done
+over = "{name}の作業が終わりました"
+# en: It is over
+is_over = "終わりました"
+# en: It ended with an error: {name}
+failed = "エラーで終わりました：{name}"
+# en: It was stopped before its end: {name}
+cut_short = "終わる前に止められました：{name}"
+# en: It is over: {name}
+ended = "終わりました：{name}"
+# en: It is done, or it asks you something: {name}
+rests = "終わったか、あなたに質問しています：{name}"
+# en: It is stuck: {name}
+still = "先に進まなくなっています：{name}"
+# en: Which one?
+which = "どれですか？"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "これは放っておいても終わりません：{name}。何を待てばいいですか？"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app}が応答しないので、そこで何が動いているのか見えません。少ししてから、もう一度頼んでください。"
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app}が応答しないので、どこまで進んだのか見えません。このまま確認を続けます。"
 
 [asks]
 # en: Close this tab
@@ -1253,6 +1420,10 @@ send_money = "送金します"
 send_written = "{field}の内容を送信します"
 # en: Publish it
 publish = "これを公開します"
+# en: Send a picture of your screen
+send_screen = "画面全体の画像を送信します"
+# en: Send a picture of your screen to {who}
+send_screen_to = "{who}に画面全体の画像を送信します"
 
 # en: Run {command}
 run = "{command}を実行します"
@@ -1328,6 +1499,12 @@ may_be_paid_unnamed = "すでに何かを押しましたが、支払いが済ん
 may_run = "これで{command}が実行されるかもしれません。"
 # en: This was hidden in codes.
 was_hidden = "これはコードで隠されていました。"
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "中身は{place}から届くもので、何をするのかはだれにもわかりません。"
+# en: Nobody can see what it does.
+nobody_sees = "何をするのかはだれにもわかりません。"
+# en: This was hidden in pieces.
+in_pieces = "これは、ばらばらに分けて隠されていました。"
 
 # en: I heard {heard}. {question}
 heard = "{heard}と聞こえました。{question}"
@@ -1637,6 +1814,11 @@ nothing_failed = "うまくいかなかったことはないので、何も送�
 # en: It’s public. Read it, then press Create.
 read_the_report = "公開されます。読んでから「Create」を押してください。"
 
+# en: Send to Dardo
+send_to_dardo = "Dardoに送る"
+# en: Sent. Thanks.
+sent_to_dardo = "送りました。ありがとうございます。"
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "時間がかかりすぎたので、やめました"
@@ -1658,6 +1840,8 @@ not_heard = "聞き取れませんでした"
 only_a_script = "このモデルは台本を再生するだけです"
 # en: That did not work
 did_not_work = "うまくいきませんでした"
+# en: That has been closed since
+is_closed = "それはもう閉じられています"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1675,6 +1859,8 @@ no_sign_in = "{name}にサインインされていません。ターミナルで
 
 # en: {name} needs a key.
 no_key = "{name}を使うにはAPIキーが必要です。"
+# en: Give it one in the settings, under {page}.
+give_key = "設定の「{page}」でAPIキーを入力してください。"
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "ターミナルで{command}と入力してから、Dardoをもう一度起動してください。"
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1719,6 +1905,8 @@ no_room = "{model}には、Dardoが伝える内容が入りきりません。"
 more_room = "モデルを動かしているプログラムで、コンテキスト長を20,000以上にして、モデルを読み込み直してください。"
 # en: To see which there are, type {command} in a terminal.
 see_models = "使えるモデルを見るには、ターミナルで{command}と入力してください。"
+# en: Take another one in the settings, under {page}.
+take_another = "設定の「{page}」で別のモデルを選んでください。"
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name}には画像に対応したモデルがありませんが、Dardoはモデルに画面を見せる必要があります。"
 # en: To get one, type {command} in a terminal.
@@ -1730,6 +1918,8 @@ write_model = "{name}でどのモデルを使えるのかがわかりません�
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name}を使うにはアドレスが必要です（例：{example}）。"
+# en: Write it in the settings, under {page}.
+give_address = "設定の「{page}」でアドレスを入力してください。"
 # en: That is no address. One looks like {example}.
 is_no_address = "これはアドレスではありません。正しいアドレスを入力してください（例：{example}）。"
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1771,6 +1961,9 @@ not_kept = "{name}は答えていますが、Dardoはこの設定を保存でき
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "{name}では、1ステップごとに、それまでの会話全体の料金がまたかかります。"
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardoは{name}を使って考えます。{plan}のプランでサインインしてください。"
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1853,6 +2046,8 @@ erase = "この描き込みを消す"
 erase_in_window = "このウインドウの描き込みを消す"
 # en: Erase all drawings
 erase_all = "すべての描き込みを消す"
+# en: Opens your browser, where you sign in
+opens_sign_in = "ブラウザを開きます。サインインはそこで行います"
 
 [spoken]
 # en: Dardo: {says}
@@ -1950,6 +2145,16 @@ none_found = "この言葉を含むものはありません"
 # en: Good to know
 facts = "知っておくと便利"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says}（{first}）：{does}"
+# en: {says} {first}
+first = "{says}（{first}）"
+# en: {says}: {does}
+does = "{says}：{does}"
+# en: {first}: {does}
+alone = "{first}、{does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "話す、止める"
@@ -1965,6 +2170,10 @@ stop.hears = "止めて"
 
 # en: Control twice
 hold_them.says = "Controlを2回"
+# en: and hold while you talk
+hold_them.first = "話す間は押したまま"
+# en: it hears nothing else
+hold_them.does = "それ以外は聞きません"
 
 # en: Cancel
 cancel.says = "キャンセル"
@@ -1977,11 +2186,15 @@ cancel.does = "送信も、削除も、支払いもしません"
 yes.says = "はい"
 # en: when it asks you
 yes.first = "確認されたとき"
+# en: does it. “Go on” works, too
+yes.does = "実行します。「続けて」も使えます"
 
 # en: Yes to all
 yes_to_all.says = "全部OK"
 # en: when it asks too much
 yes_to_all.first = "何度もたずねられるときに"
+# en: asks no more for that request
+yes_to_all.does = "その頼みごとでは、もうたずねません"
 # en: Delete “April invoice”
 yes_to_all.asks = "「4月の請求書」を削除します"
 
@@ -1989,6 +2202,8 @@ yes_to_all.asks = "「4月の請求書」を削除します"
 done.says = "できました"
 # en: when it shows you what only you can do
 done.first = "あなたにしかできない操作を示されたときに"
+# en: goes on from there
+done.does = "そこから続けます"
 
 # en: Stop listening
 stop_listening.says = "マイクを切って"
@@ -2011,6 +2226,9 @@ report.does = "何がうまくいかなかったかを書きます。送るの�
 
 # en: Just talk: it listens from the start
 just_talk.does = "そのまま話しかけてください。最初から聞いています"
+
+# en: Hold the keys that mute it to say just one thing
+one_thing.does = "ミュートのキーを押したまま話すと、1つだけ頼めます"
 
 # en: It can listen only while you hold the keys: see General
 only_the_keys.does = "キーを押している間だけ聞く設定も、「一般」で選べます"
@@ -2041,6 +2259,8 @@ open_an_app.does = "もう開いていれば、そこへ移動します"
 
 # en: Open wikipedia.org
 open_a_page.says = "wikipedia.orgを開いて"
+# en: goes to its tab, if it is open already
+open_a_page.does = "もう開いていれば、そのタブに移動します"
 
 # en: Go to the Budget tab
 go_to_a_tab.says = "予算のタブに移動して"
@@ -2095,11 +2315,15 @@ go_through_tabs.does = "1つずつ順に表示します"
 other_window.says = "もう1つのウインドウに切り替えて"
 # en: with two windows of an app
 other_window.first = "1つのアプリに2つあるとき"
+# en: switches between them
+other_window.does = "その2つを切り替えます"
 
 # en: Press Save
 press_a_button.says = "保存を押して"
 # en: where there is one
 press_a_button.first = "「保存」ボタンのある画面で"
+# en: works for any button or menu, by its name
+press_a_button.does = "ボタンでもメニューでも、名前を言えば押します"
 
 [learn.messages]
 # en: Messages
@@ -2118,9 +2342,13 @@ tell_somebody.announces = "美咲に「遅れるね」を送信します"
 answer.says = "健太に、木曜に会おうと返信して"
 # en: with his message in front
 answer.first = "健太のメッセージを前に出して"
+# en: writes it like that, in that chat
+answer.does = "そのチャットに、そのとおりに書きます"
 
 # en: Write to Ana, but ask me first
 ask_me_first.says = "美咲にメッセージを書いて、送る前に確認して"
+# en: waits for your yes, and works with anything you ask for
+ask_me_first.does = "あなたの「はい」を待ちます。どんな頼みごとでも使えます"
 
 # en: Write to each of these people
 write_to_each.says = "この人たち全員にメッセージを書いて"
@@ -2147,6 +2375,8 @@ title = "書く"
 write_for_me.says = "買い物リストを書いて"
 # en: where you can write
 write_for_me.first = "文字を入力できる場所で"
+# en: writes the text for you
+write_for_me.does = "代わりに文章を書きます"
 # en: Milk, bread, coffee, tomatoes
 write_for_me.types = "牛乳、パン、コーヒー、トマト"
 
@@ -2161,17 +2391,25 @@ dictate.does = "言ったとおりに入力します。2分まで話せます"
 add_to_it.says = "電話しますと付け加えて"
 # en: where you wrote something
 add_to_it.first = "何か書いた場所で"
+# en: puts it after that
+add_to_it.does = "その続きに書き足します"
 
 # en: Send it
 send_it.says = "これを送って"
 # en: after you dictated something
 send_it.first = "声で入力したあとに"
+# en: sends it at once
+send_it.does = "すぐに送信します"
 
 # en: Undo
 undo.says = "元に戻して"
+# en: “copy this” and “paste” work, too
+undo.does = "「コピーして」や「貼り付けて」も使えます"
 
 # en: Press enter
 press_a_key.says = "エンターを押して"
+# en: or any other key
+press_a_key.first = "ほかのキーでも"
 
 # en: In a form it knows what a list says, even one that looks empty
 reads_lists.does = "フォームの選択リストは、空に見えても中身を読み取ります"
@@ -2189,6 +2427,8 @@ on_my_screen.answers = "佐藤さんからのメールです。木曜のラン�
 
 # en: When is lunch with Marta?
 when_is.says = "佐藤さんとのランチはいつ？"
+# en: if it is in your calendar
+when_is.first = "カレンダーに入っていれば"
 # en: looks it up, and tells you
 when_is.does = "調べて答えます"
 
@@ -2206,6 +2446,8 @@ show_me.does = "その場所を指すだけで、クリックはしません"
 
 # en: Scroll down
 scroll.says = "下にスクロールして"
+# en: “a bit more” and “back to the top” work, too
+scroll.does = "「もう少し下に」や「一番上に戻って」も使えます"
 
 # en: Go to the part about prices
 go_to_a_part.says = "料金のところに行って"
@@ -2216,6 +2458,8 @@ go_to_a_part.does = "「次のセクション」で先へ進みます"
 
 # en: Click the first link
 first_link.says = "最初のリンクをクリックして"
+# en: or any other, by its name
+first_link.first = "ほかのリンクも名前で"
 
 # en: Go back
 go_back.says = "前のページに戻って"
@@ -2231,12 +2475,17 @@ again.first = "その操作のすぐあとに"
 # en: repeats the last scroll, volume or brightness
 again.does = "直前のスクロール、音量、明るさの操作をくり返します"
 
+# en: In the app in front, the AI sees no passwords, cards or codes
+sees_no_secrets.does = "一番手前のアプリでは、パスワード、カード番号、認証コードはAIに見えません"
+
 [learn.mac]
 # en: Your Mac
 title = "あなたのMac"
 
 # en: Turn on Night Shift
 settings_of_the_mac.says = "Night Shiftをオンにして"
+# en: or any other setting of your Mac
+settings_of_the_mac.first = "Macのほかの設定でも"
 # en: Night Shift is on.
 settings_of_the_mac.answers = "Night Shiftをオンにしました。"
 
@@ -2249,11 +2498,15 @@ turn_on_a_switch.does = "オフなら、スイッチを押します"
 
 # en: Louder
 louder.says = "音量を上げて"
+# en: “quieter” and “mute the sound” work, too
+louder.does = "「音量を下げて」や「音を消して」も使えます"
 
 # en: Pause the music
 pause_the_music.says = "音楽を止めて"
 # en: while it plays
 pause_the_music.first = "音楽が流れているとき"
+# en: “next song” and “previous song” work, too
+pause_the_music.does = "「次の曲」や「前の曲」も使えます"
 
 # en: More brightness
 brightness.says = "画面を明るくして"
@@ -2268,9 +2521,13 @@ title = "ファイル"
 
 # en: Open the Downloads folder
 open_a_folder.says = "ダウンロードフォルダを開いて"
+# en: or any other folder
+open_a_folder.first = "ほかのフォルダでも"
 
 # en: Tidy Downloads in the background
 in_the_background.says = "ダウンロードフォルダを裏で整理して"
+# en: works on it, and you keep the mouse
+in_the_background.does = "作業している間も、マウスはあなたが使えます"
 
 # en: Press Export as PDF
 press_in_a_menu.says = "PDFとして書き出すを押して"
@@ -2286,6 +2543,8 @@ take_a_picture.does = "画面の画像を保存します"
 
 # en: Copy the screen
 copy_the_screen.says = "画面をコピーして"
+# en: copies a picture of it, ready to paste
+copy_the_screen.does = "画面の画像をコピーします。すぐに貼り付けられます"
 
 [learn.list]
 # en: Your list
@@ -2293,6 +2552,8 @@ title = "自分のリスト"
 
 # en: Put milk on my list
 put_on_the_list.says = "牛乳をリストに追加して"
+# en: puts it among what you have to do
+put_on_the_list.does = "あなたのやることに加えます"
 # en: Call Marta / Book the train / Buy milk
 put_on_the_list.to_do = "佐藤さんに電話する / 新幹線を予約する / 牛乳を買う"
 
@@ -2303,6 +2564,13 @@ what_is_on_it.does = "全部見せます"
 
 # en: I have the milk
 take_off_the_list.says = "牛乳は買ったよ"
+# en: if it is on your list
+take_off_the_list.first = "自分のリストにあるとき"
+# en: takes it off
+take_off_the_list.does = "そこから外します"
+
+# en: The first thing on your list stays small in the corner, and a click opens it
+in_the_corner.does = "リストの最初の1件が、画面の隅に小さく残ります。クリックで開きます"
 
 [learn.remember]
 # en: Remember
@@ -2310,6 +2578,8 @@ title = "覚えておくこと"
 
 # en: Remember that I use Safari
 remember.says = "Safariを使っていると覚えておいて"
+# en: or anything it should know
+remember.first = "知っておいてほしいことなら何でも"
 # en: goes by that from then on
 remember.does = "それからは、そのつもりで動きます"
 # en: I will remember it: you use Safari.
@@ -2324,6 +2594,13 @@ from_now_on.does = "毎回そのとおりにします"
 what_it_remembers.says = "私について何を覚えてる？"
 # en: shows you all of it
 what_it_remembers.does = "全部見せます"
+
+# en: What do you know about Marta?
+about_somebody.says = "佐藤さんについて何を知ってる？"
+# en: once you have told it who she is
+about_somebody.first = "どんな人かを伝えたあとに"
+# en: opens what it keeps about her
+about_somebody.does = "佐藤さんについて覚えていることを開きます"
 
 # en: Forget that I use Safari
 forget_one.says = "Safariを使っていることは忘れて"
@@ -2341,9 +2618,15 @@ forget_all.does = "確認してから、すべて忘れます"
 
 # en: Learn Siobhan
 learn_a_name.says = "五十嵐という名前を覚えて"
+# en: or any name that you use
+learn_a_name.first = "よく使う名前なら何でも"
+# en: hears it, and spells it right
+learn_a_name.does = "聞き取って、正しい字で書きます"
 
 # en: When I say mail, open Gmail
 shortcut.says = "メールと言ったら、Gmailを開いて"
+# en: after that, just say “mail”
+shortcut.does = "そのあとは「メール」と言うだけです"
 
 # en: It keeps only what you tell it yourself
 only_what_you_say.does = "覚えるのは、あなたが自分で伝えたことだけです"
@@ -2351,8 +2634,8 @@ only_what_you_say.does = "覚えるのは、あなたが自分で伝えたこと
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "パスワード、認証コード、キー、カード番号は決して覚えません"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "覚えたことはMacの中のファイルにあり、頼みごとと一緒にClaudeに送られます"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "覚えたことはMacの中のファイルにあり、頼みごとと一緒にAIに送られます"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "覚えたことは、許可にはなりません。支払う前には、それでも確認します"
@@ -2374,6 +2657,8 @@ buy.pays = "1,490円 / ノラ珈琲店"
 buy_it.says = "これを買って"
 # en: at the last button of a shop
 buy_it.first = "注文の最後のボタンがある画面で"
+# en: a card shows how much it is, and in which shop
+buy_it.does = "金額と店の名前がカードに出ます"
 
 # en: Yes, pay
 yes_pay.says = "はい、払って"
@@ -2434,13 +2719,49 @@ go_on.first = "止めたあとに"
 # en: takes up its list where it was
 go_on.does = "リストの続きから始めます"
 
-# en: Work behind my windows
-behind_my_windows.says = "ウインドウの裏で作業して"
-# en: when you need your mouse
-behind_my_windows.first = "マウスを使いたいとき"
+# en: Let me use my Mac while you work
+behind_my_windows.says = "作業中もMacを使わせて"
+# en: when you need it
+behind_my_windows.first = "自分で使いたいとき"
+# en: from now on, it is yours
+behind_my_windows.does = "これからは、作業中も自由に使えます"
+
+# en: Tell me when the download is over
+when_it_is_over.says = "ダウンロードが終わったら教えて"
+# en: or the tests in the terminal
+when_it_is_over.first = "ターミナルのテストでも"
+# en: waits, and tells you how it went
+when_it_is_over.does = "終わるまで待って、結果を知らせます"
+
+# en: Every 10 minutes, see if Ana wrote
+every_so_often.says = "10分ごとに、美咲から連絡が来たか見て"
+# en: with her chat open
+every_so_often.first = "美咲とのチャットを開いて"
+# en: tells you once she has
+every_so_often.does = "連絡が来たら知らせます"
+
+# en: Every 50 minutes, tell me to get up
+remind_me.says = "50分ごとに、立つように言って"
+# en: or anything you like
+remind_me.first = "言ってほしいことなら何でも"
+# en: until you say “stop”
+remind_me.does = "「止めて」と言うまで続けます"
+
+# en: Show me the list
+show_list.says = "作業リストを見せて"
+# en: during a long job
+show_list.first = "長い作業の途中で"
+# en: shows every step, and goes on working
+show_list.does = "手順を全部見せて、作業も続けます"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "3つ以上頼むと、どこまで進んだかをリストで見せます"
+
+# en: Rest the pointer on its bar: the list opens, and it waits
+rest_on_it.does = "Dardoのバーにポインタを置くとリストが開き、その間は待ちます"
+
+# en: A ring in the menu bar shows when it is due: click it
+its_ring.does = "次がいつかは、メニューバーの輪でわかります。クリックしてみてください"
 
 # en: What you ask for meanwhile waits its turn
 waits_its_turn.does = "作業中に頼んだことは、順番を待ちます"
@@ -2473,19 +2794,27 @@ tell_it_yes.does = "Claude Codeの質問に答えます"
 
 # en: with the terminal open
 tell_me_when_done.first = "ターミナルを開いているとき"
+# en: tells you as soon as it ends
+tell_me_when_done.does = "終わったらすぐに知らせます"
 
 # en: with Claude Code in front
 when_it_finishes.first = "Claude Codeを前に出して"
+# en: writes it there then, and sends it
+when_it_finishes.does = "終わったら、そこに書いて送信します"
 
 # en: Three
 third_tab.says = "三"
 # en: with the terminal open
 third_tab.first = "ターミナルを開いているとき"
+# en: goes to the third tab
+third_tab.does = "3番目のタブに移動します"
 
 # en: Go to the third
 go_to_third.says = "3番に行って"
 # en: in the terminal
 go_to_third.first = "ターミナルで"
+# en: its number is enough
+go_to_third.does = "番号だけで大丈夫です"
 
 # en: Go to the last tab
 last_tab.says = "最後のタブを見せて"
@@ -2506,9 +2835,13 @@ title = "Dardo"
 
 # en: What’s new?
 whats_new.says = "新機能は？"
+# en: shows you the newest things to try
+whats_new.does = "新しく試せることを見せます"
 
 # en: Open Dardo’s settings
 settings.says = "Dardoの設定を開いて"
+# en: opens this window, with all of Dardo
+settings.does = "このウインドウを開きます。Dardoのすべてがここにあります"
 
 # en: Open Dardo’s history
 history.says = "Dardoの履歴を開いて"
@@ -2517,12 +2850,20 @@ history.does = "最近頼んだ200件を、手順ごとに見られます"
 
 # en: How much have you used today?
 tokens.says = "今日はどれくらい使った？"
+# en: tells you the tokens, and what they cost
+tokens.does = "使ったトークンの数と、その料金を答えます"
 
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "マウスの横の矢印を消して"
+# en: or any other change to Dardo
+hide_the_arrow.first = "Dardoのほかの設定でも"
 
 # en: I want to mute you with Option and Space
 other_keys.says = "Optionとスペースでミュートできるようにして"
+# en: or with any others
+other_keys.first = "ほかのキーでも"
+# en: changes those keys
+other_keys.does = "ミュートのキーを変えます"
 
 # en: Close the cards
 close_the_cards.says = "カードを閉じて"
@@ -2535,6 +2876,12 @@ close_the_cards.does = "Dardoが画面に出したものを片づけます"
 open_its_menu.says = "Shift、Command、スペース"
 # en: opens its menu, in any app
 open_its_menu.does = "どのアプリからでも、Dardoのメニューを開きます"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "ほかのAIに考えさせることもできます。「一般」で選べます"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "声で答えることもできます。「一般」でオンにできます"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "カードにポインタを合わせると、消えずに残り、コピーできます"

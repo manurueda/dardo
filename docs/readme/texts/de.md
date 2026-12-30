@@ -33,7 +33,7 @@ Für Linux herunterladen, eine erste Vorschau
 Oder deine KI installiert ihn
 
 ## badge.tests
-Mehr als 4.400 Tests, alle bestanden
+Mehr als 7.600 Tests, alle bestanden
 
 ## badge.version
 Die neueste Version
@@ -66,7 +66,7 @@ Er macht es
 Er klickt, tippt und schaut dann, ob es geklappt hat.
 
 ## what.text
-Er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, oder mit deinem eigenen Modell.
+Er denkt mit dem Claude- oder ChatGPT-Abo, das du schon hast, mit einem API-Schlüssel oder mit deinem eigenen Modell.
 
 ## say.title
 Was du sagen kannst
@@ -147,7 +147,7 @@ Macht eins nach dem anderen und hakt es auf einer Liste ab
 Liest zuerst alle Schritte und hakt jeden ab, sobald er sieht, dass es geklappt hat
 
 ## say.again
-Wiederholen
+Warten
 
 ## say.again.1
 „Schau alle 10 Minuten, ob Ana geschrieben hat“
@@ -156,10 +156,10 @@ Wiederholen
 Schaut von allein nach und sagt dir Bescheid, sobald sie geschrieben hat
 
 ## say.again.2
-„Sag mir jede Stunde, dass ich aufstehen soll“
+„Sag mir, wenn der Download fertig ist“
 
 ## say.again.2.does
-Sagt es dir oben auf dem Bildschirm, bis du „Stopp“ sagst
+Wartet und sagt dir, wie es gelaufen ist
 
 ## say.keep
 Merken
@@ -291,7 +291,7 @@ Große Fotos, eins auf jeder Seite. Die Preise am Ende
 In jeder App, da, wo dein Cursor steht.<br>Dann sag „schick es ab“.
 
 ## mouse.text
-Schalte **Hinter meinen Fenstern arbeiten** ein und mach weiter mit dem, was du gerade tust.
+Schalte **Meinen Mac weiter nutzen, während Dardo arbeitet** ein und mach weiter mit dem, was du gerade tust.
 
 ## cancel.title
 Drei Sekunden<br>Bedenkzeit.
@@ -417,10 +417,10 @@ Klick auf den Pfeil in der Menüleiste. Da steht, wie es ihm geht, was schiefgeg
 Alles, was Dardo kann,<br>zum Ausprobieren.
 
 ## window.shows
-Das Fenster von Dardo, geöffnet bei dem, was du sagen kannst: links eine Liste der Seiten, rechts die Sätze, jeweils mit dem, was sie bewirken, und einem Knopf zum Ausprobieren
+Das Fenster von Dardo, geöffnet bei dem, was du sagen kannst: links eine Liste der Seiten, rechts Kacheln mit dem, worum du ihn bitten kannst, jede mit einem Beispiel
 
 ## window.text
-Das Fenster öffnest du im Menü mit **Einstellungen**. Darin steht, was du sagen kannst, vieles davon mit einem Knopf zum Ausprobieren. Auch deine Wörter findest du da, deine Kürzel, was jede neue Version gebracht hat und alles, worum du gebeten hast, Schritt für Schritt.
+Das Fenster öffnest du im Menü mit **Einstellungen**. Darin steht, was du sagen kannst, vieles davon mit einem Knopf zum Ausprobieren. Auch was er über dich weiß, findest du da, was jede neue Version gebracht hat und alles, worum du gebeten hast, Schritt für Schritt.
 
 ## compare.title
 Dardo, Skydive und die anderen
@@ -536,7 +536,7 @@ Ein Schritt gilt erst als erledigt, wenn die App es zeigt: Der Text steht in sei
 Ist
 
 ## inside.is.with
-Ein einziges Programm in Rust, 44 MB. Kein Server, kein Konto, kein offener Port
+Ein einziges Programm in Rust, 50 MB. Kein Server, kein Konto, kein offener Port
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) (auf Englisch) folgt einer Anfrage durch all das, Millisekunde für Millisekunde.
@@ -595,7 +595,7 @@ Seine Grenzen
 ## bad.text
 **Dardo macht Fehler, und er macht sie mit deiner Maus.** In unserem eigenen Test hat er 27 von 30 gesprochenen Aufgaben richtig erledigt.
 
-**Er braucht ein bezahltes Claude-Abo.** Worum du ihn bittest, wird auf die Limits dieses Abos angerechnet. [Andere Modelle](#models) gehen auch, mit weniger von dem, was du oben gesehen hast.
+**Er ist für Claude gemacht.** Was du oben gesehen hast, hat er alles mit Claude gemacht, und worum du ihn bittest, wird auf die Limits deines Abos angerechnet. Das Denken kann auch [ein anderes Modell](#models) übernehmen, aber bisher wurde jedes nur mit einem simulierten Server ausprobiert. Ein kleines auf einem Rechner ohne Grafikkarte hat keinen von fünf gesprochenen Aufträgen zu Ende gebracht.
 
 **Du kannst nur mit ihm reden.** Ein Feld zum Tippen gibt es nicht. Unter Windows und Linux ist es umgekehrt.
 
@@ -603,10 +603,10 @@ Seine Grenzen
 Installieren
 
 ## install.text
-Du brauchst einen Mac mit Apple-Chip, macOS 14 oder neuer und ein bezahltes Claude-Abo: Pro oder höher.
+Du brauchst einen Mac mit Apple-Chip, macOS 14 oder neuer und ein bezahltes Claude-Abo: Pro oder höher. Ohne dieses Abo kann [ein anderes Modell](#models) für ihn denken.
 
 1. [Lade Dardo herunter](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) und zieh ihn in den Ordner „Programme“.
-2. Öffne ihn und klick auf **Erlauben**. macOS fragt, ob er dich hören, für dich klicken und tippen und deinen Bildschirm sehen darf.
+2. Öffne ihn, wähl aus, wer denkt, und klick auf **Erlauben**. macOS fragt, ob er dich hören, für dich klicken und tippen und deinen Bildschirm sehen darf.
 3. Warte auf seine Ohren, eine Spracherkennung mit 481 MB. Dann sag „öffne Notizen“.
 4. Lern die Bremse kennen: Drück zweimal Esc. Was auch immer Dardo gerade tut, nach weniger als 50 Millisekunden ist Schluss.
 
@@ -630,7 +630,7 @@ Dardo entfernen
 1. Wenn du in seinen Einstellungen **Bei der Anmeldung öffnen** eingeschaltet hast, schalte es aus.
 2. Klick im Menü auf **Beenden** und zieh Dardo aus dem Ordner „Programme“ in den Papierkorb.
 3. macOS kennt seinen Namen noch, unter Systemeinstellungen > Datenschutz & Sicherheit, in den Listen für das Mikrofon, für das Klicken und Tippen und für den Bildschirm. Nimm ihn dort heraus oder schalte ihn aus.
-4. Lösch mit der Zeile unten, was er aufgehoben hat. Im ersten Ordner liegen seine Einstellungen, sein Gedächtnis und die Spracherkennung, im zweiten das Protokoll, falls du eins geführt hast, und im dritten das, was du in `config.toml` geschrieben hast.
+4. Lösch mit der Zeile unten, was er aufgehoben hat. Im ersten Ordner liegen seine Einstellungen, sein Gedächtnis und die Spracherkennung, im zweiten das Protokoll, falls du eins geführt hast, und im dritten das, was du in `config.toml` geschrieben hast. Falls du ihm einen Schlüssel gegeben hast, lösch in der **Schlüsselbundverwaltung** auch, was dort Dardo heißt.
 
 ## remove.after
 Wenn du Dardo in Claude Code eingetragen hast, nimmt `claude mcp remove dardo --scope user` ihn wieder heraus. Claude Code bleibt, auch wenn Dardo es für dich geholt hat. Anthropic sagt, [wie du es entfernst](https://code.claude.com/docs/en/setup#uninstall-claude-code).
@@ -639,16 +639,18 @@ Wenn du Dardo in Claude Code eingetragen hast, nimmt `claude mcp remove dardo --
 Modelle
 
 ## models.text
-Das Denken übernimmt Claude Code mit Sonnet 5.6, und Cohere Transcribe Nano schreibt auf deinem Mac mit, was du sagst. Den ganzen Dardo bekommst du nur mit Claude. Mit einem anderen Modell hältst du beim Reden eine Taste gedrückt, und zu einer langen Aufgabe gibt es keine Liste auf dem Bildschirm.
+Das Denken übernimmt Claude Code mit Sonnet 5.6, und Cohere Transcribe Nano schreibt auf deinem Mac mit, was du sagst. Denken kann auch ein anderes Modell, wenn es Bilder sieht: mit deinem ChatGPT-Abo, mit einem Schlüssel oder auf deinem eigenen Rechner. Gemacht und ausprobiert ist Dardo mit Claude. Über die anderen [ist wenig bekannt]({root}docs/models.md) (auf Englisch), also erzähl mir, wie er mit deinem zurechtkommt.
 
 ## models.others
 So nimmst du ein anderes Modell
 
 ## models.file
-Leg die Datei `~/.config/dardo/config.toml` an:
+Öffne die **Einstellungen** und klick auf der Seite **Allgemein** ganz oben an, wer denken soll. Was noch fehlt, kommt darunter, zum Beispiel ein Schlüssel oder eine Adresse.
+
+Oder tipp das hier in ein Terminal, in diesem Beispiel für OpenAI, und starte Dardo danach neu:
 
 ## models.file.means
-`provider` denkt. `live_provider` muss bei jedem Modell außer Claude auf `off` stehen. `stt` schreibt mit, was du sagst, in 25 Sprachen.
+Die zweite Zeile fragt nach deinem Schlüssel und speichert ihn im Schlüsselbund, ohne ihn anzuzeigen. Die dritte legt fest, wer von jetzt an denkt. `dardo models` listet alle auf, die das können, und was jeder von ihnen braucht.
 
 ## models.you
 Du hast
@@ -672,16 +674,16 @@ Ein ChatGPT-Abo
 Ein eigenes Modell
 
 ## models.own.needs
-Ein Modell, das Bilder sieht
+Ein Modell, das Bilder sieht, mit einer Kontextlänge von mindestens 20.000. Bei Ollama kümmert sich Dardo darum
 
 ## models.key
 Einen API-Schlüssel
 
 ## models.key.needs
-`dardo serve`, das Gehirn ohne die App. Die App nimmt keine Schlüssel
+Den Schlüssel, nach dem Dardo dich fragt
 
 ## models.live
-Das ständige Zuhören heißt in der App **Live**. Mit `off` drückst du zweimal Control und hältst die Taste, solange du redest.
+Mit einem Schlüssel bezahlst du für alles, was er hört und nicht schon von selbst kann. Wähl unter **Allgemein** die Einstellung **Solange ich die Tasten halte**, dann hört er nur, was du sagst, während du Control hältst: Drück zweimal und lass die Taste beim zweiten Mal unten.
 
 Mit einem Abo startet Dardo `claude` oder `codex` so, wie du es tun würdest, und liest deine Anmeldung nie. Prüf, ob die Bedingungen deines Abos das erlauben.
 
@@ -693,7 +695,7 @@ Fragen
 ## questions.text
 **Ist Dardo eine Kopie von Skydive oder von Freefall?** Von Skydive nicht: Er ist [eine Alternative](#compare) dazu. Von Freefall hat er, was er tut, wie er zeichnet und die meisten seiner Sicherheitsregeln. Das Programm ist neu geschrieben, in Rust. [DIFFERENCES.md]({root}DIFFERENCES.md) (auf Englisch) sagt, was neu ist.
 
-**Kostet mich das außer dem Claude-Abo noch etwas?** Nein. Ein Konto musst du auch nicht anlegen.
+**Kostet mich das außer meinem Abo noch etwas?** Nein. Ein Konto musst du auch nicht anlegen. Mit einem Schlüssel bezahlst du dem Dienst, zu dem er gehört, was du verbrauchst.
 
 **Darf ich mein Claude-Abo so benutzen?** Dardo startet auf deinem Mac das Programm `claude`, so wie Anthropic es gemacht hat, und sieht deine Anmeldung nie. Wo man ein Abo benutzen darf, entscheidet Anthropic, und [das ist die Seite dazu](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use).
 
@@ -701,13 +703,15 @@ Fragen
 
 **Kann ich ihm schreiben?** In der App nicht. In Claude Code schon: Schalte in den Einstellungen **Andere Programme dürfen Dardo benutzen** ein und schreib dann „bitte Dardo, das Budget zu öffnen und mir die Summe zu sagen“.
 
-**Muss ich beim Reden eine Taste halten?** Mit Claude nicht: Dardo hört zu, bis du sein Mikrofon ausmachst.
+**Muss ich beim Reden eine Taste halten?** Nein: Dardo hört zu, bis du sein Mikrofon ausmachst. Ist dir eine Taste lieber, wähl in den Einstellungen **Solange ich die Tasten halte**.
+
+**Kann er auch mit mir reden?** Ja, sobald du in den Einstellungen **Antworten vorlesen** einschaltest. Er liest dir seine Antworten und seine Fragen vor und verstummt, sobald du redest.
 
 **Hört er allen im Raum zu?** Ja. Er kann deine Stimme nicht von einer anderen unterscheiden. Mach sein Mikrofon aus, wenn andere reden: Drück zweimal Control. Was er gerade tut, macht er fertig, und wenn du innerhalb einer halben Stunde zurückkommst, weiß er noch, worum es ging.
 
 **Welche Sprachen versteht er?** Vierzehn: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch, Niederländisch, Polnisch, Griechisch, Arabisch, Vietnamesisch, Chinesisch, Japanisch und Koreanisch. Kurze Aufträge, „ja“, „nein“ und „stopp“ brauchen in keiner davon Claude. Ich rede den ganzen Tag Englisch und Spanisch mit ihm. In den anderen zwölf hat er bisher nur [Computerstimmen]({root}BENCHMARKS.md#short-orders-in-other-languages) gehört (die Seite dazu ist auf Englisch), also erzähl mir, wie er mit deiner zurechtkommt. Seine Fenster gibt es in {windows} Sprachen: in der von deinem Mac oder in der, die du in den Einstellungen wählst.
 
-**Merkt er sich etwas über mich?** Was du ihm aufträgst: „Merk dir, dass mein Terminal Ghostty ist“. Auf „Was hast du dir über mich gemerkt?“ zeigt er dir alles, und „vergiss alles“ löscht es wieder. Es steht in einer Datei auf deinem Mac, und Claude liest sie zusammen mit dem, was du sagst. Erlaubt ist damit nichts: Mit dem Bezahlen wartet er weiter auf dich.
+**Merkt er sich etwas über mich?** Was du ihm aufträgst: „Merk dir, dass mein Terminal Ghostty ist“. Wenn etwas so klingt, als sollte es länger gelten, fragt er dich einmal. Auf „Was hast du dir über mich gemerkt?“ öffnet er dir alles, zum Ändern oder zum Löschen. Es steht in einer Datei auf deinem Mac, und deine KI liest sie zusammen mit dem, was du sagst. Erlaubt ist damit nichts: Mit dem Bezahlen wartet er weiter auf dich.
 
 **Warum läuft meinem Mauszeiger ein zweiter Pfeil hinterher?** Das ist Dardo. Sein Licht zeigt, ob er dich hört. Wenn er sich verstecken soll, bis er etwas zu sagen hat, schalte in den Einstellungen **Den Pfeil neben meiner Maus zeigen** aus.
 
@@ -719,7 +723,7 @@ Datenschutz
 ## privacy.text
 Dardo redet mit diesen dreien und mit niemandem sonst:
 
-- **Claude**, über dein eigenes Claude Code: deine Worte, sobald sie Text sind, und Bilder von deinem Bildschirm. Bevor das erste Bild rausgeht, fragt er dich.
+- **Claude**, über dein eigenes Claude Code: deine Worte, sobald sie Text sind, und Bilder von deinem Bildschirm. Bevor das erste Bild rausgeht, fragt er dich. Wenn du ein anderes Modell wählst, geht das alles stattdessen an den, der es betreibt.
 - **GitHub**, einmal pro Stunde und wenn du das Menü von Dardo öffnest: ob es eine neuere Version gibt.
 - **Hugging Face**, einmal: für die Spracherkennung.
 

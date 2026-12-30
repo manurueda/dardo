@@ -33,7 +33,7 @@ use tokio::task::{spawn_blocking, yield_now};
 use tokio::time::{sleep, timeout};
 
 use crate::claude::Missing;
-use crate::ports::{Brain, Brains, Diary, Guard, Mac, Provider, Running, Sound, SpeechModel, Why};
+use crate::ports::{Brain, Brains, Diary, Guard, Mac, Provider, Running, Sound, SpeechModel, TellSign, Why};
 
 /// The display where the pointer is, and the one next to it.
 pub const LEFT: u32 = 1;
@@ -146,7 +146,7 @@ pub struct FakeMac {
 /// Whoever follows a thing, for as long as `running` is there.
 struct Follow {
     thing: String,
-    tell: Box<dyn Fn(Sign, bool) + Send + Sync>,
+    tell: TellSign,
     running: Weak<()>,
 }
 
@@ -263,10 +263,10 @@ impl FakeMac {
     }
 
     /// Something happens with that thing. Whoever let go of it can hear the last of it.
-    pub fn signs(&self, thing: &str, sign: Sign, is_behind: bool) {
+    pub fn signs(&self, thing: &str, sign: Sign, is_behind: bool, name: Option<&str>) {
         let follows = self.follows.borrow();
         let one = follows.iter().rfind(|one| one.thing == thing);
-        (one.expect("somebody followed it").tell)(sign, is_behind);
+        (one.expect("somebody followed it").tell)(sign, is_behind, name.map(str::to_owned));
     }
 
     pub fn is_kept_awake(&self) -> bool {
@@ -360,7 +360,7 @@ impl Mac for FakeMac {
         Box::pin(ready(self.at_work.borrow().clone()))
     }
 
-    fn follow(&self, thing: &str, tell: Box<dyn Fn(Sign, bool) + Send + Sync>) -> Running {
+    fn follow(&self, thing: &str, tell: TellSign) -> Running {
         let running = Rc::new(());
         self.follows.borrow_mut().push(Follow {
             thing: thing.into(),

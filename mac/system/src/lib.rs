@@ -43,7 +43,7 @@ mod programs;
 mod visits;
 
 pub use behind::AROUND_A_PAGE;
-pub use desk::{App, Desk, MENU_BAR, MENU_BOX, OVERLAY, Window};
+pub use desk::{App, Desk, MENU, MENU_BAR, MENU_BOX, OVERLAY, Window};
 pub use element::{Answer, Attribute, Element, Facts, Handle, Unanswered};
 pub use own::OwnWindows;
 pub use place::{Display, Mapping, Point, Rect};
@@ -65,7 +65,7 @@ pub use mac::{Mac, browse, clicks, is_locked, root_of};
 #[cfg(target_os = "macos")]
 pub use main_thread::{ask_on_main, spawn_on_main};
 #[cfg(target_os = "macos")]
-pub use others::show_to_others;
+pub use others::{Aside, show_to_others, step_aside};
 #[cfg(target_os = "macos")]
 pub use ours::{OVERLAY_ID, Ours, PRIVATE_ID};
 #[cfg(target_os = "macos")]

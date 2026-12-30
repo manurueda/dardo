@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::Duration;
 
-use dardo_ends::file::{At, Open};
+use dardo_ends::file::{At, Lies, Open};
 use dardo_ends::follow::Exit;
 use dardo_ends::table::{Row, Table, Terminal};
 use dardo_ends::thing::Born;
@@ -155,6 +155,13 @@ impl Runs for FakeRuns {
 
     fn at(&self, path: &str) -> At {
         self.inside().disk.get(path).copied().unwrap_or(At::Gone)
+    }
+
+    fn lies(&self, file: u64, _: &str) -> Lies {
+        let inside = self.inside();
+        let is_it = |at: &At| matches!(at, At::There { file: its, .. } if *its == file);
+        let one = inside.disk.iter().find(|(_, at)| is_it(at));
+        one.map_or(Lies::Nowhere, |(path, _)| Lies::At(path.clone()))
     }
 
     fn exits(&self) -> Box<dyn Exits> {

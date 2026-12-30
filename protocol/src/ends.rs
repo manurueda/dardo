@@ -21,8 +21,12 @@ pub struct AtWork {
     pub thing: String,
     pub kind: WorkKind,
     /// "report.pdf", "cargo test", the title of a tab. The user reads it, also
-    /// when they have to say which one they mean. No model gets it.
+    /// when they have to say which one they mean. No model gets it. Empty: it
+    /// has none yet, as a download of Chrome.
     pub name: String,
+    /// So many bytes of it are there. Only of a download without a name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<u64>,
     /// The app that it is in, by its name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app: Option<String>,
@@ -62,6 +66,9 @@ pub struct RepeatSign {
     /// something else.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub behind: bool,
+    /// What the file of a download is called, once it is whole.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]

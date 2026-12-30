@@ -50,6 +50,10 @@ pub struct Places {
 /// It goes on for as long as somebody holds this.
 pub type Running = Box<dyn Any>;
 
+/// Hears what happens with something that is at work, whether another tab hides it by then,
+/// and of a download that is whole what its file is called.
+pub type TellSign = Box<dyn Fn(Sign, bool, Option<String>) + Send + Sync>;
+
 /// Why something failed, in the language that they read when they look.
 pub type Why = Box<dyn Fn(&Texts) -> String>;
 
@@ -162,8 +166,8 @@ pub trait Mac {
     fn at_work(&self, of: String) -> LocalBoxFuture<'static, Works>;
 
     /// Follows one of them, by the name that `at_work` gave it for that. `tell` hears
-    /// on any thread what happens there, and whether another tab hides it by then.
-    fn follow(&self, thing: &str, tell: Box<dyn Fn(Sign, bool) + Send + Sync>) -> Running;
+    /// on any thread what happens there.
+    fn follow(&self, thing: &str, tell: TellSign) -> Running;
 
     /// It does not go to sleep by itself for as long as somebody holds this. `None`:
     /// it runs on its battery, and sleeps as always.

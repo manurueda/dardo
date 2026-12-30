@@ -88,7 +88,7 @@ These need no Claude, and run a fifth of a second to half a second after your la
 | “press Save” | Presses the button that is called so. What is in a menu works as well, and the menu stays closed: “press Export as PDF” |
 | “turn off Bluetooth” | Presses that switch when you see it on the screen, and leaves it alone when it is off already |
 | “type I'll be late and send it” | Types it where you are, and sends it |
-| “take a screenshot” | Saves one, as macOS does |
+| “take a screenshot” | Saves one, as macOS does, with nothing of Dardo over it |
 | “copy the screen” | Puts a picture of it in the clipboard, and shows you that for a moment |
 | “next song”, “louder”, “undo”, “close this tab” | Just that |
 
@@ -218,8 +218,9 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   wrong. That is for four words or more.
 - **“Report this”** opens an issue on GitHub about what did not work, already written. Say
   what went wrong, and that stands first. You read it there, and send it yourself or not.
-- **What is wrong with it.** “Tell Dardo that the arrow is too small” puts that sentence beside your
-  pointer, with one button. It goes to those who make Dardo when you press it, and not before.
+- **What is wrong with it.** Not in 0.6.0 yet. “Tell Dardo that the arrow is too small” puts that
+  sentence beside your pointer, with one button. It goes to those who make Dardo when you press it, and
+  not before.
 
 ## Privacy, in detail
 
@@ -268,8 +269,10 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   a link. No model gets those addresses, and no log has them.
 - Your Mac judges which steps are risky, unless you name a model for that (`decider`).
 - Settings and memory are files that only you can read, in `~/Library/Application Support/Dardo`.
-  `knows.md` has all that Dardo knows, and you can write in it, too. An older version of Dardo finds the
-  same in `memory.json`. The history is in no file, unless you turn on the record below.
+  `knows.md` has all that Dardo knows, and you can write in it, too. An older version of Dardo reads
+  `memory.json`, which has all of your sentences, and of the rest as much as that version can keep. The
+  last 12 things that you asked for are in it, too. The rest of the history is in no file, unless you turn
+  on the record below.
 - `diary.txt` in that folder says what happened when something did not work. Of your words it
   has only how many letters they had.
 - What goes on by itself is in `~/.dardo/repeats.json`, which only you can read, so that it still does after
@@ -301,7 +304,9 @@ They are under **Privacy** in the settings. What they keep never leaves your Mac
 
 ### What those who make Dardo get
 
-Nothing, unless you want it. Two things can go to them, and each only by you:
+From 0.6.0, nothing: it has no switch and no button for what follows, and asks for none of it yet.
+
+Later, nothing unless you want it. Two things can go to them, and each only by you:
 
 - **Anonymous usage data**, once you have said yes. Dardo asks you once, on a small card at its arrow in
   the menu bar, some time after something that you asked for went well. The check on it is empty. If you
@@ -518,7 +523,7 @@ what does not. A shortcut that you tell it holds until the program ends. One tha
 ## Development
 
 ```sh
-./check.sh        # format, lints and more than 4,400 tests, without network or screen
+./check.sh        # format, lints and more than 7,600 tests, without network or screen
 ```
 
 [ARCHITECTURE.md](../ARCHITECTURE.md) says what is where, and [CONTRIBUTING.md](../CONTRIBUTING.md)

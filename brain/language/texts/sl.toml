@@ -165,8 +165,8 @@ microphone.short = "Vklopite Mikrofon za Dardo"
 microphone.full = "Dardo vas ne sliši. V Nastavitvah sistema > Zasebnost in varnost > Mikrofon vklopite Dardo."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo sme le v izbrane aplikacije"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "Dardo sme v sistemu macOS uporabljati le aplikacije, ki ste jih izbrali, in to, kar tipka, se lahko izgubi. Dostop do celotnega Maca mu dovolite v Nastavitvah sistema > Zasebnost in varnost > System & App Protection Override. Lahko pa v nastavitvah aplikacije Dardo vklopite »Delo za mojimi okni« in delal bo v eni od teh aplikacij."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "Dardo sme v sistemu macOS uporabljati le aplikacije, ki ste jih izbrali, in to, kar tipka, se lahko izgubi. Dostop do celotnega Maca mu dovolite v Nastavitvah sistema > Zasebnost in varnost > System & App Protection Override. Lahko pa v nastavitvah aplikacije Dardo vklopite »Dovoli, da uporabljam Mac, medtem ko Dardo dela« in delal bo v eni od teh aplikacij."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo ne ve, kdaj uporabljate miško ali tipkovnico. V Nastavitvah sistema > Zasebnost in varnost > Spremljanje vnosov vklopite Dardo (ne terminala). Je že vklopljen? Tam ga odstranite z gumbom -, nato Dardo zaprite in znova odprite."
 # en: Dardo could not stop for you
@@ -601,8 +601,8 @@ microphone = "Mikrofon"
 system_default = "Privzeto sistemsko"
 # en: One that is not connected
 not_connected = "Ni priključen"
-# en: Work behind my windows
-works_behind = "Delo za mojimi okni"
+# en: Let me use my Mac while it works
+works_behind = "Dovoli, da uporabljam Mac, medtem ko Dardo dela"
 # en: Text size of answers
 text_size = "Velikost besedila odgovorov"
 # en: Standard
@@ -635,6 +635,8 @@ in_screenshots = "Prikaži Dardo na slikah in posnetkih zaslona"
 language = "Jezik"
 # en: As this Mac
 as_this_mac = "Kot na tem Macu"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Dela za vašimi okni in vam pove, ko konča."
 
 # en: When it sends, deletes or closes
 when_it_acts = "Ko kaj pošlje, izbriše ali zapre"
@@ -1442,6 +1444,10 @@ still = "Ne napreduje: {name}"
 which = "Kateri od teh?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "To se ne konča samo od sebe: {name}. Na kaj naj čakam?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} se ne odziva, zato ne vidim, kaj se tam dogaja. Vprašajte me znova čez trenutek."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} se ne odziva, zato ne vidim, kako napreduje. Še naprej poskušam."
 
 [asks]
 # en: Close this tab
@@ -1497,6 +1503,10 @@ send_money = "Pošljem denar"
 send_written = "Pošljem, kar je v polju {field}"
 # en: Publish it
 publish = "Objavim to"
+# en: Send a picture of your screen
+send_screen = "Pošljem sliko vašega zaslona"
+# en: Send a picture of your screen to {who}
+send_screen_to = "Pošljem sliko vašega zaslona prejemniku {who}"
 
 # en: Run {command}
 run = "Zaženem {command}"
@@ -1572,6 +1582,12 @@ may_be_paid_unnamed = "Nekaj sem že pritisnil in ne vem, ali je plačano."
 may_run = "To lahko zažene {command}."
 # en: This was hidden in codes.
 was_hidden = "To je bilo skrito v kodah."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "Vir tega je {place} in nihče ne more videti, kaj to počne."
+# en: Nobody can see what it does.
+nobody_sees = "Nihče ne more videti, kaj to počne."
+# en: This was hidden in pieces.
+in_pieces = "To je bilo skrito po koščkih."
 
 # en: I heard {heard}. {question}
 heard = "Slišal sem {heard}. {question}"
@@ -1973,6 +1989,8 @@ not_heard = "Tega nisem slišal"
 only_a_script = "Ta model samo predvaja scenarij"
 # en: That did not work
 did_not_work = "To ni uspelo"
+# en: That has been closed since
+is_closed = "To je bilo medtem zaprto"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2312,6 +2330,16 @@ none_found = "Nič ne vsebuje teh besed"
 # en: Good to know
 facts = "Dobro je vedeti"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says}, {first}: {does}"
+# en: {says} {first}
+first = "{says}, {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "Govor in ustavitev"
@@ -2554,6 +2582,11 @@ from_now_on.does = "marti bo vsakič pisal uradno"
 # en: shows you all of it
 what_it_remembers.does = "pokaže vam vse, kar si je zapomnil o vas"
 
+# en: once you have told it who she is
+about_somebody.first = "ko ste mu že povedali, kdo je"
+# en: opens what it keeps about her
+about_somebody.does = "odpre, kar ve o njej"
+
 # en: after you told it
 forget_one.first = "ko to že ve"
 # en: forgets just that
@@ -2637,8 +2670,15 @@ go_on.first = "ko ste ga ustavili"
 # en: takes up its list where it was
 go_on.does = "nadaljuje seznam tam, kjer je ostal"
 
-# en: when you need your mouse
-behind_my_windows.first = "ko potrebujete miško"
+# en: when you need it
+behind_my_windows.first = "ko potrebujete Mac"
+# en: from now on, it is yours
+behind_my_windows.does = "odtlej je vaš, Dardo pa dela za vašimi okni"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "ali testi v terminalu"
+# en: waits, and tells you how it went
+when_it_is_over.does = "počaka na prenos in vam pove, kako se je končal"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "Prosite za tri stvari ali več in seznam pokaže, kako daleč je"
@@ -2705,6 +2745,12 @@ close_the_cards.does = "zapre, kar je Dardo pokazal na zaslonu"
 open_its_menu.says = "Shift, Command in preslednica"
 # en: opens its menu, in any app
 open_its_menu.does = "odpre njegov meni v kateri koli aplikaciji"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Za Dardo lahko razmišlja druga umetna inteligenca: izberite jo na strani »Splošno«"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Odgovore lahko pove na glas: vklopite to na strani »Splošno«"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Z miško pokažite na kartico: ostane in lahko jo kopirate"

@@ -159,8 +159,8 @@ microphone.short = "Microphone: Dardo-வை இயக்குங்கள்"
 microphone.full = "நீங்கள் சொல்வது Dardo-வுக்குக் கேட்கவில்லை. System Settings > Privacy & Security > Microphone என்பதில் Dardo-வை இயக்குங்கள்."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo-வுக்கு அனுமதி சில ஆப்களில் மட்டுமே"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "நீங்கள் தேர்ந்தெடுத்த ஆப்களை மட்டுமே பயன்படுத்த macOS Dardo-வை அனுமதிக்கிறது. அது டைப் செய்வது தொலைந்து போகலாம். System Settings > Privacy & Security > System & App Protection Override என்பதில் Mac முழுவதையும் பயன்படுத்த அனுமதியுங்கள். அல்லது அந்த ஆப்களில் ஒன்றில் வேலை செய்ய, Dardo அமைப்புகளில் “விண்டோக்களின் பின்னால் வேலை செய்” என்பதை இயக்குங்கள்."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "நீங்கள் தேர்ந்தெடுத்த ஆப்களை மட்டுமே பயன்படுத்த macOS Dardo-வை அனுமதிக்கிறது. அது டைப் செய்வது தொலைந்து போகலாம். System Settings > Privacy & Security > System & App Protection Override என்பதில் Mac முழுவதையும் பயன்படுத்த அனுமதியுங்கள். அல்லது அந்த ஆப்களில் ஒன்றில் வேலை செய்ய, Dardo அமைப்புகளில் “வேலை செய்யும்போது என்னை Mac-ஐப் பயன்படுத்த விடு” என்பதை இயக்குங்கள்."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "நீங்கள் மவுஸையோ கீபோர்டையோ எப்போது பயன்படுத்துகிறீர்கள் என்பது Dardo-வுக்குத் தெரிவதில்லை. System Settings > Privacy & Security > Input Monitoring என்பதில் Dardo-வை (உங்கள் டெர்மினலை அல்ல) இயக்குங்கள். ஏற்கெனவே இயக்கியுள்ளீர்களா? அங்கே - பட்டனால் அதை நீக்குங்கள். பிறகு Dardo-விலிருந்து வெளியேறி, அதை மீண்டும் திறங்கள்."
 # en: Dardo could not stop for you
@@ -1390,6 +1390,10 @@ still = "அது நகரவில்லை: {name}"
 which = "எது?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "இது தானாக முடியாது: {name}. நான் எது முடியக் காத்திருக்க வேண்டும்?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} பதில் தரவில்லை, அதனால் அங்கே என்ன நடக்கிறது என்பதை என்னால் பார்க்க முடியவில்லை. சிறிது நேரம் கழித்து என்னிடம் மீண்டும் சொல்லுங்கள்."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} பதில் தரவில்லை, அதனால் வேலை எப்படிப் போகிறது என்பதை என்னால் பார்க்க முடியவில்லை. தொடர்ந்து முயல்கிறேன்."
 
 [asks]
 # en: Close this tab
@@ -1445,6 +1449,10 @@ send_money = "பணத்தை அனுப்புகிறேன்"
 send_written = "{field} பெட்டியில் உள்ளதை அனுப்புகிறேன்"
 # en: Publish it
 publish = "இதை வெளியிடுகிறேன்"
+# en: Send a picture of your screen
+send_screen = "உங்கள் திரையின் படத்தை அனுப்புகிறேன்"
+# en: Send a picture of your screen to {who}
+send_screen_to = "{who}-க்கு உங்கள் திரையின் படத்தை அனுப்புகிறேன்"
 
 # en: Run {command}
 run = "{command} கட்டளையை இயக்குகிறேன்"
@@ -1520,6 +1528,12 @@ may_be_paid_unnamed = "ஏற்கனவே ஒன்றை அழுத்த�
 may_run = "இது {command} கட்டளையை இயக்கக்கூடும்."
 # en: This was hidden in codes.
 was_hidden = "இது குறியீடுகளில் மறைக்கப்பட்டிருந்தது."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "இது {place}-இலிருந்து வருகிறது, இது என்ன செய்யும் என்பதை யாராலும் பார்க்க முடியாது."
+# en: Nobody can see what it does.
+nobody_sees = "இந்தக் கட்டளை என்ன செய்யும் என்பதை யாராலும் பார்க்க முடியாது."
+# en: This was hidden in pieces.
+in_pieces = "இது துண்டு துண்டாக மறைக்கப்பட்டிருந்தது."
 
 # en: I heard {heard}. {question}
 heard = "{heard} என்று எனக்குக் கேட்டது. {question}"
@@ -2194,6 +2208,16 @@ none_found = "இந்த வார்த்தைகள் எதிலும�
 # en: Good to know
 facts = "தெரிந்துகொள்ள வேண்டியவை"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "பேச, நிறுத்த"
@@ -2436,6 +2460,11 @@ from_now_on.does = "இனி ஒவ்வொரு முறையும் Mar
 # en: shows you all of it
 what_it_remembers.does = "உங்களைப் பற்றி நினைவில் உள்ள எல்லாவற்றையும் காட்டும்"
 
+# en: once you have told it who she is
+about_somebody.first = "அவர் யார் என்று முன்பே சொல்லியிருந்தால்"
+# en: opens what it keeps about her
+about_somebody.does = "அவரைப் பற்றி நினைவில் உள்ள எல்லாவற்றையும் திறக்கும்"
+
 # en: after you told it
 forget_one.first = "அதை முன்பே சொல்லியிருந்தால்"
 # en: forgets just that
@@ -2519,8 +2548,15 @@ go_on.first = "நீங்கள் நிறுத்திய பிறகு
 # en: takes up its list where it was
 go_on.does = "நிறுத்திய இடத்திலிருந்து தன் பட்டியலைத் தொடரும்"
 
-# en: when you need your mouse
-behind_my_windows.first = "உங்களுக்கு மவுஸ் தேவைப்பட்டால்"
+# en: when you need it
+behind_my_windows.first = "உங்களுக்கு Mac தேவைப்பட்டால்"
+# en: from now on, it is yours
+behind_my_windows.does = "இனி உங்கள் விண்டோக்களின் பின்னால் வேலை செய்யும், நீங்கள் Mac-ஐப் பயன்படுத்தலாம்"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "டவுன்லோடுக்கும் டெர்மினல் டெஸ்ட்களுக்கும்"
+# en: waits, and tells you how it went
+when_it_is_over.does = "முடியும் வரை காத்திருந்து, முடிவு என்ன என்று சொல்லும்"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "மூன்று அல்லது அதற்கு மேற்பட்ட வேலைகளைச் சொன்னால், எதுவரை முடிந்தது என்று ஒரு பட்டியல் காட்டும்"
@@ -2587,6 +2623,12 @@ close_the_cards.does = "Dardo திரையில் காட்டியவ�
 open_its_menu.says = "Shift, Command, Space"
 # en: opens its menu, in any app
 open_its_menu.does = "நீங்கள் எந்த ஆப்பில் இருந்தாலும் அதன் மெனுவைத் திறக்கும்"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Dardo-வுக்காக வேறொரு AI யோசிக்கலாம்: “பொது” பக்கத்தில் தேர்ந்தெடுங்கள்"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Dardo-வால் பதில்களை வாசித்துக் காட்ட முடியும்: “பொது” பக்கத்தில் இயக்குங்கள்"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "ஒரு கார்டின் மேல் மவுஸை வையுங்கள்: அது மறையாமல் இருக்கும், நகலெடுக்கலாம்"

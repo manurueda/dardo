@@ -33,7 +33,7 @@ Download for Linux, a first preview
 Or let your AI install it
 
 ## badge.tests
-More than 4,400 tests, all passing
+More than 7,600 tests, all passing
 
 ## badge.version
 The newest version
@@ -66,7 +66,7 @@ It does it
 It clicks and types, then checks that it worked.
 
 ## what.text
-It thinks with the Claude or ChatGPT plan you already have, or with a model of your own.
+It thinks with the Claude or ChatGPT plan you already have, an API key, or a model of your own.
 
 ## say.title
 What you can say
@@ -147,7 +147,7 @@ Does one after the other, and crosses them off a list
 Reads all of its steps first, and crosses each off once it has seen that it worked
 
 ## say.again
-Repeat
+Wait
 
 ## say.again.1
 “Every 10 minutes, see whether Ana has written”
@@ -156,10 +156,10 @@ Repeat
 Looks by itself, and tells you once she has
 
 ## say.again.2
-“Every hour, tell me to get up”
+“Tell me when the download is over”
 
 ## say.again.2.does
-Tells you at the top of the screen, until you say stop
+Waits, and tells you how it went
 
 ## say.keep
 Keep
@@ -405,10 +405,10 @@ Your words
 go to your AI
 
 ## more.title
-More: how you cancel, how it points, its panel and your own shortcuts
+More: how you cancel, how it points, its menu and your own shortcuts
 
 ## panel.shows
-Its panel: how it is, with the keys and the switch that mute it, what did not work, Settings, how much of Claude and how many tokens it has used, and Quit
+Its menu: how it is, with the keys and the switch that mute it, what did not work, Settings, how much of Claude and how many tokens it has used, and Quit
 
 ## panel.text
 Click the arrow in the menu bar. You see how it is, what went wrong, and what it has used today. The switch at the top mutes it, and so does Control twice. What it is doing goes on.
@@ -417,10 +417,10 @@ Click the arrow in the menu bar. You see how it is, what went wrong, and what it
 Everything it can do,<br>ready to try.
 
 ## window.shows
-Its window, open at what you can say: a list of pages at the left, and at the right the things to say, with what each does and a button to try it
+Its window, open at what you can say: a list of pages at the left, and at the right tiles with what you can say, each with an example
 
 ## window.text
-**Settings** in the panel opens it. What you can say is in there, and many of those have a button to try them. So are your words, your shortcuts, what each new version brought, and all that you asked for, step by step.
+**Settings** in the menu opens it. What you can say is in there, and many of those have a button to try them. There is also what it knows about you, what each new version brought, and all that you asked for, step by step.
 
 ## compare.title
 Dardo, Skydive and the others
@@ -536,7 +536,7 @@ A step counts as done when the app shows it: the text is in its field, the tab i
 Is
 
 ## inside.is.with
-One program in Rust, 44 MB. No server, no account, no open port
+One program in Rust, 50 MB. No server, no account, no open port
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) follows one request through all of it, millisecond by millisecond.
@@ -595,7 +595,7 @@ Its limits
 ## bad.text
 **It makes mistakes, and it makes them with your mouse.** In our own test it did 27 of 30 spoken tasks right.
 
-**It needs a paid Claude plan.** What you ask counts toward the limits of that plan. [Another model](#models) can do the thinking instead, but what you saw above was all done with Claude.
+**It is made for Claude.** What you saw above was all done with it, and what you ask counts toward the limits of your plan. [Another model](#models) can do the thinking, but so far each was only tried with a made-up server. A small one, on a computer without a graphics card, finished none of five spoken orders.
 
 **You can only talk to it.** There is no place to type. On Windows and Linux it is the other way round.
 
@@ -603,10 +603,10 @@ Its limits
 Install
 
 ## install.text
-You need a Mac with Apple silicon, macOS 14 or later, and a paid Claude plan: Pro or more.
+You need a Mac with Apple silicon, macOS 14 or later, and a paid Claude plan: Pro or more. Without one, [another model](#models) can think for it.
 
 1. [Download Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip) and drag it to Applications.
-2. Open it and click **Allow**. macOS asks whether it may hear you, click and type for you, and see your screen.
+2. Open it, choose who thinks, and click **Allow**. macOS asks whether it may hear you, click and type for you, and see your screen.
 3. Wait for its ears, a speech model of 481 MB. Then say “open Notes”.
 4. Learn the brake: press Esc twice. Whatever Dardo is doing stops in less than 50 milliseconds.
 
@@ -628,9 +628,9 @@ Remove it
 
 ## remove.text
 1. If you turned on **Open at login** in its settings, turn it off.
-2. Click **Quit** in the panel, and drag Dardo from Applications to the Trash.
+2. Click **Quit** in the menu, and drag Dardo from Applications to the Trash.
 3. macOS still has its name under System Settings > Privacy & Security, in the lists for the microphone, for clicking and typing, and for the screen. Take it out there, or turn it off.
-4. Delete what it kept with the line below. The first folder has its settings, its memory and the speech model, the second the record, if you kept one, and the third what you wrote in `config.toml`.
+4. Delete what it kept with the line below. The first folder has its settings, its memory and the speech model, the second the record, if you kept one, and the third what you wrote in `config.toml`. If you gave it a key, delete what is called Dardo in **Keychain Access**, too.
 
 ## remove.after
 If you added Dardo to Claude Code, `claude mcp remove dardo --scope user` takes it out. Claude Code stays, also when Dardo got it for you. Anthropic says [how to remove that](https://code.claude.com/docs/en/setup#uninstall-claude-code).
@@ -639,13 +639,15 @@ If you added Dardo to Claude Code, `claude mcp remove dardo --scope user` takes 
 Models
 
 ## models.text
-Claude Code with Sonnet 5.6 does the thinking, and Cohere Transcribe Nano writes down what you say, on your Mac. Another model can do the thinking, if it sees pictures: on your ChatGPT plan, with a key, or on your own computer. Dardo is made and tried with Claude, so tell me how it does with yours.
+Claude Code with Sonnet 5.6 does the thinking, and Cohere Transcribe Nano writes down what you say, on your Mac. Another model can do the thinking, if it sees pictures: on your ChatGPT plan, with a key, or on your own computer. Dardo is made and tried with Claude. [Little is known]({root}docs/models.md) of the others, so tell me how it does with yours.
 
 ## models.others
 How to use another model
 
 ## models.file
-Type this in a terminal, here for OpenAI, and start Dardo again:
+Open **Settings**, and press who thinks at the top of **General**. What is missing comes below, such as a key or an address.
+
+Or type this in a terminal, here for OpenAI, and start Dardo again:
 
 ## models.file.means
 The second line asks for your key and saves it in the Keychain, without showing it. The third says who thinks from now on. `dardo models` lists everybody who can, and what each one needs.
@@ -678,10 +680,10 @@ A model that sees pictures, with a context length of 20,000 or more. With Ollama
 An API key
 
 ## models.key.needs
-The key, which `dardo key` asks you for
+The key, which Dardo asks you for
 
 ## models.live
-With a key you pay for everything that it hears. Mute it, and it only hears what you say while you hold Control: press it twice, and keep it down the second time.
+With a key you pay for each thing that it hears and does not know by itself. Choose **While I hold the keys** in **General**, and it only hears what you say while you hold Control: press it twice, and keep it down the second time.
 
 With a plan, Dardo starts `claude` or `codex` as you would, and never reads how you are signed in. Check that the terms of your plan allow it.
 
@@ -693,7 +695,7 @@ Questions
 ## questions.text
 **Is it a copy of Skydive or of Freefall?** Of Skydive no: it is [an alternative](#compare) to it. From Freefall it has what it does, how it draws and most of its safety rules. The program is written again, in Rust. [DIFFERENCES.md]({root}DIFFERENCES.md) says what is new.
 
-**Does it cost me anything besides my Claude plan?** No. There is no account to make, either.
+**Does it cost me anything besides my plan?** No. There is no account to make, either. With a key you pay its service for what you use.
 
 **May I use my Claude plan like this?** Dardo starts the `claude` program on your Mac, as Anthropic made it, and never sees your sign-in. Where a plan may be used is for Anthropic to say, and [this is their page](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use).
 
@@ -701,13 +703,15 @@ Questions
 
 **Can I type to it?** Not in the app. In Claude Code you can: turn on **Let other programs use Dardo** in the settings, and then write “ask Dardo to open the budget and tell me the total”.
 
-**Do I have to hold a key while I talk?** No: it listens until you mute it.
+**Do I have to hold a key while I talk?** No: it listens until you mute it. If you would rather, choose **While I hold the keys** in the settings.
+
+**Can it speak to me?** Yes, once you turn on **Speak out loud** in the settings. It reads you its answers and its questions, and is silent as soon as you speak.
 
 **Does it listen to everybody in the room?** Yes. It cannot tell your voice from another one. Mute it when others talk: press Control twice. It finishes what it is doing, and when you come back within half an hour it still knows what you were talking about.
 
 **Which languages does it understand?** Fourteen: English, Spanish, French, German, Italian, Portuguese, Dutch, Polish, Greek, Arabic, Vietnamese, Chinese, Japanese and Korean. Short orders, “yes”, “no” and “stop” need no Claude in any of them. I speak English and Spanish to it all day. The other twelve have only heard [the voices of a computer]({root}BENCHMARKS.md#short-orders-in-other-languages), so tell me how it does with yours. Its windows are in {windows} languages: as your Mac is, or as you choose in the settings.
 
-**Does it remember me?** What you tell it to: “remember that my terminal is Ghostty”. “What do you remember about me?” shows you all of it, and “forget everything” takes it away. It is in a file on your Mac, and Claude reads it with what you say. It allows nothing: paying still waits for you.
+**Does it remember me?** What you tell it to: “remember that my terminal is Ghostty”. When something sounds as if it were to hold for longer, it asks you once. “What do you remember about me?” opens all of it, to change or to delete. It is in a file on your Mac, and your AI reads it with what you say. It allows nothing: paying still waits for you.
 
 **Why does a second arrow follow my pointer?** That is Dardo. Its light shows whether it hears you. To hide it until it has something to say, turn off **Show the arrow beside my mouse** in the settings.
 
@@ -720,7 +724,7 @@ Privacy
 Dardo talks to these, and to nobody else:
 
 - **Claude**, through your own Claude Code: your words, once they are text, and pictures of your screen. It asks you before the first picture leaves. If you choose another model, whoever runs that one gets this instead.
-- **GitHub**, once an hour and when you open its panel: whether there is a newer version.
+- **GitHub**, once an hour and when you open its menu: whether there is a newer version.
 - **Hugging Face**, once: for the speech model.
 
 Your voice stays on your Mac. There are no statistics. In the app in front, the fields for passwords, cards and codes are black in the pictures and never read. [The reference]({root}docs/REFERENCE.md#privacy-in-detail) has all of it.

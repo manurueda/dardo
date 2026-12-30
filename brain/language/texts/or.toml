@@ -160,8 +160,8 @@ microphone.short = "Dardo ପାଇଁ Microphone ଚାଲୁ କରନ୍ତ�
 microphone.full = "Dardo ଆପଣଙ୍କ କଥା ଶୁଣିପାରୁନାହିଁ। System Settings > Privacy & Security > Microphone ରେ Dardo ଚାଲୁ କରନ୍ତୁ।"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo କେବଳ ବାଛିଥିବା ଆପ୍ ବ୍ୟବହାର କରିପାରିବ"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS Dardo କୁ କେବଳ ଆପଣ ବାଛିଥିବା ଆପ୍ ବ୍ୟବହାର କରିବାକୁ ଦିଏ, ଏବଂ ଏହା ଯାହା ଟାଇପ୍ କରେ ତାହା ହଜିଯାଇପାରେ। System Settings > Privacy & Security > System & App Protection Override ରେ ଏହାକୁ ପୂରା Mac ପାଇଁ ଅନୁମତି ଦିଅନ୍ତୁ, କିମ୍ବା ସେଗୁଡ଼ିକ ମଧ୍ୟରୁ ଗୋଟିଏ ଆପରେ କାମ କରିବାକୁ Dardo ର ସେଟିଂସରେ “ମୋ ୱିଣ୍ଡୋ ପଛରେ କାମ କରନ୍ତୁ” ଚାଲୁ କରନ୍ତୁ।"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS Dardo କୁ କେବଳ ଆପଣ ବାଛିଥିବା ଆପ୍ ବ୍ୟବହାର କରିବାକୁ ଦିଏ, ଏବଂ ଏହା ଯାହା ଟାଇପ୍ କରେ ତାହା ହଜିଯାଇପାରେ। System Settings > Privacy & Security > System & App Protection Override ରେ ଏହାକୁ ପୂରା Mac ପାଇଁ ଅନୁମତି ଦିଅନ୍ତୁ, କିମ୍ବା ସେଗୁଡ଼ିକ ମଧ୍ୟରୁ ଗୋଟିଏ ଆପରେ କାମ କରିବାକୁ Dardo ର ସେଟିଂସରେ “ଏହା କାମ କରିବା ବେଳେ ମୋତେ Mac ବ୍ୟବହାର କରିବାକୁ ଦିଅନ୍ତୁ” ଚାଲୁ କରନ୍ତୁ।"
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "ଆପଣ ମାଉସ୍ କିମ୍ବା କୀବୋର୍ଡ କେତେବେଳେ ବ୍ୟବହାର କରୁଛନ୍ତି, ତାହା Dardo ଜାଣିପାରୁନାହିଁ। System Settings > Privacy & Security > Input Monitoring ରେ Dardo ଚାଲୁ କରନ୍ତୁ (ଆପଣଙ୍କ ଟର୍ମିନାଲ୍ ନୁହେଁ)। ଆଗରୁ ଚାଲୁ ଅଛି? ସେଠାରେ - ଦବାଇ ତାହାକୁ ହଟାନ୍ତୁ, ତା’ପରେ Dardo ବନ୍ଦ କରି ପୁଣି ଖୋଲନ୍ତୁ।"
 # en: Dardo could not stop for you
@@ -1391,6 +1391,10 @@ still = "ଏହା ଅଟକି ରହିଛି: {name}"
 which = "କେଉଁଟି?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "ଏହା ନିଜେ ସରେ ନାହିଁ: {name}। ମୁଁ କେଉଁଥିପାଇଁ ଅପେକ୍ଷା କରିବି?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} ଉତ୍ତର ଦେଉନାହିଁ, ତେଣୁ ସେଠାରେ କ’ଣ ଚାଲିଛି ତାହା ମୁଁ ଦେଖିପାରୁନାହିଁ। ଟିକେ ପରେ ମୋତେ ପୁଣି କୁହନ୍ତୁ।"
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} ଉତ୍ତର ଦେଉନାହିଁ, ତେଣୁ କାମ କେତେ ଦୂର ଗଲା ତାହା ମୁଁ ଦେଖିପାରୁନାହିଁ। ମୁଁ ଚେଷ୍ଟା ଜାରି ରଖିଛି।"
 
 [asks]
 # en: Close this tab
@@ -1446,6 +1450,10 @@ send_money = "ଟଙ୍କା ପଠାଇବି"
 send_written = "{field} ରେ ଯାହା ଲେଖାଅଛି ତାହା ପଠାଇବି"
 # en: Publish it
 publish = "ଏହାକୁ ପବ୍ଲିସ୍ କରିବି"
+# en: Send a picture of your screen
+send_screen = "ଆପଣଙ୍କ ସ୍କ୍ରିନର ଛବି ପଠାଇବି"
+# en: Send a picture of your screen to {who}
+send_screen_to = "{who} କୁ ଆପଣଙ୍କ ସ୍କ୍ରିନର ଛବି ପଠାଇବି"
 
 # en: Run {command}
 run = "{command} ଚଲାଇବି"
@@ -1521,6 +1529,12 @@ may_be_paid_unnamed = "ମୁଁ ଆଗରୁ କିଛି ଦବାଇସାର
 may_run = "ଏହାଦ୍ୱାରା {command} ଚାଲିପାରେ।"
 # en: This was hidden in codes.
 was_hidden = "ଏହା କୋଡ୍‌ରେ ଲୁଚାଯାଇଥିଲା।"
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "ଏହା {place} ରୁ ଆସେ, ଏବଂ ଏହା କ’ଣ କରେ ତାହା କେହି ଦେଖିପାରିବେ ନାହିଁ।"
+# en: Nobody can see what it does.
+nobody_sees = "ଏହି କମାଣ୍ଡ କ’ଣ କରେ ତାହା କେହି ଦେଖିପାରିବେ ନାହିଁ।"
+# en: This was hidden in pieces.
+in_pieces = "ଏହା ଖଣ୍ଡ ଖଣ୍ଡ କରି ଲୁଚାଯାଇଥିଲା।"
 
 # en: I heard {heard}. {question}
 heard = "ମୋତେ {heard} ଶୁଭିଲା। {question}"
@@ -2195,6 +2209,16 @@ none_found = "ଏହି ଶବ୍ଦ କେଉଁଠି ମିଳିଲା ନ�
 # en: Good to know
 facts = "ଜାଣିରଖନ୍ତୁ"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "କହିବା ଓ ଅଟକାଇବା"
@@ -2437,6 +2461,11 @@ from_now_on.does = "ତା’ପରଠାରୁ Marta କୁ ପ୍ରତିଥ�
 # en: shows you all of it
 what_it_remembers.does = "ଆପଣଙ୍କ ବିଷୟରେ ଏହାର ଯାହା ମନେ ଅଛି, ସବୁ ଦେଖାଏ"
 
+# en: once you have told it who she is
+about_somebody.first = "ସେ କିଏ ତାହା ଆପଣ Dardo କୁ କହିବା ପରେ"
+# en: opens what it keeps about her
+about_somebody.does = "ତାଙ୍କ ବିଷୟରେ ଏହାର ଯାହା ମନେ ଅଛି, ତାହା ଖୋଲେ"
+
 # en: after you told it
 forget_one.first = "ଆପଣ ଏହାକୁ ତାହା କହିବା ପରେ"
 # en: forgets just that
@@ -2520,8 +2549,15 @@ go_on.first = "ଆପଣ ଏହାକୁ ଅଟକାଇବା ପରେ"
 # en: takes up its list where it was
 go_on.does = "ନିଜ ଲିଷ୍ଟର କାମ ଯେଉଁଠି ଅଟକିଥିଲା, ସେଇଠୁ ଆଗକୁ ବଢ଼ାଏ"
 
-# en: when you need your mouse
-behind_my_windows.first = "ଆପଣଙ୍କର ମାଉସ୍ ଦରକାର ହେଲେ"
+# en: when you need it
+behind_my_windows.first = "ଆପଣଙ୍କର Mac ଦରକାର ହେଲେ"
+# en: from now on, it is yours
+behind_my_windows.does = "ଏବେଠାରୁ ଏହା ଆପଣଙ୍କ ୱିଣ୍ଡୋ ପଛରେ କାମ କରେ, ଏବଂ ଆପଣ Mac ବ୍ୟବହାର କରିପାରିବେ"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "ଡାଉନଲୋଡ୍ କିମ୍ବା ଟର୍ମିନାଲର ଟେଷ୍ଟ ପାଇଁ"
+# en: waits, and tells you how it went
+when_it_is_over.does = "ସରିବା ପର୍ଯ୍ୟନ୍ତ ଅପେକ୍ଷା କରେ, ଏବଂ ଫଳ କ’ଣ ହେଲା ତାହା ଜଣାଏ"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "ଏକାଥରେ ତିନି କିମ୍ବା ଅଧିକ କାମ କହିଲେ, କେତେ କାମ ସରିଲା ତାହା ଗୋଟିଏ ଲିଷ୍ଟ ଦେଖାଏ"
@@ -2588,6 +2624,12 @@ close_the_cards.does = "Dardo ସ୍କ୍ରିନରେ ଯାହା ଯାହ
 open_its_menu.says = "Shift, Command ଓ Space"
 # en: opens its menu, in any app
 open_its_menu.does = "ଏହାର ମେନୁ ଖୋଲେ, ଆପଣ ଯେକୌଣସି ଆପରେ ଥାଆନ୍ତୁ"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Dardo ପାଇଁ ଅନ୍ୟ ଏକ AI ମଧ୍ୟ ଭାବିପାରିବ: “ସାଧାରଣ” ପେଜରେ ବାଛନ୍ତୁ"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "ଏହା ନିଜ ଉତ୍ତର ପଢ଼ି ଶୁଣାଇପାରିବ: “ସାଧାରଣ” ପେଜରେ ଚାଲୁ କରନ୍ତୁ"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "କାର୍ଡ ଉପରେ ପଏଣ୍ଟର୍ ରଖନ୍ତୁ: କାର୍ଡ ସେଇଠି ରୁହେ, ଏବଂ ଆପଣ ତାହାକୁ କପି କରିପାରିବେ"

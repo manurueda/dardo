@@ -1017,8 +1017,15 @@ impl Turns<'_> {
             return Turned::Done;
         };
         let app = one.wish.app.as_ref().or(one.message().map(|message| &message.app));
-        let Some(picture) = shown(self.place, app).await else {
-            return Turned::Nothing;
+        let seen = match (one.wish.kind, app) {
+            // They were told that a model gets its app and nothing else. Where that shows no window they hear that it is
+            // over, and nobody says how by what lies there instead.
+            (RepeatKind::Watches, Some(app)) => alone(self.place, app).await.ok_or(Turned::Unseen),
+            _ => shown(self.place, app).await.ok_or(Turned::Nothing),
+        };
+        let picture = match seen {
+            Ok(picture) => picture,
+            Err(came) => return came,
         };
         let before = self
             .seen

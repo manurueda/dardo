@@ -160,8 +160,8 @@ microphone.short = "Microphone: Dardo ಆನ್ ಮಾಡಿ"
 microphone.full = "ನೀವು ಹೇಳುವುದು Dardo ಗೆ ಕೇಳಿಸುತ್ತಿಲ್ಲ. System Settings > Privacy & Security > Microphone ನಲ್ಲಿ Dardo ಅನ್ನು ಆನ್ ಮಾಡಿ."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo ಗೆ ಅನುಮತಿ ಕೆಲವು ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಮಾತ್ರ"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "ನೀವು ಆರಿಸಿದ ಆ್ಯಪ್‌ಗಳನ್ನು ಮಾತ್ರ ಬಳಸಲು macOS Dardo ಗೆ ಅನುಮತಿ ನೀಡಿದೆ. ಅದು ಟೈಪ್ ಮಾಡುವುದು ಕಳೆದುಹೋಗಬಹುದು. System Settings > Privacy & Security > System & App Protection Override ನಲ್ಲಿ ಇಡೀ Mac ಬಳಸಲು ಅದಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ. ಅಥವಾ ಆ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಒಂದರಲ್ಲಿ ಕೆಲಸ ಮಾಡಲು, Dardo ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “ನನ್ನ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡಿ” ಎಂಬುದನ್ನು ಆನ್ ಮಾಡಿ."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "ನೀವು ಆರಿಸಿದ ಆ್ಯಪ್‌ಗಳನ್ನು ಮಾತ್ರ ಬಳಸಲು macOS Dardo ಗೆ ಅನುಮತಿ ನೀಡಿದೆ. ಅದು ಟೈಪ್ ಮಾಡುವುದು ಕಳೆದುಹೋಗಬಹುದು. System Settings > Privacy & Security > System & App Protection Override ನಲ್ಲಿ ಇಡೀ Mac ಬಳಸಲು ಅದಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ. ಅಥವಾ ಆ ಆ್ಯಪ್‌ಗಳಲ್ಲಿ ಒಂದರಲ್ಲಿ ಕೆಲಸ ಮಾಡಲು, Dardo ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ “ಅದು ಕೆಲಸ ಮಾಡುವಾಗ ನನಗೆ Mac ಬಳಸಲು ಬಿಡಿ” ಎಂಬುದನ್ನು ಆನ್ ಮಾಡಿ."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "ನೀವು ಮೌಸ್ ಅಥವಾ ಕೀಬೋರ್ಡ್ ಯಾವಾಗ ಬಳಸುತ್ತೀರಿ ಎಂಬುದು Dardo ಗೆ ತಿಳಿಯುತ್ತಿಲ್ಲ. System Settings > Privacy & Security > Input Monitoring ನಲ್ಲಿ Dardo ಅನ್ನು (ನಿಮ್ಮ ಟರ್ಮಿನಲ್ ಅನ್ನು ಅಲ್ಲ) ಆನ್ ಮಾಡಿ. ಈಗಾಗಲೇ ಆನ್ ಆಗಿದೆಯೇ? ಅಲ್ಲಿ - ಬಟನ್ ಒತ್ತಿ ಅದನ್ನು ತೆಗೆದುಹಾಕಿ. ನಂತರ Dardo ಕ್ವಿಟ್ ಮಾಡಿ, ಮತ್ತೆ ತೆರೆಯಿರಿ."
 # en: Dardo could not stop for you
@@ -1391,6 +1391,10 @@ still = "ಅದು ಮುಂದೆ ಸಾಗುತ್ತಿಲ್ಲ: {name}"
 which = "ಯಾವುದು?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "ಇದು ತಾನಾಗಿಯೇ ಮುಗಿಯುವುದಿಲ್ಲ: {name}. ನಾನು ಯಾವುದಕ್ಕಾಗಿ ಕಾಯಬೇಕು?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ಅಲ್ಲಿ ಏನು ನಡೆಯುತ್ತಿದೆ ಎಂದು ನನಗೆ ಕಾಣುತ್ತಿಲ್ಲ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ನಂತರ ನನಗೆ ಮತ್ತೆ ಹೇಳಿ."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ಕೆಲಸ ಎಲ್ಲಿಯವರೆಗೆ ಬಂದಿದೆ ಎಂದು ನನಗೆ ಕಾಣುತ್ತಿಲ್ಲ. ಪ್ರಯತ್ನಿಸುತ್ತಲೇ ಇರುತ್ತೇನೆ."
 
 [asks]
 # en: Close this tab
@@ -1446,6 +1450,10 @@ send_money = "ಹಣ ಕಳುಹಿಸುತ್ತೇನೆ"
 send_written = "{field} ಬಾಕ್ಸ್‌ನಲ್ಲಿ ಇರುವುದನ್ನು ಕಳುಹಿಸುತ್ತೇನೆ"
 # en: Publish it
 publish = "ಇದನ್ನು ಪ್ರಕಟಿಸುತ್ತೇನೆ"
+# en: Send a picture of your screen
+send_screen = "ನಿಮ್ಮ ಸ್ಕ್ರೀನ್‌ನ ಚಿತ್ರವನ್ನು ಕಳುಹಿಸುತ್ತೇನೆ"
+# en: Send a picture of your screen to {who}
+send_screen_to = "{who} ಗೆ ನಿಮ್ಮ ಸ್ಕ್ರೀನ್‌ನ ಚಿತ್ರವನ್ನು ಕಳುಹಿಸುತ್ತೇನೆ"
 
 # en: Run {command}
 run = "{command} ಕಮಾಂಡ್ ರನ್ ಮಾಡುತ್ತೇನೆ"
@@ -1521,6 +1529,12 @@ may_be_paid_unnamed = "ನಾನು ಈಗಾಗಲೇ ಒಂದನ್ನು ಒ
 may_run = "ಇದು {command} ಕಮಾಂಡ್ ರನ್ ಮಾಡಬಹುದು."
 # en: This was hidden in codes.
 was_hidden = "ಇದನ್ನು ಕೋಡ್‌ಗಳಲ್ಲಿ ಅಡಗಿಸಲಾಗಿತ್ತು."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "ಇದು {place} ನಿಂದ ಬರುತ್ತದೆ, ಇದು ಏನು ಮಾಡುತ್ತದೆ ಎಂದು ಯಾರಿಗೂ ನೋಡಲು ಆಗುವುದಿಲ್ಲ."
+# en: Nobody can see what it does.
+nobody_sees = "ಈ ಕಮಾಂಡ್ ಏನು ಮಾಡುತ್ತದೆ ಎಂದು ಯಾರಿಗೂ ನೋಡಲು ಆಗುವುದಿಲ್ಲ."
+# en: This was hidden in pieces.
+in_pieces = "ಇದನ್ನು ತುಂಡು ತುಂಡಾಗಿ ಅಡಗಿಸಲಾಗಿತ್ತು."
 
 # en: I heard {heard}. {question}
 heard = "{heard} ಎಂದು ನನಗೆ ಕೇಳಿಸಿತು. {question}"
@@ -2195,6 +2209,16 @@ none_found = "ಈ ಪದಗಳು ಯಾವುದರಲ್ಲೂ ಇಲ್ಲ"
 # en: Good to know
 facts = "ಇದು ಗೊತ್ತಿರಲಿ"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "ಮಾತನಾಡಿ, ನಿಲ್ಲಿಸಿ"
@@ -2437,6 +2461,11 @@ from_now_on.does = "ಇನ್ನು ಮುಂದೆ ಪ್ರತಿ ಬಾರಿ
 # en: shows you all of it
 what_it_remembers.does = "ನಿಮ್ಮ ಬಗ್ಗೆ ನೆನಪಿರುವುದನ್ನೆಲ್ಲಾ ತೋರಿಸುತ್ತದೆ"
 
+# en: once you have told it who she is
+about_somebody.first = "ಅವರು ಯಾರು ಎಂದು ನೀವು ಮೊದಲೇ ಹೇಳಿದ್ದರೆ"
+# en: opens what it keeps about her
+about_somebody.does = "ಅವರ ಬಗ್ಗೆ ನೆನಪಿರುವುದನ್ನೆಲ್ಲಾ ತೆರೆಯುತ್ತದೆ"
+
 # en: after you told it
 forget_one.first = "ನೀವು ಅದನ್ನು ಮೊದಲೇ ಹೇಳಿದ್ದರೆ"
 # en: forgets just that
@@ -2520,8 +2549,15 @@ go_on.first = "ನೀವು ಅದನ್ನು ನಿಲ್ಲಿಸಿದ ಮ�
 # en: takes up its list where it was
 go_on.does = "ನಿಂತ ಜಾಗದಿಂದ ತನ್ನ ಪಟ್ಟಿಯನ್ನು ಮುಂದುವರಿಸುತ್ತದೆ"
 
-# en: when you need your mouse
-behind_my_windows.first = "ನಿಮಗೆ ಮೌಸ್ ಬೇಕಾದಾಗ"
+# en: when you need it
+behind_my_windows.first = "ನಿಮಗೆ Mac ಬೇಕಾದಾಗ"
+# en: from now on, it is yours
+behind_my_windows.does = "ಇನ್ನು ಮುಂದೆ ನಿಮ್ಮ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ, ನೀವು Mac ಬಳಸಬಹುದು"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "ಡೌನ್‌ಲೋಡ್ ಅಥವಾ ಟರ್ಮಿನಲ್‌ನ ಟೆಸ್ಟ್‌ಗಳಿಗೆ"
+# en: waits, and tells you how it went
+when_it_is_over.does = "ಮುಗಿಯುವವರೆಗೆ ಕಾದು, ಫಲಿತಾಂಶ ಏನೆಂದು ಹೇಳುತ್ತದೆ"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "ಮೂರು ಅಥವಾ ಹೆಚ್ಚು ಕೆಲಸಗಳನ್ನು ಹೇಳಿದರೆ, ಎಲ್ಲಿಯವರೆಗೆ ಆಗಿದೆ ಎಂದು ಒಂದು ಪಟ್ಟಿ ತೋರಿಸುತ್ತದೆ"
@@ -2588,6 +2624,12 @@ close_the_cards.does = "Dardo ಸ್ಕ್ರೀನ್ ಮೇಲೆ ತೋರಿ
 open_its_menu.says = "Shift, Command, Space"
 # en: opens its menu, in any app
 open_its_menu.does = "ನೀವು ಯಾವ ಆ್ಯಪ್‌ನಲ್ಲಿದ್ದರೂ ಅದರ ಮೆನು ತೆರೆಯುತ್ತದೆ"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Dardo ಪರವಾಗಿ ಬೇರೆ AI ಕೂಡ ಯೋಚಿಸಬಹುದು: “ಸಾಮಾನ್ಯ”ದಲ್ಲಿ ಆರಿಸಿ"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "ಅದು ಉತ್ತರಗಳನ್ನು ಓದಿ ಹೇಳಬಲ್ಲದು: “ಸಾಮಾನ್ಯ”ದಲ್ಲಿ ಆನ್ ಮಾಡಿ"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "ಕಾರ್ಡ್ ಮೇಲೆ ಮೌಸ್ ಇಡಿ: ಅದು ಹೋಗದೆ ಉಳಿಯುತ್ತದೆ, ಕಾಪಿ ಮಾಡಬಹುದು"

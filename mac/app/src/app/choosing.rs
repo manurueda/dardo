@@ -2,10 +2,12 @@
 //! before goes on until somebody else has said a word.
 
 use dardo_kernel::config::{is_loopback_url, split_spec};
+use dardo_kernel::egress::is_off;
 use dardo_kernel::recipient::recipients;
-use dardo_providers::{Pick, Provider, Trouble, find};
+use dardo_providers::{NotOpen, Pick, Provider, Trouble, find};
 use futures_util::stream::once;
 
+use super::session::Broken;
 use super::{App, Errand, then};
 use crate::notice::Notice;
 use crate::view::{Taken, Thinks};
@@ -58,7 +60,9 @@ impl App {
 
     pub(super) fn take(&mut self, pick: Pick) {
         let is_the_same = self.thinks_already(&pick);
-        let Some(thinker) = &self.thinker else { return };
+        let Some(thinker) = &self.thinker else {
+            return self.takes_nobody(pick.provider);
+        };
         self.wanted = None;
         self.takes += 1;
         self.view.taken = Some(Taken {
@@ -74,12 +78,46 @@ impl App {
         self.errands.start(Errand::Take, once(news));
     }
 
-    /// They have pressed the key of whoever thinks, to see whether that one still can.
+    /// They have pressed a key, and whom they want goes into their settings file. If that had a mistake, they may have
+    /// mended it since.
+    pub(super) async fn reads_their_file(&mut self) {
+        if self.thinker.is_none() {
+            self.mind.again();
+            let news = self.mind.next().await;
+            self.thinks(news).await;
+        }
+    }
+
+    /// Nobody can be written into a settings file with a mistake.
+    pub(super) fn takes_nobody(&mut self, provider: &'static Provider) {
+        let Some(Broken::SettingsFile(why)) = &self.broken else {
+            return;
+        };
+        let trouble = Trouble::NotKept {
+            of: provider.name,
+            why: NotOpen::Says(why.clone()),
+        };
+        self.wanted = None;
+        self.takes += 1;
+        self.view.taken = Some(Taken {
+            nth: self.takes,
+            provider,
+            end: Some(Err(trouble)),
+        });
+    }
+
+    /// They have pressed the key of whoever thinks, to see whether that one still can. Where nobody talks with them yet,
+    /// that one does from then on, and has to begin again for it.
     fn thinks_already(&self, pick: &Pick) -> bool {
         let is_it = |now: &Thinks| {
             now.can && now.provider.id == pick.provider.id && now.model == pick.model && now.address == pick.address
         };
-        pick.key.is_empty() && self.view.problem.is_none() && self.who_thinks().as_ref().is_some_and(is_it)
+        let talks = self
+            .thinker
+            .as_ref()
+            .is_some_and(|thinker| !is_off(&thinker.config.live_provider));
+        let is_as_before = pick.key.is_empty() && self.view.problem.is_none() && talks;
+        is_as_before && self.who_thinks().as_ref().is_some_and(is_it)
     }
 
     /// Whoever is still asked for a word need not say it.

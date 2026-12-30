@@ -33,14 +33,14 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <p align="center">
   <a href="https://github.com/manurueda/dardo/releases/latest"><img src="https://img.shields.io/github/v/release/manurueda/dardo?label=version&color=3f6bff" alt="最新版本"></a>
   <a href="#stars"><img src="https://img.shields.io/github/stars/manurueda/dardo?style=flat&color=3f6bff" alt="星标数"></a>
-  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="4,400 多项测试，全部通过"></a>
+  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-7%2C600%2B%20passing-2ea44f" alt="7,600 多项测试，全部通过"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="MIT 许可证"></a>
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
 
 <p align="center"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../../assets/readme/zh/howphone-dark.webp"><source media="(max-width: 600px)" srcset="../../assets/readme/zh/howphone-light.webp"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/how-dark.webp"><img src="../../assets/readme/zh/how-light.webp" alt="你说，它看，它做" width="720"></picture></p>
 
-<p align="center">它用你已有的 Claude 或 ChatGPT 订阅来思考，也可以用你自己的模型。</p>
+<p align="center">它用你已有的 Claude 或 ChatGPT 订阅来思考，也可以用 API 密钥，或者你自己的模型。</p>
 
 ## 你可以说什么
 
@@ -79,8 +79,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>“指给我看时钟在哪儿”</td><td>指给你看，什么也不点</td></tr>
 <tr><td rowspan="2">📋 <b>长任务</b></td><td>“找一趟火车，加进日历，再告诉 Marta”</td><td>一件接一件地做，做完一件就从清单上划掉</td></tr>
 <tr><td>“照这个页面上写的做”</td><td>先把所有步骤读完，看到一步做成了，才划掉一步</td></tr>
-<tr><td rowspan="2">🔁 <b>重复</b></td><td>“每 10 分钟看看 Ana 有没有来信”</td><td>自己去看，她一来信就告诉你</td></tr>
-<tr><td>“每小时叫我起来走走”</td><td>在屏幕顶部叫你，直到你说停</td></tr>
+<tr><td rowspan="2">⏳ <b>等</b></td><td>“每 10 分钟看看 Ana 有没有来信”</td><td>自己去看，她一来信就告诉你</td></tr>
+<tr><td>“下载完了告诉我”</td><td>等它结束，再告诉你结果</td></tr>
 <tr><td rowspan="2">📌 <b>记</b></td><td>“把牛奶加到我的清单上”</td><td>记下来。清单缩得小小的，待在屏幕一角</td></tr>
 <tr><td>“记住我用的是 Safari”</td><td>以后都照这个来</td></tr>
 <tr><td>💳 <b>付款</b></td><td>“把水费交了”</td><td>打开缴费页面，告诉你多少钱，等你说“好的，确认付款”</td></tr>
@@ -104,17 +104,17 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </p>
 
 <details>
-<summary>还有：怎么取消、怎么指给你看、它的面板，还有你自己定的口令</summary>
+<summary>还有：怎么取消、怎么指给你看、它的菜单，还有你自己定的口令</summary>
 <br>
 <div align="center">
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/cancel-dark.webp"><img src="../../assets/readme/zh/cancel-light.webp" alt="给你三秒 改主意还来得及" width="410"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/where-dark.webp"><img src="../../assets/readme/zh/where-light.webp" alt="找不到？ 它指给你看" width="410"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/window-dark.webp"><img src="../../assets/readme/zh/window-light.webp" alt="它的窗口，停在“你可以说什么”这一页：左边是页面列表，右边是可以说的话，每句都写着有什么用，还有一个试用按钮" width="830"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/window-dark.webp"><img src="../../assets/readme/zh/window-light.webp" alt="它的窗口，停在“你可以说什么”这一页：左边是页面列表，右边一格一格的，是可以说的话，每格都有一个例子" width="830"></picture>
 
-点面板里的**设置**就能打开它。你可以说的话都在里面，很多句旁边还有按钮，点一下就能试。你教它的词、你的快捷口令、每个新版本带来了什么，还有你让它做过的每一件事，一步一步，也都在里面。
+点菜单里的**设置**就能打开它。你可以说的话都在里面，很多句旁边还有按钮，点一下就能试。它对你的了解、每个新版本带来了什么，还有你让它做过的每一件事，一步一步，也都在里面。
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="它的面板：现在的状态，旁边是关掉麦克风的按键和开关；哪里出了错；设置；Claude 和 token 用了多少；退出" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/word-dark.webp"><img src="../../assets/readme/zh/word-light.webp" alt="一个词就够了" width="410"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/box-dark.png"><img src="../../assets/box-light.png" alt="它的菜单：现在的状态，旁边是关掉麦克风的按键和开关；哪里出了错；设置；Claude 和 token 用了多少；退出" width="368"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/zh/word-dark.webp"><img src="../../assets/readme/zh/word-light.webp" alt="一个词就够了" width="410"></picture>
 
 点菜单栏里的箭头，就能看到它现在的状态、哪里出了错、今天用了多少。顶上的开关可以关掉它的麦克风，按两下 Control 也行。它正在做的事不受影响。
 
@@ -171,7 +171,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 **它会犯错，而且是用你的鼠标犯错**。我们自己测的时候，30 个语音任务它做对了 27 个。
 
-**你得有付费的 Claude 订阅**。你让它做的事，都算进这份订阅的用量。[别的模型](#models)也能用，只是你在上面看到的，会少掉一些。
+**它是照着 Claude 做的**。你在上面看到的，全都是用 Claude 做的；你让它做的事，都算进你那份订阅的用量。[别的模型](#models)也可以来思考，只是到目前为止，每一个都只用模拟的服务器试过。有一个小模型，在一台没有显卡的电脑上跑，五个语音指令一个都没做完。
 
 **你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上正好反过来。
 
@@ -179,10 +179,10 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## 安装
 
-你需要一台 Apple 芯片的 Mac，macOS 14 或更高版本，还有付费的 Claude 订阅：Pro 或更高。
+你需要一台 Apple 芯片的 Mac，macOS 14 或更高版本，还有付费的 Claude 订阅：Pro 或更高。没有订阅的话，可以让[别的模型](#models)来思考。
 
 1. [下载 Dardo](https://github.com/manurueda/dardo/releases/latest/download/Dardo-for-Mac.zip)，把它拖进“应用程序”。
-2. 打开它，点**允许**。macOS 会问你，它能不能听你说话、替你点击和打字、看你的屏幕。
+2. 打开它，选好谁来思考，再点**允许**。macOS 会问你，它能不能听你说话、替你点击和打字、看你的屏幕。
 3. 等它的耳朵到货：一个 481 MB 的语音模型。然后说“打开备忘录”。
 4. 先学会刹车：按两下 Esc。不管 Dardo 正在做什么，不到 50 毫秒就会停下。
 
@@ -217,9 +217,9 @@ They are in [docs/install.md](https://raw.githubusercontent.com/manurueda/dardo/
 <summary>卸载</summary>
 
 1. 如果你在它的设置里打开过**登录时打开**，先关掉。
-2. 在面板里点**退出**，再把 Dardo 从“应用程序”拖进废纸篓。
+2. 在菜单里点**退出**，再把 Dardo 从“应用程序”拖进废纸篓。
 3. macOS 的“系统设置 > 隐私与安全”里还留着它的名字，在麦克风、点击和打字、屏幕这几个列表里。在那里移除它，或者关掉。
-4. 用下面这一行，删掉它留下的东西。第一个文件夹里是它的设置、它的记忆和语音模型；第二个是使用记录，你让它留过才有；第三个是你写在 `config.toml` 里的内容。
+4. 用下面这一行，删掉它留下的东西。第一个文件夹里是它的设置、它的记忆和语音模型；第二个是使用记录，你让它留过才有；第三个是你写在 `config.toml` 里的内容。给过它 API 密钥的话，还要在**钥匙串访问**里删掉名叫 Dardo 的那一项。
 
 ```sh
 rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
@@ -233,12 +233,14 @@ rm -rf ~/Library/Application\ Support/Dardo ~/.dardo ~/.config/dardo
 
 ## 模型
 
-思考的是 Claude Code 里的 Sonnet 5.6，把你的话写成文字的是 Cohere Transcribe Nano，就在你的 Mac 上。只有配上 Claude，你才能得到完整的 Dardo。换成别的模型，说话时得按住一个键，长任务也不会在屏幕上列出清单。
+思考的是 Claude Code 里的 Sonnet 5.6，把你的话写成文字的是 Cohere Transcribe Nano，就在你的 Mac 上。只要能看图，别的模型也可以来思考：用你的 ChatGPT 订阅，用 API 密钥，或者就在你自己的电脑上。Dardo 是照着 Claude 做的，也是用 Claude 试的。别的模型怎么样，[现在知道得还很少](../../docs/models.md)（英文），所以请告诉我，它配上你的模型用得怎么样。
 
 <details>
 <summary>怎么换别的模型</summary>
 
-新建文件 `~/.config/dardo/config.toml`：
+打开**设置**，在**通用**的最上面点选谁来思考。还缺什么，比如密钥或地址，会出现在下面。
+
+也可以在终端里输入下面几行（这里以 OpenAI 为例），再重新启动 Dardo：
 
 ```sh
 alias dardo=/Applications/Dardo.app/Contents/MacOS/Dardo
@@ -246,16 +248,16 @@ dardo key openai
 dardo use openai
 ```
 
-`provider` 负责思考。只要不是 Claude，`live_provider` 都得设成 off。`stt` 把你说的话写成文字。上面写的 `parakeet:ultra` 懂 25 种欧洲语言，不懂中文。想说中文，就别写 `stt` 这一行，还是由 Cohere Transcribe Nano 来听。
+第二行会问你要密钥，存进钥匙串，屏幕上不会显示出来。第三行决定以后由谁来思考。`dardo models` 会列出所有能来思考的 AI，还有每一个需要什么。
 
 | 你有 | `dardo use` | 还需要 |
 |---|---|---|
 | Claude 订阅 | `claude-code` | [Claude Code](https://code.claude.com)，应用会替你装好 |
 | ChatGPT 订阅 | `chatgpt` | [Codex CLI](https://github.com/openai/codex)，并且已经登录 |
-| 你自己的模型 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 能看图的模型 |
-| API 密钥 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | `dardo serve`，只有大脑，没有应用。应用不收密钥 |
+| 你自己的模型 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 能看图、上下文长度至少 20,000 的模型。用 Ollama 的话，这个长度 Dardo 会替你设好 |
+| API 密钥 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | 密钥，Dardo 会问你要 |
 
-一直听着，在应用里叫 **Live**。设成 `off` 的话，按两下 Control，第二下按住不放，边按边说。
+用密钥的话，除了 Dardo 自己就听得懂的，它听到的每一件事都要付费。在**通用**里选**我按住按键时**，它就只听你按住 Control 时说的话：按两下 Control，第二下按住不放，边按边说。
 
 用订阅的时候，Dardo 启动 `claude` 或 `codex` 的方式跟你自己启动一样，从不去读你是怎么登录的。请先看看你的订阅条款允不允许这样用。
 
@@ -273,7 +275,7 @@ Ollama 的开源模型里，Dardo 优先用 `qwen3-vl:4b-instruct`。这种大�
 | 👀 **看** | 一张屏幕截图，再加上 macOS 说屏幕上有什么 |
 | 🖱️ **做** | 真的点击，真的按键。点一下 2 毫秒 |
 | 🔁 **查** | 应用里看得到结果，这一步才算做完：文字进了输入框，标签页关掉了 |
-| 🦀 **本体** | 一个 Rust 程序，44 MB。没有服务器，不用账号，不开端口 |
+| 🦀 **本体** | 一个 Rust 程序，50 MB。没有服务器，不用账号，不开端口 |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md)（英文）跟着一个请求从头走到尾，一毫秒一毫秒地讲。
 
@@ -290,9 +292,9 @@ Ollama 的开源模型里，Dardo 优先用 `qwen3-vl:4b-instruct`。这种大�
 
 </details>
 <details>
-<summary><b>除了 Claude 订阅，还要花别的钱吗？</b></summary>
+<summary><b>除了订阅，还要花别的钱吗？</b></summary>
 
-不用。也不用注册什么账号。
+不用。也不用注册什么账号。用密钥的话，用了多少，就付给那项服务多少。
 
 </details>
 <details>
@@ -316,7 +318,13 @@ Dardo 在你的 Mac 上启动的，就是 Anthropic 原装的 `claude` 程序，
 <details>
 <summary><b>说话的时候要按住一个键吗？</b></summary>
 
-用 Claude 就不用：它一直听着，直到你关掉麦克风。
+不用：它一直听着，直到你关掉麦克风。你想按住再说，就在设置里选**我按住按键时**。
+
+</details>
+<details>
+<summary><b>它能开口跟我说话吗？</b></summary>
+
+能，在设置里打开**用语音回答**就行。它会把回答和问题念给你听，你一开口，它就不出声了。
 
 </details>
 <details>
@@ -334,7 +342,7 @@ Dardo 在你的 Mac 上启动的，就是 Anthropic 原装的 `claude` 程序，
 <details>
 <summary><b>它会记得我吗？</b></summary>
 
-你让它记的，它才记：“记住我的终端是 Ghostty”。问它“关于我，你都记得什么？”，它会全部给你看；说“全部忘掉”，就都没了。这些写在你 Mac 上的一个文件里，Claude 会连同你说的话一起读。记住了不等于批准了：付款还是要等你开口。
+你让它记的，它才记：“记住我的终端是 Ghostty”。有些话听起来以后也一直算数，它会问你一次要不要记。问它“关于我，你都记得什么？”，它会全部打开，你可以改，也可以删。这些写在你 Mac 上的一个文件里，你的 AI 会连同你说的话一起读。记住了不等于批准了：付款还是要等你开口。
 
 </details>
 <details>
@@ -356,8 +364,8 @@ Dardo 在你的 Mac 上启动的，就是 Anthropic 原装的 `claude` 程序，
 
 Dardo 只跟这几家联系，再没有别人：
 
-- **Claude**，通过你自己的 Claude Code：你说的话（已经转成文字），还有你屏幕的截图。第一张截图发出去之前，它会先问你。
-- **GitHub**，每小时一次，还有你打开它的面板时：看看有没有新版本。
+- **Claude**，通过你自己的 Claude Code：你说的话（已经转成文字），还有你屏幕的截图。第一张截图发出去之前，它会先问你。如果你选了别的模型，收到这些的就不是 Claude，而是运行那个模型的一方。
+- **GitHub**，每小时一次，还有你打开它的菜单时：看看有没有新版本。
 - **Hugging Face**，只有一次：下载语音模型。
 
 你的声音留在你的 Mac 上。它不做任何统计。截图里，最前面那个应用的密码、银行卡和验证码输入框都是黑的，它也从来不读。[参考文档](../../docs/REFERENCE.md#privacy-in-detail)（英文）里全都写了。

@@ -156,8 +156,8 @@ microphone.short = "請為 Dardo 開啟「麥克風」"
 microphone.full = "Dardo 聽不到你說話。請在「系統設定 > 隱私權與安全性 > 麥克風」中打開 Dardo 的開關。"
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo 只能使用你選的 App"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS 只讓 Dardo 使用你選的 App，它打的字可能會不見。請在「系統設定 > 隱私權與安全性 > System & App Protection Override」中允許它使用整台 Mac，或在 Dardo 的設定裡開啟「在我的視窗後面工作」，讓它在其中一個 App 裡工作。"
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS 只讓 Dardo 使用你選的 App，它打的字可能會不見。請在「系統設定 > 隱私權與安全性 > System & App Protection Override」中允許它使用整台 Mac，或在 Dardo 的設定裡開啟「它工作時讓我照常用 Mac」，讓它在其中一個 App 裡工作。"
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "你使用滑鼠或鍵盤時，Dardo 無法察覺。請在「系統設定 > 隱私權與安全性 > 輸入監控」中打開 Dardo 的開關（不是終端機的）。開關已經開著？先用 - 把它移除，然後結束 Dardo，再重新打開。"
 # en: Dardo could not stop for you
@@ -176,6 +176,12 @@ stopped = "Dardo 停止運作了"
 stopped_because.none = "Dardo 停止運作了。它會自己重新啟動。"
 # en: Dardo stopped. {why} It starts again by itself.
 stopped_because.other = "Dardo 停止運作了。{why} 它會自己重新啟動。"
+# en: {what}: {why}
+because = "{what}：{why}"
+# en: {what}. If this does not change, quit Dardo and open it again.
+open_it_again = "{what}。如果一直這樣，請結束 Dardo 再重新打開。"
+# en: I tried it again for {count} seconds, and I go on
+tried_for.other = "我又試了 {count} 秒，還會繼續試"
 
 # en: I can't hear you: the lid is closed
 lid.short = "聽不到你說話：上蓋闔著"
@@ -274,6 +280,8 @@ notes_not_deleted = "Dardo 無法刪除它的筆記：{why}。"
 diary_not_deleted = "Dardo 無法刪除它的日誌：{why}。"
 # en: Dardo cannot delete the old list of tasks: {why}.
 tasks_not_deleted = "Dardo 無法刪除舊的任務清單：{why}。"
+# en: Dardo cannot delete the list of what was sent: {why}.
+sent_not_deleted = "Dardo 無法刪除已傳送資料的清單：{why}。"
 
 # en: Report this
 report_it = "回報這個問題"
@@ -330,6 +338,51 @@ installer_does_not_say = "安裝程式沒有說明原因。"
 says = "Claude Code 顯示：{said}"
 # en: Claude Code does not say why.
 does_not_say = "Claude Code 沒有說明原因。"
+
+[who_thinks]
+# en: Who thinks
+who = "誰來思考"
+# en: This Mac
+this_mac = "這台 Mac"
+# en: Your server
+your_server = "你的伺服器"
+# en: Others
+others = "其他"
+# en: Choose who thinks.
+choose = "請選擇誰來思考。"
+# en: Choose
+choose_one = "選擇"
+
+# en: Needs a paid Claude plan
+needs_claude = "需要 Claude 付費方案"
+# en: Needs Codex, from OpenAI
+needs_codex = "需要 OpenAI 的 Codex"
+# en: Needs Ollama
+needs_ollama = "需要 Ollama"
+# en: Get it
+get_it = "取得"
+# en: Your browser did not open. The page is {page}
+no_browser = "瀏覽器沒有打開。網頁的網址是 {page}"
+# en: With your {name} plan
+with_plan = "用你的 {name} 方案"
+
+# en: Paste your {name} key
+paste_key = "貼上你的 {name} API 金鑰"
+# en: That key does not work. Paste another
+wrong_key = "這個金鑰不能用。請貼上另一個"
+# en: Create one
+make_key = "建立金鑰"
+# en: Address of your server
+address = "你的伺服器網址"
+# en: No answer. Check the address
+no_answer = "沒有回應。請檢查網址"
+# en: Which model?
+which_model = "要用哪個模型？"
+
+# en: Find another
+find_another = "尋找其他 AI"
+# en: None is called that
+none_found = "沒有叫這個名字的"
 
 [unseen]
 # en: macOS lets Dardo see your screen, but no picture of it has come.
@@ -423,6 +476,14 @@ steps_of_a_note = "打開一則寫了步驟的備忘錄，說「照這則備忘�
 # en: Press {drawn_keys} to talk
 to_talk = "按 {drawn_keys} 就能說話"
 
+[usage]
+# en: Send anonymous usage data, without voice, screen or text
+asks = "傳送匿名使用資料，不含聲音、螢幕內容和文字"
+# en: Done
+done = "完成"
+# en: Thank you. Change it in **Settings**.
+thanks = "謝謝。可以在**設定**裡更改。"
+
 [sharing]
 # en: Your screen and your voice stay on this Mac.
 nobody = "你的螢幕和聲音都留在這台 Mac 上。"
@@ -434,6 +495,8 @@ while_live = "在聽你說話的時候，Dardo 會把{what}傳送給 {to}。"
 when_asked = "你請它做事的時候，Dardo 會把{what}傳送給 {to}。"
 # en: Your voice stays on this Mac.
 voice_stays = "你的聲音留在這台 Mac 上。"
+# en: Dardo sends {what} to {to}.
+sends = "Dardo 會把{what}傳送給 {to}。"
 # en: About once an hour Dardo asks GitHub for a newer version, and takes only one that its author signed.
 updates = "Dardo 大約每小時向 GitHub 查詢一次有沒有新版本，而且只接受由作者簽署的版本。"
 
@@ -505,14 +568,20 @@ search_history = "搜尋歷史記錄"
 # en: Back
 back = "返回"
 
+# en: When it listens
+when_it_listens = "什麼時候聽我說話"
+# en: All the time
+all_the_time = "一直聽"
+# en: While I hold the keys
+while_i_hold = "我按住按鍵時"
 # en: Microphone
 microphone = "麥克風"
 # en: System default
 system_default = "系統預設"
 # en: One that is not connected
 not_connected = "未連接的麥克風"
-# en: Work behind my windows
-works_behind = "在我的視窗後面工作"
+# en: Let me use my Mac while it works
+works_behind = "它工作時讓我照常用 Mac"
 # en: Text size of answers
 text_size = "回答的文字大小"
 # en: Standard
@@ -545,6 +614,8 @@ in_screenshots = "在截圖和螢幕錄影中顯示 Dardo"
 language = "語言"
 # en: As this Mac
 as_this_mac = "和這台 Mac 相同"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "它在你的視窗後面工作，做完會告訴你。"
 
 # en: When it sends, deletes or closes
 when_it_acts = "傳送、刪除或關閉時"
@@ -587,6 +658,31 @@ what_is_sent = "會傳送什麼"
 read = "查看"
 # en: Read what is sent
 read_what_is_sent = "查看會傳送什麼"
+# en: Send anonymous usage data
+usage = "傳送匿名使用資料"
+# en: The data that was sent
+was_sent = "已傳送的資料"
+# en: See
+see = "檢視"
+# en: See the data that was sent
+see_what_was_sent = "檢視已傳送的資料"
+
+# en: Data sent
+sent = "已傳送的資料"
+# en: An example
+for_example = "範例"
+# en: Something you asked for, done
+got_done = "你的要求：已完成"
+# en: Something you asked for, not done
+failed = "你的要求：沒做成"
+# en: Something you asked for, stopped
+was_stopped = "你的要求：中途停止"
+# en: Something you asked for, with a question
+had_a_question = "你的要求：以提問結束"
+# en: Dardo was open
+was_there = "Dardo 打開過"
+# en: What you wrote to Dardo
+from_them = "你寫給 Dardo 的話"
 
 # en: When I say {says}, {means}
 when_i_say = "當我說{says}時，{means}"
@@ -731,6 +827,8 @@ twice = "兩下 {key}"
 
 # en: Mute and unmute
 mutes = "開關麥克風"
+# en: Hold to talk
+holds = "按住說話"
 # en: Other keys…
 others = "其他按鍵⋯"
 # en: Press {drawn_keys}
@@ -741,6 +839,12 @@ cancel = "取消"
 how_with_control = "按兩下 Control 關掉麥克風，再按兩下重新打開。麥克風關著時只想說一件事，第二下按住不放就行。"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "按 {keys} 關掉麥克風，再按一次重新打開。麥克風關著時只想說一件事，按住不放就行。"
+# en: Press Control twice and hold to talk.
+how_to_hold_with_control = "按兩下 Control，第二下按住不放，再說話。"
+# en: Press {keys} and hold to talk.
+how_to_hold = "按住 {keys} 說話。"
+# en: Press {drawn_keys} and hold to talk
+to_hold = "按住 {drawn_keys} 說話"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "請同時再按一個鍵，例如空白鍵或某個字母。"
@@ -1050,6 +1154,8 @@ erased = "擦掉了一個圖形"
 cleared = "擦掉了所有圖形"
 # en: Wrote a report on GitHub, for you to send
 reported = "在 GitHub 上寫好了一份報告，等你送出"
+# en: Wrote to those who make Dardo, for you to send
+wrote_to_us = "寫好了一段話給 Dardo 的開發者，等你送出"
 
 # en: Wrote what is no command: {line}
 no_command = "寫了一行不是指令的內容：{line}"
@@ -1200,6 +1306,67 @@ send_each_so = "每次看到{what}，都用 {app} 傳{text}給{who}，不再問�
 go_on.other = "已用 {app} 傳了 {count} 次{text}給{who}。繼續傳，不再問你，可以嗎？"
 # en: a text about {what}
 new_words = "關於{what}的訊息"
+# en: To {who}
+card_to = "傳給{who}"
+# en: Every {time} without asking, until you stop it.
+card_on = "每 {time}傳一次，不再問你，直到你喊停。"
+# en: Every {time} without asking, until {end}.
+card_until.other = "每 {time}傳一次，不再問你，直到 {end}。"
+# en: Every {time} without asking, until {what}.
+card_until_so = "每 {time}傳一次，不再問你，直到看到{what}。"
+# en: {count} times, every {time}, without asking.
+card_times.other = "一共傳 {count} 次，每 {time}一次，不再問你。"
+# en: Without asking, once I see {what}.
+card_once_so = "看到{what}後傳一次，不再問你。"
+# en: Without asking, each time I see {what}.
+card_each_so = "每次看到{what}就傳，不再問你。"
+# en: After {count} messages I ask you whether to go on.
+card_asks_again.other = "傳滿 {count} 則後，我會問你要不要繼續。"
+# en: Send it?
+card_asks = "要傳送嗎？"
+# en: I have sent it {count} times.
+card_sent.other = "已經傳了 {count} 次。"
+# en: Go on without asking?
+card_goes_on = "接著傳，不再問你，可以嗎？"
+# en: A text about {what}
+card_new_words = "關於{what}的訊息"
+
+# en: Waiting
+watches = "等待"
+# en: I tell you when the download is done
+waits_download = "下載一完成我就告訴你"
+# en: I tell you when the tests are done
+waits_tests = "測試一跑完我就告訴你"
+# en: I tell you when {name} is done
+waits = "{name} 一結束我就告訴你"
+# en: {waits}. Then: {then}
+and_then = "{waits}。然後：{then}"
+# en: The download is done
+over_download = "下載完成了"
+# en: The tests are done
+over_tests = "測試跑完了"
+# en: {name} is done
+over = "{name} 做完了"
+# en: It is over
+is_over = "結束了"
+# en: It ended with an error: {name}
+failed = "出錯後結束了：{name}"
+# en: It was stopped before its end: {name}
+cut_short = "沒做完就被停下了：{name}"
+# en: It is over: {name}
+ended = "結束了：{name}"
+# en: It is done, or it asks you something: {name}
+rests = "做完了，或是有事問你：{name}"
+# en: It is stuck: {name}
+still = "卡住了：{name}"
+# en: Which one?
+which = "是哪一個？"
+# en: This does not end by itself: {name}. What shall I wait for?
+endless = "這個不會自己結束：{name}。要我等什麼？"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} 沒有回應，我看不到裡面在做什麼。請過一會兒再跟我說一次。"
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} 沒有回應，我看不到進展如何。我會繼續試。"
 
 [asks]
 # en: Close this tab
@@ -1255,6 +1422,10 @@ send_money = "把錢轉出去"
 send_written = "傳送{field}裡的內容"
 # en: Publish it
 publish = "發佈"
+# en: Send a picture of your screen
+send_screen = "傳送整個螢幕的截圖"
+# en: Send a picture of your screen to {who}
+send_screen_to = "把整個螢幕的截圖傳給{who}"
 
 # en: Run {command}
 run = "執行{command}"
@@ -1330,6 +1501,12 @@ may_be_paid_unnamed = "我已經按過某個地方，但無法確定付款有沒
 may_run = "這可能會執行{command}。"
 # en: This was hidden in codes.
 was_hidden = "這段內容原本藏在編碼裡。"
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "內容來自{place}，沒有人能看到它會做什麼。"
+# en: Nobody can see what it does.
+nobody_sees = "沒有人能看到它會做什麼。"
+# en: This was hidden in pieces.
+in_pieces = "這段內容原本被拆成幾塊藏了起來。"
 
 # en: I heard {heard}. {question}
 heard = "我聽到的是{heard}。{question}"
@@ -1639,6 +1816,11 @@ nothing_failed = "沒有出什麼問題，所以我什麼都不傳送。"
 # en: It’s public. Read it, then press Create.
 read_the_report = "內容是公開的。先看一遍，再按 Create。"
 
+# en: Send to Dardo
+send_to_dardo = "傳送給 Dardo"
+# en: Sent. Thanks.
+sent_to_dardo = "已傳送，謝謝。"
+
 [went_wrong]
 # en: Took too long, so I stopped
 too_slow = "花的時間太長，所以停下來了"
@@ -1660,6 +1842,8 @@ not_heard = "我沒聽清楚"
 only_a_script = "這個模型只會照腳本重播"
 # en: That did not work
 did_not_work = "沒有成功"
+# en: That has been closed since
+is_closed = "它後來被關掉了"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -1677,6 +1861,8 @@ no_sign_in = "還沒有登入 {name}。請在終端機裡輸入{command}並登�
 
 # en: {name} needs a key.
 no_key = "使用 {name} 需要 API 金鑰。"
+# en: Give it one in the settings, under {page}.
+give_key = "請在設定的「{page}」裡填寫 API 金鑰。"
 # en: Type {command} in a terminal, then start Dardo again.
 type_it = "請在終端機裡輸入{command}並按 Enter，然後重新啟動 Dardo。"
 # en: The key of {name} is saved, but your system does not hand it out. {why}
@@ -1721,6 +1907,8 @@ no_room = "{model}裝不下 Dardo 要告訴它的全部內容。"
 more_room = "請在執行模型的程式裡重新載入這個模型，把上下文長度設為 20,000 或更大。"
 # en: To see which there are, type {command} in a terminal.
 see_models = "在終端機裡輸入{command}可以查看有哪些模型。"
+# en: Take another one in the settings, under {page}.
+take_another = "請在設定的「{page}」裡換一個模型。"
 # en: {name} has no model that takes pictures, and Dardo has to show it the screen.
 all_blind = "{name} 沒有能接收圖片的模型，而 Dardo 需要把螢幕給模型看。"
 # en: To get one, type {command} in a terminal.
@@ -1732,6 +1920,8 @@ write_model = "{name} 沒有說明你在那裡有哪些模型。請輸入其中�
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "使用 {name} 需要一個網址（例如 {example}）。"
+# en: Write it in the settings, under {page}.
+give_address = "請在設定的「{page}」裡填寫網址。"
 # en: That is no address. One looks like {example}.
 is_no_address = "這不是網址。請輸入正確的網址（例如 {example}）。"
 # en: That address has a user name, a password or something behind a question mark in it. Take it out, and give Dardo the key by itself.
@@ -1773,6 +1963,9 @@ not_kept = "{name} 能正常回答，但 Dardo 無法把這項設定儲存下來
 
 # en: {name} charges for the whole conversation again at every step.
 charges_again = "每做一個步驟，{name} 都會按整段對話重新收費。"
+
+# en: Dardo thinks with {name}. Sign in with your {plan} plan.
+sign_in_there = "Dardo 用 {name} 思考。請用有 {plan} 方案的帳號登入。"
 
 [barred]
 # en: {company} does not let other programs use {plan}.
@@ -1855,6 +2048,8 @@ erase = "擦掉這個圖形"
 erase_in_window = "擦掉這個視窗裡的圖形"
 # en: Erase all drawings
 erase_all = "擦掉所有圖形"
+# en: Opens your browser, where you sign in
+opens_sign_in = "打開瀏覽器，在那裡登入"
 
 [spoken]
 # en: Dardo: {says}
@@ -1952,6 +2147,16 @@ none_found = "找不到含有這些字的內容"
 # en: Good to know
 facts = "小提示"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says}（{first}）：{does}"
+# en: {says} {first}
+first = "{says}（{first}）"
+# en: {says}: {does}
+does = "{says}：{does}"
+# en: {first}: {does}
+alone = "{first}，{does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "說話和叫停"
@@ -1967,6 +2172,10 @@ stop.hears = "停"
 
 # en: Control twice
 hold_them.says = "按兩下 Control"
+# en: and hold while you talk
+hold_them.first = "說話時按住不放"
+# en: it hears nothing else
+hold_them.does = "別的它都不聽"
 
 # en: Cancel
 cancel.says = "取消"
@@ -1979,11 +2188,15 @@ cancel.does = "什麼都不傳、不刪、不付"
 yes.says = "好的"
 # en: when it asks you
 yes.first = "它問你的時候"
+# en: does it. “Go on” works, too
+yes.does = "照做。說「繼續」也可以"
 
 # en: Yes to all
 yes_to_all.says = "全部都可以"
 # en: when it asks too much
 yes_to_all.first = "它問得太多時"
+# en: asks no more for that request
+yes_to_all.does = "這次的要求，它不再問你"
 # en: Delete “April invoice”
 yes_to_all.asks = "刪除「四月發票」"
 
@@ -1991,6 +2204,8 @@ yes_to_all.asks = "刪除「四月發票」"
 done.says = "完成了"
 # en: when it shows you what only you can do
 done.first = "它指出只能由你來做的事時"
+# en: goes on from there
+done.does = "從那裡接著做"
 
 # en: Stop listening
 stop_listening.says = "不要聽了"
@@ -2013,6 +2228,9 @@ report.does = "寫好哪裡出了錯，由你送出"
 
 # en: Just talk: it listens from the start
 just_talk.does = "直接說就好：它從一開始就在聽"
+
+# en: Hold the keys that mute it to say just one thing
+one_thing.does = "按住關麥克風的按鍵，就能只說一件事"
 
 # en: It can listen only while you hold the keys: see General
 only_the_keys.does = "可以設成只在你按住按鍵時聽你說話：在「一般」裡選擇"
@@ -2043,6 +2261,8 @@ open_an_app.does = "已經開著的話，就切換過去"
 
 # en: Open wikipedia.org
 open_a_page.says = "打開 wikipedia.org"
+# en: goes to its tab, if it is open already
+open_a_page.does = "標籤頁已經開著的話，就切換過去"
 
 # en: Go to the Budget tab
 go_to_a_tab.says = "切換到預算標籤頁"
@@ -2097,11 +2317,15 @@ go_through_tabs.does = "一個接一個給你看"
 other_window.says = "切換到另一個視窗"
 # en: with two windows of an app
 other_window.first = "一個 App 開著兩個視窗時"
+# en: switches between them
+other_window.does = "在兩個視窗之間切換"
 
 # en: Press Save
 press_a_button.says = "按一下儲存"
 # en: where there is one
 press_a_button.first = "有這個按鈕的地方"
+# en: works for any button or menu, by its name
+press_a_button.does = "任何按鈕或選單都可以，說出名稱就好"
 
 [learn.messages]
 # en: Messages
@@ -2120,9 +2344,13 @@ tell_somebody.announces = "把「我要遲到了」傳給小雨"
 answer.says = "回覆阿傑：星期四見"
 # en: with his message in front
 answer.first = "螢幕上是他的訊息時"
+# en: writes it like that, in that chat
+answer.does = "照這樣寫進那個對話裡"
 
 # en: Write to Ana, but ask me first
 ask_me_first.says = "傳訊息給小雨，傳之前先問我"
+# en: waits for your yes, and works with anything you ask for
+ask_me_first.does = "等你答應。不管請它做什麼，都能這樣說"
 
 # en: Write to each of these people
 write_to_each.says = "給這些人每人傳一則訊息"
@@ -2149,6 +2377,8 @@ title = "寫東西"
 write_for_me.says = "寫一張購物清單"
 # en: where you can write
 write_for_me.first = "可以打字的地方"
+# en: writes the text for you
+write_for_me.does = "替你把內容寫好"
 # en: Milk, bread, coffee, tomatoes
 write_for_me.types = "牛奶、麵包、咖啡、番茄"
 
@@ -2163,17 +2393,25 @@ dictate.does = "一字不差，最長兩分鐘"
 add_to_it.says = "加一句我會打給你"
 # en: where you wrote something
 add_to_it.first = "已經寫了內容的地方"
+# en: puts it after that
+add_to_it.does = "接在後面寫"
 
 # en: Send it
 send_it.says = "發出去"
 # en: after you dictated something
 send_it.first = "你口述完之後"
+# en: sends it at once
+send_it.does = "馬上傳出去"
 
 # en: Undo
 undo.says = "還原"
+# en: “copy this” and “paste” work, too
+undo.does = "說「複製這個」和「貼上」也可以"
 
 # en: Press enter
 press_a_key.says = "按 Enter"
+# en: or any other key
+press_a_key.first = "別的鍵也可以"
 
 # en: In a form it knows what a list says, even one that looks empty
 reads_lists.does = "表單裡的下拉選單寫著什麼，它都知道，看起來是空的也行"
@@ -2191,6 +2429,8 @@ on_my_screen.answers = "小美寄來一封郵件：她問星期四還要不要�
 
 # en: When is lunch with Marta?
 when_is.says = "我和小美什麼時候吃午餐？"
+# en: if it is in your calendar
+when_is.first = "行事曆裡有的話"
 # en: looks it up, and tells you
 when_is.does = "查一下，然後告訴你"
 
@@ -2208,6 +2448,8 @@ show_me.does = "只指出來，什麼都不按"
 
 # en: Scroll down
 scroll.says = "往下滑"
+# en: “a bit more” and “back to the top” work, too
+scroll.does = "說「再往下一點」和「回到最上面」也可以"
 
 # en: Go to the part about prices
 go_to_a_part.says = "滑到講價格的那一部分"
@@ -2218,6 +2460,8 @@ go_to_a_part.does = "說「下一個部分」就接著往下"
 
 # en: Click the first link
 first_link.says = "點第一個連結"
+# en: or any other, by its name
+first_link.first = "說出名稱，別的連結也可以"
 
 # en: Go back
 go_back.says = "回上一頁"
@@ -2226,10 +2470,15 @@ go_back.first = "在瀏覽器裡"
 # en: “reload” loads the page again
 go_back.does = "說「重新整理」就重新載入頁面"
 
+# en: Again
+again.says = "再一次"
 # en: right after it
 again.first = "剛做完的時候"
 # en: repeats the last scroll, volume or brightness
 again.does = "重複剛才的捲動、音量或亮度調整"
+
+# en: In the app in front, the AI sees no passwords, cards or codes
+sees_no_secrets.does = "在最前面的 App 裡，AI 看不到密碼、信用卡和驗證碼"
 
 [learn.mac]
 # en: Your Mac
@@ -2237,6 +2486,8 @@ title = "你的 Mac"
 
 # en: Turn on Night Shift
 settings_of_the_mac.says = "啟用夜覽"
+# en: or any other setting of your Mac
+settings_of_the_mac.first = "Mac 的其他設定也可以"
 # en: Night Shift is on.
 settings_of_the_mac.answers = "夜覽已啟用。"
 
@@ -2249,11 +2500,15 @@ turn_on_a_switch.does = "開關要是關著，就按一下"
 
 # en: Louder
 louder.says = "大聲一點"
+# en: “quieter” and “mute the sound” work, too
+louder.does = "說「小聲一點」和「靜音」也可以"
 
 # en: Pause the music
 pause_the_music.says = "暫停音樂"
 # en: while it plays
 pause_the_music.first = "正在播放的時候"
+# en: “next song” and “previous song” work, too
+pause_the_music.does = "說「下一首」和「上一首」也可以"
 
 # en: More brightness
 brightness.says = "螢幕亮一點"
@@ -2268,9 +2523,13 @@ title = "檔案"
 
 # en: Open the Downloads folder
 open_a_folder.says = "打開下載項目檔案夾"
+# en: or any other folder
+open_a_folder.first = "別的檔案夾也可以"
 
 # en: Tidy Downloads in the background
 in_the_background.says = "在背景整理下載項目"
+# en: works on it, and you keep the mouse
+in_the_background.does = "它做它的，滑鼠還是歸你用"
 
 # en: Press Export as PDF
 press_in_a_menu.says = "按一下輸出為 PDF"
@@ -2286,6 +2545,8 @@ take_a_picture.does = "把螢幕存成一張圖片"
 
 # en: Copy the screen
 copy_the_screen.says = "截圖到剪貼板"
+# en: copies a picture of it, ready to paste
+copy_the_screen.does = "拷貝一張螢幕截圖，可以直接貼上"
 
 [learn.list]
 # en: Your list
@@ -2293,6 +2554,8 @@ title = "你的清單"
 
 # en: Put milk on my list
 put_on_the_list.says = "把牛奶加到我的清單"
+# en: puts it among what you have to do
+put_on_the_list.does = "記進你要做的事裡"
 # en: Call Marta / Book the train / Buy milk
 put_on_the_list.to_do = "打電話給小美 / 訂火車票 / 買牛奶"
 
@@ -2303,6 +2566,13 @@ what_is_on_it.does = "全部顯示給你看"
 
 # en: I have the milk
 take_off_the_list.says = "牛奶買好了"
+# en: if it is on your list
+take_off_the_list.first = "你的清單上有的話"
+# en: takes it off
+take_off_the_list.does = "就把它拿掉"
+
+# en: The first thing on your list stays small in the corner, and a click opens it
+in_the_corner.does = "清單上的第一件事會縮小留在螢幕角落，按一下就打開"
 
 [learn.remember]
 # en: Remember
@@ -2310,6 +2580,8 @@ title = "記住"
 
 # en: Remember that I use Safari
 remember.says = "記住我用的是 Safari"
+# en: or anything it should know
+remember.first = "它該知道的事都可以"
 # en: goes by that from then on
 remember.does = "以後都照這個來"
 # en: I will remember it: you use Safari.
@@ -2324,6 +2596,13 @@ from_now_on.does = "每次都這樣做"
 what_it_remembers.says = "你記住了我哪些事？"
 # en: shows you all of it
 what_it_remembers.does = "全都給你看"
+
+# en: What do you know about Marta?
+about_somebody.says = "你知道小美的哪些事？"
+# en: once you have told it who she is
+about_somebody.first = "告訴過它小美是誰之後"
+# en: opens what it keeps about her
+about_somebody.does = "打開它記下的關於她的事"
 
 # en: Forget that I use Safari
 forget_one.says = "忘掉我用 Safari 這件事"
@@ -2341,9 +2620,15 @@ forget_all.does = "先問你，再全部忘掉"
 
 # en: Learn Siobhan
 learn_a_name.says = "學會王喆這個名字，兩個吉的喆"
+# en: or any name that you use
+learn_a_name.first = "你常說的名字都可以"
+# en: hears it, and spells it right
+learn_a_name.does = "聽得出來，也寫得對"
 
 # en: When I say mail, open Gmail
 shortcut.says = "當我說郵件時，打開 Gmail"
+# en: after that, just say “mail”
+shortcut.does = "以後只要說「郵件」就好"
 
 # en: It keeps only what you tell it yourself
 only_what_you_say.does = "它只記住你親口告訴它的事"
@@ -2351,8 +2636,8 @@ only_what_you_say.does = "它只記住你親口告訴它的事"
 # en: It never keeps a password, a code, a key or a card
 never_keeps.does = "它從不記住密碼、驗證碼、金鑰或信用卡"
 
-# en: It is in a file on your Mac, and goes to Claude with what you ask for
-where_it_is.does = "記住的事存在你 Mac 上的一個檔案裡，會隨你的要求一起傳給 Claude"
+# en: It is in a file on your Mac, and goes to the AI with what you ask for
+where_it_is.does = "記住的事存在你 Mac 上的一個檔案裡，會隨你的要求一起傳給 AI"
 
 # en: What it remembers allows nothing: before it pays, it still asks
 allows_nothing.does = "記住的事不等於允許：付款之前，它還是會問"
@@ -2374,6 +2659,8 @@ buy.pays = "NT$150 / 諾拉咖啡"
 buy_it.says = "買這個"
 # en: at the last button of a shop
 buy_it.first = "到了商店的最後一個按鈕時"
+# en: a card shows how much it is, and in which shop
+buy_it.does = "用卡片顯示多少錢、是哪家商店"
 
 # en: Yes, pay
 yes_pay.says = "好的，確認付款"
@@ -2434,13 +2721,49 @@ go_on.first = "你叫停它之後"
 # en: takes up its list where it was
 go_on.does = "從清單停下的地方接著做"
 
-# en: Work behind my windows
-behind_my_windows.says = "在我的視窗後面工作"
-# en: when you need your mouse
-behind_my_windows.first = "你要用滑鼠的時候"
+# en: Let me use my Mac while you work
+behind_my_windows.says = "你工作的時候，讓我用 Mac"
+# en: when you need it
+behind_my_windows.first = "你自己要用的時候"
+# en: from now on, it is yours
+behind_my_windows.does = "從現在起，Mac 隨你用"
+
+# en: Tell me when the download is over
+when_it_is_over.says = "下載好了跟我說"
+# en: or the tests in the terminal
+when_it_is_over.first = "終端機裡的測試也可以"
+# en: waits, and tells you how it went
+when_it_is_over.does = "等它結束，再告訴你結果"
+
+# en: Every 10 minutes, see if Ana wrote
+every_so_often.says = "每 10 分鐘看看小雨有沒有傳訊息來"
+# en: with her chat open
+every_so_often.first = "和小雨的對話開著時"
+# en: tells you once she has
+every_so_often.does = "她一傳訊息來就告訴你"
+
+# en: Every 50 minutes, tell me to get up
+remind_me.says = "每 50 分鐘叫我起來走走"
+# en: or anything you like
+remind_me.first = "想讓它說什麼都可以"
+# en: until you say “stop”
+remind_me.does = "直到你說「停」"
+
+# en: Show me the list
+show_list.says = "給我看任務清單"
+# en: during a long job
+show_list.first = "它做長任務的時候"
+# en: shows every step, and goes on working
+show_list.does = "每一步都給你看，同時接著做"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "一次說三件或更多的事，就會有清單顯示做到哪裡了"
+
+# en: Rest the pointer on its bar: the list opens, and it waits
+rest_on_it.does = "把滑鼠停在它的進度列上：清單會打開，它也會等著"
+
+# en: A ring in the menu bar shows when it is due: click it
+its_ring.does = "選單列裡的圓環顯示還要多久到下一次：按一下看看"
 
 # en: What you ask for meanwhile waits its turn
 waits_its_turn.does = "它在忙的時候你又提的事，會排隊等著"
@@ -2473,19 +2796,27 @@ tell_it_yes.does = "替你回答它的問題"
 
 # en: with the terminal open
 tell_me_when_done.first = "終端機開著的時候"
+# en: tells you as soon as it ends
+tell_me_when_done.does = "一結束就告訴你"
 
 # en: with Claude Code in front
 when_it_finishes.first = "Claude Code 在最前面時"
+# en: writes it there then, and sends it
+when_it_finishes.does = "到時候寫進去，然後傳送"
 
 # en: Three
 third_tab.says = "三"
 # en: with the terminal open
 third_tab.first = "終端機開著的時候"
+# en: goes to the third tab
+third_tab.does = "切換到第三個標籤頁"
 
 # en: Go to the third
 go_to_third.says = "去第三個"
 # en: in the terminal
 go_to_third.first = "在終端機裡"
+# en: its number is enough
+go_to_third.does = "只說數字就夠了"
 
 # en: Go to the last tab
 last_tab.says = "去最後一個標籤頁"
@@ -2506,9 +2837,13 @@ title = "Dardo"
 
 # en: What’s new?
 whats_new.says = "有什麼新功能？"
+# en: shows you the newest things to try
+whats_new.does = "給你看最新可以試的功能"
 
 # en: Open Dardo’s settings
 settings.says = "打開 Dardo 的設定"
+# en: opens this window, with all of Dardo
+settings.does = "打開這個視窗，Dardo 的一切都在這裡"
 
 # en: Open Dardo’s history
 history.says = "打開 Dardo 的歷史記錄"
@@ -2517,12 +2852,20 @@ history.does = "你最近的 200 個要求，每一步都在"
 
 # en: How much have you used today?
 tokens.says = "你今天用了多少？"
+# en: tells you the tokens, and what they cost
+tokens.does = "告訴你用了多少 token、花了多少錢"
 
 # en: Hide the arrow beside my mouse
 hide_the_arrow.says = "隱藏我滑鼠旁邊的箭頭"
+# en: or any other change to Dardo
+hide_the_arrow.first = "Dardo 的其他設定也可以"
 
 # en: I want to mute you with Option and Space
 other_keys.says = "我想用 Option 加空白鍵關掉你的麥克風"
+# en: or with any others
+other_keys.first = "別的按鍵也可以"
+# en: changes those keys
+other_keys.does = "就換成這些按鍵"
 
 # en: Close the cards
 close_the_cards.says = "關掉卡片"
@@ -2535,6 +2878,12 @@ close_the_cards.does = "清掉 Dardo 放在螢幕上的東西"
 open_its_menu.says = "Shift、Command 和空白鍵"
 # en: opens its menu, in any app
 open_its_menu.does = "在任何 App 裡打開它的選單"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "可以讓別的 AI 替 Dardo 思考：在「一般」裡選擇"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "它可以用語音回答：在「一般」裡打開"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "把滑鼠移到卡片上：它會留著，還能拷貝"

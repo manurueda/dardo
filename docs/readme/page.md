@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <p align="center">
   <a href="https://github.com/manurueda/dardo/releases/latest"><img src="https://img.shields.io/github/v/release/manurueda/dardo?label=version&color=3f6bff" alt="{{badge.version}}"></a>
   <a href="#stars"><img src="https://img.shields.io/github/stars/manurueda/dardo?style=flat&color=3f6bff" alt="{{badge.stars}}"></a>
-  <a href="{root}docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="{{badge.tests}}"></a>
+  <a href="{root}docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-7%2C600%2B%20passing-2ea44f" alt="{{badge.tests}}"></a>
   <a href="{root}LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="{{badge.licence}}"></a>
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>{{say.find.2}}</td><td>{{say.find.2.does}}</td></tr>
 <tr><td rowspan="2">📋 <b>{{say.long}}</b></td><td>{{say.long.1}}</td><td>{{say.long.1.does}}</td></tr>
 <tr><td>{{say.long.2}}</td><td>{{say.long.2.does}}</td></tr>
-<tr><td rowspan="2">🔁 <b>{{say.again}}</b></td><td>{{say.again.1}}</td><td>{{say.again.1.does}}</td></tr>
+<tr><td rowspan="2">⏳ <b>{{say.again}}</b></td><td>{{say.again.1}}</td><td>{{say.again.1.does}}</td></tr>
 <tr><td>{{say.again.2}}</td><td>{{say.again.2.does}}</td></tr>
 <tr><td rowspan="2">📌 <b>{{say.keep}}</b></td><td>{{say.keep.1}}</td><td>{{say.keep.1.does}}</td></tr>
 <tr><td>{{say.keep.2}}</td><td>{{say.keep.2.does}}</td></tr>

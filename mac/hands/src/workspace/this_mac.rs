@@ -1,5 +1,6 @@
 //! The services of this Mac.
 
+use std::any::Any;
 use std::path::Path;
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver};
@@ -8,7 +9,7 @@ use block2::RcBlock;
 use dardo_lines::apps::is_terminal;
 use dardo_lines::itself::Part;
 use dardo_protocol::NotDone;
-use dardo_system::{Desk, Process};
+use dardo_system::{Desk, MENU, OwnWindows, Process, step_aside};
 use objc2::AnyThread;
 use objc2::rc::Retained;
 use objc2_app_kit::{
@@ -168,8 +169,25 @@ impl Workspace for MacWorkspace {
         NSPasteboard::generalPasteboard().changeCount()
     }
 
-    fn takes_a_picture(&self) -> bool {
-        Process::runs("/usr/sbin/screencapture")
+    fn take_the_screen(&self) -> Vec<i32> {
+        Process::all_of("/usr/sbin/screencapture")
+    }
+
+    fn has_the_bar(&self) -> bool {
+        // Over the menus, which a picture can show. Of what else it has on the screen, for good or while it
+        // films, nothing is.
+        self.desk
+            .windows()
+            .iter()
+            .filter(|window| window.layer > MENU)
+            .any(|window| {
+                let program = Process::program(window.pid);
+                program.is_some_and(|program| program.ends_with("screencaptureui"))
+            })
+    }
+
+    fn steps_aside(&self, own: &OwnWindows) -> Box<dyn Any> {
+        Box::new(step_aside(own))
     }
 }
 

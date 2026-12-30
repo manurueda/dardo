@@ -22,6 +22,10 @@ struct Known {
     private: Vec<Rect>,
     /// What was private too, up to that moment.
     before: Vec<(Rect, Instant)>,
+    /// The user wants nobody else to find them in a picture of the screen.
+    is_hidden: bool,
+    /// Nobody does for now: somebody takes one of what is under them.
+    is_aside: bool,
 }
 
 impl OwnWindows {
@@ -57,6 +61,25 @@ impl OwnWindows {
                 .copied()
                 .collect()
         })
+    }
+
+    /// As the user wants it: whether anybody else finds them in a picture of the screen.
+    pub fn show_to_others(&self, on: bool) {
+        self.change(|known| known.is_hidden = !on);
+    }
+
+    pub fn are_for_others(&self) -> bool {
+        self.change(|known| !known.is_hidden)
+    }
+
+    /// Out of the pictures of others for now, or as the user wants it again.
+    pub fn step_aside(&self, is_aside: bool) {
+        self.change(|known| known.is_aside = is_aside);
+    }
+
+    /// Whether one that somebody else takes now is to have them.
+    pub fn are_in_pictures(&self) -> bool {
+        self.change(|known| !known.is_hidden && !known.is_aside)
     }
 
     /// It is closed, and its number may go to another window.

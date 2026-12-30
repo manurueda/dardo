@@ -45,7 +45,7 @@ use crate::order::{Action, Target, Use};
 use crate::pages::testing::page;
 use crate::places::Place;
 use crate::plan::Input;
-use crate::testing::{FakePoster, FakeWorkspace};
+use crate::testing::{FakePoster, FakeWorkspace, TAKER};
 use crate::workspace::{Opened, Opening};
 
 /// Its window is at 100, 100 and of 400 x 300.
@@ -2634,6 +2634,123 @@ fn a_picture_of_the_screen_is_taken_before_the_next_line() {
 /// The keys mean something else there, or nothing.
 #[test]
 fn a_copy_of_the_screen_that_never_comes_has_failed() {
+    let mut world = world();
     let copy = Action::Press(vec!["cmd", "control", "shift", "3"]);
-    assert_eq!(world().act(copy, &everywhere(Mode::Drive)), Err("copy_failed"));
+    assert_eq!(world.act(copy, &everywhere(Mode::Drive)), Err("copy_failed"));
+    // Somebody may film what Dardo does, and that has its companion again long before.
+    let was_aside = world.mac.was_aside();
+    assert!(
+        matches!(was_aside[..], [time] if time < Duration::from_secs(3)),
+        "{was_aside:?}"
+    );
+}
+
+/// Its companion and the words of the request lay over what the picture was to show.
+#[test]
+fn what_dardo_shows_is_in_no_picture_that_it_takes() {
+    const TAKES: Duration = Duration::from_millis(80);
+    for keys in [vec!["cmd", "control", "shift", "3"], vec!["cmd", "shift", "3"]] {
+        let mut world = world();
+        world.mac.is_filmed();
+        let (mac, (tell, told)) = (world.mac.clone(), channel());
+        world.sent.after(1, move || {
+            tell.send(mac.is_aside()).unwrap();
+            let (mac, tell) = (mac.clone(), tell.clone());
+            thread::spawn(move || {
+                mac.takes(true);
+                thread::sleep(TAKES);
+                tell.send(mac.is_aside()).unwrap();
+                mac.takes(false);
+                mac.copies();
+            });
+        });
+        assert!(world.act(Action::Press(keys), &everywhere(Mode::Drive)).is_ok());
+        assert!(!world.mac.is_aside(), "it is back");
+        let is_aside: Vec<bool> = told.iter().collect();
+        assert_eq!(is_aside, [true, true], "from the first key until macOS has the picture");
+        let was_aside = world.mac.was_aside();
+        assert!(
+            matches!(was_aside[..], [time] if time < Duration::from_secs(1)),
+            "the film lacks it for {was_aside:?}"
+        );
+    }
+}
+
+/// With ⇧⌘4 and ⇧⌘5 macOS asks what to take, and there a person may have to choose. When Dardo does it, that
+/// picture has nothing of it either.
+#[test]
+fn what_dardo_shows_is_there_until_it_chooses_what_to_take() {
+    let drive = everywhere(Mode::Drive);
+    let drag = || Action::Drag {
+        from: INSIDE,
+        to: Point::new(250.0, 250.0),
+    };
+    for (number, in_a_bar) in [("4", false), ("5", true)] {
+        let mut world = world();
+        assert!(world.act(drag(), &everywhere(Mode::DryRun)).is_ok());
+        let events = world.sent.sent().len();
+        // macOS does that with the same program, and it takes no click.
+        world.mac.is_filmed();
+        let mac = world.mac.clone();
+        world.sent.after(1, move || {
+            mac.takes(true);
+            mac.shows_the_bar(in_a_bar);
+        });
+        assert!(world.act(Action::Press(vec!["cmd", "shift", number]), &drive).is_ok());
+        assert!(world.mac.was_aside().is_empty(), "macOS only asks");
+        // On macOS 27 that program gets the clicks in a window of its own, and answers nobody.
+        let app = FakeElement::new("AXApplication").of(TAKER);
+        let app = app.silent_on("AXRole", Unanswered::NoReply);
+        world.desk.describe(TAKER, app);
+        world.desk.show(Window {
+            id: 70,
+            pid: TAKER,
+            owner: "screencapture".into(),
+            layer: 1498,
+            area: Rect::new(0.0, 0.0, 1440.0, 900.0),
+            alpha: 1.0,
+        });
+        // On something else, and no picture comes of it.
+        assert!(world.act(click(INSIDE), &drive).is_ok());
+        let was_aside = world.mac.was_aside();
+        assert!(
+            matches!(was_aside[..], [time] if time < Duration::from_millis(1500)),
+            "{was_aside:?}"
+        );
+
+        let (mac, (tell, told)) = (world.mac.clone(), channel());
+        world.sent.after(events, move || {
+            tell.send(mac.is_aside()).unwrap();
+            mac.takes(false);
+        });
+        assert!(world.act(drag(), &drive).is_ok());
+        assert_eq!(told.iter().collect::<Vec<_>>(), [true], "when the button goes up");
+        let was_aside = world.mac.was_aside();
+        assert!(
+            matches!(was_aside[..], [time] if time < Duration::from_secs(1)),
+            "{was_aside:?}"
+        );
+        assert!(!world.mac.is_aside());
+        world.desk.close_window(70);
+        assert!(world.act(click(INSIDE), &drive).is_ok());
+        assert!(world.mac.was_aside().is_empty(), "macOS has its picture");
+    }
+}
+
+/// The program that asks what to take films the screen itself when somebody chooses that.
+#[test]
+fn what_dardo_shows_is_in_a_film_that_it_began() {
+    let mut world = world();
+    let drive = everywhere(Mode::Drive);
+    let mac = world.mac.clone();
+    world.sent.after(1, move || {
+        mac.takes(true);
+        mac.shows_the_bar(true);
+    });
+    assert!(world.act(Action::Press(vec!["cmd", "shift", "5"]), &drive).is_ok());
+    world.mac.shows_the_bar(false);
+    for action in [click(INSIDE), Action::Press(vec!["cmd", "s"])] {
+        assert!(world.act(action, &drive).is_ok());
+        assert!(world.mac.was_aside().is_empty(), "it is in the film");
+    }
 }

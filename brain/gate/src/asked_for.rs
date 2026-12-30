@@ -1039,10 +1039,15 @@ impl Wants {
         }
         for clause in CLAUSE.split(line) {
             let clause = clause.trim();
-            // No other app has a switch that is called so.
-            let is_in_itself = is_in_itself || writes_nothing && behind::names_it(clause);
-            if let Some(change) = CHANGES.find(clause).filter(|_| is_in_itself) {
-                both.side(clause, change.start()).itself.push(without_marks(clause));
+            // No other app has a switch that is called so. What else they ask for in that breath is not about Dardo.
+            let is_that_one = !is_in_itself && writes_nothing && behind::names_it(clause);
+            if let Some(change) = CHANGES.find(clause).filter(|_| is_in_itself || is_that_one) {
+                let what = match (is_that_one, TURNS_OFF.is_match(clause)) {
+                    (false, _) => without_marks(clause),
+                    (true, false) => "turn on work behind my windows".into(),
+                    (true, true) => "turn off work behind my windows".into(),
+                };
+                both.side(clause, change.start()).itself.push(what);
             }
             if let Some(turns) = behind::turns(clause).filter(|_| writes_nothing) {
                 both.wanted.itself.push(turns.to_owned());

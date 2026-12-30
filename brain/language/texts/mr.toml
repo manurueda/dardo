@@ -159,8 +159,8 @@ microphone.short = "Dardo साठी Microphone सुरू करा"
 microphone.full = "Dardo ला तुमचा आवाज ऐकू येत नाही. System Settings > Privacy & Security > Microphone मध्ये Dardo सुरू करा."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo फक्त निवडलेली ॲप्स वापरू शकतो"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS Dardo ला फक्त तुम्ही निवडलेली ॲप्स वापरू देते, आणि तो जे टाइप करतो ते हरवू शकते. System Settings > Privacy & Security > System & App Protection Override मध्ये त्याला संपूर्ण Mac साठी अनुमती द्या, किंवा त्यांपैकी एका ॲपमध्ये काम करण्यासाठी Dardo च्या सेटिंग्जमध्ये “माझ्या विंडोच्या मागे काम करा” सुरू करा."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS Dardo ला फक्त तुम्ही निवडलेली ॲप्स वापरू देते, आणि तो जे टाइप करतो ते हरवू शकते. System Settings > Privacy & Security > System & App Protection Override मध्ये त्याला संपूर्ण Mac साठी अनुमती द्या, किंवा त्यांपैकी एका ॲपमध्ये काम करण्यासाठी Dardo च्या सेटिंग्जमध्ये “तो काम करत असताना मला Mac वापरू द्या” सुरू करा."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "तुम्ही माउस किंवा कीबोर्ड कधी वापरता हे Dardo ला कळत नाही. System Settings > Privacy & Security > Input Monitoring मध्ये Dardo सुरू करा (तुमचे टर्मिनल नव्हे). आधीच सुरू आहे? तिथे - दाबून तो काढून टाका, मग Dardo बंद करून पुन्हा उघडा."
 # en: Dardo could not stop for you
@@ -1390,6 +1390,10 @@ still = "ते अडकले आहे: {name}"
 which = "कोणते?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "हे आपोआप संपत नाही: {name}. मी कशाची वाट पाहू?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} प्रतिसाद देत नाही, त्यामुळे तिथे काय चालू आहे ते मला दिसत नाही. थोड्या वेळाने मला पुन्हा सांगा."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} प्रतिसाद देत नाही, त्यामुळे काम कुठपर्यंत आले ते मला दिसत नाही. मी प्रयत्न करत राहीन."
 
 [asks]
 # en: Close this tab
@@ -1445,6 +1449,10 @@ send_money = "पैसे पाठवतो"
 send_written = "{field} मध्ये जे लिहिले आहे ते पाठवतो"
 # en: Publish it
 publish = "हे पब्लिश करतो"
+# en: Send a picture of your screen
+send_screen = "तुमच्या स्क्रीनचे चित्र पाठवतो"
+# en: Send a picture of your screen to {who}
+send_screen_to = "{who} ला तुमच्या स्क्रीनचे चित्र पाठवतो"
 
 # en: Run {command}
 run = "{command} चालवतो"
@@ -1520,6 +1528,12 @@ may_be_paid_unnamed = "मी आधीच काहीतरी दाबले
 may_run = "यामुळे {command} चालू शकते."
 # en: This was hidden in codes.
 was_hidden = "हे कोडमध्ये लपवलेले होते."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "हे {place} वरून येते, आणि ते काय करते हे कोणीही पाहू शकत नाही."
+# en: Nobody can see what it does.
+nobody_sees = "ही कमांड काय करते हे कोणीही पाहू शकत नाही."
+# en: This was hidden in pieces.
+in_pieces = "हे तुकड्यांमध्ये लपवलेले होते."
 
 # en: I heard {heard}. {question}
 heard = "मला {heard} ऐकू आले. {question}"
@@ -2194,6 +2208,16 @@ none_found = "हे शब्द कुठेच सापडले नाह�
 # en: Good to know
 facts = "हे जाणून घ्या"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says} {first}: {does}"
+# en: {says} {first}
+first = "{says} {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "बोलणे आणि थांबवणे"
@@ -2436,6 +2460,11 @@ from_now_on.does = "यापुढे Marta ला दर वेळी औप�
 # en: shows you all of it
 what_it_remembers.does = "तुमच्याबद्दल त्याला जे जे आठवते ते सर्व दाखवतो"
 
+# en: once you have told it who she is
+about_somebody.first = "ती कोण आहे ते तुम्ही त्याला सांगितल्यानंतर"
+# en: opens what it keeps about her
+about_somebody.does = "तिच्याबद्दल त्याला जे आठवते ते उघडतो"
+
 # en: after you told it
 forget_one.first = "तुम्ही ती आधी सांगितली असेल तर"
 # en: forgets just that
@@ -2519,8 +2548,15 @@ go_on.first = "तुम्ही त्याला थांबवल्या
 # en: takes up its list where it was
 go_on.does = "यादीचे काम जिथे थांबले होते, तिथूनच पुढे सुरू करतो"
 
-# en: when you need your mouse
-behind_my_windows.first = "तुम्हाला माउस हवा असेल तेव्हा"
+# en: when you need it
+behind_my_windows.first = "तुम्हाला तुमचा Mac हवा असेल तेव्हा"
+# en: from now on, it is yours
+behind_my_windows.does = "यापुढे तो तुमच्या विंडोच्या मागे काम करतो, आणि तुम्ही Mac वापरू शकता"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "डाउनलोडसाठी किंवा टर्मिनलमधल्या टेस्टसाठी"
+# en: waits, and tells you how it went
+when_it_is_over.does = "पूर्ण होईपर्यंत वाट पाहतो, आणि शेवटी काय झाले ते सांगतो"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "एकदम तीन किंवा जास्त कामे सांगितली, तर किती झाले ते एका यादीत दिसते"
@@ -2587,6 +2623,12 @@ close_the_cards.does = "Dardo ने स्क्रीनवर जे का�
 open_its_menu.says = "Shift, Command आणि Space"
 # en: opens its menu, in any app
 open_its_menu.does = "त्याचा मेनू उघडते, तुम्ही कोणत्याही ॲपमध्ये असा"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Dardo साठी दुसरे AI विचार करू शकते: ते “सामान्य” मध्ये निवडा"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "तो आपली उत्तरे वाचून दाखवू शकतो: “सामान्य” मध्ये सुरू करा"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "कार्डवर पॉइंटर न्या: ते तिथेच राहते, आणि तुम्ही ते कॉपी करू शकता"

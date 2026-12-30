@@ -162,8 +162,8 @@ microphone.short = "Разрешите Dardo доступ к микрофону"
 microphone.full = "Dardo вас не слышит. Включите Dardo здесь: Системные настройки > Конфиденциальность и безопасность > Микрофон."
 # en: Dardo may use only the apps you chose
 some_apps_only.short = "Dardo доступны лишь выбранные приложения"
-# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Work behind my windows” in the settings of Dardo to work in one of those apps.
-some_apps_only.full = "macOS разрешает Dardo использовать только выбранные вами приложения, и то, что он печатает, может потеряться. Дайте Dardo доступ ко всему Mac здесь: Системные настройки > Конфиденциальность и безопасность > System & App Protection Override. Или включите в настройках Dardo «Работать позади моих окон», чтобы он работал в одном из этих приложений."
+# en: macOS lets Dardo use only the apps you chose, and what it types may get lost. Allow it the whole Mac in System Settings > Privacy & Security > System & App Protection Override, or turn on “Let me use my Mac while it works” in the settings of Dardo to work in one of those apps.
+some_apps_only.full = "macOS разрешает Dardo использовать только выбранные вами приложения, и то, что он печатает, может потеряться. Дайте Dardo доступ ко всему Mac здесь: Системные настройки > Конфиденциальность и безопасность > System & App Protection Override. Или включите в настройках Dardo «Дать мне пользоваться Mac, пока Dardo работает», чтобы он работал в одном из этих приложений."
 # en: Dardo cannot tell when you use the mouse or the keyboard. In System Settings > Privacy & Security > Input Monitoring, turn on Dardo (not your terminal). Already on? Remove it there with -, then quit and reopen Dardo.
 input_monitoring = "Dardo не замечает, когда вы пользуетесь мышью или клавиатурой. Включите Dardo (не терминал) здесь: Системные настройки > Конфиденциальность и безопасность > Мониторинг ввода. Уже включен? Удалите его там кнопкой -, затем завершите Dardo и откройте снова."
 # en: Dardo could not stop for you
@@ -594,8 +594,8 @@ microphone = "Микрофон"
 system_default = "Как в системе"
 # en: One that is not connected
 not_connected = "Сейчас не подключен"
-# en: Work behind my windows
-works_behind = "Работать позади моих окон"
+# en: Let me use my Mac while it works
+works_behind = "Дать мне пользоваться Mac, пока Dardo работает"
 # en: Text size of answers
 text_size = "Размер текста ответов"
 # en: Standard
@@ -628,6 +628,8 @@ in_screenshots = "Показывать Dardo на снимках и запися
 language = "Язык"
 # en: As this Mac
 as_this_mac = "Как на этом Mac"
+# en: It works behind your windows and tells you when it is done.
+stays_behind = "Он работает позади ваших окон и сообщит, когда закончит."
 
 # en: When it sends, deletes or closes
 when_it_acts = "Когда отправляет, удаляет или закрывает"
@@ -1415,6 +1417,10 @@ still = "Дальше не продвигается: {name}"
 which = "Что именно?"
 # en: This does not end by itself: {name}. What shall I wait for?
 endless = "Само это не завершится: {name}. Чего мне ждать?"
+# en: {app} is not answering, so I cannot see what is at work there. Ask me again in a moment.
+unknown = "{app} не отвечает, поэтому я не вижу, что там выполняется. Попросите меня еще раз через минуту."
+# en: {app} is not answering, so I cannot see how it is getting on. I keep trying.
+silent = "{app} не отвечает, поэтому я не вижу, как там идут дела. Продолжаю попытки."
 
 [asks]
 # en: Close this tab
@@ -1470,6 +1476,10 @@ send_money = "Перевожу деньги"
 send_written = "Отправляю то, что в поле {field}"
 # en: Publish it
 publish = "Публикую это"
+# en: Send a picture of your screen
+send_screen = "Отправляю снимок вашего экрана"
+# en: Send a picture of your screen to {who}
+send_screen_to = "Отправляю снимок вашего экрана в чат {who}"
 
 # en: Run {command}
 run = "Выполняю {command}"
@@ -1545,6 +1555,12 @@ may_be_paid_unnamed = "Я уже что-то нажал и не знаю, про
 may_run = "Это может запустить {command}."
 # en: This was hidden in codes.
 was_hidden = "Это было скрыто в кодах."
+# en: It comes from {place}, and nobody can see what it does.
+comes_from = "Это поступает с {place}, и никто не может увидеть, что оно делает."
+# en: Nobody can see what it does.
+nobody_sees = "Никто не может увидеть, что делает эта команда."
+# en: This was hidden in pieces.
+in_pieces = "Это было скрыто по частям."
 
 # en: I heard {heard}. {question}
 heard = "Я услышал {heard}. {question}"
@@ -1924,6 +1940,8 @@ not_heard = "Не удалось расслышать"
 only_a_script = "Эта модель лишь повторяет сценарий"
 # en: That did not work
 did_not_work = "Это не получилось"
+# en: That has been closed since
+is_closed = "Это уже закрыто"
 
 [refused]
 # en: Another Dardo agent is acting on this computer. Stop it first (Esc twice, or Stop in the app), then try again.
@@ -2251,6 +2269,16 @@ none_found = "С такими словами ничего нет"
 # en: Good to know
 facts = "Полезно знать"
 
+[learn.sentence]
+# en: {says} {first}: {does}
+all = "{says}, {first}: {does}"
+# en: {says} {first}
+first = "{says}, {first}"
+# en: {says}: {does}
+does = "{says}: {does}"
+# en: {first}: {does}
+alone = "{first}: {does}"
+
 [learn.talk]
 # en: Talk and stop
 title = "Разговор и стоп"
@@ -2493,6 +2521,11 @@ from_now_on.does = "теперь всегда пишет Marta официаль�
 # en: shows you all of it
 what_it_remembers.does = "показывает всё, что он о вас помнит"
 
+# en: once you have told it who she is
+about_somebody.first = "когда вы уже рассказали ему, кто это"
+# en: opens what it keeps about her
+about_somebody.does = "открывает всё, что он о ней помнит"
+
 # en: after you told it
 forget_one.first = "если вы просили это запомнить"
 # en: forgets just that
@@ -2576,8 +2609,15 @@ go_on.first = "если вы его остановили"
 # en: takes up its list where it was
 go_on.does = "продолжает список с того места, где остановился"
 
-# en: when you need your mouse
-behind_my_windows.first = "когда мышь нужна вам"
+# en: when you need it
+behind_my_windows.first = "когда Mac нужен вам"
+# en: from now on, it is yours
+behind_my_windows.does = "с этого момента он работает позади ваших окон, а вы можете пользоваться Mac"
+
+# en: or the tests in the terminal
+when_it_is_over.first = "для загрузки или тестов в терминале"
+# en: waits, and tells you how it went
+when_it_is_over.does = "ждет и сообщает, чем всё закончилось"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "Попросите о трех делах или больше, и список покажет, как идет работа"
@@ -2644,6 +2684,12 @@ close_the_cards.does = "убирает с экрана всё, что показ
 open_its_menu.says = "Shift, Command и Пробел"
 # en: opens its menu, in any app
 open_its_menu.does = "открывает меню Dardo в любом приложении"
+
+# en: Another AI can think for Dardo: choose it in General
+who_thinks.does = "Думать за Dardo может и другой ИИ: выберите его в «Основных»"
+
+# en: It can speak its answers out loud: turn it on in General
+speaks.does = "Может отвечать вслух: включите это в «Основных»"
 
 # en: Point at a card: it stays, and you can copy it
 point_at_a_card.does = "Наведите указатель на карточку: она останется, и ее можно скопировать"
