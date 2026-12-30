@@ -163,8 +163,8 @@ pub const MAKERS: &[Provider] = &[
         start: Some("deepseek-flash"),
         ..ROW
     },
-    // alibabacloud.com/help/en/model-studio/vision. `qwen` is the one of Live.
-    // A key works in its region only: this is Singapore.
+    // alibabacloud.com/help/en/model-studio/regions. `qwen` is the one of Live.
+    // A key works in its region only: this is Singapore, and so are its two pages.
     Provider {
         id: "alibaba",
         name: "Qwen",
@@ -174,7 +174,7 @@ pub const MAKERS: &[Provider] = &[
             "alibaba",
             "Alibaba Model Studio",
             &["DASHSCOPE_API_KEY"],
-            "https://modelstudio.console.alibabacloud.com/model/settings/api-key",
+            "https://modelstudio.console.alibabacloud.com/ap-southeast-1/model/settings/api-key",
         ),
         thinking: NOT_ENABLED,
         speaks: Speaks::Chat(Chat {
@@ -182,7 +182,7 @@ pub const MAKERS: &[Provider] = &[
             ..CHAT
         }),
         start: Some("qwen3.8-flash"),
-        switch_on: Some("https://modelstudio.console.alibabacloud.com/model/market"),
+        switch_on: Some("https://modelstudio.console.alibabacloud.com/ap-southeast-1/model/market"),
         ..ROW
     },
     // platform.kimi.ai/docs/api/chat.md: any temperature but 1 is an error.
