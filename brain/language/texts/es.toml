@@ -1837,8 +1837,8 @@ unverified = "No he podido comprobar que esté hecho."
 # en: Not verified: {claim}
 not_verified = "Sin comprobar: {claim}"
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "El modelo no ha contestado a eso. Prueba a decirlo de otra manera."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "El modelo no ha contestado a eso. Puede ser por las palabras o por algo que hay en tu pantalla: prueba de otra manera."
 # en: The model failed: {cause}
 model_failed = "El modelo ha fallado: {cause}"
 # en: Check your key for this service.

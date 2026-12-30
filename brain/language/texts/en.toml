@@ -1391,7 +1391,8 @@ unverified = "I could not confirm that it is done."
 # "claim" is what the model said of it.
 not_verified = "Not verified: {claim}"
 
-no_answer = "The model gave no answer to that. Try saying it another way."
+# Those who make it, or who run it, let it refuse some things: by what was said, or by what the screen shows.
+no_answer = "The model gave no answer to that. It may be the words, or something on your screen: try it another way."
 # "cause" is what the program of the model says, mostly in English.
 model_failed = "The model failed: {cause}"
 # What they can do about it: a sentence before that one.
