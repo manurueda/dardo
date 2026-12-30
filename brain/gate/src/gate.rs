@@ -521,8 +521,11 @@ impl Gate {
         // Their yes is to whatever it may do, and one to a text is none to send it. What they are asked is about what is
         // known.
         let is_a_text = writes(cmd, &self.down(&BTreeSet::new())) && !cmd.presses_return();
-        // One to a press without a name is for all of these, and what is called "Send" still asks.
-        let is_blind = self.user.asked_for().said_not_to_send() && is_unseen(cmd, verdict.target.as_deref());
+        // One to a press without a name is for all of these, and what is called "Send" still asks. Of a Return that may
+        // send they read "Send it?", and that is a yes to send.
+        let is_to_send = cmd.presses_return() && verdict.does == Some([Effect::Sends].into());
+        let is_blind =
+            !is_to_send && self.user.asked_for().said_not_to_send() && is_unseen(cmd, verdict.target.as_deref());
         let settled = match verdict.does.clone() {
             None if is_a_text || is_blind => Some(&Effect::all() - &[Effect::Sends].into()),
             Some(does) if is_blind => Some(&does - &[Effect::Sends].into()),
