@@ -218,8 +218,8 @@ tried_for.other = "ਮੈਂ {count} ਸਕਿੰਟਾਂ ਤੱਕ ਦੁਬ�
 
 # en: I can't hear you: the lid is closed
 lid.short = "ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਹੀਂ ਆ ਰਹੀ: ਢੱਕਣ ਬੰਦ ਹੈ"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ਢੱਕਣ ਬੰਦ ਹੋਣ ’ਤੇ ਇਹ Mac ਆਪਣਾ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ। ਕੋਈ ਹੈੱਡਸੈੱਟ ਲਗਾਓ, ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਹੋਰ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚੁਣੋ ਜਾਂ ਢੱਕਣ ਖੋਲ੍ਹੋ।"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ਢੱਕਣ ਬੰਦ ਹੋਣ ’ਤੇ ਇਹ Mac ਆਪਣਾ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ। ਕੋਈ ਹੈੱਡਸੈੱਟ ਲਗਾਓ, “ਵਿਕਲਪ ਦੇਖੋ” ਵਿੱਚ ਹੋਰ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚੁਣੋ ਜਾਂ ਢੱਕਣ ਖੋਲ੍ਹੋ।"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "ਇਸ Mac ਵਿੱਚ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨਹੀਂ: ਇੱਕ ਲਗਾਓ"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -516,8 +516,8 @@ to_talk = "ਗੱਲ ਕਰਨ ਲਈ {drawn_keys} ਦਬਾਓ"
 asks = "ਵਰਤੋਂ ਦਾ ਗੁਮਨਾਮ ਡਾਟਾ ਭੇਜੋ, ਆਵਾਜ਼, ਸਕ੍ਰੀਨ ਜਾਂ ਟੈਕਸਟ ਤੋਂ ਬਿਨਾਂ"
 # en: Done
 done = "ਹੋ ਗਿਆ"
-# en: Thank you. Change it in **Settings**.
-thanks = "ਧੰਨਵਾਦ। ਇਸਨੂੰ **ਸੈਟਿੰਗਾਂ** ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।"
+# en: Thank you. Change it under **See options**.
+thanks = "ਧੰਨਵਾਦ। ਇਸਨੂੰ **ਵਿਕਲਪ ਦੇਖੋ** ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

@@ -211,8 +211,8 @@ tried_for.other = "{count}秒間くり返し試しました。このまま続け
 
 # en: I can't hear you: the lid is closed
 lid.short = "ふたが閉じていて、声が聞こえません"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ふたを閉じると、このMacの内蔵マイクはオフになります。ヘッドセットをつなぐか、設定で別のマイクを選ぶか、ふたを開けてください。"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ふたを閉じると、このMacの内蔵マイクはオフになります。ヘッドセットをつなぐか、「オプションを見る」で別のマイクを選ぶか、ふたを開けてください。"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "マイクがありません。つないでください"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -507,8 +507,8 @@ to_talk = "話すには{drawn_keys}を押してください"
 asks = "匿名の使用状況データを送る（声、画面、文字は含みません）"
 # en: Done
 done = "完了"
-# en: Thank you. Change it in **Settings**.
-thanks = "ありがとうございます。**設定**で変更できます。"
+# en: Thank you. Change it under **See options**.
+thanks = "ありがとう。**オプションを見る**で変更できます。"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

@@ -219,8 +219,8 @@ tried_for.other = "Jeg prøvde igjen i {count} sekunder og fortsetter"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Jeg kan ikke høre deg: Lokket er lukket"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Når lokket er lukket, slår denne Macen av sin egen mikrofon. Koble til et headset, velg en annen mikrofon i Innstillinger, eller åpne lokket."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Når lokket er lukket, slår denne Macen av sin egen mikrofon. Koble til et headset, velg en annen mikrofon under «Se alternativer», eller åpne lokket."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Macen har ingen mikrofon: Koble til en"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -517,8 +517,8 @@ to_talk = "Trykk på {drawn_keys} for å snakke"
 asks = "Send anonyme bruksdata uten stemme, skjerm eller tekst"
 # en: Done
 done = "Ferdig"
-# en: Thank you. Change it in **Settings**.
-thanks = "Takk. Du endrer det i **Innstillinger**."
+# en: Thank you. Change it under **See options**.
+thanks = "Takk. Du endrer det under **Se alternativer**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

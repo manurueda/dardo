@@ -218,8 +218,8 @@ tried_for.other = "{count} வினாடிகள் மீண்டும் 
 
 # en: I can't hear you: the lid is closed
 lid.short = "Mac மூடியுள்ளது: எனக்குக் கேட்கவில்லை"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "மூடியிருக்கும்போது இந்த Mac தன் மைக்கை அணைத்துவிடும். நீங்கள் ஒரு ஹெட்செட்டை இணைக்கலாம், Dardo அமைப்புகளில் வேறு மைக்கைத் தேர்ந்தெடுக்கலாம், அல்லது Mac-ஐத் திறக்கலாம்."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "மூடியிருக்கும்போது இந்த Mac தன் மைக்கை அணைத்துவிடும். நீங்கள் ஒரு ஹெட்செட்டை இணைக்கலாம், “விருப்பங்களைக் காண்க” பகுதியில் வேறு மைக்கைத் தேர்ந்தெடுக்கலாம், அல்லது Mac-ஐத் திறக்கலாம்."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Mac-இல் மைக் இல்லை: ஒன்றை இணைக்கவும்"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -516,8 +516,8 @@ to_talk = "பேச {drawn_keys} அழுத்துங்கள்"
 asks = "அநாமதேயப் பயன்பாட்டுத் தரவை அனுப்பு, குரல், திரை, டெக்ஸ்ட் இல்லாமல்"
 # en: Done
 done = "முடிந்தது"
-# en: Thank you. Change it in **Settings**.
-thanks = "நன்றி. இதை **அமைப்புகள்** பகுதியில் மாற்றலாம்."
+# en: Thank you. Change it under **See options**.
+thanks = "நன்றி. **விருப்பங்களைக் காண்க**-இல் மாற்றலாம்."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

@@ -223,8 +223,8 @@ tried_for.other = "Am reîncercat timp de {count} de secunde și continui"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Nu vă aud: capacul este închis"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Cu capacul închis, acest Mac își oprește propriul microfon. Conectați niște căști cu microfon, alegeți alt microfon în configurări sau deschideți capacul."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Cu capacul închis, acest Mac își oprește propriul microfon. Conectați niște căști cu microfon, alegeți alt microfon la „Vedeți opțiunile” sau deschideți capacul."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Mac-ul nu are microfon: conectați unul"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -523,8 +523,8 @@ to_talk = "Apăsați {drawn_keys} ca să vorbiți"
 asks = "Trimiteți date anonime de utilizare, fără voce, ecran sau text"
 # en: Done
 done = "Gata"
-# en: Thank you. Change it in **Settings**.
-thanks = "Vă mulțumim. Se schimbă în **Configurări**."
+# en: Thank you. Change it under **See options**.
+thanks = "Vă mulțumim. Se schimbă la **Vedeți opțiunile**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

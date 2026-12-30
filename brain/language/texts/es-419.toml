@@ -75,8 +75,8 @@ tried_for.one = "Lo volví a intentar durante {count} segundo, y sigo"
 # en: I tried it again for {count} seconds, and I go on
 tried_for.other = "Lo volví a intentar durante {count} segundos, y sigo"
 
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Con la tapa cerrada, esta Mac apaga su propio micrófono. Conecta unos audífonos con micrófono, elige otro micrófono en Configuración o abre la tapa."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Con la tapa cerrada, esta Mac apaga su propio micrófono. Conecta unos audífonos con micrófono, elige otro micrófono en “Ver opciones” o abre la tapa."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Esta Mac no tiene micrófono: conecta uno"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -232,10 +232,6 @@ press_in_a_menu = "Di “presiona Nueva ventana”, sin abrir menús"
 steps_of_a_note = "Abre una nota con pasos y di “haz lo que dice esta nota”"
 # en: Press {drawn_keys} to talk
 to_talk = "Presiona {drawn_keys} para hablar"
-
-[usage]
-# en: Thank you. Change it in **Settings**.
-thanks = "Gracias. Lo cambias en **Configuración**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

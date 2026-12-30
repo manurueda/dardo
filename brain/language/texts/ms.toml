@@ -211,8 +211,8 @@ tried_for.other = "Saya sudah mencuba semula selama {count} saat, dan kini saya 
 
 # en: I can't hear you: the lid is closed
 lid.short = "Anda tidak kedengaran: Mac ditutup"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Apabila ditutup, Mac ini mematikan mikrofonnya sendiri. Sambungkan set kepala, pilih mikrofon lain dalam Seting, atau buka Mac."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Apabila ditutup, Mac ini mematikan mikrofonnya sendiri. Sambungkan set kepala, pilih mikrofon lain dalam “Lihat pilihan”, atau buka Mac."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Tiada mikrofon: sila sambungkan satu"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -507,8 +507,8 @@ to_talk = "Tekan {drawn_keys} untuk bercakap"
 asks = "Hantar data penggunaan awanama, tanpa suara, skrin atau teks"
 # en: Done
 done = "Selesai"
-# en: Thank you. Change it in **Settings**.
-thanks = "Terima kasih. Boleh diubah dalam **Seting**."
+# en: Thank you. Change it under **See options**.
+thanks = "Terima kasih. Ubah dalam **Lihat pilihan**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

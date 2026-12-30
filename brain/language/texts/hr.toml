@@ -223,8 +223,8 @@ tried_for.other = "Pokušavao sam ponovno {count} sekundi i nastavljam"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Ne čujem vas: poklopac je zatvoren"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Kad je poklopac zatvoren, ovaj Mac isključuje svoj mikrofon. Priključite slušalice s mikrofonom, u postavkama odaberite drugi mikrofon ili otvorite poklopac."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Kad je poklopac zatvoren, ovaj Mac isključuje svoj mikrofon. Priključite slušalice s mikrofonom, pod „Pogledaj opcije” odaberite drugi mikrofon ili otvorite poklopac."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Ovaj Mac nema mikrofon: priključite ga"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -523,8 +523,8 @@ to_talk = "Za govor pritisnite {drawn_keys}"
 asks = "Šalji anonimne podatke o upotrebi, bez glasa, zaslona i teksta"
 # en: Done
 done = "Gotovo"
-# en: Thank you. Change it in **Settings**.
-thanks = "Hvala. To mijenjate u **Postavkama**."
+# en: Thank you. Change it under **See options**.
+thanks = "Hvala. To mijenjate pod **Pogledaj opcije**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

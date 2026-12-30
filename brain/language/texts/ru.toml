@@ -223,8 +223,8 @@ tried_for.other = "Я пробовал еще раз {count} секунд и п�
 
 # en: I can't hear you: the lid is closed
 lid.short = "Не слышу вас: крышка закрыта"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Когда крышка закрыта, этот Mac отключает свой микрофон. Подключите гарнитуру, выберите другой микрофон в настройках Dardo или откройте крышку."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Когда крышка закрыта, этот Mac отключает свой микрофон. Подключите гарнитуру, выберите другой микрофон через «Посмотреть параметры» или откройте крышку."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "У Mac нет микрофона: подключите его"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -523,8 +523,8 @@ to_talk = "Чтобы говорить, нажмите {drawn_keys}"
 asks = "Отправлять анонимные данные об использовании, без голоса, экрана и текста"
 # en: Done
 done = "Готово"
-# en: Thank you. Change it in **Settings**.
-thanks = "Спасибо. Это меняется в **Настройках**."
+# en: Thank you. Change it under **See options**.
+thanks = "Спасибо. Изменить: **Посмотреть параметры**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

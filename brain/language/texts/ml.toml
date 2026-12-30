@@ -218,8 +218,8 @@ tried_for.other = "{count} സെക്കൻഡ് വീണ്ടും ശ്
 
 # en: I can't hear you: the lid is closed
 lid.short = "Mac അടച്ചിരിക്കുന്നു: കേൾക്കാനാകുന്നില്ല"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "അടച്ചിരിക്കുമ്പോൾ ഈ Mac അതിന്റെ സ്വന്തം മൈക്ക് ഓഫാക്കും. ഒരു ഹെഡ്‌സെറ്റ് കണക്റ്റ് ചെയ്യൂ, Dardo-യുടെ സെറ്റിംഗ്സിൽ മറ്റൊരു മൈക്ക് തിരഞ്ഞെടുക്കൂ, അല്ലെങ്കിൽ Mac തുറക്കൂ."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "അടച്ചിരിക്കുമ്പോൾ ഈ Mac അതിന്റെ സ്വന്തം മൈക്ക് ഓഫാക്കും. ഒരു ഹെഡ്‌സെറ്റ് കണക്റ്റ് ചെയ്യൂ, “ഓപ്ഷനുകൾ കാണുക” എന്നതിൽ മറ്റൊരു മൈക്ക് തിരഞ്ഞെടുക്കൂ, അല്ലെങ്കിൽ Mac തുറക്കൂ."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "ഈ Mac-ൽ മൈക്കില്ല: ഒന്ന് കണക്റ്റ് ചെയ്യൂ"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -516,8 +516,8 @@ to_talk = "സംസാരിക്കാൻ {drawn_keys} അമർത്തൂ"
 asks = "അജ്ഞാത ഉപയോഗ ഡാറ്റ അയയ്ക്കുക, ശബ്ദവും സ്ക്രീനും ടെക്സ്റ്റും ഇല്ലാതെ"
 # en: Done
 done = "കഴിഞ്ഞു"
-# en: Thank you. Change it in **Settings**.
-thanks = "നന്ദി. ഇത് **സെറ്റിംഗ്സ്** പേജിൽ മാറ്റാം."
+# en: Thank you. Change it under **See options**.
+thanks = "നന്ദി. ഇത് **ഓപ്ഷനുകൾ കാണുക** എന്നതിൽ മാറ്റാം."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

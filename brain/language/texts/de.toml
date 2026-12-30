@@ -219,8 +219,8 @@ tried_for.other = "Ich habe es {count} Sekunden lang noch einmal versucht und ma
 
 # en: I can't hear you: the lid is closed
 lid.short = "Ich höre dich nicht: Der Deckel ist zu"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Ist der Deckel zu, schaltet dieser Mac sein eigenes Mikrofon aus. Schließ ein Headset an, wähl in den Einstellungen ein anderes Mikrofon oder klapp den Mac auf."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Ist der Deckel zu, schaltet dieser Mac sein eigenes Mikrofon aus. Schließ ein Headset an, wähl unter „Optionen ansehen“ ein anderes Mikrofon oder klapp den Mac auf."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Kein Mikrofon am Mac: Schließ eins an"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -517,8 +517,8 @@ to_talk = "Mit {drawn_keys} kannst du reden"
 asks = "Anonyme Nutzungsdaten senden, ohne Stimme, Bildschirm oder Text"
 # en: Done
 done = "Fertig"
-# en: Thank you. Change it in **Settings**.
-thanks = "Danke. Du änderst es in den **Einstellungen**."
+# en: Thank you. Change it under **See options**.
+thanks = "Danke. Du änderst es unter **Optionen ansehen**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

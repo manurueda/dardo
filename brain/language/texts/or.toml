@@ -219,8 +219,8 @@ tried_for.other = "ମୁଁ {count} ସେକେଣ୍ଡ ଧରି ପୁଣ�
 
 # en: I can't hear you: the lid is closed
 lid.short = "ଆପଣଙ୍କ କଥା ଶୁଭୁନାହିଁ: ଢାଙ୍କୁଣି ବନ୍ଦ ଅଛି"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ଢାଙ୍କୁଣି ବନ୍ଦ ଥିଲେ ଏହି Mac ନିଜ ମାଇକ୍ରୋଫୋନ୍ ବନ୍ଦ କରିଦିଏ। ଗୋଟିଏ ହେଡସେଟ୍ ଲଗାନ୍ତୁ, ସେଟିଂସରେ ଅନ୍ୟ ମାଇକ୍ରୋଫୋନ୍ ବାଛନ୍ତୁ, କିମ୍ବା ଢାଙ୍କୁଣି ଖୋଲନ୍ତୁ।"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ଢାଙ୍କୁଣି ବନ୍ଦ ଥିଲେ ଏହି Mac ନିଜ ମାଇକ୍ରୋଫୋନ୍ ବନ୍ଦ କରିଦିଏ। ଗୋଟିଏ ହେଡସେଟ୍ ଲଗାନ୍ତୁ, “ବିକଳ୍ପ ଦେଖନ୍ତୁ” ରେ ଅନ୍ୟ ମାଇକ୍ରୋଫୋନ୍ ବାଛନ୍ତୁ, କିମ୍ବା ଢାଙ୍କୁଣି ଖୋଲନ୍ତୁ।"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Mac ରେ ମାଇକ୍ରୋଫୋନ୍ ନାହିଁ: ଗୋଟିଏ ଲଗାନ୍ତୁ"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -517,8 +517,8 @@ to_talk = "କଥା ହେବାକୁ {drawn_keys} ଦବାନ୍ତୁ"
 asks = "ଅଜ୍ଞାତ ଭାବେ ବ୍ୟବହାର ଡାଟା ପଠାନ୍ତୁ, ସ୍ୱର, ସ୍କ୍ରିନ୍ କିମ୍ବା ଲେଖା ବିନା"
 # en: Done
 done = "ହୋଇଗଲା"
-# en: Thank you. Change it in **Settings**.
-thanks = "ଧନ୍ୟବାଦ। ଏହାକୁ **ସେଟିଂସ୍** ରେ ବଦଳାଇପାରିବେ।"
+# en: Thank you. Change it under **See options**.
+thanks = "ଧନ୍ୟବାଦ। ଏହାକୁ **ବିକଳ୍ପ ଦେଖନ୍ତୁ** ରେ ବଦଳାଇପାରିବେ।"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

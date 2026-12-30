@@ -223,8 +223,8 @@ tried_for.other = "Zkoušel jsem to znovu {count} sekund a pokračuji"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Neslyším vás: víko je zavřené"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Když je víko zavřené, tento Mac vypne svůj mikrofon. Připojte sluchátka s mikrofonem, vyberte v nastavení jiný mikrofon, nebo víko otevřete."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Když je víko zavřené, tento Mac vypne svůj mikrofon. Připojte sluchátka s mikrofonem, vyberte přes „Zobrazit možnosti“ jiný mikrofon, nebo víko otevřete."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Tento Mac nemá mikrofon: připojte nějaký"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -523,8 +523,8 @@ to_talk = "Stiskněte {drawn_keys} a mluvte"
 asks = "Odesílat anonymní údaje o používání, bez hlasu, obrazovky a textu"
 # en: Done
 done = "Hotovo"
-# en: Thank you. Change it in **Settings**.
-thanks = "Děkujeme. Změníte to v **Nastavení**."
+# en: Thank you. Change it under **See options**.
+thanks = "Děkujeme. Změníte to přes **Zobrazit možnosti**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
