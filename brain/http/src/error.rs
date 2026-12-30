@@ -9,6 +9,8 @@ use serde_json::Value;
 
 /// A provider's error body is shown up to here.
 const MAX_ERROR_CHARS: usize = 400;
+/// The kinds of an error that most give to everything that comes with a 400.
+const SAYS_NOTHING: [&str; 4] = ["error", "invalid_request_error", "bad_request_error", "badrequesterror"];
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Problem {
@@ -152,7 +154,16 @@ fn message_in(body: &Value) -> String {
         let text = ["message", "detail", "type", "status"]
             .iter()
             .find_map(|name| filled(&error, name));
-        let code = filled(&error, "code").or_else(|| filled(&error, "status"));
+        // A word says more than a number, which HTTP has said before.
+        let is_word = |v: &Value| v.as_str().is_some_and(|word| word.parse::<f64>().is_err());
+        let says = |kind: &Value| is_word(kind) && !SAYS_NOTHING.contains(&&*plain(kind).to_lowercase());
+        let code = match filled(&error, "code") {
+            Some(code) if is_word(&code) => Some(code),
+            code => filled(&error, "type")
+                .filter(says)
+                .or(code)
+                .or_else(|| filled(&error, "status")),
+        };
         (text.unwrap_or_else(|| error.to_string().into()), code)
     } else {
         // Grok has both side by side: `{"code": "slow_down", "error": "…"}`.
@@ -195,6 +206,25 @@ mod tests {
             (r#"{"error": "plain words"}"#, "plain words"),
             (r#"{"code": "slow_down", "error": "too fast"}"#, "too fast (slow_down)"),
             (r#"{"message": "", "type": "overloaded"}"#, "overloaded"),
+            // Perplexity has a number for the code, and Kimi none, and the word is in `type`.
+            (
+                r#"{"error": {"message": "add credits", "type": "insufficient_quota", "code": 401}}"#,
+                "add credits (insufficient_quota)",
+            ),
+            (
+                r#"{"error": {"message": "no more", "type": "exceeded_current_quota_error"}}"#,
+                "no more (exceeded_current_quota_error)",
+            ),
+            (
+                r#"{"error": {"message": "slow down", "code": 1302}}"#,
+                "slow down (1302)",
+            ),
+            // Most call everything so that comes with a 400.
+            (
+                r#"{"error": {"message": "bad", "type": "invalid_request_error", "code": null}}"#,
+                "bad",
+            ),
+            (r#"{"type": "error", "message": "bad"}"#, "bad"),
             ("<html>busy</html>", "<html>busy</html>"),
         ] {
             assert_eq!(error_text(body.as_bytes()), text, "{body}");

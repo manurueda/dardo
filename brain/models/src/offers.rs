@@ -323,6 +323,7 @@ fn sees(model: &Value) -> Option<bool> {
         &model["capabilities"]["vision"],
         &model["capabilities"]["image_input"]["supported"],
         &model["supports_image_in"],
+        &model["supports_image"],
         &model["supports_vision"],
         &model["vision"],
         &model["features"]["image_input"],
@@ -342,6 +343,8 @@ fn kinds<'a>(model: &'a Value, way: &str) -> Option<Vec<&'a str>> {
         &model["architecture"][name],
         &model["capabilities"][name],
         &model["modalities"][way],
+        // ByteDance.
+        &model["modalities"][name],
     ];
     // Merge says it of each that runs the model, and hands on to one that can.
     let runners = model["vendors"].as_object().into_iter().flatten();
@@ -608,6 +611,8 @@ mod tests {
         for (said, sees) in [
             (r#"{"capabilities": {"vision": true}}"#, Some(true)),
             (r#"{"supports_image_in": false}"#, Some(false)),
+            (r#"{"supports_image": true}"#, Some(true)),
+            (r#"{"modalities": {"input_modalities": ["text"]}}"#, Some(false)),
             (
                 r#"{"architecture": {"input_modalities": ["text", "image"]}}"#,
                 Some(true),

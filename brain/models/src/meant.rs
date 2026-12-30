@@ -40,6 +40,13 @@ const MONEY: &[&str] = &[
     "billing_not_configured",
     "exceeded_current_quota",
     "arrearage",
+    // ByteDance and Alibaba: a debt, and what they gave to try them.
+    "overdue",
+    "free trial quota",
+    "free allocated quota",
+    "free tier of the model",
+    // Sarvam, of a seat with a budget of its own.
+    "budget_exhausted",
     "spend limit",
     "spend_limit",
     "spending limit",
@@ -66,6 +73,12 @@ const MODEL: &[&str] = &[
     "invalid model",
     "invalid_model",
     "no such model",
+    // They have it, and not for this user: Alibaba, MiniMax, Perplexity and Z.ai.
+    "access to model denied",
+    "model access denied",
+    "plan not support model",
+    "requires usage tier",
+    "not yet include access",
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
@@ -77,6 +90,8 @@ const IS_NOT_THERE: &[&str] = &[
     "does not exist",
     "is not found",
     "not have access",
+    "no access to",
+    "not support this model",
     "n't have access",
     "is not supported when",
 ];
@@ -87,6 +102,12 @@ const ROOM: &[&str] = &[
     "context_size",
     "context window",
     "prompt is too long",
+    // Z.ai, Kimi, Alibaba and ByteDance.
+    "prompt too long",
+    "token length too long",
+    "model token limit",
+    "range of input length",
+    "exceed max message tokens",
     "maximum prompt length",
     "max_prompt_tokens",
     "input token count",
@@ -111,10 +132,38 @@ const LIMIT: &[&str] = &[
     "resource_exhausted",
     "too many requests",
 ];
-const BUSY: &[&str] = &["overloaded", "server_error", "server error", "internal error"];
+const BUSY: &[&str] = &[
+    "overloaded",
+    "server_error",
+    "server error",
+    "internal error",
+    // Grok, Reka, MiniMax and ByteDance.
+    "at capacity",
+    "at_capacity",
+    "under high load",
+    "server overload",
+];
+/// Words that mean something else elsewhere: Alibaba writes OpenAI's for no money
+/// beside these when too much came at once, and Interfaze beside a wrong key.
+const FIRST: &[(&str, Meant)] = &[
+    ("allocated quota exceeded", Meant::Limit),
+    ("api key provided is not valid", Meant::Key),
+];
 
 /// They read what stands in a question, and on the screen, before a model does.
-const RULES: &[&str] = &["usage guidelines", "usage policy", "usage policies"];
+const RULES: &[&str] = &[
+    "usage guidelines",
+    "usage policy",
+    "usage policies",
+    "content policy",
+    "content_policy",
+    // Kimi, Alibaba, Z.ai, ByteDance and MiniMax. Never "sensitive" alone: names of models are.
+    "high risk",
+    "inappropriate content",
+    "sensitive content",
+    "sensitive information",
+    "new_sensitive",
+];
 
 /// Whether they do not answer to that. Another question may be all right.
 pub fn is_against_their_rules(said: &str) -> bool {
@@ -132,27 +181,30 @@ impl Meant {
         if takes_no_pictures(&said) {
             return Some(Meant::Pictures);
         }
+        if let Some((_, meant)) = FIRST.iter().find(|(words, _)| said.contains(words)) {
+            return Some(*meant);
+        }
         if names(ROOM) {
             return Some(Meant::Room);
         }
         if names(MONEY) {
             return Some(Meant::Money);
         }
-        if names(MODEL) || is_about_a_model && names(IS_NOT_THERE) {
+        // Kimi and Perplexity: the key is good, and it may not use that one.
+        let is_not_for_it = code == Some(403) && said.contains("not allow");
+        if names(MODEL) || is_about_a_model && (names(IS_NOT_THERE) || is_not_for_it) {
             return Some(Meant::Model);
         }
         if names(KEY) {
             return Some(Meant::Key);
         }
-        // Theirs is used up, and not what this user may have of it.
-        if said.contains("at capacity") {
+        // Theirs is used up, and not what this user may have of it. Some say it with the
+        // word for a limit.
+        if names(BUSY) {
             return Some(Meant::Busy);
         }
         if names(LIMIT) {
             return Some(Meant::Limit);
-        }
-        if names(BUSY) {
-            return Some(Meant::Busy);
         }
         match code? {
             401 => Some(Meant::Key),
@@ -206,12 +258,15 @@ fn takes_no_pictures(said: &str) -> bool {
         "not support",
         "n't support",
         "that support",
+        "only supported by certain models",
         "not a multimodal",
         "is missing data",
         "at most 0 ",
         "unknown variant",
     ];
-    about_pictures && names(&none) || said.contains("content must be a string")
+    // Alibaba's says nothing of a picture.
+    let of_a_part = ["content must be a string", "unexpected item type in content"];
+    about_pictures && names(&none) || names(&of_a_part)
 }
 
 #[cfg(test)]
@@ -236,6 +291,11 @@ mod tests {
                 400,
                 "API key not valid. Please pass a valid API key. (INVALID_ARGUMENT)",
                 Meant::Key,
+            ),
+            (
+                400,
+                "Invalid content type. image_url is only supported by certain models.",
+                Meant::Pictures,
             ),
             (401, r#"{"detail":"Unauthorized"}"#, Meant::Key),
             (403, "This API key has insufficient permissions", Meant::Key),
@@ -384,9 +444,123 @@ mod tests {
             ),
             (529, "Overloaded (overloaded_error)", Meant::Busy),
             (502, "<html>Bad Gateway</html>", Meant::Busy),
+            // Kimi, whose word behind it is no help, Z.ai, Alibaba and ByteDance.
+            (
+                400,
+                "Your request exceeded model token limit: 1000 (invalid_authentication_error)",
+                Meant::Room,
+            ),
+            (400, "Input token length too long", Meant::Room),
+            (400, "Prompt too long (1261)", Meant::Room),
+            (400, "Range of input length should be [1, 1000]", Meant::Room),
+            (
+                400,
+                "Total tokens of image and text exceed max message tokens. (OutofContextError)",
+                Meant::Room,
+            ),
+            // ByteDance, Alibaba, and Sarvam of a seat with a budget of its own.
+            (
+                403,
+                "The request failed because your account has an overdue balance. (AccountOverdueError)",
+                Meant::Money,
+            ),
+            (
+                429,
+                "Your account [1] has exhausted its free trial quota for the [m] model. (QuotaExceeded)",
+                Meant::Money,
+            ),
+            (
+                403,
+                "The free tier of the model has been exhausted. (AllocationQuota.FreeTierOnly)",
+                Meant::Money,
+            ),
+            (
+                429,
+                "No more for this seat. (seat_budget_exhausted_error)",
+                Meant::Money,
+            ),
+            // Alibaba and Interfaze have another meaning for that word.
+            (
+                429,
+                "Allocated quota exceeded, please increase your quota limit. (insufficient_quota)",
+                Meant::Limit,
+            ),
+            (
+                401,
+                "The API key provided is not valid (insufficient_quota)",
+                Meant::Key,
+            ),
+            // The key is good, and that model is not for it: Kimi, Perplexity, Alibaba, MiniMax, Z.ai and OrcaRouter.
+            (
+                403,
+                "model \"m\" is not allowed by the model access policy bound to this API key",
+                Meant::Model,
+            ),
+            (
+                403,
+                "This API key is not allowed to access non-ZDR models.",
+                Meant::Model,
+            ),
+            (
+                403,
+                "Your organization's API access settings do not allow the model `m`.",
+                Meant::Model,
+            ),
+            (402, "The model 'm' requires usage tier 2 or higher.", Meant::Model),
+            (
+                403,
+                "Access to model denied. Please make sure you are eligible for using the model.",
+                Meant::Model,
+            ),
+            (403, "Model access denied.", Meant::Model),
+            (400, "your current token plan not support model (2061)", Meant::Model),
+            (
+                429,
+                "Your current subscription plan does not yet include access to glm-5.4 (1311)",
+                Meant::Model,
+            ),
+            (403, "This token has no access to model m", Meant::Model),
+            // All that they have is in use, and not all that this user may have.
+            (
+                429,
+                "upstream model is overloaded, please try again later (rate_limit_error)",
+                Meant::Busy,
+            ),
+            (
+                429,
+                "The service is currently unable to handle additional requests due to server overload. (ServerOverloaded)",
+                Meant::Busy,
+            ),
+            (429, "The model is full right now. (model_at_capacity)", Meant::Busy),
+            (
+                429,
+                "The server cluster is currently under high load (2064)",
+                Meant::Busy,
+            ),
+            (
+                400,
+                "The error info is [Unexpected item type in content]",
+                Meant::Pictures,
+            ),
         ] {
             assert_eq!(Meant::of(Some(code), said), Some(meant), "{code} {said}");
         }
+    }
+
+    /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance and `CompactifAI`.
+    #[test]
+    fn what_stands_on_the_screen_may_be_against_their_rules() {
+        for said in [
+            "input new_sensitive (1026)",
+            "The input or the output is unsafe or sensitive content. (1301)",
+            "It may contain inappropriate content. (data_inspection_failed)",
+            "It was considered high risk (content_filter)",
+            "The input image may contain sensitive information.",
+            "Not allowed there. (content_policy_violation)",
+        ] {
+            assert!(is_against_their_rules(said), "{said}");
+        }
+        assert!(!is_against_their_rules("The name of a model is case-sensitive."));
     }
 
     /// An error in the middle of a reply has none.
