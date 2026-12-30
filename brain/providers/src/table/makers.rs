@@ -12,6 +12,9 @@ const CLAUDE: &[Thinking] = &[
     off(r#"{"thinking": {"type": "disabled"}}"#),
     low(r#"{"output_config": {"effort": "low"}}"#),
 ];
+/// They think at medium by themselves, and OpenAI counts it with the answer. They were asked
+/// so for what docs/models.md says: nobody has tried whether less would do.
+const OPENAI: &[Thinking] = &[BY_ITSELF];
 /// Grok refuses "none".
 const GROK: &[Thinking] = &[low(r#"{"reasoning": {"effort": "low"}}"#), BY_ITSELF];
 /// It is on otherwise, at high effort: that would delay the first command, and it
@@ -47,6 +50,7 @@ pub const MAKERS: &[Provider] = &[
             "https://platform.openai.com/api-keys",
         ),
         speaks: Speaks::Responses,
+        thinking: OPENAI,
         start: Some("gpt-6-luna"),
         ..ROW
     },
