@@ -9,4 +9,3 @@ litert-lm
 mlx-serve
 xinference
 textgen
-litellm
