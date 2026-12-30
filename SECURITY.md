@@ -71,6 +71,14 @@ What counts, above all:
   thing: after "send it to Ana", a step that sends something else runs too. With
   Live on, whoever the microphone hears can ask for something, but not while you
   are on a call on this Mac.
+- **Who reads what you ask an AI.** With **Send messages** off, your own words go to an AI in
+  your browser without a question [when nobody else reads that chat](docs/REFERENCE.md#what-you-ask-an-ai).
+  Dardo tells that from the address, and from what stands around the field, never from what
+  the page says of itself. A chat of yours in a shared project of Claude has the address of any
+  other and goes out as they do: its makers say that nobody else in the project reads it. Dardo
+  does not know who else uses your account, nor what your company can read of a plan that it
+  pays for, and an extension of your browser can change any page. Once one of these pages looks
+  different, it asks again until somebody has looked at it.
 - **Buttons without a name.** Many have none, and nobody can say what a press on one
   does. With **Send messages** off, Dardo looks first whether something is there that
   could go out: a text that it wrote, a message that you have begun or, once you asked

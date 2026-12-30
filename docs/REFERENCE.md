@@ -395,12 +395,32 @@ Under **Before it acts** they say what it does without asking you:
 - **Send messages** is on. Turn it off, and it asks each time before it sends something, also when you
   told it to. A button without a name may send, too: it asks about the first one when something is there
   that could go out, such as a text that is not sent yet, and again once it has written another message.
-  What goes out again and again asks once, when it begins, with this on or off.
+  What goes out again and again asks once, when it begins, with this on or off. What you ask an AI in
+  your browser goes out [without a question](#what-you-ask-an-ai) when nobody else reads that chat.
 - **Pay** is off. Turn it on, and what you asked it to pay or buy needs no yes. You always have three
   seconds to say “cancel”, or more if you chose more. Money you never spoke of still waits for “yes, pay”,
   and so does a second payment when Dardo can't tell whether the first one went through.
 - **Type passwords** is off. Dardo then types one by itself only when you asked it to sign in. Turn it on,
   and it also types one that you gave it in the same request. It never looks one up.
+
+### What you ask an AI
+
+With **Send messages** off, “ask ChatGPT what the weather is” is sent without a question when all of this is
+so, and in every other case Dardo asks first:
+
+- You said it, in English or in Spanish, for that AI or for the chat in front of you. Out of it Dardo may make
+  “What is the weather?”, and nothing that you did not say.
+- The address is one that only you read: a new chat with ChatGPT or Grok, or any chat with Claude or Gemini. A
+  project, a group, a shared chat and a GPT or a Gem that somebody made ask, and so does a chat with ChatGPT
+  or Grok that goes on, because its address does not say who else reads it.
+- In the box is what Dardo wrote and nothing else: no text that was there before, no file, nobody called into
+  the chat, and no button that Dardo does not know. It knows them by their names in English, and those of
+  ChatGPT and Gemini in Spanish too. It knows too little yet of the page of Copilot, and of that of Grok once
+  you have signed in, so there it asks. It also asks in ChatGPT's Work, which can act in your other apps.
+- On the way there Dardo opened pages and wrote. If it pressed anything else, it asks.
+- It speaks of no money and no password, and it does not say yes to something that the AI has asked you.
+
+It can tell all that on a Mac, in a browser. In the apps of these AIs, and on Windows and Linux, it asks.
 
 ### Whatever you choose
 
