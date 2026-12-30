@@ -139,7 +139,14 @@ fn read<'e>(event: &'e Value, timing: &StreamTiming) -> Result<Vec<Piece>, Model
         } else {
             format!(": {detail}")
         };
-        return Err(ModelError::other(format!("Gemini error: {status}{detail}")));
+        let cause = match event["error"]["code"].as_u64() {
+            Some(code @ 400..=599) => Cause::Status {
+                code: code as u16,
+                retry_after: None,
+            },
+            _ => Cause::Other,
+        };
+        return Err(ModelError::new(cause, format!("Gemini error: {status}{detail}")));
     }
     let list = |value: &'e Value| value.as_array().into_iter().flatten();
     let mut pieces = vec![];
