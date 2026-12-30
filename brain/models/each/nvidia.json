@@ -2,11 +2,12 @@
   "seen": "2026-12-30",
   "pages": [
     "https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3_5-super-vl-120b-a12b-infer",
-    "https://integrate.api.nvidia.com/v1/models"
+    "https://integrate.api.nvidia.com/v1/models",
+    "https://github.com/NVIDIA/NOCA/blob/main/agent/src/noca_agent/compatibility.py"
   ],
   "address": "https://integrate.api.nvidia.com/v1",
   "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
-  "points": "pixels",
+  "points": "grid",
   "asks": {
     "path": "/v1/chat/completions",
     "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },

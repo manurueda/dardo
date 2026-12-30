@@ -2,6 +2,9 @@
   "seen": "2026-12-30",
   "pages": [
     "https://github.com/sambanova/sambanova-inference-api-spec/blob/main/openapi.documented.json",
+    "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+    "https://docs.sambanova.ai/docs/en/features/vision",
+    "https://docs.sambanova.ai/docs/en/models/sambacloud-models",
     "https://api.sambanova.ai/v1/models"
   ],
   "address": "https://api.sambanova.ai/v1",
@@ -59,16 +62,77 @@
       "trouble": "NoModel"
     },
     {
+      "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+      "status": 400,
+      "body": { "error": { "message": "not part of the allowed values for text only models", "type": "invalid_request_error" }, "request_id": "r1" },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+      "status": 402,
+      "body": { "error": { "message": "A payment method is required", "param": null, "code": "PAYMENT_METHOD_REQUIRED" }, "request_id": "r1" },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+      "status": 408,
+      "body": { "error": { "message": "Request timed out", "param": null, "code": "request_timeout" }, "request_id": "r1" },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+      "status": 410,
+      "body": { "error": { "message": "The requested model (MiniMax-M3.1-Flash) is not available on SambaNova Cloud", "param": null, "code": "model_deprecated" }, "request_id": "r1" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+      "status": 429,
+      "body": { "error": { "message": "Rate limit exceeded", "param": null, "code": "insufficient_quota" }, "request_id": "r1" },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "error": { "message": "A per-minute limit was exceeded", "param": null, "code": "rate_limit_per_minute" }, "request_id": "r1" },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
       "of": "https://github.com/sambanova/sambanova-inference-api-spec/blob/main/openapi.documented.json",
       "status": 503,
       "body": "Service Temporarily Unavailable",
       "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+      "status": 503,
+      "body": { "error": { "message": "The queue is full", "param": null, "code": "model_overloaded" }, "request_id": "r1" },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+      "status": 503,
+      "body": { "error": { "message": "The model has no deployment behind it", "param": null, "code": "model_not_available" }, "request_id": "r1" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+      "status": 503,
+      "body": { "error": { "message": "No worker serves the model for your plan", "param": null, "code": "model_no_serving_capacity" }, "request_id": "r1" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.sambanova.ai/docs/en/api-reference/using-the-api/api-error-codes",
+      "status": 200,
+      "body": [{ "choices": [{ "delta": { "role": "assistant", "content": "click" }, "index": 0, "finish_reason": null, "logprobs": null }], "created": 1798600000.5, "id": "c1", "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "system_fingerprint": "fastcoe" }, { "error": { "message": "The stream sent nothing for too long", "param": null, "code": "stream_idle_timeout" }, "request_id": "r1" }],
+      "trouble": "Busy"
     }
   ],
   "not_found": [
-    "which models see: their list does not say it (it has four)",
-    "in which field thoughts come, and the words of the numbers 402, 408, 410 and 429: their specification has only the form",
-    "how much MiniMax-M3.1-Flash thinks when it is asked for little: their specification takes `minimal` to `max` of any model, and no page says of which it counts",
-    "their pages: they turn away whoever is no browser"
+    "which models see: their list does not say it, and only their page has it: two of the four",
+    "the words beside `insufficient_quota`, the limits and the two kinds of 503: their page has the names and what each means",
+    "how much MiniMax-M3.1-Flash thinks when it is asked for little: it always thinks, and they measured little difference"
   ]
 }

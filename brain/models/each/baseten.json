@@ -4,11 +4,12 @@
     "https://docs.baseten.co/inference/errors",
     "https://docs.baseten.co/inference/model-apis/overview",
     "https://docs.baseten.co/inference/model-apis/vision",
-    "https://docs.baseten.co/inference/model-apis/reasoning"
+    "https://docs.baseten.co/inference/model-apis/reasoning",
+    "https://github.com/NVIDIA/NOCA/blob/main/agent/src/noca_agent/compatibility.py"
   ],
   "address": "https://inference.baseten.co/v1",
   "model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B",
-  "points": "pixels",
+  "points": "grid",
   "asks": {
     "path": "/v1/chat/completions",
     "headers": { "authorization": "Bearer KEY", "content-type": "application/json", "x-session-affinity": "dardo" },

@@ -871,6 +871,11 @@ mod tests {
             (408, "Your request timed out (408)", Meant::Busy),
             // NanoGPT, once it has heard a wrong key too often.
             (429, "This API key was rejected repeatedly. (authentication_rate_limited)", Meant::Key),
+            // SambaNova, whose limit has the word of OpenAI's for no money.
+            (429, "Rate limit exceeded (insufficient_quota)", Meant::Limit),
+            (400, "not part of the allowed values for text only models", Meant::Pictures),
+            (503, "It has no deployment behind it (model_not_available)", Meant::Model),
+            (503, "Nobody serves it for your plan (model_no_serving_capacity)", Meant::Model),
         ] {
             assert_eq!(Meant::of(Some(code), said), Some(meant), "{code} {said}");
         }

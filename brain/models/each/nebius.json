@@ -2,11 +2,12 @@
   "seen": "2026-12-30",
   "pages": [
     "https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion",
-    "https://docs.tokenfactory.nebius.com/api-reference/introduction"
+    "https://docs.tokenfactory.nebius.com/api-reference/introduction",
+    "https://github.com/NVIDIA/NOCA/blob/main/agent/src/noca_agent/compatibility.py"
   ],
   "address": "https://api.tokenfactory.nebius.com/v1",
   "model": "nvidia/Nemotron-3.5-Super-VL",
-  "points": "pixels",
+  "points": "grid",
   "asks": {
     "path": "/v1/chat/completions",
     "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
