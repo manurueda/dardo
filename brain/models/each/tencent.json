@@ -60,8 +60,8 @@
         { "id": "glm-5v-turbo", "object": "model", "name": "Glm-5V-Turbo", "created": 1, "status": "discontinued", "context_length": 200000, "max_output_tokens": 8192 }
       ]
     },
-    "offers": ["hy4-flash", "hy4", "minimax-m2.7"],
-    "leaves_out": ["hy-mt2-plus", "miora-3d", "kinfra-vl-embedding-2b", "hy-3d-uv", "wand-vega-previs-1.0-pro", "kling-image-v4", "minimax-voice-design", "glm-5v-turbo"]
+    "offers": ["hy4-flash", "hy4"],
+    "leaves_out": ["minimax-m2.7", "hy-mt2-plus", "miora-3d", "kinfra-vl-embedding-2b", "hy-3d-uv", "wand-vega-previs-1.0-pro", "kling-image-v4", "minimax-voice-design", "glm-5v-turbo"]
   },
   "refuses": [
     {
