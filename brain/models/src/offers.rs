@@ -362,6 +362,7 @@ fn is_a(model: &Value, kind: &str) -> bool {
 /// No two of them say it in the same way, and some do not say it at all.
 fn sees(model: &Value) -> Option<bool> {
     let flags = [
+        &model["supports_image_input"],
         &model["model_spec"]["capabilities"]["supportsVision"],
         &model["capabilities"]["vision"],
         &model["capabilities"]["image_input"]["supported"],
