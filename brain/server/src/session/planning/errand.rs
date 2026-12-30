@@ -6,7 +6,7 @@ use std::rc::{Rc, Weak};
 use dardo_kernel::job::unless;
 use dardo_kernel::model::Space;
 use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming, egress};
-use dardo_live::{Answer, Errand, Past, Reaches, after_the_end, for_ears, for_space, instructions, with_a_way_to_tell};
+use dardo_live::{Answer, Errand, Past, Reaches, for_ears, for_space, instructions, with_a_way_to_tell};
 use dardo_planner::{Briefing, Outcome};
 use dardo_protocol::{Label, Mode};
 use futures_util::StreamExt;
@@ -32,11 +32,16 @@ impl Planning {
         }
     }
 
-    /// `None`: the planner has to do it. Only Drive has all of the screen to
-    /// act on.
+    /// `None`: the planner has to do it. One app alone behind their windows is
+    /// for that one, and so is a mode in which nothing is done.
     pub(super) fn for_an_errand(&self, is_of_a_program: bool) -> Option<Box<dyn Conversation>> {
         let place = &self.place;
-        if place.terms.mode() != Mode::Drive {
+        let goes_anywhere = match place.terms.mode() {
+            Mode::Drive => true,
+            Mode::Background => place.terms.target_app.is_none(),
+            Mode::DryRun | Mode::Guide => false,
+        };
+        if !goes_anywhere {
             return None;
         }
         let aloud = place.config.aloud.clone();
@@ -68,7 +73,7 @@ impl Planning {
         // Another program sees on its picture what an app asks, and can ask for more.
         // What went on by itself would be in nobody's name, and wait for no yes.
         let is_theirs = at_work.asked.cause().asked.program().is_none();
-        hints.extend(asks.map(|asks| after_the_end(&asks)));
+        hints.extend(asks);
         let about = app_notes().map(|notes| notes.told().join("\n"));
         let desk = LiveDesk {
             place: place.clone(),
@@ -108,6 +113,8 @@ impl Planning {
         };
         let work = async {
             place.screen.begins().await;
+            // Whoever worked until now may have done so behind their windows. This is about what they see.
+            place.screen.turns_to_theirs().await;
             join(work, next).await.0
         };
         let began = Instant::now();
@@ -826,12 +833,19 @@ mod tests {
         assert!(!world.place.floor.is_busy());
     }
 
+    /// One app alone behind their windows, and a mode in which nothing is done.
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn the_planner_keeps_what_is_not_for_an_errand() {
-        for mode in ["background", "guide"] {
-            let (world, model) = world(mode, ["DONE"]);
+        for terms in [
+            json!({"mode": "background", "target_app": "Notes"}),
+            json!({"mode": "guide"}),
+            json!({"mode": "dry-run"}),
+        ] {
+            let (world, _) = World::planning(terms.clone(), [""; 0]);
+            let model = ScriptedModel::new(["DONE"]);
+            world.services.kept.replace(Some(model.clone()));
             ask(&world, typed("tidy up")).await;
-            assert_eq!(model.turns(), 0, "{mode}");
+            assert_eq!(model.turns(), 0, "{terms}");
             assert_eq!(world.services.asked.borrow()[0], "claude-code:m");
         }
     }

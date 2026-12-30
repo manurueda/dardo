@@ -887,6 +887,8 @@ async fn nobody_gets_two_because_they_typed_a_change() {
     for (way, asks) in [
         (json!({"confirmations": false}), true),
         (json!({"confirmations": false, "ultra_fast": true}), false),
+        // Behind their windows, too.
+        (json!({"confirmations": false, "mode": "background"}), true),
     ] {
         for words in ["better in English", "And say that it is by the station"] {
             for (replies, is_told, asked, sent) in [

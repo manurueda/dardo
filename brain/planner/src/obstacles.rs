@@ -33,6 +33,8 @@ pub enum Obstacle {
     StaysThere,
     /// The model waits for something, and it is not there after a long time.
     NeverComes,
+    /// The same where nobody can wait for long: see [`Waits`](crate::waits::Waits).
+    TakesMinutes,
     /// Nobody can read what the model writes: it is none of the commands. A small one copies their brackets, too.
     NoCommand,
     Other,
@@ -93,6 +95,7 @@ impl Obstacle {
             Obstacle::TakesNoText => says.takes_no_text,
             Obstacle::StaysThere => says.stays_there,
             Obstacle::NeverComes => says.never_comes,
+            Obstacle::TakesMinutes => says.takes_minutes,
             Obstacle::NoCommand => says.pick_another_model,
             Obstacle::Other => says.nothing_works,
         }

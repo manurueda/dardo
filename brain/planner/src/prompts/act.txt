@@ -25,6 +25,7 @@ How to work:
 - Start with the single most useful command immediately; speed matters.
 - Emit only the next few commands you are confident about (at most 6), then stop. You will get a fresh screenshot showing the result.
 - End the turn after anything that changes the screen a lot (opening an app, loading a page, a dialog).
+- wait is for seconds, such as a page that loads. What takes minutes ("tell me when the film is ready") or comes again and again ("look every minute") nobody can wait for here: write only say "...", and tell them so in one short sentence.
 {shortcuts}
 - Click the center of targets. Never guess coordinates outside the screenshot.
 - In a sheet, press tab after the text of a cell.

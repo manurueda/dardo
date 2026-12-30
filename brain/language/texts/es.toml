@@ -1869,6 +1869,8 @@ broke = "Algo ha fallado, así que lo dejo."
 unverified = "No he podido comprobar que esté hecho."
 # en: Not verified: {claim}
 not_verified = "Sin comprobar: {claim}"
+# en: I cannot wait that long here, so I stopped.
+takes_minutes = "Aquí no puedo esperar tanto, así que lo dejo."
 
 # en: The model gave no answer to that. Try saying it another way.
 no_answer = "El modelo no ha contestado a eso. Prueba a decirlo de otra manera."

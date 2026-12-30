@@ -2488,12 +2488,12 @@ go_on.does = "menyambung senarainya dari tempat terakhir"
 # en: when you need it
 behind_my_windows.first = "apabila anda memerlukan Mac"
 # en: from now on, it is yours
-behind_my_windows.does = "mulai saat itu Dardo bekerja di belakang tetingkap anda, dan anda boleh menggunakan Mac"
+behind_my_windows.does = "mulai saat itu bekerja di belakang tetingkap anda"
 
 # en: or the tests in the terminal
-when_it_is_over.first = "untuk muat turun atau ujian dalam terminal"
+when_it_is_over.first = "atau ujian dalam terminal"
 # en: waits, and tells you how it went
-when_it_is_over.does = "menunggu sehingga selesai, kemudian memberitahu anda hasilnya"
+when_it_is_over.does = "menunggu, kemudian memberitahu hasilnya"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "Minta tiga perkara atau lebih, dan satu senarai menunjukkan sudah sampai mana"

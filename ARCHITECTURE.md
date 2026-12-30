@@ -86,7 +86,8 @@ may run, and checks what came of it.
    with each question, and after three screenshots they begin anew in the same way
    (`talk.rs` in `brain/models`).
 4. A long job that Live hands over goes the same way, beside the conversation.
-   Other modes, and a model that was made for computers, are for `planner`. Before
+   One app alone behind the user's windows, a mode in which nothing is done, and
+   a model that was made for computers are for `planner`. Before
    each step it shows the model the newest picture and a list of what can be
    pressed in it. When the model says `done`, another question with a new picture
    finds out whether it worked. Here and in Live a model that did not get through
@@ -95,7 +96,8 @@ may run, and checks what came of it.
    got through counts as a quarter of one, and a no of the user as none. One that
    waits for something, such as a film that is being made, looks again once it has
    waited as long again, and each minute in the end. After half an hour it gives
-   up (`waiting.rs` in `brain/live`).
+   up (`waiting.rs` in `brain/live`). The planner, which nothing wakes, tells the
+   user after a minute that it cannot wait for that (`waits.rs`).
 5. `gate` lets a line pass, announces it, asks the user or refuses it. Nothing
    runs around it. What the user asked for in their own words passes. What else
    sends, deletes or closes is announced, and runs unless they stop it. After a

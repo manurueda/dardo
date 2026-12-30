@@ -1,6 +1,7 @@
 //! One thing after another, and what came of each.
 
 use std::cell::Cell;
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -34,7 +35,7 @@ use crate::chat::{self, Chat};
 use crate::diary::Diary;
 use crate::guard::{PutsBack, ends_with_us};
 use crate::mac::{self, Mac};
-use crate::model::{Act, Colour, Mark, Marks, Saw, Sees, Task};
+use crate::model::{Act, Colour, Mark, Marks, Saw, Sees, Talks, Task};
 use crate::page::{self, Page};
 use crate::theirs::Theirs;
 
@@ -50,6 +51,14 @@ const SETTLES: Duration = Duration::from_millis(700);
 const PICTURES: &str = "DARDO_PICTURES";
 /// Only what has one of these in its name, with commas between them.
 const ONLY: &str = "DARDO_ONLY";
+/// The hands are the same whoever writes the lines. So the planner, which goes step by step, does each of these once.
+const STEP_BY_STEP: [&str; 5] = [
+    "opens an app",
+    "types into a field",
+    "sends a message",
+    "saves a file",
+    "fills in a page in a Chrome as people have it",
+];
 
 pub fn try_all() {
     let main = MainThreadMarker::new().unwrap();
@@ -89,9 +98,10 @@ impl Outside for Played {
         Ok(self.0.clone())
     }
 
-    /// The planner asks it, as those that can hold none.
+    /// Without one the planner asks it, step by step.
     fn conversation(&self, _: &str, _: &Config, _: &Http, _: System) -> Option<Box<dyn Conversation>> {
-        None
+        let talks = Talks(self.0.clone());
+        talks.0.talks.get().then(|| Box::new(talks) as Box<dyn Conversation>)
     }
 
     fn ask_limits<'a>(&self, _: &'a Config) -> LocalBoxFuture<'a, ()> {
@@ -443,6 +453,8 @@ impl World {
         let took = start.elapsed();
         if !is_over {
             self.wishes.send(Wish::Stop).unwrap();
+            // What it did until then says why.
+            let _ = timeout(PATIENCE, self.view.wait_for(|view| view.orders.len() > orders)).await;
         }
         sleep(SETTLES).await;
         let saw = self.sees.end();
@@ -459,11 +471,14 @@ impl World {
         came.why.extend(came.lost.iter().map(|what| format!("lost: {what}")));
         came.why
             .push(format!("the app: {:?}", events.get(before..).unwrap_or_default()));
-        if let Some(order) = self.view.borrow().orders.first().filter(|_| is_over) {
+        let view = self.view.borrow().clone();
+        if let Some(order) = view.orders.first().filter(|_| view.orders.len() > orders) {
             let lines = order.did.iter().map(|did| format!("line: {} -> {}", did.line, did.how));
             came.why.extend(lines);
             came.why.push(format!("ended: {:?} {:?}", order.ended, order.why));
         }
+        came.why
+            .extend(came.saw.talk.iter().map(|said| format!("model: {said}")));
         let since = |all: String, from: usize| all.get(from..).map(String::from).unwrap_or_default();
         came.why.push(since(self.chat.log(), noted.0));
         if let At::Page(n) = thing.at {
@@ -573,30 +588,38 @@ async fn try_them(hands: Hands, own: OwnWindows, (home, env): (TempDir, Env), th
     sleep(Duration::from_secs(1)).await;
     let mut lost = world.lost();
     assert!(lost.is_empty(), "before anything was asked: {lost:?}");
-    println!("{:<48} {:<5} {:<5} {:<8}", "", "done", "seen", "theirs");
-    let panel = Rc::<Cell<bool>>::default();
     let mut is_well = true;
     let only = std::env::var(ONLY).unwrap_or_default();
     let is_wanted = |thing: &Thing| only.split(',').any(|part| thing.name.contains(part));
-    let things = things(&world.pages, &panel);
-    for (n, thing) in things.into_iter().filter(is_wanted).enumerate() {
-        let came = world.tries(thing).await;
-        println!("{}", came.row());
-        if let (Some(folder), Some(picture)) = (&pictures, &came.saw.last) {
-            fs::write(folder.join(format!("{n}-{}.jpg", came.name.replace(' ', "-"))), picture).unwrap();
-        }
-        if !came.is_well() {
-            is_well = false;
-            for line in came.why.iter().flat_map(|why| why.lines()) {
-                println!("      {line}");
+    for (talks, how) in [(true, "in a conversation"), (false, "step by step")] {
+        world.sees.talks.set(talks);
+        world.chat.begins_anew();
+        sleep(SETTLES).await;
+        println!("{how:<48} {:<5} {:<5} {:<8}", "done", "seen", "theirs");
+        let panel = Rc::<Cell<bool>>::default();
+        let mut once = HashSet::new();
+        let is_its = |thing: &Thing| talks || STEP_BY_STEP.contains(&thing.name) && once.insert(thing.name);
+        let things = things(&world.pages, &panel).into_iter().filter(is_wanted);
+        for (n, thing) in things.filter(is_its).enumerate() {
+            let came = world.tries(thing).await;
+            println!("{}", came.row());
+            if let (Some(folder), Some(picture)) = (&pictures, &came.saw.last) {
+                let name = format!("{how} {n} {}.jpg", came.name).replace(' ', "-");
+                fs::write(folder.join(name), picture).unwrap();
             }
+            if !came.is_well() {
+                is_well = false;
+                for line in came.why.iter().flat_map(|why| why.lines()) {
+                    println!("      {line}");
+                }
+            }
+            lost.extend(came.lost);
         }
-        lost.extend(came.lost);
+        println!(
+            "the panel to save is in its pictures: {}",
+            if panel.get() { "yes" } else { "NO" }
+        );
+        println!("the file: {:?}", world.chat.saved());
     }
-    println!(
-        "the panel to save is in its pictures: {}",
-        if panel.get() { "yes" } else { "NO" }
-    );
-    println!("the file: {:?}", world.chat.saved());
     is_well
 }

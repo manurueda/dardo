@@ -111,22 +111,145 @@ async fn what_they_say_is_done_behind_the_window_that_they_see() {
     assert!(!asked.contains(ALONE), "{asked}");
 }
 
-#[tokio::test(flavor = "local", start_paused = true)]
-async fn what_they_type_is_done_behind_the_window_that_they_see() {
-    let settings = Settings {
-        model: Some("vllm:editor".into()),
+/// It works behind their windows, and hears them only while they hold the keys, if at all.
+fn unheard(holds: bool) -> Settings {
+    Settings {
         mode: Mode::Background,
         live: false,
+        holds_to_talk: holds,
         ..Settings::default()
-    };
-    let replies = ["open \"Chat\"\n", "click 40 20\ndone \"It is there.\"\n"].map(Reply::from);
-    let (world, button) = over_a_chat(settings, replies).await;
+    }
+}
+
+impl World {
+    /// They write it, or say it while they hold the keys.
+    async fn asks(&self, holds: bool, words: &str) {
+        match holds {
+            true => self.holds_and_says(words).await,
+            false => self.types(words),
+        }
+    }
+}
+
+/// Also by a model that holds no conversation and goes step by step.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_type_is_done_behind_the_window_that_they_see() {
+    for (steps, holds) in [(true, false), (false, false), (false, true)] {
+        let settings = Settings {
+            model: steps.then(|| "vllm:editor".into()),
+            ..unheard(holds)
+        };
+        let replies = match steps {
+            true => ["open \"Chat\"\n", "click 40 20\ndone \"It is there.\"\n"].map(Reply::from),
+            false => [
+                lines(0.6, 0.1, ["open \"Chat\""]),
+                lines(0.6, 0.1, ["click 40 20", "DONE It is there."]),
+            ],
+        };
+        let (world, button) = over_a_chat(settings, replies).await;
+        world.asks(holds, NOTE).await;
+        world.ends(1).await;
+        // Step by step somebody else looks at the end, and nobody is here for that.
+        let ended = if steps { End::Failed } else { End::Done };
+        assert_eq!(world.orders(), [(NOTE.into(), ended)], "{steps} {holds}");
+        assert_eq!(button.done(), ["AXPress"], "{steps} {holds}");
+        assert!(world.is_as_they_had_it(), "{steps} {holds}");
+        assert!(world.model.prompt(1).contains(ALONE), "{}", world.model.prompt(1));
+        world.shows(LEFT).await;
+    }
+}
+
+/// All of it is one answer of the model, as it is when they say it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_ask_takes_no_more_answers_in_writing_than_aloud() {
+    for how in [
+        "aloud",
+        "in writing while it hears them",
+        "in writing",
+        "with the keys held",
+    ] {
+        let settings = match how {
+            "aloud" | "in writing while it hears them" => Settings {
+                mode: Mode::Background,
+                ..Settings::default()
+            },
+            _ => unheard(how == "with the keys held"),
+        };
+        let does = lines(0.6, 0.1, ["open \"Chat\"", "click @\"New chat\"", "DONE It is there."]);
+        let (world, button) = over_a_chat(settings, [does]).await;
+        match how {
+            "aloud" => world.says(NOTE).await,
+            _ => world.asks(how == "with the keys held", NOTE).await,
+        }
+        world.ends(1).await;
+        assert_eq!(world.orders(), [(NOTE.into(), End::Done)], "{how}");
+        assert_eq!(
+            (button.done(), world.model.turns()),
+            (vec!["AXPress".into()], 1),
+            "{how}"
+        );
+        assert!(world.is_as_they_had_it(), "{how}");
+        let told = world.model.prompt(0);
+        for part in [
+            "[Dardo note] Background is on",
+            "The user has \"Editor\" in front of them.",
+        ] {
+            assert!(told.contains(part), "{how}: {told}");
+        }
+    }
+}
+
+/// The model waited in circles for the next minute, and no word of theirs ended what goes on.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_want_every_minute_goes_on_by_itself_until_they_say_so() {
+    const LOOKS: &str = "every 60 look \"See whether the chat says carrot\" until \"The chat says carrot\"";
+    for holds in [false, true] {
+        let replies = [
+            lines(0.6, 0.1, ["open \"Chat\"", LOOKS, "DONE Miro cada minuto."]),
+            lines(0.6, 0.1, ["repeat r_1 stop", "DONE Ya no miro."]),
+        ];
+        let (world, _) = over_a_chat(unheard(holds), replies).await;
+        for (n, (says, goes_on)) in [
+            ("Cada minuto mira si el chat dice zanahoria, y avísame.", 1),
+            ("Para lo de cada minuto.", 0),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            world.asks(holds, says).await;
+            let view = world.ends(n + 1).await;
+            assert_eq!(world.orders()[0], (says.into(), End::Done), "{holds}");
+            assert_eq!(
+                (view.repeats.len(), world.model.turns()),
+                (goes_on, n + 1),
+                "{holds}: {says}"
+            );
+        }
+        assert!(world.is_as_they_had_it(), "{holds}");
+    }
+}
+
+/// It comes up when they have read that it is done. By then the app has forgotten where it worked, and shows them.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_the_chat_asks_after_the_end_is_told_with_its_name() {
+    let replies = [
+        lines(0.6, 0.1, ["open \"Chat\"", "click @\"New chat\"", "DONE It is saved."]),
+        lines(0.6, 0.1, ["DONE It asks whether to replace the file."]),
+    ];
+    let (world, _) = over_a_chat(unheard(false), replies).await;
     world.types("I want to write something");
     world.ends(1).await;
-    assert_eq!(button.done(), ["AXPress"]);
-    assert!(world.is_as_they_had_it());
-    assert!(world.model.prompt(1).contains(ALONE), "{}", world.model.prompt(1));
-    world.shows(LEFT).await;
+    world.pass(0.5).await;
+    let element = |role| FakeElement::new(role).of(CHAT);
+    let sheet = element("AXSheet").around(&[element("AXStaticText").holding("Replace the file?")]);
+    let window = Attribute::Element(element("AXWindow").placed(SCREEN).around(&[sheet]));
+    let app = element("AXApplication").with("AXFocusedWindow", window);
+    world.mac.desk.describe(CHAT, app);
+    const ASKS: &str = "It asks whether to replace the file.";
+    world.comes(|| world.says_to_them(ASKS)).await;
+    let told = world.model.prompt(1);
+    let there = "\"Replace the file?\". It is \"Chat\", behind the user's windows: open it first.";
+    assert!(told.contains(there), "{told}");
 }
 
 /// Its last words come before the end of the order, and stand beside the button by then.
@@ -136,21 +259,21 @@ async fn what_was_done_there_comes_before_them_with_a_button() {
         lines(0.6, 0.1, ["open \"Chat\"", "click 40 20", "DONE It is there."]),
         lines(0.6, 0.1, ["click 40 20", "DONE It is there."]),
     ];
-    // The second one needs no model.
-    for (live, says, pressed, replies) in [
-        (true, "It is there", vec!["AXPress"], writes),
-        (false, "It is open", vec![], vec![]),
+    // The last one needs no model.
+    for (live, asked, says, pressed, replies) in [
+        (true, NOTE, "It is there", vec!["AXPress"], writes.clone()),
+        (false, NOTE, "It is there", vec!["AXPress"], writes),
+        (false, "Open Chat.", "It is open", vec![], vec![]),
     ] {
         let settings = Settings {
-            model: Some("vllm:editor".into()).filter(|_| !live),
             mode: Mode::Background,
             live,
             ..Settings::default()
         };
         let (world, button) = over_a_chat(settings, replies).await;
         match live {
-            true => world.says(NOTE).await,
-            false => world.types("Open Chat."),
+            true => world.says(asked).await,
+            false => world.types(asked),
         }
         assert_eq!(world.ends(1).await.orders[0].ended, End::Done, "{says}");
         world.pass(1.0).await;

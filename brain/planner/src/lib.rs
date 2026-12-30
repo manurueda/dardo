@@ -34,6 +34,7 @@ mod testing;
 mod unread;
 mod unsent;
 mod verify;
+mod waits;
 
 pub use behind::{WHY_BEHIND, alone, unseen};
 pub use card::answer_card;

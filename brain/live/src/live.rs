@@ -508,7 +508,7 @@ impl Talk {
             return None;
         }
         self.mind.tools.serves_the_user(false);
-        self.mind.history.note(after_the_end(asks));
+        self.mind.history.note(after_the_end(asks, None));
         Some(Task {
             look: true,
             ..Task::at_once(None)

@@ -9,7 +9,7 @@ use dardo_protocol::brain::PlanUpdated;
 use dardo_protocol::{Label, Payment};
 use dardo_system::{Point, Rect};
 use objc2::MainThreadMarker;
-use objc2::rc::Retained;
+use objc2::rc::{Retained, autoreleasepool};
 use objc2_core_foundation::CFRetained;
 use objc2_core_graphics::{
     CGBitmapContextCreateImage, CGBitmapContextGetBytesPerRow, CGBitmapContextGetData, CGContext, CGImage,
@@ -91,6 +91,11 @@ impl Still {
     /// All of it in the middle, on a wallpaper, and smaller than on the screen when there is no room
     /// for it. Not while a view draws. `None`: this Mac cannot paint it.
     pub fn paint(&self, on: Shown) -> Option<CFRetained<CGImage>> {
+        // What it takes of the graphics card goes back with each picture. There is only so much for one program.
+        autoreleasepool(|_| self.painted(on))
+    }
+
+    fn painted(&self, on: Shown) -> Option<CFRetained<CGImage>> {
         let canvas = |scale| Canvas {
             look: Look {
                 is_dark: on.is_dark,

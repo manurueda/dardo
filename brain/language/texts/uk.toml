@@ -2612,7 +2612,7 @@ go_on.does = "продовжує список із того місця, де з�
 # en: when you need it
 behind_my_windows.first = "коли Mac потрібен вам"
 # en: from now on, it is yours
-behind_my_windows.does = "відтепер він працює позаду ваших вікон, а ви можете користуватися Mac"
+behind_my_windows.does = "відтепер працює позаду ваших вікон"
 
 # en: or the tests in the terminal
 when_it_is_over.first = "для завантаження або тестів у терміналі"

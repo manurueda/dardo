@@ -1589,6 +1589,8 @@ async fn a_message_that_never_goes_out_is_not_done_though_nobody_could_look() {
     let settings = json!({"mode": "background", "confirmations": false, "sends": true});
     let world = chat_with("", settings).await;
     let clicks = ScriptedModel::new(["click 10 10\ndone \"Sent.\"\n"; 30]);
+    // It goes step by step: only there somebody looks at the end.
+    world.services.kept.take();
     world.services.model.replace(clicks);
     let judges = [("shown".into(), NOTHING_TO_SEE.into())];
     world.services.decider.choices.borrow_mut().extend(judges);

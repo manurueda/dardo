@@ -7,11 +7,12 @@ use dardo_kernel::Frame;
 
 use super::Planner;
 use crate::circles::{AGAIN, Round};
-use crate::obstacles::{ANOTHER_WAY, Blocked};
+use crate::obstacles::{ANOTHER_WAY, Blocked, Obstacle};
 use crate::outcome::Outcome;
 use crate::repeats::Repeat;
 use crate::runner::{Parts, Turned};
 use crate::verify::Look;
+use crate::waits::{NOT_HERE, Waited};
 
 impl Planner {
     /// What a finished turn means for the run.
@@ -39,6 +40,7 @@ impl Planner {
             Blocked::Often => runner.story.tell(ANOTHER_WAY),
             Blocked::Always(by) => return Break(Outcome::Blocked(by)),
         }
+        let waited = self.waits.borrow_mut().turn(turned.waited, turned.acted);
         if let Some(claim) = &turned.done {
             return self.check_done(n, claim, changes, shown).await;
         }
@@ -47,6 +49,11 @@ impl Planner {
             return Break(Outcome::Asked {
                 question: question.clone(),
             });
+        }
+        match waited {
+            Waited::No => {}
+            Waited::Long => runner.story.tell(NOT_HERE),
+            Waited::TooLong => return Break(Outcome::Blocked(Obstacle::TakesMinutes)),
         }
         self.settle().await;
         self.progress(changes, shown).await

@@ -27,6 +27,7 @@ use crate::outcome::Outcome;
 use crate::prompt::AppNotes;
 use crate::runner::{Parts, Runner};
 use crate::surprise::Restless;
+use crate::waits::Waits;
 
 /// How long the first frame of a session may take.
 const FIRST_FRAME: Duration = Duration::from_secs(5);
@@ -70,6 +71,7 @@ pub struct Planner {
     circles: RefCell<Circles>,
     obstacles: RefCell<Obstacles>,
     breaks: RefCell<Breaks>,
+    waits: RefCell<Waits>,
     /// The model heard that the screen does not show its task done, and has
     /// not acted since.
     doubted: Cell<bool>,
@@ -85,6 +87,7 @@ impl Planner {
             circles: RefCell::default(),
             obstacles: RefCell::default(),
             breaks: RefCell::default(),
+            waits: RefCell::default(),
             doubted: Cell::default(),
         }
     }

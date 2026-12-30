@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use dardo_kernel::job::unless;
-use dardo_live::is_meant;
+use dardo_live::{after_the_end, is_meant};
 use tokio::task::spawn_local;
 use tokio::time::sleep;
 
@@ -17,6 +17,8 @@ impl Planning {
     /// turn until whoever calls this waits for something.
     pub(super) fn looks_after(self: &Rc<Self>, task: u64, about: String) {
         let planning = self.clone();
+        // The app forgets that with the end of the task.
+        let there = planning.place.client.reported.works_in();
         spawn_local(async move {
             let client = &planning.place.client;
             // Its last words can be one, too: a card.
@@ -27,11 +29,12 @@ impl Planning {
                 // It is on the picture of whoever works there.
                 && !planning.place.floor.is_busy()
             {
-                planning.goes_on(task, asks);
+                planning.goes_on(task, after_the_end(&asks, there.as_deref()));
             }
         });
     }
 
+    /// `asks`: what the model hears of it.
     fn goes_on(self: &Rc<Self>, task: u64, asks: String) {
         let wanted = Wanted {
             asks: Some(asks),
@@ -116,6 +119,25 @@ mod tests {
         let orders = world.orders();
         assert_eq!((orders.len(), orders[0].by), (1, By::Again));
         assert_eq!(came(&orders[0]), ["press space: ok"]);
+    }
+
+    /// The app has forgotten by then where it worked, and no picture shows that question.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn who_goes_on_behind_their_windows_hears_which_app_asks() {
+        let (world, _) = World::planning(json!({"mode": "background"}), [""; 0]);
+        let model = ScriptedModel::new([CLOSED, "open \"Chat\"\npress space\nDONE It is saved."]);
+        world.services.kept.replace(Some(model.clone()));
+        let state = json!({
+            "held": [], "pointer": {"x": 0, "y": 0}, "frontmost_app": "Editor", "works_in": {"app": "Chat"},
+        });
+        world.say("client.state", state).await;
+        let wanted = Wanted::new("close it and save it", Origin::User);
+        world.session.planning.start(wanted).unwrap().work.await.unwrap();
+        asks(&world, 400, "Save the changes?").await;
+        assert_eq!(world.app.lines(), ["press tab", "open \"Chat\"", "press space"]);
+        let told = model.prompt(1);
+        let there = "\"Save the changes?\". It is \"Chat\", behind the user's windows: open it first.";
+        assert!(told.contains(there), "{told}");
     }
 
     /// Nobody goes on with it. `then`: what happens before the app asks.

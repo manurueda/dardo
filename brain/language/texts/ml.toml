@@ -2551,7 +2551,7 @@ go_on.does = "നിർത്തിയിടത്തുനിന്ന് അ�
 # en: when you need it
 behind_my_windows.first = "നിങ്ങൾക്ക് Mac വേണ്ടപ്പോൾ"
 # en: from now on, it is yours
-behind_my_windows.does = "ഇനി മുതൽ നിങ്ങളുടെ വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യും, നിങ്ങൾക്ക് Mac ഉപയോഗിക്കാം"
+behind_my_windows.does = "ഇനി നിങ്ങളുടെ വിൻഡോകൾക്ക് പിന്നിൽ ജോലി ചെയ്യും"
 
 # en: or the tests in the terminal
 when_it_is_over.first = "ഡൗൺലോഡിനോ ടെർമിനലിലെ ടെസ്റ്റുകൾക്കോ"

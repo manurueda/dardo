@@ -334,7 +334,7 @@ mod tests {
         }
         let mix = |sum: u64, byte| (sum ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
         let sum = all.bytes().fold(0xcbf2_9ce4_8422_2325, mix);
-        assert_eq!((all.len(), sum), (108_884, 17_359_513_261_811_166_976));
+        assert_eq!((all.len(), sum), (111_752, 15_525_407_394_149_897_392));
     }
 
     #[test]

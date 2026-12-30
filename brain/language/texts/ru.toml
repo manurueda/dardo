@@ -2460,7 +2460,7 @@ show_me.does = "показывает, где часы, и ничего не на
 # en: on a page with parts
 go_to_a_part.first = "на странице с разделами"
 # en: “next section” goes on
-go_to_a_part.does = "переходит к разделу о ценах. «Next section» ведет к следующему"
+go_to_a_part.does = "«Next section» ведет к следующему"
 
 # en: in a browser
 go_back.first = "в браузере"
@@ -2612,7 +2612,7 @@ go_on.does = "продолжает список с того места, где �
 # en: when you need it
 behind_my_windows.first = "когда Mac нужен вам"
 # en: from now on, it is yours
-behind_my_windows.does = "с этого момента он работает позади ваших окон, а вы можете пользоваться Mac"
+behind_my_windows.does = "с этого момента работает позади ваших окон"
 
 # en: or the tests in the terminal
 when_it_is_over.first = "для загрузки или тестов в терминале"

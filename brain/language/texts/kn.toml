@@ -2555,9 +2555,9 @@ behind_my_windows.first = "ನಿಮಗೆ Mac ಬೇಕಾದಾಗ"
 behind_my_windows.does = "ಇನ್ನು ಮುಂದೆ ನಿಮ್ಮ ವಿಂಡೋಗಳ ಹಿಂದೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ, ನೀವು Mac ಬಳಸಬಹುದು"
 
 # en: or the tests in the terminal
-when_it_is_over.first = "ಡೌನ್‌ಲೋಡ್ ಅಥವಾ ಟರ್ಮಿನಲ್‌ನ ಟೆಸ್ಟ್‌ಗಳಿಗೆ"
+when_it_is_over.first = "ಅಥವಾ ಟರ್ಮಿನಲ್‌ನ ಟೆಸ್ಟ್‌ಗಳು"
 # en: waits, and tells you how it went
-when_it_is_over.does = "ಮುಗಿಯುವವರೆಗೆ ಕಾದು, ಫಲಿತಾಂಶ ಏನೆಂದು ಹೇಳುತ್ತದೆ"
+when_it_is_over.does = "ಕಾದು, ಫಲಿತಾಂಶ ಹೇಳುತ್ತದೆ"
 
 # en: Ask for three things or more, and a list shows how far it is
 three_things.does = "ಮೂರು ಅಥವಾ ಹೆಚ್ಚು ಕೆಲಸಗಳನ್ನು ಹೇಳಿದರೆ, ಎಲ್ಲಿಯವರೆಗೆ ಆಗಿದೆ ಎಂದು ಒಂದು ಪಟ್ಟಿ ತೋರಿಸುತ್ತದೆ"

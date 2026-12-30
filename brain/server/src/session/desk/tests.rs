@@ -1621,8 +1621,14 @@ async fn a_line_nobody_waits_for_ends_by_itself() {
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
-async fn a_job_in_drive_is_done_as_it_does_things_itself() {
-    let (world, live) = world(json!({"mode": "drive"}), config());
+async fn a_job_is_done_as_it_does_things_itself() {
+    for mode in ["drive", "background"] {
+        does_a_job(mode).await;
+    }
+}
+
+async fn does_a_job(mode: &str) {
+    let (world, live) = world(json!({"mode": mode}), config());
     let kept = ScriptedModel::new([
         "press tab\npress space\nDONE Tidy.",
         "failed \"It is gone.\" \"Look for it\"",
@@ -1644,7 +1650,13 @@ async fn a_job_in_drive_is_done_as_it_does_things_itself() {
 /// It would begin again from nothing if it had to stop for that.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_add_goes_to_the_job_that_is_at_work() {
-    let (world, live) = world(json!({"mode": "drive"}), config());
+    for mode in ["drive", "background"] {
+        adds_to_a_job(mode).await;
+    }
+}
+
+async fn adds_to_a_job(mode: &str) {
+    let (world, live) = world(json!({"mode": mode}), config());
     let slow = |text: &str| Reply {
         before_first: Duration::from_secs(2),
         ..text.into()

@@ -90,25 +90,27 @@ async fn the_page_says_whether_it_is_paid() {
             &["Lo he pulsado."],
         ),
     ] {
-        let (world, model) = at_the_shop(json!({}), replies.iter().copied()).await;
-        assert_eq!(
-            world.app.heard("confirm.request")[0]["payment"],
-            json!({"amount": "41,20 €"})
-        );
-        world.types("sí, paga", false).await;
-        sleep(Duration::from_secs(20)).await;
-        assert_eq!(payments(&world), ["let go", came], "{replies:?}");
-        let events = world.app.events();
-        let after = |kind: &str| {
-            events
-                .iter()
-                .filter(|it| it.0.starts_with("payment."))
-                .position(|it| it.0 == kind)
-        };
-        assert_eq!((after("payment.seen"), after("payment.ended")), (Some(1), Some(2)));
-        assert_eq!(world.app.values("say", "text"), said, "{replies:?}");
-        assert_eq!(world.app.lines(), [PRESSES]);
-        assert!(model.prompt(1).contains(TELLS), "{}", model.prompt(1));
+        for mode in ["drive", "background"] {
+            let (world, model) = at_the_shop(json!({"mode": mode}), replies.iter().copied()).await;
+            assert_eq!(
+                world.app.heard("confirm.request")[0]["payment"],
+                json!({"amount": "41,20 €"})
+            );
+            world.types("sí, paga", false).await;
+            sleep(Duration::from_secs(20)).await;
+            assert_eq!(payments(&world), ["let go", came], "{mode}: {replies:?}");
+            let events = world.app.events();
+            let after = |kind: &str| {
+                events
+                    .iter()
+                    .filter(|it| it.0.starts_with("payment."))
+                    .position(|it| it.0 == kind)
+            };
+            assert_eq!((after("payment.seen"), after("payment.ended")), (Some(1), Some(2)));
+            assert_eq!(world.app.values("say", "text"), said, "{mode}: {replies:?}");
+            assert_eq!(world.app.lines(), [PRESSES]);
+            assert!(model.prompt(1).contains(TELLS), "{}", model.prompt(1));
+        }
     }
 }
 
