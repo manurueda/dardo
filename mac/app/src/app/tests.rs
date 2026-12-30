@@ -2036,6 +2036,7 @@ async fn what_is_said_in_live_is_shown_and_read_aloud() {
     let live = world.view().talk;
     world.wish(Wish::Talk(true)).await;
     assert_eq!(world.view().talk, live, "it hears them anyway");
+    world.let_go().await;
     let words = |role: &str, text: &str| json!({"role": role, "text": text});
     world.say("live.transcript", words("user", "Open Notes")).await;
     assert_eq!(world.scene().bubble.as_deref(), Some("Open Notes"));

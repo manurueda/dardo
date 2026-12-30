@@ -64,6 +64,7 @@ use dardo_stage::{Choices, Stage, Touch};
 use dardo_system::Mapping;
 use dardo_text::tongue::Tongue;
 use dardo_usage::{Number, Usage};
+use dardo_voice::Reading;
 use futures_util::FutureExt;
 use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 use tokio::sync::watch;
@@ -209,6 +210,8 @@ struct App {
     model_thinks: bool,
     /// What it said last, to be said aloud if nothing is done after it.
     answer: Option<String>,
+    /// What it says aloud once they are through.
+    unsaid: Vec<Reading>,
     /// Whether VoiceOver read the screen to them when it was looked last.
     has_voice_over: bool,
     behind: Behind,
@@ -434,6 +437,7 @@ impl App {
             is_unheard: false,
             begun: None,
             model_thinks: false,
+            unsaid: vec![],
             has_voice_over: false,
             answer: None,
             behind: Behind::default(),

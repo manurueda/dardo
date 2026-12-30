@@ -21,6 +21,12 @@ impl App {
         is_wanted && !self.others.are_there() && !mac.is_locked() && !mac.has_voice_over()
     }
 
+    /// They hold the keys, or said something that nobody has understood yet.
+    fn they_talk(&self) -> bool {
+        let is_held = self.microphone.as_ref().is_some_and(|microphone| !microphone.is_live());
+        is_held || self.is_unheard || self.wants.pressed.is_some()
+    }
+
     /// The answer to what they asked for, unless it does something after it.
     pub(super) fn may_answer(&mut self, text: String) {
         if self.is_at_work() && !self.show.stage.waits() {
@@ -54,10 +60,20 @@ impl App {
         if self.view.is_sample {
             self.sample(false);
         }
-        if self.may_speak()
-            && let Some(text) = to_say(text, self.tongue)
-        {
-            self.ports.sound.read(self.reading(text));
+        if let Some(text) = to_say(text, self.tongue) {
+            self.unsaid.push(self.reading(text));
+            self.speaks_up();
+        }
+    }
+
+    /// As soon as they are through: the microphone would take it for a part of what they say.
+    fn speaks_up(&mut self) {
+        if self.they_talk() {
+            return;
+        }
+        let unsaid = std::mem::take(&mut self.unsaid);
+        if self.may_speak() {
+            unsaid.into_iter().for_each(|reading| self.ports.sound.read(reading));
         }
     }
 
@@ -84,6 +100,7 @@ impl App {
     /// Not another word, nor what it was about to say.
     pub(super) fn hush(&mut self) {
         self.answer = None;
+        self.unsaid.clear();
         self.ports.sound.hush();
     }
 
@@ -108,6 +125,7 @@ impl App {
         if !self.view.is_sample && self.ports.sound.speaks() && !self.may_speak() {
             self.ports.sound.hush();
         }
+        self.speaks_up();
         let asks = self.view.settings.speaks && self.show.stage.waits();
         let looks = |app: &mut App| app.view.is_sample &= app.ports.sound.speaks();
         self.look_while(
