@@ -18,6 +18,7 @@ use std::mem;
 use self::unix::Keys;
 #[cfg(windows)]
 use self::windows::Keys;
+use crate::voice::ears::{self, Ears};
 
 pub trait Terminal {
     /// Before the first word: Dardo works from now on.
@@ -34,6 +35,14 @@ pub trait Terminal {
     fn unheard(&self) -> Option<&'static str> {
         None
     }
+    /// What hears whoever is there, if anything can.
+    fn ears(&self) -> Option<Box<dyn Ears>> {
+        None
+    }
+    /// Nobody will type a line here any more.
+    fn is_over(&self) -> bool {
+        false
+    }
     /// Throws away what was typed and nobody has read yet.
     fn forget(&mut self);
     /// Waits for a line. `None`: nobody is there to write one.
@@ -41,8 +50,9 @@ pub trait Terminal {
     /// A line that they have ended with Return. It waits for none.
     fn typed(&mut self) -> Option<String>;
     fn tell(&mut self, words: &str);
-    /// What stands now, in one line. The next one is written over it.
-    fn show(&mut self, now: &str);
+    /// What stands now, in one line. The next one is written over it. A new one
+    /// `rings`: they look at another window.
+    fn show(&mut self, now: &str, rings: bool);
 
     /// Waits for the answer. What was typed before the question is none: it can
     /// even be of the agent, that wrote while this window was in front.
@@ -91,6 +101,14 @@ impl Terminal for Console {
         self::windows::unheard()
     }
 
+    fn ears(&self) -> Option<Box<dyn Ears>> {
+        ears::here()
+    }
+
+    fn is_over(&self) -> bool {
+        !self.is_there() || self.keys.is_over()
+    }
+
     fn forget(&mut self) {
         if self.is_there() {
             self.keys.forget();
@@ -137,9 +155,8 @@ impl Terminal for Console {
         let _ = writeln!(stdout(), "{words}");
     }
 
-    fn show(&mut self, now: &str) {
-        // With a bell for a new one: they look at another window.
-        let bell = if self.shown == 0 { "\x07" } else { "" };
+    fn show(&mut self, now: &str, rings: bool) {
+        let bell = if rings && self.shown == 0 { "\x07" } else { "" };
         let _ = write!(stderr(), "{bell}{}", over(self.shown, now));
         self.shown = now.chars().count();
     }

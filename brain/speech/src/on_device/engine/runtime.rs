@@ -5,7 +5,8 @@ use std::process::Command;
 use std::sync::LazyLock;
 use std::thread::{self, JoinHandle, available_parallelism};
 
-use ort::environment::{Environment, ThreadManager};
+use dardo_kernel::SpeechError;
+use ort::environment::{Environment, EnvironmentBuilder, ThreadManager};
 use ort::logging::LogLevel;
 use ort::session::Session;
 use ort::session::builder::AutoDevicePolicy;
@@ -16,13 +17,45 @@ const THREADS: usize = 4;
 /// four, with the same error rate.
 const ENCODER_THREADS: usize = 8;
 
-/// ONNX Runtime allows one per process.
-static ENVIRONMENT: LazyLock<Environment> = LazyLock::new(|| {
-    ort::init()
-        .with_telemetry(false)
-        .build()
-        .expect("ONNX Runtime starts once")
+/// ONNX Runtime allows one per process. The error is for the user.
+static ENVIRONMENT: LazyLock<Result<Environment, String>> = LazyLock::new(|| {
+    let environment = library()?.with_telemetry(false).build();
+    Ok(environment.expect("ONNX Runtime starts once"))
 });
+
+/// Comes before everything else that asks ONNX Runtime for something. It may take a while.
+pub(in crate::on_device) fn start() -> Result<(), SpeechError> {
+    match &*ENVIRONMENT {
+        Ok(_) => Ok(()),
+        Err(why) => Err(SpeechError::Local(why.clone())),
+    }
+}
+
+/// It is in the program.
+#[cfg(not(feature = "engine-beside"))]
+fn library() -> Result<EnvironmentBuilder, String> {
+    Ok(ort::init())
+}
+
+/// It is beside the program. Whoever has that alone cannot talk, and all else works.
+#[cfg(feature = "engine-beside")]
+fn library() -> Result<EnvironmentBuilder, String> {
+    use std::error::Error;
+
+    let program = std::env::current_exe().unwrap_or_default();
+    let file = program.with_file_name("onnxruntime.dll");
+    ort::init_from(&file).map_err(|why| {
+        let what = match &why {
+            _ if !file.exists() => "are not beside dardo.exe".into(),
+            // The words of Windows are in there.
+            ort::LoadDynamicError::Dlopen { error, .. } => {
+                format!("do not open ({})", error.source().unwrap_or(error))
+            }
+            _ => format!("do not open ({why})"),
+        };
+        format!("The files for the voice {what}. Unpack all of Dardo-for-Windows.zip again.")
+    })
+}
 
 /// A graph that hears a whole recording at once.
 pub(super) fn open_encoder(graph: &Path) -> ort::Result<Session> {
@@ -35,7 +68,8 @@ pub(super) fn open(graph: &Path) -> ort::Result<Session> {
 }
 
 fn open_with(threads: usize, graph: &Path) -> ort::Result<Session> {
-    Session::builder(&ENVIRONMENT)?
+    let environment = ENVIRONMENT.as_ref().map_err(ort::Error::new)?;
+    Session::builder(environment)?
         // On a Mac the default hands parts of a graph to Core ML.
         .with_auto_device(AutoDevicePolicy::PreferCPU)?
         .with_intra_threads(threads.min(cores()))?
@@ -96,6 +130,11 @@ fn encoder_threads(fast_cores: Option<usize>) -> usize {
 
 /// The cores a Mac keeps for work that somebody waits for.
 fn fast_cores() -> Option<usize> {
+    // Windows would look for it on its own disk, too, where anybody who uses the computer can
+    // make such a folder, and run what they put there: https://kb.cert.org/vuls/id/429301
+    if !cfg!(target_os = "macos") {
+        return None;
+    }
     let asked = Command::new("/usr/sbin/sysctl")
         .args(["-n", "hw.perflevel0.physicalcpu"])
         .output()

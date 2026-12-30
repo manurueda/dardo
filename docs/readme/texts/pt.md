@@ -597,7 +597,7 @@ Os limites dele
 
 **Ele foi feito para funcionar com o Claude.** Tudo o que você viu acima foi feito com o Claude, e o que você pede conta para os limites do seu plano. [Outro modelo](#models) pode pensar no lugar dele, mas nenhum foi testado ainda com uma conta ou uma chave de verdade. Um modelo local pequeno, em um computador sem placa de vídeo, terminou um pedido de três passos e nenhum dos outros cinco.
 
-**Você só pode falar com ele.** Não há onde digitar. No Windows e no Linux é o contrário.
+**Você só pode falar com ele.** Não há onde digitar. No Windows e no Linux dá para fazer as duas coisas.
 
 ## install.title
 Instalar
@@ -715,7 +715,7 @@ Perguntas
 
 **Por que uma segunda seta segue o meu ponteiro?** É o Dardo. A luz dela mostra se ele está ouvindo você. Para escondê-la até ele ter algo a dizer, desligue **Mostrar a seta ao lado do meu mouse** nos ajustes.
 
-**Existe para Windows ou Linux?** Existe uma primeira prévia para os dois, em um terminal: você digita, e ela ainda não tem voz. Até agora ninguém nos contou como ela se sai no próprio computador. [Você pode ser a primeira pessoa]({root}docs/preview.md) (em inglês).
+**Existe para Windows ou Linux?** Existe uma primeira prévia para os dois, em um terminal: você fala ou digita, e ela responde por escrito. Até agora ninguém nos contou como ela se sai no próprio computador. [Você pode ser a primeira pessoa]({root}docs/preview.md) (em inglês).
 
 ## privacy.title
 Privacidade

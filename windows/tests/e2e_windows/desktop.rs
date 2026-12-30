@@ -5,24 +5,27 @@
 //! DARDO_WINDOWS_E2E=1, on a desktop you can give to it.
 
 use std::thread::{self, sleep};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use dardo_console::backend::{Backends, Frame};
 use dardo_console::plan::{Button, Mapping, PlannedEvent};
 use dardo_console::privacy::{CaptureScope, element_table, plan_capture};
-use dardo_console::safety::{Decision, InputArbiter};
+use dardo_console::safety::{Decision, EVENT_TAG, InputArbiter, UserEventKind};
 use dardo_console::testing::{Computer, Script};
 use dardo_picture::Picture;
 use dardo_protocol::Mode;
 use dardo_windows::keys::{EXTRA_INFO, MODIFIER_VKS};
+use dardo_windows::win::probe;
 use dardo_windows::{WINDOWS, win};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput,
-    VK_ESCAPE,
+    GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY,
+    KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_ESCAPE, VK_LCONTROL, VK_RCONTROL,
 };
+use windows::Win32::UI::WindowsAndMessaging::GetWindowTextW;
 
+use crate::alone::{Screen, THERE};
 use crate::home;
-use crate::opened::{Fixture, NAME, Notepad, wait_for};
+use crate::opened::{Fixture, NAME, Notepad, open_late_notepad, wait_for};
 use crate::started::console;
 
 /// What is in the password field of the window.
@@ -155,9 +158,19 @@ fn a_picture_shows_what_is_there_now() {
         fixture.put_at([left, 120]);
         sleep(Duration::from_millis(20));
     }
+    shows_what_is_there(&mut eyes);
+    // Nobody looks for a while, as when nothing goes on.
+    eyes.capture.rest();
+    fixture.put_at([130, 120]);
+    shows_what_is_there(&mut eyes);
+}
+
+fn shows_what_is_there(eyes: &mut Backends) {
     // Windows draws it once more.
     sleep(Duration::from_millis(200));
-    let seen = look(&mut eyes);
+    let began = Instant::now();
+    let seen = look(eyes);
+    eprintln!("capture: a look took {:?}", began.elapsed());
     // Who opens their eyes only now cannot have seen anything before.
     let is_there = look(&mut win::backends(None).unwrap());
     let place = [420, 120, 440, 200];
@@ -167,24 +180,31 @@ fn a_picture_shows_what_is_there_now() {
     );
 }
 
-/// Twice, on the keyboard of this computer. `mark` tells whose it is.
-fn press_escape_twice(mark: usize) {
-    let escape = |flags| INPUT {
+const DOWN: KEYBD_EVENT_FLAGS = KEYBD_EVENT_FLAGS(0);
+const UP: KEYBD_EVENT_FLAGS = KEYEVENTF_KEYUP;
+
+/// On the keyboard of this computer. `mark` tells whose it is.
+fn press(key: VIRTUAL_KEY, flags: &[KEYBD_EVENT_FLAGS], mark: usize) {
+    let input = |flags: &KEYBD_EVENT_FLAGS| INPUT {
         r#type: INPUT_KEYBOARD,
         Anonymous: INPUT_0 {
             ki: KEYBDINPUT {
-                wVk: VK_ESCAPE,
+                wVk: key,
                 wScan: 0,
-                dwFlags: flags,
+                dwFlags: *flags,
                 time: 0,
                 dwExtraInfo: mark,
             },
         },
     };
+    let inputs: Vec<INPUT> = flags.iter().map(input).collect();
+    // SAFETY: initialized keyboard records.
+    unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) };
+}
+
+fn press_escape_twice(mark: usize) {
     for _ in 0..2 {
-        let inputs = [escape(KEYBD_EVENT_FLAGS(0)), escape(KEYEVENTF_KEYUP)];
-        // SAFETY: two initialized keyboard records.
-        unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) };
+        press(VK_ESCAPE, &[DOWN, UP], mark);
         sleep(Duration::from_millis(50));
     }
 }
@@ -211,6 +231,30 @@ fn the_hooks_tell_the_escape_of_the_user_from_that_of_the_agent() {
     assert!(user.contains(&Decision::StopAll), "{user:?}");
 }
 
+#[test]
+fn the_hooks_tell_when_control_goes_down_and_up() {
+    if !enabled() {
+        return;
+    }
+    let monitor = win::monitor::Monitor::start().unwrap();
+    for mark in [0, EXTRA_INFO] {
+        press(VK_LCONTROL, &[DOWN, UP], mark);
+        // As a keyboard gives it: it is the same key further on.
+        let there = [DOWN, UP].map(|flags| flags | KEYEVENTF_EXTENDEDKEY);
+        press(VK_RCONTROL, &there, mark);
+    }
+    sleep(Duration::from_millis(200));
+    let events = monitor.drain().unwrap().into_iter();
+    let told: Vec<_> = events
+        .filter_map(|event| match event.kind {
+            UserEventKind::Control { down } => Some((down, event.tag == EVENT_TAG)),
+            _ => None,
+        })
+        .collect();
+    let of = |agent| [(true, agent), (false, agent)].repeat(2);
+    assert_eq!(told, [of(false), of(true)].concat());
+}
+
 /// As it is for a user: their Notepad, their pointer and their keyboard. Nobody has to
 /// say yes to a text of two lines there, as in an app that may send it.
 #[test]
@@ -233,6 +277,35 @@ fn the_whole_program_writes_into_notepad_and_clicks_a_button() {
     let pressed = fixture.said.recv_timeout(Duration::from_secs(5));
     assert_eq!(pressed.as_deref(), Ok("pressed name="), "{heard:?}");
     assert!(nothing_is_down());
+}
+
+/// Of "Windows", dictated on a slow computer, "sssssss" stood there.
+#[test]
+fn a_text_comes_whole_into_a_notepad_that_is_late() {
+    if !enabled() {
+        return;
+    }
+    const TYPED: &str = "hello from Windows\nA café for two 🙂";
+    const TEXT: &str = "hello from Windows\nTo do: A café for two 🙂";
+    let mut screen = Screen::open();
+    let notepad = probe::hwnd(open_late_notepad());
+    let written = || {
+        let mut held = [0; 200];
+        // SAFETY: a plain query on a window that stays until the tests end.
+        let length = unsafe { GetWindowTextW(notepad, &mut held) };
+        String::from_utf16_lossy(&held[..length as usize]).replace("\r\n", "\n")
+    };
+    screen.click(THERE);
+    screen.post(&[PlannedEvent::Unicode { text: TYPED.into() }]);
+    // And after a key that waits there still.
+    screen.post(&[
+        PlannedEvent::KeyDown { key: "home" },
+        PlannedEvent::KeyUp { key: "home" },
+        PlannedEvent::Unicode { text: "To do: ".into() },
+    ]);
+    let length = |text: &str| text.encode_utf16().count();
+    wait_for("text", || (length(&written()) >= length(TEXT)).then_some(()));
+    assert_eq!(written(), TEXT);
 }
 
 /// Nobody knows that this app sends nothing, so they read of the text first. The console
@@ -272,6 +345,32 @@ fn escape_twice_ends_a_long_line_on_a_real_keyboard() {
     let (told, end) = program.join().unwrap();
     let typed = fixture.name();
     assert!(end.is_err() && typed.len() < 300, "{typed}: {told:?}");
+    assert!(nothing_is_down());
+}
+
+/// They mute the microphone with it, or hold it to say something.
+#[test]
+fn a_long_line_waits_while_the_user_holds_control_on_a_real_keyboard() {
+    if !enabled() {
+        return;
+    }
+    win::init().unwrap();
+    let fixture = Fixture::open();
+    let text = "a".repeat(300);
+    let line = format!("click {}\ntype \"{text}\"", Fixture::FIELD);
+    let program = thread::spawn(move || drive(&[&line, "done \"Written\""]));
+    wait_for("letter", || (!fixture.name().is_empty()).then_some(()));
+    press(VK_LCONTROL, &[DOWN], 0);
+    // One letter may be on its way.
+    sleep(Duration::from_millis(300));
+    let soon = fixture.name();
+    sleep(Duration::from_secs(1));
+    let later = fixture.name();
+    press(VK_LCONTROL, &[UP], 0);
+    let (told, end) = program.join().unwrap();
+    assert_eq!(end, Ok(()), "{told:?}");
+    assert!(soon.len() < text.len() && later == soon, "{soon}, then {later}");
+    assert_eq!(fixture.name(), text);
     assert!(nothing_is_down());
 }
 

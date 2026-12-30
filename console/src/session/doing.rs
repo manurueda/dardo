@@ -1,5 +1,6 @@
 //! One line of the brain, from the words to the deed.
 
+use std::mem;
 use std::time::Duration;
 
 use dardo_instant::did_not_run;
@@ -7,8 +8,10 @@ use dardo_lines::{Command, Deed, Effect, Hold, Verb, received};
 use dardo_protocol::brain::{AxElement, Platform};
 use dardo_protocol::{Mode, NotDone, WireCommand};
 
-use super::Client;
-use crate::plan::plan;
+use super::{Client, is_a_stop};
+use crate::backend::Input;
+use crate::plan::{PlannedEvent, plan};
+use crate::privacy::TargetBinding;
 use crate::safety::check_mode;
 
 /// The element the brain names is gone, or another one by now: it plans again
@@ -19,13 +22,14 @@ const FOCUS: &str = "focusing would steal the foreground in Background mode";
 const NO_WINDOW: &str = "no window took it. Is it still open, and the field you mean selected in it?";
 
 impl Client {
-    /// A question stands: what the agent types would answer it. Something opens,
-    /// and keys would go astray. Or a `wait` is the next line, and it is not over.
+    /// A question stands, or the terminal is still in front after one: what the agent
+    /// types would answer it. Something opens, and keys would go astray. Or a `wait`
+    /// is the next line, and it is not over.
     pub(super) fn must_wait(&mut self) -> bool {
-        if self.asked.is_some() || self.opening.is_some() {
+        if self.asked.is_some() || self.back.is_some() || self.opening.is_some() {
             return true;
         }
-        let next = self.queue.front().filter(|_| !self.stopping);
+        let next = self.queue.front().filter(|_| !self.is_stopping());
         let Some(Ok(Verb::Wait(ms))) = next.map(|next| self.read(next).map(|line| line.verb)) else {
             return false;
         };
@@ -39,9 +43,9 @@ impl Client {
     }
 
     /// What came of it, for the brain. The user hears of it as well. `None`: it
-    /// is not over yet.
+    /// is not over yet, or the brain has stopped it and does not wait for it.
     pub(super) fn carry_out(&mut self, order: &WireCommand) -> Option<Result<(), String>> {
-        if self.stopping {
+        if self.is_stopping() {
             return Some(Err(NotDone::BadCommand.saying("stopped by the user")));
         }
         let line = match self.read(order) {
@@ -64,7 +68,8 @@ impl Client {
                 done
             }
         };
-        if self.opening.is_some() {
+        let is_dropped = done.is_err() && self.said.iter().any(is_a_stop);
+        if self.opening.is_some() || is_dropped {
             return None;
         }
         self.tell(&line, &done);
@@ -114,7 +119,7 @@ impl Client {
         }
         // It would go to a window that the brain had not seen when it wrote the line.
         let numbers = order.frame_seq.zip(self.unknown);
-        if numbers.is_some_and(|(number, last)| number <= last) {
+        if numbers.is_some_and(|(number, last)| number <= last) || self.is_something_else(line, order) {
             return Err(STALE.into());
         }
         let picture = order.frame_seq.and_then(|number| self.shown.find(number));
@@ -122,10 +127,23 @@ impl Client {
         if mode == Mode::DryRun {
             return Ok(());
         }
-        self.backends.input.post(&events, mode, target).inspect_err(|_| {
+        let done = self.post(&events, target);
+        if events.iter().any(is_typed) {
+            self.has_typed();
+        }
+        done.inspect_err(|_| {
             // Some of it may have gone out.
             self.let_go();
         })
+    }
+
+    fn post(&mut self, events: &[PlannedEvent], target: Option<TargetBinding>) -> Result<(), String> {
+        let mode = self.terms.mode;
+        let mut hands = AtWork(Box::new(Busy));
+        mem::swap(&mut self.backends.input, &mut hands.0);
+        let done = hands.0.post_while(events, mode, target, &mut || self.heed_meanwhile());
+        mem::swap(&mut self.backends.input, &mut hands.0);
+        done
     }
 
     /// A dry run only tells what it would do.
@@ -153,6 +171,28 @@ impl Client {
             (_, None) => Err(STALE.into()),
         }
     }
+}
+
+/// The hands, as long as they are at a line. However that ends, nothing stays down.
+struct AtWork(Box<dyn Input>);
+
+impl Drop for AtWork {
+    fn drop(&mut self) {
+        let _ = self.0.let_go();
+    }
+}
+
+/// In their place meanwhile.
+struct Busy;
+
+impl Input for Busy {
+    fn post(&mut self, _: &[PlannedEvent], _: Mode, _: Option<TargetBinding>) -> Result<(), String> {
+        Err(NotDone::BadCommand.saying("the line before it is not over"))
+    }
+}
+
+fn is_typed(event: &PlannedEvent) -> bool {
+    matches!(event, PlannedEvent::KeyDown { .. } | PlannedEvent::Unicode { .. })
 }
 
 /// The same element in the same place, give or take a pixel.

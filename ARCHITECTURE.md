@@ -219,7 +219,7 @@ others. All numbers are in [BENCHMARKS.md](BENCHMARKS.md).
   because the microphone is gone or muted, the app sends silence, and what they
   said has an end.
 - Muted, or while another app has the microphone, nobody hears them, and what they
-  asked for goes on (`yielding.rs` in `mac/app`).
+  asked for goes on (`yielding.rs` in `mac/app`, `voice/listening.rs` in `console`).
 - Who talks only while they hold the keys has muted nothing: that is how it rests
   (`holds_to_talk` in the settings of `mac/app`). The microphone is opened for each
   thing that they say, and letting go is its end (`talk.rs` in `brain/server`).
@@ -230,7 +230,7 @@ others. All numbers are in [BENCHMARKS.md](BENCHMARKS.md).
   press goes where it always goes. Who lets go again within two seconds without a word
   reads nothing of it (`input.audio.end` is `brief`).
 - While Dardo reads aloud, and until the last of that has left the room, nobody gets
-  what the microphone hears (`ear.rs` in `mac/voice`): the app knows each sample that
+  what the microphone hears (`ear.rs` in `voice`): the app knows each sample that
   it plays, and takes it out. When there seems to be somebody else, Dardo holds its
   breath, and what goes on then is not its own voice. It falls silent and gives what
   they said from the beginning, or nothing where that is not clear. A yes over its
@@ -557,14 +557,14 @@ A crate uses only those below it.
 | `stage` | The companion, its question, its lists, what it copied of the screen, and what the agent draws over that |
 | `eyes` | Pictures that may leave the Mac, and the elements in them |
 | `hands` | Does a line: mouse, keys, accessibility, links, the clipboard |
-| `voice` | The microphone and who else uses one, the voice, permissions |
 | `update` | A newer version of the app: found on GitHub, fetched, checked, put in place |
 | `system` | Apps, windows, screens and what accessibility says of them |
 
 | | One job |
 |---|---|
-| `console` | What the programs for a terminal share: what the user types and is asked, their consent, the session, what opens by its name, what is private, what is safe |
+| `console` | What the programs for a terminal share: what the user says, types and is asked, their consent, the session, what opens by its name, what is private, what is safe |
 | `windows`, `linux` | What only that system has: pictures, elements, mouse and keys, its apps and their windows |
+| `voice` | The microphone and who else uses one, on each system. On the Mac also the voice, and permissions |
 | `protocol` | What an app and the brain say to each other, checked against its [schema](protocol/README.md) |
 | `notices` | Names everybody whose work is in a program, with the words that go with it, and refuses a license that `deny.toml` does not allow. It is in no program |
 

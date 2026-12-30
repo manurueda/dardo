@@ -1,10 +1,14 @@
 mod asking;
 mod blind;
+mod coming_back;
 mod opening;
+mod talking;
 
 use std::cell::{Cell, RefCell};
+use std::panic::{self, AssertUnwindSafe};
 use std::rc::Rc;
 use std::sync::mpsc::{Sender, channel};
+use std::sync::{Arc, Mutex};
 
 use dardo_lines::MAX_ELEMENTS;
 use dardo_protocol::brain::AxElement;
@@ -12,7 +16,7 @@ use serde_json::{Value, json};
 
 use super::looking::{LOOK_AGAIN, PICTURE_EVERY};
 use super::*;
-use crate::backend::{Accessibility, Answer, Capture, Deed, Frame, Input, One, SAYS_WITHIN};
+use crate::backend::{Accessibility, Answer, Capture, Deed, Frame, GoesOn, Input, One, SAYS_WITHIN};
 use crate::fakes::{self, FakeCapture, FakeHandles};
 use crate::plan::{Button, Mapping, PlannedEvent};
 use crate::privacy::{AxNode, CapturePlan, TargetBinding, WindowInfo};
@@ -27,7 +31,7 @@ struct World {
     brain: FakeBrain,
     fakes: FakeHandles,
     /// What the user does next.
-    user: Rc<RefCell<Vec<UserEvent>>>,
+    user: Arc<Mutex<Vec<UserEvent>>>,
 }
 
 fn world(mode: Mode, app: Option<&str>) -> World {
@@ -46,7 +50,7 @@ fn with(mode: Mode, app: Option<&str>, platform: Platform, change: impl FnOnce(&
         },
         None => CaptureScope::FullScreen { display: 1 },
     };
-    let user = Rc::new(RefCell::new(vec![]));
+    let user = Arc::new(Mutex::new(vec![]));
     let theirs = user.clone();
     let terms = Terms {
         client: "dardo-test/1".into(),
@@ -56,10 +60,16 @@ fn with(mode: Mode, app: Option<&str>, platform: Platform, change: impl FnOnce(&
         max_width: 1280,
         answers: true,
         asks_first: false,
+        talks: false,
         tongue: Tongue::default(),
     };
     World {
-        client: Client::new(terms, link, backends, Box::new(move || Ok(theirs.take()))),
+        client: Client::new(
+            terms,
+            link,
+            backends,
+            Box::new(move || Ok(mem::take(&mut *theirs.lock().unwrap()))),
+        ),
         brain,
         fakes,
         user,
@@ -105,7 +115,7 @@ impl World {
     }
 
     fn user_does(&self, kind: UserEventKind, t: f64) {
-        self.user.borrow_mut().push(UserEvent { kind, tag: 0, t });
+        self.user.lock().unwrap().push(UserEvent { kind, tag: 0, t });
     }
 
     fn escape_twice(&self) {
@@ -220,6 +230,7 @@ fn nothing_goes_by_itself_where_nobody_could_stop_it() {
         let terms = Terms {
             answers,
             asks_first: wants,
+            talks: false,
             ..world.client.terms.clone()
         };
         terms.greeting().confirmations
@@ -861,7 +872,8 @@ fn escape_twice_stops_it_until_it_is_asked_again() {
         );
         let results: Vec<Value> = heard[1..].iter().map(|(_, data)| data.clone()).collect();
         assert_eq!(outcomes(&results), ["bad_command: interrupted by the user"; 2]);
-        // Those were on their way.
+        // Those were on their way, and so was that it works.
+        world.is_at(Label::Working);
         assert_eq!(
             world.does(&["wait 9000", "press b"]),
             ["bad_command: stopped by the user"; 2]
@@ -991,13 +1003,12 @@ fn what_is_not_meant_for_the_agent_does_not_stop_it() {
 #[test]
 fn the_user_goes_before_the_next_line() {
     let mut world = world(Mode::Drive, None).at_work();
-    let looks = Rc::new(Cell::new(0));
-    let looked = looks.clone();
+    let mut looks = 0;
     // They use the mouse right after the first line.
     world.client.user = Box::new(move || {
-        looked.set(looked.get() + 1);
+        looks += 1;
         let kind = UserEventKind::MouseDown;
-        let is_then = looked.get() == 3;
+        let is_then = looks == 3;
         let event = is_then.then_some(UserEvent { kind, tag: 0, t: 1.0 });
         Ok(event.into_iter().collect())
     });
@@ -1062,6 +1073,29 @@ fn a_window_that_took_nothing_is_explained_to_the_user() {
     let words = world.client.words();
     assert!(words[0].contains("that place is covered"), "{words:?}");
     assert!(words[1].contains("the field you mean"), "{words:?}");
+}
+
+#[test]
+fn nothing_stays_held_when_it_breaks_in_the_middle_of_a_line() {
+    struct Breaks(Rc<Cell<u32>>);
+    impl Input for Breaks {
+        fn post(&mut self, _: &[PlannedEvent], _: Mode, _: Option<TargetBinding>) -> Result<(), String> {
+            panic!("a mistake in them (this one belongs to the test)")
+        }
+        fn let_go(&mut self) -> Result<Vec<String>, String> {
+            self.0.set(self.0.get() + 1);
+            Ok(vec![])
+        }
+    }
+    let let_go = Rc::new(Cell::new(0));
+    let hands = Breaks(let_go.clone());
+    let mut world = with(Mode::Drive, None, Platform::Linux, |backends| {
+        backends.input = Box::new(hands);
+    })
+    .at_work();
+    let_go.take();
+    let broke = panic::catch_unwind(AssertUnwindSafe(|| world.does(&["hold shift"])));
+    assert_eq!((broke.is_err(), let_go.get()), (true, 1));
 }
 
 #[test]

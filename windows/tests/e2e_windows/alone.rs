@@ -75,7 +75,7 @@ impl Screen {
 }
 
 /// Where a window of [`open_window`] is.
-const THERE: [f64; 2] = [700.0, 530.0];
+pub const THERE: [f64; 2] = [700.0, 530.0];
 
 /// The next question finds the app of [`open_window`] in the middle of something, as one that saves a file: it tells
 /// that it has the question, and goes on once it hears.

@@ -95,6 +95,33 @@ async fn a_yes_in_doubt_is_none_to_a_line() {
         .await;
 }
 
+/// Windows plays one when something is plugged in. The microphone hears it, and the model
+/// writes "Oh." for it. That was a request, sent with a picture of the screen.
+#[tokio::test(start_paused = true)]
+async fn a_chime_asks_for_nothing() {
+    LocalSet::new()
+        .run_until(async {
+            let said = ok(&["Oh.", "type hello", "Oh."]);
+            let call = Call::start(said, ["DONE Shall I go on?", "DONE"]).await;
+            call.say().await;
+            assert_eq!(call.model.turns(), 0);
+            assert_eq!(call.news(), [News::Talking(true), News::Talking(false)]);
+            call.say().await;
+            call.say().await;
+            assert!(call.model.prompt(1).contains("[the user said] Oh."));
+            // Nobody knows whether it was one: what goes by itself stops, as at any word.
+            let said = ok(&["write to Ana", "Oh."]);
+            let call = Call::start(said, ["delegate \"write\"\nDONE"]).await;
+            let desk = &call.world.desk;
+            desk.jobs_take.set(Duration::from_secs(60));
+            call.say().await;
+            desk.announce("I press enter");
+            call.say().await;
+            assert_eq!(desk.answers.take(), [Says::Else("Oh.".into())]);
+        })
+        .await;
+}
+
 const TOUR: &str = "show 3000\npress control+tab\nshow 3000\npress control+tab\nDONE";
 
 #[tokio::test(start_paused = true)]

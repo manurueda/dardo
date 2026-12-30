@@ -1,10 +1,11 @@
-//! What Dardo hears and says on this Mac: the microphone, and who else uses
-//! one, the voice of the agent, Apple's speech recognition. And the small
-//! services of the system around them: permissions, opening at login.
+//! What Dardo hears and says: the microphone, and who else uses one, the voice
+//! of the agent, Apple's speech recognition. And the small services of a Mac
+//! around them: permissions, opening at login.
 //!
-//! What calls macOS is compiled there alone. All else is plain Rust, and tested
-//! on a Linux, too.
-#![cfg(unix)]
+//! Each system has a file of its own beside the part that is plain Rust: `this_mac.rs`,
+//! `this_windows.rs` and `this_linux.rs`. It is compiled there alone, and all else is
+//! tested on every system. [`Microphone::open`] and [`Others::watch`] are there on all
+//! three.
 #![cfg_attr(not(target_os = "macos"), allow(dead_code, reason = "only a Mac calls most of it"))]
 
 mod chunks;
@@ -50,7 +51,6 @@ pub use whom::Whom;
 pub use headphones::Headphones;
 #[cfg(target_os = "macos")]
 pub use inputs::inputs;
-#[cfg(target_os = "macos")]
 pub use others::Others;
 #[cfg(target_os = "macos")]
 pub use player::Player;

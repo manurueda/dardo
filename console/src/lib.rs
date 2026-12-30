@@ -10,6 +10,7 @@
 //!   [`places`], [`privacy`] and [`safety`] are its rules, [`link`] its brain.
 //! - [`runner`]: from the arguments ([`args`]) over the user's yes
 //!   ([`consent`]) to the end of a task, in a [`terminal`].
+//! - [`voice`]: what they say instead of typing it.
 
 pub mod args;
 pub mod backend;
@@ -28,4 +29,5 @@ pub mod terminal;
 pub mod testing;
 #[cfg(feature = "testing")]
 pub mod typing;
+pub mod voice;
 mod who;

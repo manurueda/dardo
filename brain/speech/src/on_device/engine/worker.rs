@@ -4,7 +4,7 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
-use std::sync::{Arc, LazyLock};
+use std::sync::{Arc, LazyLock, OnceLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -41,16 +41,21 @@ struct Request {
     recording: Recording,
     /// Nobody wants its words, only that the model is there.
     warms: bool,
-    run: Arc<RunOptions>,
+    run: Run,
     answer: oneshot::Sender<Result<String, SpeechError>>,
 }
 
+/// What ends a run. The thread puts it there, once ONNX Runtime is loaded.
+type Run = Arc<OnceLock<RunOptions>>;
+
 /// Ends the run when its caller stops waiting for it.
-struct EndOnDrop(Arc<RunOptions>);
+struct EndOnDrop(Run);
 
 impl Drop for EndOnDrop {
     fn drop(&mut self) {
-        let _ = self.0.terminate();
+        if let Some(run) = self.0.get() {
+            let _ = run.terminate();
+        }
     }
 }
 
@@ -94,7 +99,7 @@ impl Worker {
         warms: bool,
     ) -> Result<String, SpeechError> {
         let failed = || SpeechError::Local(format!("The speech model {} stopped working. Try again.", model.spec));
-        let run = Arc::new(RunOptions::new().map_err(|_| failed())?);
+        let run = Run::default();
         let _end = EndOnDrop(run.clone());
         let (answer, answered) = oneshot::channel();
         self.0
@@ -181,12 +186,14 @@ impl Request {
         let wave: Vec<f32> = resampled(&self.recording.samples, self.recording.rate, RATE)
             .map(|x| (x / 32_768.0) as f32)
             .collect();
-        if wave.len() < SHORTEST {
+        let failed = |e| SpeechError::Local(format!("The speech model {spec} failed: {e}"));
+        let run = RunOptions::new().map_err(failed)?;
+        let run = self.run.get_or_init(|| run);
+        // Whoever gave it up before this line has not ended the run.
+        if wave.len() < SHORTEST || self.answer.is_closed() {
             return Ok(String::new());
         }
-        engine
-            .transcribe(&wave, hints, &self.run)
-            .map_err(|e| SpeechError::Local(format!("The speech model {spec} failed: {e}")))
+        engine.transcribe(&wave, hints, run).map_err(failed)
     }
 
     fn open(&self, load: impl Fn(&SpeechModel, &Path) -> Loaded) -> Result<Box<dyn Engine>, SpeechError> {
@@ -197,9 +204,11 @@ impl Request {
                  speech-model install {spec}"
             )));
         }
+        runtime::start()?;
         load(self.model, &self.store.folder(self.model)).map_err(|e| {
             SpeechError::Local(format!(
-                "The speech model {spec} does not open ({e}). Download it again."
+                "The speech model {spec} does not open ({e}). Download it again; in a terminal, run: dardo \
+                 speech-model remove {spec}, and start Dardo again."
             ))
         })
     }
@@ -491,6 +500,20 @@ mod tests {
         assert_eq!(t.ask_with(&store, &MISSING, "").await.unwrap(), "1600 samples");
     }
 
+    /// All others need them: check.sh has a line for this one.
+    #[cfg(feature = "engine-beside")]
+    #[tokio::test]
+    async fn without_the_files_for_the_voice_whoever_talks_is_told_what_to_do() {
+        let t = setup();
+        for _ in 0..2 {
+            assert_eq!(
+                t.ask(&A, "").await.unwrap_err(),
+                "The files for the voice are not beside dardo.exe. Unpack all of Dardo-for-Windows.zip again."
+            );
+        }
+        assert_eq!(t.events(), [""; 0]);
+    }
+
     #[tokio::test]
     async fn a_failure_costs_one_answer() {
         let t = setup();
@@ -501,7 +524,8 @@ mod tests {
         );
         assert_eq!(
             t.ask(&BROKEN, "").await.unwrap_err(),
-            "The speech model broken:1 does not open (half a file). Download it again."
+            "The speech model broken:1 does not open (half a file). Download it again; in a terminal, run: dardo \
+             speech-model remove broken:1, and start Dardo again."
         );
         assert_eq!(
             t.ask(&A, "panic").await.unwrap_err(),

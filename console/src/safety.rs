@@ -15,8 +15,21 @@ const MOVES_S: f64 = 0.25;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UserEventKind {
-    KeyDown { escape: bool },
+    /// Any key but Control.
+    KeyDown {
+        escape: bool,
+    },
     KeyUp,
+    /// One of the two keys called Control. Alone it changes nothing anywhere: what comes
+    /// with it may. Twice in a row it is for the voice ([`crate::voice::twice`]).
+    Control {
+        down: bool,
+    },
+    /// The keys that the desktop has for the voice, where no program sees what the user
+    /// presses.
+    Talk {
+        down: bool,
+    },
     MouseDown,
     MouseUp,
     MouseMove,
@@ -65,6 +78,8 @@ impl InputArbiter {
             }
             UserEventKind::KeyDown { .. } | UserEventKind::MouseDown | UserEventKind::Scroll => true,
             UserEventKind::MouseMove => shared && self.is_no_nudge(event.t),
+            // Who mutes it or talks to it goes on wanting what it does.
+            UserEventKind::Control { .. } | UserEventKind::Talk { .. } => false,
             UserEventKind::KeyUp | UserEventKind::MouseUp => false,
         };
         match meant && shared {
@@ -136,7 +151,10 @@ mod tests {
             assert_eq!(seen(&mut arbiter, kind, 0.0, true), Decision::Interrupt, "{kind:?}");
             assert_eq!(seen(&mut arbiter, kind, 0.0, false), Decision::Ignore, "{kind:?}");
         }
-        for kind in [UserEventKind::KeyUp, UserEventKind::MouseUp] {
+        let control = [true, false].map(|down| UserEventKind::Control { down });
+        let talk = [true, false].map(|down| UserEventKind::Talk { down });
+        let up = [UserEventKind::KeyUp, UserEventKind::MouseUp];
+        for kind in [up, control, talk].concat() {
             assert_eq!(seen(&mut arbiter, kind, 0.0, true), Decision::Ignore, "{kind:?}");
         }
         let agent = UserEvent {

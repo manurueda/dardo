@@ -173,7 +173,7 @@ Von deinem letzten Wort, bis er sagt, dass es erledigt ist. Auf unseren eigenen 
 
 **Er ist für Claude gemacht.** Was du oben gesehen hast, hat er alles mit Claude gemacht, und worum du ihn bittest, wird auf die Limits deines Abos angerechnet. Das Denken kann auch [ein anderes Modell](#models) übernehmen, aber mit einem echten Konto oder Schlüssel wurde noch keins ausprobiert. Ein kleines eigenes Modell auf einem Rechner ohne Grafikkarte hat einen Auftrag mit drei Schritten geschafft und keinen von fünf anderen.
 
-**Du kannst nur mit ihm reden.** Ein Feld zum Tippen gibt es nicht. Unter Windows und Linux ist es umgekehrt.
+**Du kannst nur mit ihm reden.** Ein Feld zum Tippen gibt es nicht. Unter Windows und Linux geht beides.
 
 <a id="install"></a>
 
@@ -354,7 +354,7 @@ Das ist Dardo. Sein Licht zeigt, ob er dich hört. Wenn er sich verstecken soll,
 <details>
 <summary><b>Gibt es ihn auch für Windows oder Linux?</b></summary>
 
-Für beide gibt es eine erste Vorschau, in einem Terminal: Du tippst, denn hören und sprechen kann sie noch nicht. Bisher hat uns niemand erzählt, wie sie sich auf dem eigenen Rechner macht. [Den Anfang könntest du machen](../../docs/preview.md) (auf Englisch).
+Für beide gibt es eine erste Vorschau, in einem Terminal: Du sprichst oder tippst, und sie antwortet schriftlich. Bisher hat uns niemand erzählt, wie sie sich auf dem eigenen Rechner macht. [Den Anfang könntest du machen](../../docs/preview.md) (auf Englisch).
 
 </details>
 

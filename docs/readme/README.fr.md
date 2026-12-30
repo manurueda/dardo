@@ -173,7 +173,7 @@ De votre dernier mot jusqu’au moment où il dit que c’est fait. Sur des page
 
 **Il est fait pour Claude.** Tout ce que vous avez vu plus haut a été fait avec Claude, et ce que vous demandez compte dans les limites de votre abonnement. [Un autre modèle](#models) peut réfléchir à sa place, mais aucun n’a encore été essayé avec un vrai compte ou une vraie clé. Un petit modèle local, sur un ordinateur sans carte graphique, a réussi une demande en trois étapes et aucune des cinq autres.
 
-**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, c’est l’inverse.
+**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, vous pouvez faire les deux.
 
 <a id="install"></a>
 
@@ -354,7 +354,7 @@ C’est Dardo. Sa lumière montre s’il vous entend. Pour la cacher tant qu’i
 <details>
 <summary><b>Y en a-t-il un pour Windows ou Linux ?</b></summary>
 
-Il y a un premier aperçu des deux, dans un terminal : vous lui écrivez, il n’a pas encore de voix. Personne ne nous a encore dit ce que ça donne sur son propre ordinateur. [À vous d’ouvrir le bal](../../docs/preview.md) (en anglais).
+Il y a un premier aperçu des deux, dans un terminal : vous lui parlez ou vous lui écrivez, et il répond par écrit. Personne ne nous a encore dit ce que ça donne sur son propre ordinateur. [À vous d’ouvrir le bal](../../docs/preview.md) (en anglais).
 
 </details>
 

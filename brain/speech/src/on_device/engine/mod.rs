@@ -29,6 +29,7 @@ use super::catalog::{Family, SpeechModel};
 use super::store::Store;
 use mel::RATE;
 use noise::Noise;
+pub(super) use runtime::start;
 use worker::{Recording, WORKER};
 
 pub(super) async fn transcribe(

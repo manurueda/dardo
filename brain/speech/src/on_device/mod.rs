@@ -27,6 +27,11 @@ use spelling::as_the_user_writes;
 pub use store::{Store, StoreError};
 use titles::said_of;
 
+/// Whether what runs the models is here: somebody may have copied the program alone.
+pub fn can_run() -> Result<(), SpeechError> {
+    engine::start()
+}
+
 /// Speech-to-text by a model on this computer.
 pub struct OnDevice {
     model: &'static SpeechModel,

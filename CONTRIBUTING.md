@@ -18,7 +18,7 @@ things are and which rules the code keeps.
   posts a real event. Time is tokio's paused clock.
 - On GitHub a Linux and a Windows run them, for each pull request. Of `mac/` the
   Linux tests the `app`, which has no windows, and what calls no macOS in `system`,
-  `eyes`, `hands`, `voice`, `update` and `stage`. The rest is only read there, by the
+  `eyes`, `hands`, `update` and `stage`. The rest is only read there, by the
   lints, and tested on a Mac before a release: if you change something in `mac/`,
   run `./check.sh` on yours.
 - What needs a real Mac runs only when you ask for it, with the screen unlocked
