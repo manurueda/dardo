@@ -671,8 +671,8 @@ mod tests {
     #[tokio::test]
     async fn whoever_does_not_answer_yet_is_taken_and_not_called_ready() {
         let busy = "vLLM is busy, or has a problem of its own. Try again in a minute.";
-        let not_there = "vLLM has no model “m”, or not for you. To see which there are, type “dardo models vllm” in a \
-                         terminal.";
+        let not_there = "vLLM has no model “m”, or has not loaded it. To see which there are, type “dardo models vllm” \
+                         in a terminal.";
         for (status, body, says) in [
             // llama.cpp reads its model, and LocalAI lacks the program that would.
             (

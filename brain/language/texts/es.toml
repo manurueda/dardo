@@ -1984,6 +1984,8 @@ later = "Vuelve a intentarlo más tarde, o elige otro modelo."
 
 # en: {name} has no model {model}, or not for you.
 no_model = "{name} no tiene el modelo {model}, o no para ti."
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} no tiene el modelo {model}, o no lo ha cargado."
 # en: {model} takes no pictures, and Dardo has to show it the screen.
 blind = "{model} no admite imágenes, y Dardo tiene que enseñarle la pantalla."
 # en: {model} has too little room for all that Dardo tells it.
@@ -2002,6 +2004,8 @@ take_another = "Elige otro en los ajustes, en {page}."
 all_blind = "{name} no tiene ningún modelo que admita imágenes, y Dardo tiene que enseñarle la pantalla."
 # en: To get one, type {command} in a terminal.
 get_one = "Para conseguir uno, escribe {command} en un terminal."
+# en: Load one there that does.
+load_one = "Carga allí uno que las admita."
 # en: Which model of {name}? Take one.
 which_model = "¿Qué modelo de {name}? Elige uno."
 # en: {name} does not say which models you have there. Write the name of one.

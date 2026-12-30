@@ -185,6 +185,9 @@ impl Trouble {
             Trouble::BadKey { of, .. } => says.bad_key(of),
             Trouble::NoMoney { of } => says.no_money(of),
             Trouble::NoMore { of, .. } => says.no_more(of),
+            Trouble::NoModel { of, id, model, .. } if find(id).is_some_and(Provider::is_their_own) => {
+                says.not_loaded(&quoted(model), of)
+            }
             Trouble::NoModel { of, model, .. } => says.no_model(&quoted(model), of),
             Trouble::Blind { model, .. } => says.blind(&quoted(model)),
             Trouble::NoRoom { model, .. } => says.no_room(&quoted(model)),
@@ -244,7 +247,10 @@ impl Trouble {
             | Trouble::Blind { id, choose_in, .. }
             | Trouble::NoRoom { id, choose_in, .. } => another(id, choose_in),
             Trouble::NoMemory { .. } => Some(says.free_memory.into()),
-            Trouble::AllBlind { get, .. } => get.as_ref().map(|command| says.get_one(&quoted(command))),
+            Trouble::AllBlind { get: Some(command), .. } => Some(says.get_one(&quoted(command))),
+            Trouble::AllBlind { of, .. } if all().any(|one| one.name == *of && one.is_their_own()) => {
+                Some(says.load_one.into())
+            }
             Trouble::NoAddress { id, choose_in, .. } => match choose_in {
                 Where::Terminal(dardo) => Some(type_it(format!("{dardo} use {id}:MODEL --at ADDRESS"))),
                 Where::Settings(_) => Some(says.give_address(page)),

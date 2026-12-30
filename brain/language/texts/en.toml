@@ -1507,6 +1507,8 @@ later = "Try again later, or take another model."
 
 # "model" is the name of one, in quotes.
 no_model = "{name} has no model {model}, or not for you."
+# The same, where "name" is a program on a computer of theirs.
+not_loaded = "{name} has no model {model}, or has not loaded it."
 blind = "{model} takes no pictures, and Dardo has to show it the screen."
 no_room = "{model} has too little room for all that Dardo tells it."
 # Behind it, when it runs on a computer of theirs. "Context length" is what such programs call that room.
@@ -1521,6 +1523,8 @@ take_another = "Take another one in the settings, under {page}."
 all_blind = "{name} has no model that takes pictures, and Dardo has to show it the screen."
 # Behind it.
 get_one = "To get one, type {command} in a terminal."
+# In the program that was just named, on a computer of theirs.
+load_one = "Load one there that does."
 which_model = "Which model of {name}? Take one."
 write_model = "{name} does not say which models you have there. Write the name of one."
 

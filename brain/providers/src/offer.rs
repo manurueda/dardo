@@ -6,7 +6,7 @@ use std::fmt;
 use dardo_language::Texts;
 
 use crate::ollama;
-use crate::provider::{At, Keeps, Provider};
+use crate::provider::{At, Keeps, Provider, Start};
 use crate::table::all;
 use crate::trouble::{NoAddress, Trouble, Where};
 
@@ -98,6 +98,18 @@ impl Provider {
         (self.keeps == Keeps::Nothing).then(|| texts.unready.charges_again(self.name))
     }
 
+    /// What brings them a model that sees, where that is a line for a terminal.
+    fn gets_one(&self) -> Option<String> {
+        match self.at {
+            At::Own { .. } if self.id == "ollama" => Some(format!("ollama pull {}", ollama::START)),
+            At::Own {
+                start: Start::Command(command),
+                ..
+            } if command.contains("<model>") => Some(command.into()),
+            _ => None,
+        }
+    }
+
     /// Whether it is this one that answers there, and not another one of the table: several
     /// servers listen at the same place by themselves. `owners`: what each of the models there
     /// has in `owned_by`. Where the user says that this one is, it is.
@@ -157,7 +169,7 @@ impl Found {
             Ok(_) if !self.that_see(provider).is_empty() => None,
             Ok(_) => Some(Trouble::AllBlind {
                 of: provider.name,
-                get: (provider.id == "ollama").then(|| format!("ollama pull {}", ollama::START)),
+                get: provider.gets_one(),
             }),
             Err(NoList::Address(why)) => Some(provider.no_address(*why, choose_in)),
             Err(NoList::Nobody) => Some(provider.away(&self.address)),
