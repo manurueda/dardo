@@ -40,8 +40,8 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 
 ### Its window
 
-It has a list of pages at the left: what you can say, what each version brought, what it knows, the
-history, and the settings. Some of them open by their names, like an app: “open Dardo's settings”,
+It has a list of pages at the left: the settings, what it knows, the history, what you can say, and what
+each version brought. Some of them open by their names, like an app: “open Dardo's settings”,
 “abre el historial de Dardo”, “open my words in Dardo”. So does “the Dardo menu”.
 Dardo sees them, too, and changes a setting when you name it: “turn off Live in Dardo”.
 
