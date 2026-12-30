@@ -1,6 +1,7 @@
 {
   "seen": "2026-12-30",
   "pages": [
+    "live 30 December: Xinference 5.1.0 from PyPI, on Linux, without a model",
     "https://inference.readthedocs.io/en/latest/getting_started/using_xinference.html",
     "https://inference.readthedocs.io/en/latest/user_guide/auth_system.html",
     "https://github.com/xorbitsai/inference/blob/v5.1.0/xinference/api/restful_api.py",
@@ -50,10 +51,18 @@
   },
   "refuses": [
     {
-      "of": "https://github.com/xorbitsai/inference/blob/v5.1.0/xinference/api/oauth2/advanced/auth_service.py",
+      "of": "live 30 December",
       "status": 401,
       "headers": { "www-authenticate": "Bearer" },
       "body": { "detail": "Could not validate credentials" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "headers": { "www-authenticate": "Bearer" },
+      "body": { "detail": "Could not validate credentials" },
+      "asked": "list",
       "trouble": "BadKey"
     },
     {
@@ -64,9 +73,15 @@
       "trouble": "BadKey"
     },
     {
-      "of": "https://github.com/xorbitsai/inference/blob/v5.1.0/xinference/core/supervisor.py",
-      "status": 400,
-      "body": { "detail": "[address=127.0.0.1:41235, pid=2114] Model not found in the model list, uid: nobody-4b" },
+      "of": "live 30 December",
+      "status": 404,
+      "body": { "detail": "[address=127.0.0.1:32947, pid=3838] Model not found in the model list, uid: nobody-4b. Available model uids: []" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 404,
+      "body": { "detail": "Model not found in the model list, uid: nobody-4b (cached, retry after 10.0s)" },
       "trouble": "NoModel"
     },
     {
@@ -91,6 +106,7 @@
     }
   ],
   "not_found": [
+    "a real answer: its own start of a model ended here with \"cannot pickle '_thread.lock' object\"",
     "what a model that does not see says to a picture",
     "how much of a question it kept"
   ]
