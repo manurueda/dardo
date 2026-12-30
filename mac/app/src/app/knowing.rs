@@ -167,6 +167,9 @@ impl App {
             self.memory.stands_in(new_lines(before, after));
             let _ = self.memory.save(&memory_file(&self.ports.places));
         }
+        if self.memory.forget(&new_lines(after, before)) {
+            self.save_memory();
+        }
         let is_there = self.saved(self.shown().notices.memory_not_saved, done);
         let count = |book: &Book| book.sentences.len() + book.cards.len();
         if count(after) > count(before) {
