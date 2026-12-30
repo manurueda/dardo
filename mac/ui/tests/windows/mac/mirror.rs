@@ -19,16 +19,17 @@ use super::pages::{LEFT, RIGHT, key, middle, place};
 use super::sheet;
 use super::stage::{Mac, rect};
 
-const ALL: [Shown; 10] = [
+const ALL: [Shown; 11] = [
     Shown::Box,
     Shown::Repeats,
-    Shown::Window(Window::Say),
-    Shown::Window(Window::News),
-    Shown::Window(Window::Knows),
-    Shown::Window(Window::History),
     Shown::Window(Window::General),
+    Shown::Window(Window::Voice),
     Shown::Window(Window::BeforeItActs),
     Shown::Window(Window::Privacy),
+    Shown::Window(Window::Knows),
+    Shown::Window(Window::History),
+    Shown::Window(Window::Say),
+    Shown::Window(Window::News),
     Shown::Window(Window::FirstSteps),
 ];
 

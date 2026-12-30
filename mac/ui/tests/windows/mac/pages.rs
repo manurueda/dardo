@@ -1,15 +1,18 @@
 //! The window with the list of its pages: where all of it stands, and how one gets
 //! from page to page.
 
+use std::rc::Rc;
+
 use dardo_app::{View, Wish};
+use dardo_language::Written;
 use dardo_lines::itself::ONLY_SHOWS;
 use dardo_ui::testing::host::Key;
-use dardo_ui::testing::{Shown, Window, samples};
+use dardo_ui::testing::{Shown, Window, Windows, samples};
 use objc2::rc::Retained;
 use objc2::{DowncastTarget, MainThreadMarker};
 use objc2_app_kit::{
-    NSAccessibility, NSButton, NSControlStateValueOn, NSEvent, NSEventModifierFlags, NSEventType, NSTableView,
-    NSTextField, NSView, NSWindow, NSWindowButton,
+    NSAccessibility, NSButton, NSControlStateValueOn, NSEvent, NSEventModifierFlags, NSEventType, NSScrollView,
+    NSTableView, NSTextField, NSView, NSWindow, NSWindowButton,
 };
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
@@ -17,14 +20,15 @@ use super::look;
 use super::stage::Stage;
 
 /// The list, from its top to its end, and how far down each page is.
-const LIST: [(Window, &str, f64); 7] = [
-    (Window::Say, "What you can say", 72.0),
-    (Window::News, "What’s new", 107.0),
-    (Window::Knows, "What it knows", 172.0),
-    (Window::History, "History", 207.0),
-    (Window::General, "General", 272.0),
-    (Window::BeforeItActs, "Before it acts", 307.0),
-    (Window::Privacy, "Privacy", 342.0),
+const LIST: [(Window, &str, f64); 8] = [
+    (Window::General, "General", 72.0),
+    (Window::Voice, "Voice", 107.0),
+    (Window::BeforeItActs, "Before it acts", 142.0),
+    (Window::Privacy, "Privacy", 177.0),
+    (Window::Knows, "What it knows", 242.0),
+    (Window::History, "History", 277.0),
+    (Window::Say, "What you can say", 342.0),
+    (Window::News, "What’s new", 377.0),
 ];
 const SEARCH: &str = "Search your history";
 /// As AppKit writes the arrows, and Esc.
@@ -108,15 +112,15 @@ pub fn every_part_is_where_the_drawing_has_it(mtm: MainThreadMarker) {
             "{name}"
         );
     }
-    for (name, top) in [("Learn", 50.0), ("Yours", 150.0), ("Settings", 250.0)] {
+    for (name, top) in [("Settings", 50.0), ("Yours", 220.0), ("Learn", 320.0)] {
         assert_eq!(place(&stage.saying(name))[..2], [26.0, top], "{name}");
     }
     // The title, on a line with what is beside it, and the first row that has a sign.
     let near = |[left, top]: [f64; 2], [x, y]: [f64; 2]| (left - x).abs() <= 1.0 && (top - y).abs() <= 1.0;
     let title = place(&stage.saying("General"));
     assert!(near([title[0], middle(title)[1]], [264.0, 46.0]), "{title:?}");
-    let first = place(&stage.saying("Microphone"));
-    assert!(near([first[0], middle(first)[1]], [264.0, 323.0]), "{first:?}");
+    let first = place(&stage.saying("Let me use my Mac while it works"));
+    assert!(near([first[0], middle(first)[1]], [264.0, 239.0]), "{first:?}");
     let switch = place(&stage.named::<NSButton>("Open at login"));
     assert_eq!(switch[0] + switch[2], 912.0, "{switch:?}");
     let version = place(&stage.named::<NSButton>("1.2.3"));
@@ -141,6 +145,9 @@ pub fn every_part_is_where_the_drawing_has_it(mtm: MainThreadMarker) {
         near([first[0], last[0] + last[2]], [236.0, 912.0]),
         "{first:?} {last:?}"
     );
+    turn(&stage, "Voice");
+    let first = place(&stage.saying("Microphone"));
+    assert!(near([first[0], middle(first)[1]], [264.0, 356.0]), "{first:?}");
 }
 
 pub fn a_click_opens_a_page_and_the_window_stays(mtm: MainThreadMarker) {
@@ -183,11 +190,16 @@ pub fn the_arrows_go_from_page_to_page_and_esc_closes_the_window(mtm: MainThread
     };
     assert_eq!(lit().as_deref(), Some("General"), "the page that they look at");
     for (arrow, page, name) in [
+        (UP, Window::General, "General"),
+        (DOWN, Window::Voice, "Voice"),
         (DOWN, Window::BeforeItActs, "Before it acts"),
         (DOWN, Window::Privacy, "Privacy"),
-        (DOWN, Window::Privacy, "Privacy"),
-        (UP, Window::BeforeItActs, "Before it acts"),
-        (UP, Window::General, "General"),
+        (DOWN, Window::Knows, "What it knows"),
+        (DOWN, Window::History, "History"),
+        (DOWN, Window::Say, "What you can say"),
+        (DOWN, Window::News, "What’s new"),
+        (DOWN, Window::News, "What’s new"),
+        (UP, Window::Say, "What you can say"),
         (UP, Window::History, "History"),
     ] {
         press(&stage, arrow);
@@ -329,6 +341,44 @@ pub fn a_page_begins_at_its_top_and_a_long_one_stays_where_it_was(mtm: MainThrea
     assert_eq!(top("Card 0"), begins);
     turn(&stage, "History");
     assert_eq!(list().visibleRect(), there, "they find again what they looked at");
+}
+
+/// Whoever has set nothing sees all of a page at once in every language, and that of the voice also with it on.
+pub fn the_settings_need_no_scrolling(mtm: MainThreadMarker) {
+    let windows = Windows::new(Rc::new(|_| {}), Rc::new(|| {}), mtm);
+    let scrolls = |shown: Window, view: &View| {
+        windows.show(Shown::Window(shown).content(view, &samples::own()), true);
+        let all = windows.frame(shown).window.contentView().expect("a window has one");
+        all.layoutSubtreeIfNeeded();
+        let mut all = look::all(&all)
+            .into_iter()
+            .filter_map(|view| view.downcast::<NSScrollView>().ok());
+        all.any(|page| {
+            let high = page.documentView().expect("a page").frame().size.height;
+            high > page.contentView().bounds().size.height + 0.5
+        })
+    };
+    let usual = [Window::General, Window::Voice, Window::BeforeItActs, Window::Privacy]
+        .map(|window| (window, samples::with_usage(false)));
+    let mut wrong = vec![];
+    for language in Written::all() {
+        for (window, view) in usual.iter().chain(&[(Window::Voice, samples::aloud("es-ES"))]) {
+            let view = View {
+                shown_in: Some(language),
+                ..view.clone()
+            };
+            if scrolls(*window, &view) {
+                wrong.push(format!("{} {window:?}", language.code()));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    // Where a display has no room for all of the window, there is something to scroll.
+    let window = &windows.frame(Window::General).window;
+    assert_eq!(window.frame().size.height, 620.0);
+    let low = NSRect::new(window.frame().origin, NSSize::new(940.0, 476.0));
+    window.setFrame_display(low, false);
+    assert!(scrolls(Window::General, &samples::ready()));
 }
 
 /// Over the pages there is a bar of macOS, which is empty. Before macOS 26 it took every click for itself.

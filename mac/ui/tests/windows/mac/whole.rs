@@ -25,14 +25,15 @@ use super::stage::Mac;
 type Case = (Window, View);
 
 /// Of the window with the list, and the one with the first steps.
-const ALL: [Window; 8] = [
-    Window::Say,
-    Window::News,
-    Window::Knows,
-    Window::History,
+const ALL: [Window; 9] = [
     Window::General,
+    Window::Voice,
     Window::BeforeItActs,
     Window::Privacy,
+    Window::Knows,
+    Window::History,
+    Window::Say,
+    Window::News,
     Window::FirstSteps,
 ];
 
@@ -59,11 +60,13 @@ fn ours() -> Vec<Case> {
     let news = news.map(|update| (Window::General, samples::with_news(update)));
     let programs = samples::with(samples::ready(), |settings| settings.programs_ask = true);
     let pays = samples::with(samples::ready(), |settings| settings.pays = true);
+    let many_keys = samples::with_keys("control+option+shift+cmd+space");
     let settings = [
-        (Window::General, programs),
-        (Window::General, samples::aloud("es-ES")),
-        (Window::General, samples::aloud("sv-SE")),
+        (Window::Voice, samples::aloud("es-ES")),
+        (Window::Voice, samples::aloud("sv-SE")),
+        (Window::Voice, many_keys),
         (Window::BeforeItActs, pays),
+        (Window::Privacy, programs),
         (Window::Privacy, samples::ready()),
         (Window::Privacy, samples::recorded()),
         (Window::Privacy, samples::with_usage(false)),

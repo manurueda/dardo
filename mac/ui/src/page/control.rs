@@ -10,7 +10,7 @@ use dardo_language::{Around, Written, texts};
 use dardo_stage::Still;
 use dardo_stage::keys::Keys;
 
-use super::{Lesson, Mind, Phrase, Place, Sign, Style};
+use super::{Lesson, Listen, Mind, Phrase, Place, Sign, Style};
 use crate::own::Own;
 
 /// In seconds: what one says when one says how often.
@@ -78,6 +78,12 @@ pub enum Kind {
     /// One of a few, side by side, each with its sign.
     Ways {
         ways: Vec<(Sign, String)>,
+        chosen: Option<usize>,
+        choose: Do<usize>,
+    },
+    /// The same, each on a card with a picture: when it listens.
+    Listens {
+        ways: Vec<Listen>,
         chosen: Option<usize>,
         choose: Do<usize>,
     },
@@ -371,6 +377,20 @@ pub fn ways<T: PartialEq + Clone + 'static>(
         .map(|(value, sign, words)| (value, (sign, words.to_owned())));
     let (values, ways): (Vec<T>, Vec<_>) = ways.unzip();
     unnamed(Kind::Ways {
+        ways,
+        chosen: values.iter().position(|value| value == now),
+        choose: one_of(values, choose),
+    })
+}
+
+/// The same, each on a card with a picture.
+pub fn listens<T: PartialEq + Clone + 'static>(
+    ways: Vec<(T, Listen)>,
+    now: &T,
+    choose: impl Fn(T, &mut Own) + 'static,
+) -> Control {
+    let (values, ways): (Vec<T>, Vec<_>) = ways.into_iter().unzip();
+    unnamed(Kind::Listens {
         ways,
         chosen: values.iter().position(|value| value == now),
         choose: one_of(values, choose),

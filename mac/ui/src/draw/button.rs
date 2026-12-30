@@ -68,12 +68,13 @@ define_class!(
 
         #[unsafe(method(focusRingMaskBounds))]
         fn ring(&self) -> NSRect {
-            self.bounds()
+            self.ivars().face.ringed(self.bounds())
         }
 
         #[unsafe(method(drawFocusRingMask))]
         fn draw_ring(&self) {
-            self.ivars().face.outline(self.bounds()).fill();
+            let face = self.ivars().face;
+            face.outline(face.ringed(self.bounds())).fill();
         }
 
         #[unsafe(method(mouseEntered:))]

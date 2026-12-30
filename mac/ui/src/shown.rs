@@ -7,7 +7,7 @@ use dardo_language::window::Texts;
 use crate::own::Own;
 use crate::page::{Cards, Control, Do, Entry, Group, Kind, Page, Plate, Row, Sign, Tiles, head, search};
 use crate::pages::{
-    before_it_acts, first_steps, general, history, knows, menu_box, news, privacy, repeats, say, version,
+    before_it_acts, first_steps, general, history, knows, menu_box, news, privacy, repeats, say, version, voice,
 };
 
 /// A page that the user looks at.
@@ -24,13 +24,14 @@ pub enum Shown {
 pub enum Window {
     // The pages of one window, in the order that they have in its list. Each is found
     // by its number.
-    Say,
-    News,
-    Knows,
-    History,
     General,
+    Voice,
     BeforeItActs,
     Privacy,
+    Knows,
+    History,
+    Say,
+    News,
     /// A window of its own.
     FirstSteps,
     /// Of the pages of the settings the one that they looked at last.
@@ -51,12 +52,12 @@ enum On {
 
 /// The list of the pages: those that belong together, under a name.
 const LIST: [(Name, &[Window]); 3] = [
-    (|texts| texts.learn, &[Window::Say, Window::News]),
-    (|texts| texts.yours, &[Window::Knows, Window::History]),
     (
         |texts| texts.settings,
-        &[Window::General, Window::BeforeItActs, Window::Privacy],
+        &[Window::General, Window::Voice, Window::BeforeItActs, Window::Privacy],
     ),
+    (|texts| texts.yours, &[Window::Knows, Window::History]),
+    (|texts| texts.learn, &[Window::Say, Window::News]),
 ];
 
 impl Window {
@@ -66,13 +67,14 @@ impl Window {
     /// Another page is another line here, and its place in `LIST`.
     fn listed(self) -> Option<Listed> {
         let listed: Listed = match self {
-            Window::Say => (Sign::Spark, |texts| texts.say, On::More(say::body)),
-            Window::News => (Sign::Gift, |texts| texts.news, On::More(news::body)),
-            Window::Knows => (Sign::Words, |texts| texts.knows, On::More(knows::body)),
-            Window::History => (Sign::History, |texts| texts.history, On::More(history::body)),
-            Window::General => (Sign::Microphone, |texts| texts.general, On::One(general::page)),
+            Window::General => (Sign::Gear, |texts| texts.general, On::One(general::page)),
+            Window::Voice => (Sign::Microphone, |texts| texts.voice, On::One(voice::page)),
             Window::BeforeItActs => (Sign::Timer, |texts| texts.before_it_acts, On::One(before_it_acts::page)),
             Window::Privacy => (Sign::Shield, |texts| texts.privacy, On::One(privacy::page)),
+            Window::Knows => (Sign::Words, |texts| texts.knows, On::More(knows::body)),
+            Window::History => (Sign::History, |texts| texts.history, On::More(history::body)),
+            Window::Say => (Sign::Spark, |texts| texts.say, On::More(say::body)),
+            Window::News => (Sign::Gift, |texts| texts.news, On::More(news::body)),
             Window::FirstSteps | Window::Settings => return None,
         };
         Some(listed)
@@ -122,7 +124,10 @@ impl Window {
     }
 
     pub fn is_of_the_settings(self) -> bool {
-        matches!(self, Window::General | Window::BeforeItActs | Window::Privacy)
+        matches!(
+            self,
+            Window::General | Window::Voice | Window::BeforeItActs | Window::Privacy
+        )
     }
 }
 
@@ -261,13 +266,8 @@ impl Shown {
             Shown::Box => &[Need::Keyboard, Need::Account, Need::Microphones],
             Shown::Repeats => &[],
             Shown::Window(Window::FirstSteps) => &[Need::Permissions, Need::Offers],
-            Shown::Window(Window::General) => &[
-                Need::Version,
-                Need::Login,
-                Need::Microphones,
-                Need::Offers,
-                Need::Voices,
-            ],
+            Shown::Window(Window::General) => &[Need::Version, Need::Login, Need::Offers],
+            Shown::Window(Window::Voice) => &[Need::Version, Need::Microphones, Need::Voices],
             // The version is under the list, whatever they look at.
             Shown::Window(_) => &[Need::Version],
         }
@@ -330,7 +330,7 @@ mod tests {
             let looked = looked(Window::Say, &view, &Own::default());
             let names: Vec<&str> = looked.list.1.iter().map(|group| group.name).collect();
             let texts = &language.texts().window;
-            assert_eq!(names, [texts.learn, texts.yours, texts.settings]);
+            assert_eq!(names, [texts.settings, texts.yours, texts.learn]);
         }
     }
 
@@ -361,12 +361,12 @@ mod tests {
             all.filter(move |shown| shown.needs().contains(&need))
                 .collect::<Vec<_>>()
         };
-        let general = Shown::Window(Window::General);
+        let [general, voice] = [Window::General, Window::Voice].map(Shown::Window);
         assert_eq!(who(Need::Permissions), [first_steps]);
         assert_eq!(who(Need::Keyboard), [Shown::Box]);
         assert_eq!(who(Need::Account), [Shown::Box]);
-        assert_eq!(who(Need::Microphones), [Shown::Box, general]);
-        assert_eq!(who(Need::Voices), [general]);
+        assert_eq!(who(Need::Microphones), [Shown::Box, voice]);
+        assert_eq!(who(Need::Voices), [voice]);
         assert_eq!(who(Need::Login), [general]);
         assert_eq!(who(Need::Offers), [first_steps, general]);
         assert_eq!(who(Need::Version), pages, "it stands under the list");

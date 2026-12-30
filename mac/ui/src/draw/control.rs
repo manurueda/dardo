@@ -13,6 +13,7 @@ use super::drawn::Drawn;
 use super::faces::On;
 use super::field;
 use super::lesson::LessonView;
+use super::listens::Listens;
 use super::make::{DART, make};
 use super::menu::Menu;
 use super::minds::Minds;
@@ -132,6 +133,7 @@ impl ControlView {
             }
             Kind::Choice { options, chosen, .. } => self.made::<Menu>().show(options, *chosen, &control.name),
             Kind::Ways { ways, chosen, .. } => self.made::<Ways>().show(ways, *chosen),
+            Kind::Listens { ways, chosen, .. } => self.made::<Listens>().show(ways, *chosen),
             Kind::Seconds { seconds, .. } => self.made::<Stepper>().show(*seconds),
             Kind::Dart => self
                 .made::<Drawn>()
@@ -160,6 +162,7 @@ fn shape(kind: &Kind) -> (Discriminant<Kind>, Option<Look>, bool, usize) {
         Kind::Field { finds, is_secret, .. } => (None, *finds, usize::from(*is_secret)),
         Kind::Minds { minds, are_small, .. } => (None, *are_small, minds.len()),
         Kind::Ways { ways, .. } => (None, false, ways.len()),
+        Kind::Listens { ways, .. } => (None, false, ways.len()),
         Kind::Places { places, .. } => (None, false, places.len()),
         Kind::Phrase(phrase) => (None, phrase.is_only_read(), 0),
         Kind::Writes { style, lines, .. } => (None, *style == Style::Head, *lines as usize),
@@ -175,6 +178,7 @@ pub fn stretches(control: &Control) -> bool {
         Kind::Field { .. }
             | Kind::Writes { .. }
             | Kind::Ways { .. }
+            | Kind::Listens { .. }
             | Kind::Minds { .. }
             | Kind::Phrase(_)
             | Kind::Still(_)

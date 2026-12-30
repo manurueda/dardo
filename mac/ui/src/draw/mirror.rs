@@ -7,6 +7,7 @@ use objc2_app_kit::{NSTextField, NSUserInterfaceLayoutDirection, NSView};
 use objc2_foundation::{NSPoint, NSRect};
 
 use super::field;
+use super::listens::Listens;
 use super::menu::Menu;
 use super::minds::Minds;
 use super::places::Places;
@@ -36,6 +37,8 @@ pub fn turn(view: &NSView, is_from_right: bool) {
         view.setNeedsDisplay(true);
         if let Some(ways) = view.downcast_ref::<Ways>() {
             ways.place();
+        } else if let Some(listens) = view.downcast_ref::<Listens>() {
+            listens.place();
         } else if let Some(minds) = view.downcast_ref::<Minds>() {
             minds.place();
         } else if let Some(places) = view.downcast_ref::<Places>() {

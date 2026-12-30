@@ -1,6 +1,6 @@
-//! What is about all of it: how it hears, how it looks, and in which language.
+//! What is about all of it: who thinks, how it looks, and in which language.
 
-use dardo_app::{Settings, Used, View, Wish};
+use dardo_app::{Settings, Used, View};
 use dardo_language::window::Texts;
 use dardo_language::{Written, texts};
 use dardo_protocol::Mode;
@@ -8,58 +8,20 @@ use dardo_stage::TextSize;
 use dardo_text::unicode::lower_without_marks;
 use dardo_voice::login_item::State;
 
-use super::{aloud, apart, minds, with_a_note};
+use super::{apart, minds, with_a_note};
 use crate::own::{Login, Own, Todo, Trouble};
-use crate::page::{Page, Row, Sign, bare, button, choice, heading, line, sets, switch, ways};
+use crate::page::{Page, Row, Sign, choice, line, sets, switch};
 
 pub fn page(view: &View, own: &Own) -> Page {
     let settings = &view.settings;
     let texts = &texts(view.shown_in).window;
-    let mut hears = when_it_listens(settings, texts);
-    hears.push(microphone(settings, own, texts));
-    hears.push(numbers(settings, texts));
-    hears.extend(aloud::rows(view, own, texts));
     let mut does = behind(settings, texts);
     does.extend([text_size(settings, texts), language(settings, texts)]);
-    let mut shows = vec![
-        arrow(settings, texts),
-        list_in_corner(view),
-        in_screenshots(settings, texts),
-    ];
+    does.extend(at_login(&own.login, texts));
+    let mut shows = vec![arrow(settings, texts), list_in_corner(view)];
     shows.extend(limits(view));
-    let all = [
-        minds::rows(view, own),
-        hears,
-        apart(does),
-        at_login(&own.login, texts),
-        programs(view, texts),
-        apart(shows),
-    ];
+    let all = [minds::rows(view, own), apart(does), apart(shows)];
     Page(all.into_iter().flatten().collect())
-}
-
-fn when_it_listens(settings: &Settings, texts: &Texts) -> Vec<Row> {
-    let all = vec![
-        (false, Sign::Microphone, texts.all_the_time),
-        (true, Sign::Press, texts.while_i_hold),
-    ];
-    let ways = ways(all, &settings.holds_to_talk, sets(Settings::hold_to_talk));
-    vec![heading(texts.when_it_listens), bare(ways.named(texts.when_it_listens))]
-}
-
-fn microphone(settings: &Settings, own: &Own, texts: &Texts) -> Row {
-    let here = own
-        .microphones
-        .iter()
-        .map(|one| (Some(one.id.clone()), one.name.clone()));
-    let usual = (None, texts.system_default.to_owned());
-    let mut options: Vec<_> = [usual].into_iter().chain(here).collect();
-    if !options.iter().any(|(id, _)| *id == settings.microphone) {
-        options.push((settings.microphone.clone(), texts.not_connected.to_owned()));
-    }
-    let choose = sets(|settings, id| settings.microphone = id);
-    let choice = choice(options, &settings.microphone, choose);
-    line(texts.microphone).signed(Sign::Microphone).with(choice)
 }
 
 /// On, they keep their mouse: Dardo works behind their windows. What that means stands below it only then.
@@ -68,13 +30,6 @@ fn behind(settings: &Settings, texts: &Texts) -> Vec<Row> {
     let is_behind = switch(is_on, sets(stay_behind));
     let how = is_on.then(|| texts.stays_behind.to_owned());
     with_a_note(line(texts.works_behind).signed(Sign::Behind).with(is_behind), how)
-}
-
-/// Nobody has to teach it these.
-fn numbers(settings: &Settings, texts: &Texts) -> Row {
-    let are_heard = switch(settings.numbers, sets(|settings, on| settings.numbers = on));
-    let row = line(texts.numbers).noted(texts.that_tab).signed(Sign::Tabs);
-    row.with(are_heard)
 }
 
 /// Otherwise it uses their mouse and keyboard, and they have just said so.
@@ -113,22 +68,6 @@ fn at_login(Login { state, trouble }: &Login, texts: &Texts) -> Vec<Row> {
     )
 }
 
-/// Claude Code is one of them, and hears of Dardo here.
-fn programs(view: &View, texts: &Texts) -> Vec<Row> {
-    let settings = &view.settings;
-    let may = switch(settings.programs_ask, sets(|settings, on| settings.programs_ask = on));
-    let mut rows = vec![line(texts.programs).signed(Sign::Plug).with(may)];
-    if settings.programs_ask {
-        let claude = line("Claude Code").close().under();
-        let add = || button(texts.add, |own| own.wish(Wish::AddToClaude)).named(texts.add_to_claude);
-        rows.push(match view.added_to_claude {
-            true => claude.noted(texts.added),
-            false => claude.with(add()),
-        });
-    }
-    rows
-}
-
 /// Off, it still comes with all that it has to tell.
 fn arrow(settings: &Settings, texts: &Texts) -> Row {
     let stays = switch(settings.companion, sets(|settings, on| settings.companion = on));
@@ -142,15 +81,6 @@ fn list_in_corner(view: &View) -> Row {
         sets(|settings, on| settings.list_in_corner = on),
     );
     line(texts(view.shown_in).list.in_corner).signed(Sign::List).with(stays)
-}
-
-/// What the model sees of it does not change with this.
-fn in_screenshots(settings: &Settings, texts: &Texts) -> Row {
-    let is_there = switch(
-        settings.in_screenshots,
-        sets(|settings, on| settings.in_screenshots = on),
-    );
-    line(texts.in_screenshots).signed(Sign::Screen).with(is_there)
 }
 
 /// There is little room in the menu bar: it stands there only for who wants it.
@@ -183,26 +113,17 @@ fn language(settings: &Settings, texts: &Texts) -> Row {
 mod tests {
     use std::sync::Arc;
 
-    use dardo_voice::Input;
-
     use super::*;
-    use crate::testing::samples::{holds, ready, used_up};
+    use crate::testing::samples::{ready, used_up};
 
-    const WHEN: &str = "When it listens";
-    const MICROPHONE: &str = "Microphone";
-    const ALOUD: &str = "Speak out loud";
-    const NUMBERS: &str = "“One”, “two”, “three” …";
     const BEHIND: &str = "Let me use my Mac while it works";
     const HOW: &str = "It works behind your windows and tells you when it is done.";
     const SIZE: &str = "Text size of answers";
+    const LANGUAGE: &str = "Language";
     const LOGIN: &str = "Open at login";
-    const PROGRAMS: &str = "Let other programs use Dardo";
-    const ADD: &str = "Add to Claude Code";
     const ARROW: &str = "Show the arrow beside my mouse";
     const LIST: &str = "Show my list in the corner";
-    const IN_SCREENSHOTS: &str = "Show Dardo in screenshots and recordings";
     const LIMITS: &str = "Show my Claude usage in the menu bar";
-    const LANGUAGE: &str = "Language";
 
     fn with(settings: Settings) -> View {
         View {
@@ -219,86 +140,30 @@ mod tests {
     fn there_is_only_this() {
         assert_eq!(
             shown(&Own::default()).words(),
-            [
-                WHEN,
-                MICROPHONE,
-                NUMBERS,
-                "That tab of the terminal",
-                ALOUD,
-                BEHIND,
-                SIZE,
-                LANGUAGE,
-                LOGIN,
-                PROGRAMS,
-                ARROW,
-                LIST,
-                IN_SCREENSHOTS,
-                LIMITS
-            ]
+            [BEHIND, SIZE, LANGUAGE, LOGIN, ARROW, LIST, LIMITS]
         );
     }
 
     #[test]
-    fn it_listens_all_the_time_or_while_they_hold_the_keys() {
-        let muted = Settings {
-            live: false,
-            ..Settings::default()
-        };
-        for (before, way, live, holds_to_talk) in [
-            (Settings::default(), "While I hold the keys", false, true),
-            (muted, "While I hold the keys", false, true),
-            (Settings::clone(&holds().settings), "All the time", true, false),
-        ] {
-            let (page, mut own) = (page(&with(before.clone()), &Own::default()), Own::default());
-            let (ways, chosen) = page.options(WHEN);
-            assert_eq!(ways, ["All the time", "While I hold the keys"]);
-            assert_ne!(chosen, Some(way));
-            page.choose(WHEN, way, &mut own);
-            let expected = Settings {
-                live,
-                holds_to_talk,
-                ..before.clone()
-            };
-            assert_eq!(own.changed(&before), expected);
-        }
-    }
-
-    #[test]
     fn a_control_changes_its_own_setting_and_no_other() {
-        let mut own = Own {
-            microphones: vec![Input {
-                id: "2".into(),
-                name: "AirPods".into(),
-                is_shut: false,
-            }],
-            ..Own::default()
-        };
-        let usual = Settings::default();
+        let (mut own, usual) = (Own::default(), Settings::default());
         let page = shown(&own);
-        page.turn(NUMBERS, !usual.numbers, &mut own);
         page.turn(ARROW, !usual.companion, &mut own);
         page.turn(LIST, !usual.list_in_corner, &mut own);
-        page.turn(IN_SCREENSHOTS, !usual.in_screenshots, &mut own);
         page.turn(LIMITS, !usual.shows_limits, &mut own);
-        page.turn(PROGRAMS, !usual.programs_ask, &mut own);
-        page.choose(MICROPHONE, "AirPods", &mut own);
         page.choose(SIZE, "Large", &mut own);
         page.choose(LANGUAGE, "Español", &mut own);
         let expected = Settings {
-            numbers: !usual.numbers,
             companion: !usual.companion,
             list_in_corner: !usual.list_in_corner,
-            in_screenshots: !usual.in_screenshots,
             shows_limits: !usual.shows_limits,
-            programs_ask: !usual.programs_ask,
-            microphone: Some("2".into()),
             text_size: TextSize::Large,
             shown_in: Some("es".into()),
             ..usual.clone()
         };
         assert_eq!(own.changed(&usual), expected);
         let usual = shown(&Own::default());
-        for name in [NUMBERS, ARROW, LIST, IN_SCREENSHOTS] {
+        for name in [ARROW, LIST] {
             assert!(usual.is_on(name), "{name}: until they do not");
         }
         assert!(!usual.is_on(LIMITS), "not until they want it");
@@ -377,30 +242,6 @@ mod tests {
     }
 
     #[test]
-    fn claude_code_hears_of_it_once_other_programs_may_ask() {
-        let shown = |programs_ask, added_to_claude| {
-            let settings = Settings {
-                programs_ask,
-                ..Settings::default()
-            };
-            let view = View {
-                added_to_claude,
-                ..with(settings)
-            };
-            page(&view, &Own::default())
-        };
-        let off = shown(false, false);
-        assert!(!off.is_on(PROGRAMS) && !off.has(ADD));
-        let (on, mut own) = (shown(true, false), Own::default());
-        assert!(on.is_on(PROGRAMS));
-        on.press(ADD, &mut own);
-        assert!(matches!(own.wishes()[..], [Wish::AddToClaude]));
-        let added = shown(true, true);
-        assert!(added.words().contains(&"Added") && !added.has(ADD));
-        assert!(!shown(false, true).words().contains(&"Added"));
-    }
-
-    #[test]
     fn answers_come_in_three_sizes() {
         let sizes = vec!["Standard", "Large", "Extra large"];
         let options = |page: &Page| {
@@ -416,22 +257,6 @@ mod tests {
         assert_eq!(
             options(&page(&with(large), &Own::default())).as_deref(),
             Some("Extra large")
-        );
-    }
-
-    #[test]
-    fn a_microphone_that_is_gone_stays_the_one() {
-        let settings = Settings {
-            microphone: Some("2".into()),
-            ..Settings::default()
-        };
-        let page = page(&with(settings), &Own::default());
-        assert_eq!(
-            page.options(MICROPHONE),
-            (
-                vec!["System default", "One that is not connected"],
-                Some("One that is not connected")
-            )
         );
     }
 

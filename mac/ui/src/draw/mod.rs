@@ -21,6 +21,7 @@ mod lesson;
 mod letter;
 mod lines;
 mod list;
+mod listens;
 mod look;
 mod make;
 mod marks;
@@ -65,6 +66,7 @@ pub use icon::{Dart, SIDE as ICON, Sign, icon};
 #[cfg(any(test, feature = "testing"))]
 pub use lesson::LessonView;
 pub use list::List;
+pub use listens::LIGHT;
 pub use mirror::{is_from_right, seen, turn};
 pub use plated::Plated;
 pub use plates::ROUND;

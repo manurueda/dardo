@@ -46,9 +46,18 @@ pub fn follow(view: &NSView) {
 
 /// What is new on it comes over what was there.
 pub fn change(view: &NSView) {
+    cross(view, CHANGES);
+}
+
+/// The same for what goes from one to the next as they choose it.
+pub fn pass(view: &NSView) {
+    cross(view, COMES);
+}
+
+fn cross(view: &NSView, lasts: f64) {
     if let Some(layer) = layer_of(view) {
         let fade = CATransition::animation();
-        fade.setDuration(CHANGES);
+        fade.setDuration(lasts);
         fade.setFillMode(from_its_beginning());
         layer.addAnimation_forKey(&fade, Some(ns_string!("change")));
     }

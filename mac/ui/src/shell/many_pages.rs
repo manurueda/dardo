@@ -11,7 +11,7 @@ use objc2_foundation::{NSPoint, NSRect, NSSize};
 
 use super::one_page::FLOOR;
 use super::{Frame, LongPage, Moved, press};
-use crate::draw::{Act, Arrow, Aside, Before, Carded, Floor, Free, Plated, Sheet, Tiled, arrow, seen};
+use crate::draw::{Act, Arrow, Aside, Before, Carded, Floor, Free, LIGHT, Plated, Sheet, Tiled, arrow, seen};
 use crate::own::{ESC, Todo};
 use crate::page::Do;
 use crate::shown::{Body, Looked, Window};
@@ -224,9 +224,15 @@ impl Whole {
         let begins = begins.take();
         match looked.body {
             Body::Page(page) => {
-                let make = || Sheet::new(BODY, act, mtm);
+                // The cards on that page have a light around them, and what scrolls is cut at its edge.
+                let over = match looked.window {
+                    Window::Voice => LIGHT - BODY.top,
+                    _ => 0.0,
+                };
+                let top = BODY.top + over;
+                let make = || Sheet::new(Floor { top, ..BODY }, act, mtm);
                 let sheet = parts.bodies[looked.window as usize].get_or_init(make);
-                let is_new = self.put(sheet.view());
+                let is_new = self.put_at(TOP - over, sheet.view());
                 sheet.show(page, is_news);
                 if begins || is_new {
                     sheet.begin();
@@ -273,8 +279,12 @@ impl Whole {
 
     /// In the place of what was there. Whether that was something else.
     fn put(&self, view: &NSView) -> bool {
-        let height = self.bounds().size.height - TOP;
-        self.place(view, [PAGE, TOP], BODY.width, height);
+        self.put_at(TOP, view)
+    }
+
+    fn put_at(&self, top: f64, view: &NSView) -> bool {
+        let height = self.bounds().size.height - top;
+        self.place(view, [PAGE, top], BODY.width, height);
         // SAFETY: nobody takes it away meanwhile.
         if unsafe { view.superview() }.is_some() {
             return false;

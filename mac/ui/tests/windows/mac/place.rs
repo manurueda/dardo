@@ -28,7 +28,7 @@ const C: u16 = 8;
 const NOTHING: NSEventModifierFlags = NSEventModifierFlags(0);
 
 /// The app has done what they want.
-fn is_done(stage: &mut Stage, view: View) -> View {
+pub fn is_done(stage: &mut Stage, view: View) -> View {
     let wishes = stage.wishes().into_iter();
     let view = wishes.fold(view, |view, wish| match wish {
         Wish::Change(change) => with(view, change),
@@ -38,7 +38,7 @@ fn is_done(stage: &mut Stage, view: View) -> View {
     view
 }
 
-fn role<Part: NSAccessibility + Message>(part: &Part) -> Option<String> {
+pub fn role<Part: NSAccessibility + Message>(part: &Part) -> Option<String> {
     Some(part.accessibilityRole()?.to_string())
 }
 
