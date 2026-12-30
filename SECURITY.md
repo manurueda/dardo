@@ -226,7 +226,8 @@ What counts, above all:
   you can. Dardo sends nothing of it anywhere, and while it records you, its menu
   says so. Each phrase goes after 7 days, and "Delete" takes all of them at once. A
   backup of your Mac, such as Time Machine, can hold them for longer.
-- **What we learn of you.** Nothing, until you say so. After your yes to "Send anonymous
+- **What we learn of you.** From 0.6.0, nothing: it asks for none of what follows yet.
+  Later, nothing until you say so. After your yes to "Send anonymous
   usage data" we get on which days Dardo was open, and of each thing that you asked for
   how it ended, how long it took and in how many steps, which check of ours stopped it,
   in what language you spoke, and whether your plan, a key, your own server or another
