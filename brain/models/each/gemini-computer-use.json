@@ -26,13 +26,13 @@
     "picture": "/contents/0/parts/0/inlineData/data"
   },
   "answers": [
-    { "candidates": [{ "content": { "parts": [{ "functionCall": { "name": "click", "args": { "x": 345, "y": 290, "intent": "Open it." }, "id": "c1" }, "thoughtSignature": "b3Vycw==" }], "role": "model" }, "index": 0 }], "usageMetadata": { "promptTokenCount": 1200, "candidatesTokenCount": 12, "thoughtsTokenCount": 28, "totalTokenCount": 1240 }, "modelVersion": "gemini-4-neon", "responseId": "r1" },
+    { "candidates": [{ "content": { "parts": [{ "functionCall": { "name": "click", "args": { "x": 500, "y": 250, "intent": "Open it." }, "id": "c1" }, "thoughtSignature": "b3Vycw==" }], "role": "model" }, "index": 0 }], "usageMetadata": { "promptTokenCount": 1200, "candidatesTokenCount": 12, "thoughtsTokenCount": 28, "totalTokenCount": 1240 }, "modelVersion": "gemini-4-neon", "responseId": "r1" },
     { "candidates": [{ "content": { "parts": [{ "text": "" }], "role": "model" }, "finishReason": "STOP", "index": 0 }], "usageMetadata": { "promptTokenCount": 1200, "candidatesTokenCount": 12, "thoughtsTokenCount": 28, "totalTokenCount": 1240, "cachedContentTokenCount": 800 }, "modelVersion": "gemini-4-neon", "responseId": "r1" }
   ],
-  "says": "click 414 232",
+  "says": "click 600 200",
   "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
   "goes_on": {
-    "/contents/1": { "role": "model", "parts": [{ "text": "click 414 232" }] },
+    "/contents/1": { "role": "model", "parts": [{ "text": "click 600 200" }] },
     "/contents/2/role": "user",
     "/tools": [{ "computerUse": { "environment": "ENVIRONMENT_DESKTOP" } }]
   },

@@ -84,6 +84,8 @@ const MODEL: &[&str] = &[
     "requires usage tier",
     "not yet include access",
     "(1220)",
+    // DeepSeek, and then it names those that there are.
+    "supported api model names",
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
@@ -219,6 +221,8 @@ const RULES: &[&str] = &[
     "sensitivecontentdetected",
     // StepFun, with the number 451.
     "censorship_blocked",
+    // DeepSeek.
+    "content exists risk",
 ];
 
 /// Whether they do not answer to that. Another question may be all right.
