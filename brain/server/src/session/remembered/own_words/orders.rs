@@ -151,6 +151,11 @@ mod tests {
         let mut wrong = vec![];
         for (said, not, order) in [
             (
+                "when the download is over {}install it and open it",
+                "don't ",
+                "Open it",
+            ),
+            (
                 "when the tests are over {}push and open the report and tell Ana",
                 "don't ",
                 "Tell Ana",

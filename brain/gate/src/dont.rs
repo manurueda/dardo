@@ -781,12 +781,18 @@ impl<'a> Clause<'a> {
                 && !is_harmless(next)
                 && !WORDS.articles.contains(self.word(next))
         };
+        // "Don't install it and open it": nobody can tell, and in Spanish the verb says so.
+        let is_that_too = behind
+            .clone()
+            .nth(1)
+            .is_some_and(|at| matches!(self.word(at), "it" | "them"));
         let has = |is_it: &dyn Fn(usize) -> bool| before.clone().any(is_it);
         has(&is_no)
             && has(&is_refused)
             && !has(&is_harmless)
             && !behind.is_empty()
             && is_harmless(behind.start)
+            && !is_that_too
             && !behind
                 .clone()
                 .skip(1)
@@ -1323,6 +1329,8 @@ mod tests {
                 "don't push and open the report and delete the tests",
             ),
             ("don't push and open the report and the log", "don't push"),
+            ("don't install it and open it", "don't install it and open it"),
+            ("don't install it and open its page", "don't install it"),
             ("don't push and open the report and read it to me", "don't push"),
             ("no hagas push y abre el informe en Safari", "no hagas push"),
             (
