@@ -3,6 +3,9 @@
   "pages": [
     "https://github.com/Tencent-Hunyuan/Hy4-flash",
     "https://github.com/web-infra-dev/midscene/blob/main/packages/core/src/ai-model/models/tencent-hy.ts",
+    "https://github.com/TencentCloud/THCLI/blob/main/src/locales/en.ts",
+    "https://github.com/RarogCmex/pi-tokenhub/tree/main/test",
+    "https://github.com/anomalyco/models.dev/tree/dev/providers/tencent-tokenhub",
     "live 30 December"
   ],
   "address": "https://tokenhub-intl.tencentcloudmaas.com/v1",
@@ -39,31 +42,125 @@
     "/messages/2": { "role": "assistant", "content": "click 412 233" },
     "/messages/3/role": "user"
   },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "hy4-flash", "object": "model", "name": "Hy4-Flash", "created": 1, "status": "online", "context_length": 1024000, "max_output_tokens": 8192 },
+        { "id": "hy4", "object": "model", "name": "Hy4", "created": 1, "status": "online", "context_length": 1024000, "max_output_tokens": 8192 },
+        { "id": "minimax-m2.7", "object": "model", "name": "Minimax-M2.7", "created": 1, "status": "pre-offline", "context_length": 200000, "max_output_tokens": 8192 },
+        { "id": "hy-mt2-plus", "object": "model", "name": "Hy-Mt2-Plus", "created": 1, "status": "online", "context_length": 8000, "max_output_tokens": 8192 },
+        { "id": "miora-3d", "object": "model", "name": "Miora-3D", "created": 1, "status": "online", "context_length": 1000, "max_output_tokens": 8192 },
+        { "id": "kinfra-vl-embedding-2b", "object": "model", "name": "Kinfra-Vl-Embedding-2B", "created": 1, "status": "online", "context_length": 32000, "max_output_tokens": 8192 },
+        { "id": "hy-3d-uv", "object": "model", "name": "Hy-3D-Uv", "created": 1, "status": "online" },
+        { "id": "wand-vega-previs-1.0-pro", "object": "model", "name": "Wand-Vega-Previs-1.0-Pro", "created": 1, "status": "online" },
+        { "id": "kling-image-v4", "object": "model", "name": "Kling-Image-V4", "created": 1, "status": "online" },
+        { "id": "minimax-voice-design", "object": "model", "name": "Minimax-Voice-Design", "created": 1, "status": "online" },
+        { "id": "glm-5v-turbo", "object": "model", "name": "Glm-5V-Turbo", "created": 1, "status": "discontinued", "context_length": 200000, "max_output_tokens": 8192 }
+      ]
+    },
+    "offers": ["hy4-flash", "hy4", "minimax-m2.7"],
+    "leaves_out": ["hy-mt2-plus", "miora-3d", "kinfra-vl-embedding-2b", "hy-3d-uv", "wand-vega-previs-1.0-pro", "kling-image-v4", "minimax-voice-design", "glm-5v-turbo"]
+  },
   "refuses": [
     {
       "of": "live 30 December",
       "status": 401,
-      "body": { "error": { "type": "authentication_error", "code": "401002", "message": "The API Key does not exist or signature verification failed. Please check whether the API Key is correct.", "message_zh": "密钥不对", "source": "gateway", "request_id": "1" } },
+      "body": { "error": { "type": "authentication_error", "code": "401002", "message": "The API Key does not exist or signature verification failed. Please check whether the API Key is correct.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
       "trouble": "BadKey"
     },
     {
       "of": "live 30 December",
       "status": 401,
-      "body": { "error": { "type": "authentication_error", "code": "401002", "message": "The API Key does not exist or signature verification failed. Please check whether the API Key is correct.", "message_zh": "密钥不对", "source": "gateway", "request_id": "1" } },
+      "body": { "error": { "type": "authentication_error", "code": "401002", "message": "The API Key does not exist or signature verification failed. Please check whether the API Key is correct.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
       "asked": "list",
       "trouble": "BadKey"
     },
     {
       "of": "live 30 December",
       "status": 401,
-      "body": { "error": { "type": "authentication_error", "code": "401001", "message": "Authentication information is missing or the authentication method is not recognized.", "message_zh": "密钥不对", "source": "gateway", "request_id": "1" } },
+      "body": { "error": { "type": "authentication_error", "code": "401001", "message": "Authentication information is missing or the authentication method is not recognized.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
       "asked": "list without a key",
       "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/hanwei918/tribunal/blob/main/docs/notes/2026-09-21-tokenhub-api-facts.md",
+      "status": 402,
+      "body": { "error": { "type": "gateway_error", "code": "401006", "message": "The service ID does not exist, or the model does not match the service. Please confirm the service ID in the console.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://github.com/wangzhe04/ruyi-workbench-oss/blob/main/docs/optimization-plan/107-a2-asr-chat-audio.json",
+      "status": 402,
+      "body": { "error": { "type": "permission_error", "code": "401007", "message": "No free trial quota is available for the service and postpaid billing is not enabled.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://github.com/RarogCmex/pi-tokenhub/tree/main/test",
+      "status": 402,
+      "body": { "error": { "type": "permission_error", "code": "401008", "message": "The free trial quota for the service has been exhausted and postpaid billing is not enabled.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://github.com/Kame696/kame-api-rotation-for-agent-zero/blob/main/tests/provider_keys/verdicts-batch-d.jsonl",
+      "status": 402,
+      "body": { "error": { "type": "gateway_error", "code": "403004", "message": "The account to which the API Key belongs has an overdue payment.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/Kame696/kame-api-rotation-for-agent-zero/blob/main/tests/provider_keys/verdicts-batch-d.jsonl",
+      "status": 403,
+      "body": { "error": { "type": "gateway_error", "code": "403002", "message": "The current API Key does not have permission to access the model.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/RarogCmex/pi-tokenhub/tree/main/test",
+      "status": 400,
+      "body": { "error": { "type": "gateway_error", "code": "400004", "message": "The model or service ID hy4-flash does not exist. Please check whether the service ID is correct.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/RarogCmex/pi-tokenhub/tree/main/test",
+      "status": 400,
+      "body": { "error": { "type": "gateway_error", "code": "400003", "message": "The input is too long: input tokens exceed the model's maximum context length of 256000 tokens.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/Kame696/kame-api-rotation-for-agent-zero/blob/main/tests/provider_keys/verdicts-batch-d.jsonl",
+      "status": 413,
+      "body": { "error": { "type": "gateway_error", "code": "413001", "message": "The request body is too large, exceeding the maximum allowed bytes.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/RarogCmex/pi-tokenhub/tree/main/test",
+      "status": 429,
+      "body": { "error": { "type": "gateway_error", "code": "429001", "message": "Rate limit exceeded for rpm: current limit is 60.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/Kame696/kame-api-rotation-for-agent-zero/blob/main/tests/provider_keys/verdicts-batch-d.jsonl",
+      "status": 429,
+      "body": { "error": { "type": "upstream_error", "code": "429006", "message": "The current model service is busy or has reached its capacity limit.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/Kame696/kame-api-rotation-for-agent-zero/blob/main/tests/provider_keys/verdicts-batch-d.jsonl",
+      "status": 451,
+      "body": { "error": { "type": "gateway_error", "code": "451001", "message": "The input or output content triggered a security policy.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://github.com/TencentCloud/THCLI/blob/main/src/locales/en.ts",
+      "status": 503,
+      "body": { "error": { "type": "gateway_error", "code": "503001", "message": "The service is temporarily unavailable.", "message_zh": "不行", "source": "gateway", "request_id": "1" } },
+      "trouble": "Busy"
     }
   ],
   "not_found": [
-    "the form of its list, and the words of every refusal but a wrong key: its site opens for no program",
-    "the form of its stream: here stands that of OpenAI, which the programs of others read from it",
-    "whether each model has to be switched on first, and what it says until then"
+    "its own pages: they open for no program, and what stands here comes from the code of others and of Tencent",
+    "the address of the page where the international console switches a model on: `switch_on` has that of its Chinese twin, whose other pages have the same paths",
+    "what it says of a picture to a model that only reads"
   ]
 }

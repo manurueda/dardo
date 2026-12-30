@@ -129,6 +129,12 @@
       "trouble": "Busy"
     },
     {
+      "of": "https://github.com/Kame696/kame-api-rotation-for-agent-zero/blob/main/tests/provider_keys/verdicts-batch-d.jsonl",
+      "status": 429,
+      "body": { "error": { "code": "ModelLoadingError", "message": "The request cannot be processed because the model is currently being loaded.", "param": "", "type": "TooManyRequests" } },
+      "trouble": "Busy"
+    },
+    {
       "of": "https://docs.volcengine.com/docs/zh/ark/error-codes",
       "status": 400,
       "body": { "error": { "code": "OutofContextError", "message": "Total tokens of image and text exceed max message tokens.", "param": "", "type": "BadRequest" } },

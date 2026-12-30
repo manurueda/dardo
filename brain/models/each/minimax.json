@@ -5,6 +5,8 @@
     "https://platform.minimax.io/docs/api-reference/text-openai-api",
     "https://platform.minimax.io/docs/api-reference/errorcode",
     "https://platform.minimax.io/docs/api-reference/models/openai/list-models",
+    "https://github.com/anomalyco/opencode/tree/dev/packages/ai/test/fixtures/recordings/minimax-chat",
+    "https://github.com/sarturko-maker/lq-ai-fork/tree/main/docs/fork/evidence/f0-s9",
     "https://github.com/xlang-ai/OSWorld-V2/tree/main/mm_agents/m3_1_flash"
   ],
   "address": "https://api.minimax.io/v1",
@@ -27,13 +29,13 @@
     "picture": "/messages/1/content/0/image_url/url"
   },
   "answers": [
-    { "id": "1", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so ", "role": "assistant", "name": "MiniMax AI", "audio_content": "" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "input_sensitive": false, "output_sensitive": false, "input_sensitive_type": 0, "output_sensitive_type": 0, "output_sensitive_int": 0 },
-    { "id": "1", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong.", "role": "assistant", "name": "MiniMax AI", "audio_content": "" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "input_sensitive": false, "output_sensitive": false, "input_sensitive_type": 0, "output_sensitive_type": 0, "output_sensitive_int": 0 },
-    { "id": "1", "choices": [{ "index": 0, "delta": { "content": "click", "role": "assistant", "name": "MiniMax AI", "audio_content": "" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "input_sensitive": false, "output_sensitive": false, "input_sensitive_type": 0, "output_sensitive_type": 0, "output_sensitive_int": 0 },
-    { "id": "1", "choices": [{ "index": 0, "delta": { "content": " 412 233", "role": "assistant", "name": "MiniMax AI", "audio_content": "" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "input_sensitive": false, "output_sensitive": false, "input_sensitive_type": 0, "output_sensitive_type": 0, "output_sensitive_int": 0 },
-    { "id": "1", "choices": [{ "index": 0, "delta": { "content": "", "role": "assistant", "name": "MiniMax AI", "audio_content": "" }, "finish_reason": "stop" }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "input_sensitive": false, "output_sensitive": false, "input_sensitive_type": 0, "output_sensitive_type": 0, "output_sensitive_int": 0 },
-    { "id": "1", "choices": [], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": { "total_tokens": 1240, "prompt_tokens": 1200, "completion_tokens": 40, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } },
-    "data: [DONE]"
+    { "id": "1", "choices": [{ "index": 0, "delta": { "role": "assistant" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "service_tier": "standard" },
+    { "id": "1", "choices": [{ "index": 0, "delta": { "content": "<think>\nAda wants a note, so ", "role": "assistant" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "service_tier": "standard" },
+    { "id": "1", "choices": [{ "index": 0, "delta": { "content": "click 9 9 is wrong.\n</think>\n", "role": "assistant" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "service_tier": "standard" },
+    { "id": "1", "choices": [{ "index": 0, "delta": { "content": "click", "role": "assistant" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "service_tier": "standard" },
+    { "id": "1", "choices": [{ "index": 0, "delta": { "content": " 412 233", "role": "assistant" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "service_tier": "standard" },
+    { "id": "1", "choices": [{ "finish_reason": "stop", "index": 0, "delta": { "role": "assistant" } }], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": null, "service_tier": "standard" },
+    { "id": "1", "choices": [], "created": 1, "model": "MiniMax-M3.1-Flash", "object": "chat.completion.chunk", "usage": { "total_tokens": 1240, "total_characters": 0, "prompt_tokens": 1200, "completion_tokens": 40, "completion_tokens_details": { "reasoning_tokens": 28 }, "prompt_tokens_details": { "cached_tokens": 800 } }, "service_tier": "standard", "base_resp": { "status_code": 0, "status_msg": "" } }
   ],
   "says": "click 412 233",
   "tokens": { "read": 1200, "kept": 800, "wrote": 40 },

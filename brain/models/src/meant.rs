@@ -706,6 +706,12 @@ mod tests {
                 Meant::Busy,
             ),
             (429, "The model is full right now. (model_at_capacity)", Meant::Busy),
+            // Cerebras.
+            (
+                429,
+                "We're experiencing high traffic right now! (queue_exceeded)",
+                Meant::Busy,
+            ),
             (
                 503,
                 "Too many requests. Your requests are being throttled due to system capacity limits.",
@@ -717,6 +723,8 @@ mod tests {
                 Meant::Busy,
             ),
             (413, "The body is too large. (request_too_large)", Meant::Room),
+            // Venice.
+            (413, "The request payload is too large.", Meant::Room),
             (
                 429,
                 "The server cluster is currently under high load (2064)",

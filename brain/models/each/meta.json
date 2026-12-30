@@ -7,7 +7,8 @@
     "https://dev.meta.ai/docs/media-understanding",
     "https://dev.meta.ai/docs/error-handling",
     "https://dev.meta.ai/docs/models",
-    "https://github.com/enricoros/big-AGI/blob/main/src/modules/llms/server/openai/models/metaai.models.ts"
+    "https://github.com/enricoros/big-AGI/blob/main/src/modules/llms/server/openai/models/metaai.models.ts",
+    "https://github.com/anomalyco/opencode/tree/dev/packages/ai/test/fixtures/recordings/meta-chat"
   ],
   "address": "https://api.meta.ai/v1",
   "model": "muse-ember-1.1",
@@ -30,12 +31,10 @@
     "picture": "/messages/1/content/0/image_url/url"
   },
   "answers": [
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": { "role": "assistant", "reasoning_content": "Ada wants a note, so " }, "finish_reason": null }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } }
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": { "content": "click", "role": "assistant" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": { "content": " 412 233", "role": "assistant" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "muse-ember-1.1", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
   ],
   "says": "click 412 233",
   "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
@@ -127,7 +126,5 @@
       "trouble": "Busy"
     }
   ],
-  "not_found": [
-    "whether its stream ends with `[DONE]`: Dardo reads that it is over from the event with `usage`"
-  ]
+  "not_found": []
 }

@@ -83,6 +83,12 @@
       "trouble": "NoMoney"
     },
     {
+      "of": "https://github.com/siweimidu/ai-ribao/blob/main/data/digests/2026-10-18.json",
+      "status": 402,
+      "body": { "error": { "message": "You exceeded your current quota, please check your plan and billing details", "type": "quota_exceeded" } },
+      "trouble": "NoMoney"
+    },
+    {
       "of": "https://platform.stepfun.ai/docs/en/api-reference/error-codes",
       "status": 429,
       "body": { "error": { "message": "Resource or rate limit exceeded", "type": null } },
@@ -116,6 +122,6 @@
   ],
   "not_found": [
     "how it counts a place in a picture: no page of theirs says it, and those who tried it use the grid",
-    "the words of its errors, but for a wrong key: its page has their numbers and a reason for each"
+    "the words of its errors, but for a wrong key, no money and its rules: its page has their numbers and a reason for each"
   ]
 }

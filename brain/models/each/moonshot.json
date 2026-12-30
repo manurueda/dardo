@@ -5,6 +5,8 @@
     "https://platform.kimi.ai/docs/api/errors",
     "https://platform.kimi.ai/docs/api/list-models",
     "https://platform.kimi.ai/docs/guide/use-thinking-effort",
+    "https://github.com/anomalyco/opencode/tree/dev/packages/ai/test/fixtures/recordings/moonshot-chat",
+    "https://github.com/lm15-dev/lm15-contract/tree/main/receipts/2026-09-03-moonshotai",
     "https://github.com/xlang-ai/OSWorld-V2/tree/main/mm_agents"
   ],
   "address": "https://api.moonshot.ai/v1",
@@ -27,13 +29,13 @@
     "picture": "/messages/1/content/0/image_url/url"
   },
   "answers": [
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "system_fingerprint": "fpv0_1" },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "finish_reason": null }], "system_fingerprint": "fpv0_1" },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null }], "system_fingerprint": "fpv0_1" },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }], "system_fingerprint": "fpv0_1" },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }], "system_fingerprint": "fpv0_1" },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "system_fingerprint": "fpv0_1" },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "completion_tokens_details": { "reasoning_tokens": 28 }, "prompt_tokens_details": { "cached_tokens": 800 } }, "system_fingerprint": "fpv0_1" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop", "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "cached_tokens": 800, "completion_tokens_details": { "reasoning_tokens": 28 }, "prompt_tokens_details": { "cached_tokens": 800 } } }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "kimi-k3.2-flash", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "cached_tokens": 800, "completion_tokens_details": { "reasoning_tokens": 28 }, "prompt_tokens_details": { "cached_tokens": 800 } } },
     "data: [DONE]"
   ],
   "says": "click 412 233",
@@ -133,7 +135,7 @@
     }
   ],
   "not_found": [
-    "whether `reasoning_effort` may be \"none\": their page says low to max, and others have seen that it stops K3 from thinking",
-    "whether anything is lost where its thoughts do not go back with its answer, as the page asks"
+    "whether K3.2 Flash can be kept from thinking: `thinking` with `disabled` stopped K3 in September, and their page has efforts from low to max",
+    "whether it answers worse where its thoughts do not go back with its answer, as the page asks: K3 took such a conversation without a word"
   ]
 }

@@ -4,6 +4,7 @@
     "https://tinker-docs.thinkingmachines.ai/tinker/serving/quickstart/",
     "https://tinker-docs.thinkingmachines.ai/tinker/serving/features/",
     "https://tinker-docs.thinkingmachines.ai/tinker/serving/reliability/",
+    "https://github.com/lm15-dev/lm15-contract/tree/main/receipts/2026-11-09-tinker-survey",
     "live 30 December"
   ],
   "address": "https://serving.thinkingmachines.dev/prod/oai/api/v1",
@@ -27,11 +28,10 @@
     "picture": "/messages/1/content/0/image_url/url"
   },
   "answers": [
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
-    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } } },
+    { "id": "1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": null, "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null },
+    { "id": "1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "role": null, "content": "click", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null },
+    { "id": "1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "role": null, "content": " 412 233", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null },
+    { "id": "1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "role": null, "content": null, "reasoning_content": null, "tool_calls": null }, "finish_reason": "stop", "logprobs": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } } },
     "data: [DONE]"
   ],
   "says": "click 412 233",
@@ -62,6 +62,14 @@
       "trouble": "NoKey"
     },
     {
+      "of": "https://github.com/lm15-dev/lm15-contract/tree/main/receipts/2026-11-09-tinker",
+      "status": 200,
+      "body": { "object": "list", "data": [] },
+      "asked": "list",
+      "trouble": null,
+      "told": ""
+    },
+    {
       "of": "https://tinker-docs.thinkingmachines.ai/tinker/serving/reliability/",
       "status": 429,
       "body": { "error": { "message": "Too many in-flight requests, please try again later.", "type": "invalid_request_error", "param": null, "code": null } },
@@ -69,7 +77,7 @@
     }
   ],
   "not_found": [
-    "the form of its stream and of its list: no page has them, and here stands the stream of OpenAI, whose programs its pages use",
+    "what the list of this address names: at the other one of Tinker it has only what the user trained there, and is empty for whoever trained nothing",
     "how it counts a place in a picture: whoever tried it asked for pixels"
   ]
 }

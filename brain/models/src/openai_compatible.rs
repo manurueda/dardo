@@ -927,7 +927,7 @@ mod tests {
                     stepfun/step-3.7-flash tencent/hy4-flash xiaomi/mimo-v2.6-flash inclusionai/ling-3.2-flash \
                     LiquidAI/LFM2.5-VL-3B lfm3-vl-2b qwen-3-vl-235b:latest qwen35-397b-a17b google-gemma-4-31b-it \
                     accounts/fireworks/models/qwen3p7-plus e2ee-qwen3-vl-30b-a3b-p nvidia/nemotron-3.5-super-vl:free \
-                    nvidia-nemotron-3-5-super-vl-120b-a12b";
+                    nvidia-nemotron-3-5-super-vl-120b-a12b tencent/hy4.1-flash";
         for model in grid.split_whitespace() {
             assert_eq!(space_of(model), Space::Norm1000, "{model}");
         }

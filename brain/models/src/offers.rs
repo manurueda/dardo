@@ -854,6 +854,20 @@ mod tests {
                 ]}"#,
                 &[("sees", yes), ("both", yes)],
             ),
+            // Only its name says what a model is.
+            (
+                "poe",
+                r#"{"data": [{"id": "ada/chats"}, {"id": "ada/speech-2.8-hd"}, {"id": "ada/voice-3"},
+                    {"id": "ada/music-v2"}, {"id": "ada/stt-1"}, {"id": "ada/hy-mt2-7b"}, {"id": "ada/trellis-3d"}]}"#,
+                &[("ada/chats", None)],
+            ),
+            // What is `offline` is gone. None of them says how much it reads, so nothing follows
+            // from that.
+            (
+                "tencent",
+                r#"{"data": [{"id": "hy4", "status": "online"}, {"id": "hy3", "status": "offline"}]}"#,
+                &[("hy4", None)],
+            ),
             // Without an `id`, and with what it is called.
             (
                 "merge-gateway",

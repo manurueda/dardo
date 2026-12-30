@@ -4,7 +4,8 @@
     "https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions",
     "https://www.alibabacloud.com/help/en/model-studio/vision",
     "https://www.alibabacloud.com/help/en/model-studio/error-code",
-    "https://github.com/enricoros/big-AGI/blob/main/src/modules/llms/server/openai/models/alibaba.models.ts"
+    "https://github.com/enricoros/big-AGI/blob/main/src/modules/llms/server/openai/models/alibaba.models.ts",
+    "https://github.com/anomalyco/opencode/tree/dev/packages/ai/test/fixtures/recordings/alibaba-chat"
   ],
   "address": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
   "model": "qwen3.8-flash",
@@ -109,6 +110,24 @@
       "status": 429,
       "body": { "error": { "message": "Allocated quota exceeded, please increase your quota limit.", "type": "insufficient_quota", "param": null, "code": "insufficient_quota" } },
       "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/openclaw/openclaw/issues/148236",
+      "status": 429,
+      "body": { "error": { "message": "You exceeded your current quota, please check your plan and billing details. For details, see: https://www.alibabacloud.com/help/en/model-studio/error-code#token-limit", "type": "insufficient_quota", "param": null, "code": "insufficient_quota" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 429,
+      "body": { "error": { "message": "Free allocated quota exceeded.", "type": "Throttling.AllocationQuota", "param": null, "code": "Throttling.AllocationQuota" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 429,
+      "body": { "error": { "message": "Commodity has not purchased yet.", "type": "CommodityNotPurchased", "param": null, "code": "CommodityNotPurchased" } },
+      "trouble": "NotOn"
     },
     {
       "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
