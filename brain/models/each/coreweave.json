@@ -1,0 +1,127 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.coreweave.com/products/inference/serverless/multimodal.md",
+    "https://docs.coreweave.com/products/inference/serverless/models.md",
+    "https://docs.coreweave.com/products/inference/serverless/api-reference/chat-completions.md",
+    "https://docs.coreweave.com/products/inference/serverless/api-reference/list-models.md",
+    "https://docs.coreweave.com/products/inference/serverless/response-settings/streaming.md",
+    "https://docs.coreweave.com/products/inference/serverless/response-settings/reasoning.md",
+    "https://docs.coreweave.com/support/error-lookup.md",
+    "https://github.com/Mars-CRM-Agent/OpenSkydive",
+    "https://github.com/NVIDIA/NOCA/pull/82",
+    "live 30 December"
+  ],
+  "address": "https://api.inference.wandb.ai/v1",
+  "model": "Qwen/Qwen4-35B-A3B",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "Qwen/Qwen4-35B-A3B",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_completion_tokens": 4096,
+      "chat_template_kwargs": { "enable_thinking": false }
+    },
+    "never": ["max_tokens", "reasoning_effort"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": { "reasoning": "Ada wants a note, so " }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": { "reasoning": "click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen4-35B-A3B", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "Qwen/Qwen4-35B-A3B", "object": "model", "created": 0, "owned_by": "system", "root": "Qwen/Qwen4-35B-A3B" },
+        { "id": "ours/embedding", "object": "model", "created": 0, "owned_by": "system", "root": "ours/embedding" }
+      ]
+    },
+    "offers": ["Qwen/Qwen4-35B-A3B"],
+    "leaves_out": ["ours/embedding"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid Authentication", "type": "invalid_request_error", "code": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid Authentication", "type": "invalid_request_error", "code": "invalid_api_key" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Missing bearer authentication in header", "type": "invalid_request_error", "code": "invalid_api_key" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.coreweave.com/support/error-lookup.md",
+      "status": 402,
+      "body": { "error": { "message": "You exceeded your current quota, please check your plan and billing details" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.coreweave.com/support/error-lookup.md",
+      "status": 403,
+      "body": { "error": { "message": "Country, region, or territory not supported" } },
+      "trouble": null,
+      "told": "The model failed: HTTP 403"
+    },
+    {
+      "of": "https://docs.coreweave.com/support/error-lookup.md",
+      "status": 404,
+      "body": { "error": { "message": "Model not found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.coreweave.com/support/error-lookup.md",
+      "status": 429,
+      "body": { "error": { "message": "Concurrency limit reached for requests" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.coreweave.com/support/error-lookup.md",
+      "status": 500,
+      "body": { "error": { "message": "The server had an error while processing your request" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.coreweave.com/support/error-lookup.md",
+      "status": 503,
+      "body": { "error": { "message": "The engine is currently overloaded, please try again later" } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "which way Qwen4 points: its makers do not say it yet. Who measured it hit 20 of 20 on the grid and 9 of 12 in pixels, and the agent of NVIDIA asks it for pixels and did well",
+    "in its list, which model sees",
+    "whether it takes `stream_options`: its page has the usage in the last piece always",
+    "how much of a question was kept",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://aistudio.google.com/docs/computer-use?generate-content=true",
+    "https://aistudio.google.com/docs/whats-new-gemini-4-neon?generate-content=true",
+    "https://aistudio.google.com/docs/thinking?generate-content=true",
+    "https://aistudio.google.com/docs/troubleshooting?generate-content=true",
+    "https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/generative_service.proto",
+    "https://github.com/xxx-Akihiko-Suzuki-xxx/gemini-models-tracker/blob/main/models.json"
+  ],
+  "address": "https://generativelanguage.googleapis.com/v1beta",
+  "model": "gemini-4-neon",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1beta/models/gemini-4-neon:streamGenerateContent?alt=sse",
+    "headers": { "x-goog-api-key": "KEY", "content-type": "application/json" },
+    "has": {
+      "contents": [
+        { "role": "user", "parts": [{ "inlineData": {} }, { "text": "What do you see?" }] }
+      ],
+      "systemInstruction": { "parts": [{ "text": "SYS" }] },
+      "tools": [{ "computerUse": { "environment": "ENVIRONMENT_DESKTOP" } }],
+      "generationConfig": { "maxOutputTokens": 6144, "thinkingConfig": { "thinkingLevel": "low" } }
+    },
+    "never": ["stream", "model", "/generationConfig/temperature", "/generationConfig/topP", "/generationConfig/topK"],
+    "picture": "/contents/0/parts/0/inlineData/data"
+  },
+  "answers": [
+    { "candidates": [{ "content": { "parts": [{ "functionCall": { "name": "click", "args": { "x": 500, "y": 250, "intent": "Open it." }, "id": "c1" }, "thoughtSignature": "b3Vycw==" }], "role": "model" }, "index": 0 }], "usageMetadata": { "promptTokenCount": 1200, "candidatesTokenCount": 12, "thoughtsTokenCount": 28, "totalTokenCount": 1240 }, "modelVersion": "gemini-4-neon", "responseId": "r1" },
+    { "candidates": [{ "content": { "parts": [{ "text": "" }], "role": "model" }, "finishReason": "STOP", "index": 0 }], "usageMetadata": { "promptTokenCount": 1200, "candidatesTokenCount": 12, "thoughtsTokenCount": 28, "totalTokenCount": 1240, "cachedContentTokenCount": 800 }, "modelVersion": "gemini-4-neon", "responseId": "r1" }
+  ],
+  "says": "click 600 200",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/contents/1": { "role": "model", "parts": [{ "text": "click 600 200" }] },
+    "/contents/2/role": "user",
+    "/tools": [{ "computerUse": { "environment": "ENVIRONMENT_DESKTOP" } }]
+  },
+  "list": {
+    "path": "/v1beta/models?pageSize=1000",
+    "body": {
+      "models": [
+        { "name": "models/gemini-4-neon", "version": "001", "displayName": "Gemini Neon", "supportedGenerationMethods": ["generateContent", "countTokens", "batchGenerateContent"], "thinking": true },
+        { "name": "models/gemini-helium", "version": "001", "displayName": "Gemini Helium", "supportedGenerationMethods": ["generateContent", "countTokens", "batchGenerateContent"], "thinking": true },
+        { "name": "models/gemini-3.8-flash-tts", "version": "001", "displayName": "Gemini 3.8 Flash TTS", "supportedGenerationMethods": ["generateContent", "countTokens", "batchGenerateContent"] },
+        { "name": "models/gemini-embedding-2", "version": "001", "displayName": "Gemini Embedding 2", "supportedGenerationMethods": ["embedContent", "countTokens"] }
+      ]
+    },
+    "offers": ["gemini-4-neon", "gemini-helium"],
+    "leaves_out": ["models/gemini-3.8-flash-tts", "models/gemini-embedding-2"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "headers": { "content-type": "text/event-stream" },
+      "body": { "error": { "code": 400, "message": "API key not valid. Please pass a valid API key.", "status": "INVALID_ARGUMENT", "details": [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "API_KEY_INVALID", "domain": "googleapis.com", "metadata": { "service": "generativelanguage.googleapis.com" } }] } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "error": { "code": 400, "message": "API key not valid. Please pass a valid API key.", "status": "INVALID_ARGUMENT", "details": [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "API_KEY_INVALID", "domain": "googleapis.com", "metadata": { "service": "generativelanguage.googleapis.com" } }] } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": { "error": { "code": 403, "message": "Permission denied on the service.", "status": "PERMISSION_DENIED", "details": [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "ACCESS_DENIED", "domain": "googleapis.com", "metadata": { "service": "generativelanguage.googleapis.com" } }] } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/tomycumber-dotcom/ai-team/pull/91",
+      "status": 503,
+      "body": [{ "error": { "code": 503, "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.", "status": "UNAVAILABLE" } }],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/nathanperkins/splitledger/pull/401",
+      "status": 404,
+      "body": { "error": { "code": 404, "message": "models/gemini-4-neon is not found for API version v1beta, or is not supported for generateContent.", "status": "NOT_FOUND" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/googleapis/googleapis/blob/master/google/ai/generativelanguage/v1beta/generative_service.proto",
+      "status": 200,
+      "body": [{ "promptFeedback": { "blockReason": "PROHIBITED_CONTENT" }, "usageMetadata": { "promptTokenCount": 1200, "totalTokenCount": 1200 }, "modelVersion": "gemini-4-neon", "responseId": "r1" }],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    }
+  ],
+  "not_found": [
+    "which models of its list use a computer: the list does not say it, only the page does, by name",
+    "what the API answers to somebody who takes one that uses none"
+  ]
+}

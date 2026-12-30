@@ -81,7 +81,7 @@ pub const OWN: &[Provider] = &[
         name: "vLLM",
         at: At::Own {
             address: "http://localhost:8000/v1",
-            start: Start::Command("vllm serve <model>"),
+            start: Start::Command("vllm serve <model> --host 127.0.0.1"),
         },
         thinking: NONE,
         signs: &["vllm"],
@@ -95,7 +95,7 @@ pub const OWN: &[Provider] = &[
         name: "llama.cpp",
         at: At::Own {
             address: "http://localhost:9931/v1",
-            start: Start::Command("llama-server -m <model> --mmproj <its file for pictures>"),
+            start: Start::Command("llama-server -m <model> --mmproj <its file for pictures> -c 20480"),
         },
         thinking: NONE,
         signs: &["llamacpp"],
@@ -109,12 +109,12 @@ pub const OWN: &[Provider] = &[
         passes_on: true,
         at: At::Own {
             address: "http://localhost:4000",
-            start: Start::Command("litellm --model <model>"),
+            start: Start::Command("litellm --model <model> --host 127.0.0.1"),
         },
         thinking: NONE,
         ..SERVER
     },
-    // docs.jan.ai/desktop/api-server
+    // docs.jan.ai/desktop/api-server. llama.cpp is inside.
     Provider {
         id: "jan",
         name: "Jan",
@@ -122,7 +122,7 @@ pub const OWN: &[Provider] = &[
             address: "http://127.0.0.1:1337/v1",
             start: Start::InItsWindow,
         },
-        thinking: PERHAPS,
+        thinking: NONE_IF_HEEDED,
         // `remote` is a model of a service that the user connected there.
         signs: &["llama.cpp", "mlx", "remote"],
         ..SERVER
@@ -134,21 +134,25 @@ pub const OWN: &[Provider] = &[
         name: "LocalAI",
         at: At::Own {
             address: "http://localhost:8080/v1",
-            start: Start::Command("local-ai"),
+            start: Start::Command("local-ai run --address 127.0.0.1:8080"),
         },
         thinking: TEMPLATE_IF_HEEDED,
         list: Some("/v1/models/capabilities"),
         ..SERVER
     },
-    // docs.docker.com/ai/model-runner/api-reference
+    // docs.docker.com/ai/model-runner/api-reference. llama.cpp is inside, if no other is chosen.
     Provider {
         id: "docker",
         name: "Docker Model Runner",
         at: At::Own {
             address: "http://localhost:12434/engines/v1",
-            start: Start::Command("docker desktop enable model-runner --tcp 12434"),
+            start: Start::Command(if cfg!(target_os = "linux") {
+                "docker model install-runner"
+            } else {
+                "docker desktop enable model-runner --tcp 12434"
+            }),
         },
-        thinking: PERHAPS,
+        thinking: NONE_IF_HEEDED,
         ..SERVER
     },
     // github.com/Blaizzy/mlx-vlm. It does not think unless one asks for it.
@@ -158,7 +162,7 @@ pub const OWN: &[Provider] = &[
         name: "MLX-VLM",
         at: At::Own {
             address: "http://localhost:8080/v1",
-            start: Start::Command("mlx_vlm.server --port 8080"),
+            start: Start::Command("mlx_vlm.server --host 127.0.0.1 --port 8080"),
         },
         ..SERVER
     },
@@ -185,7 +189,8 @@ pub const OWN: &[Provider] = &[
         thinking: NONE,
         ..SERVER
     },
-    // github.com/LostRuins/koboldcpp/wiki. It sees only with `--mmproj`.
+    // github.com/LostRuins/koboldcpp/wiki. It sees only with `--mmproj`, and hands the
+    // template's own fields on only with `--jinja`.
     Provider {
         id: "koboldcpp",
         also: &["kobold-cpp", "kobold"],
@@ -194,7 +199,7 @@ pub const OWN: &[Provider] = &[
             address: "http://localhost:5001/v1",
             start: Start::InItsWindow,
         },
-        thinking: TEMPLATE_IF_HEEDED,
+        thinking: NONE_IF_HEEDED,
         ..SERVER
     },
     // unsloth.ai/docs/basics/api.md. It always asks for a key.
@@ -228,12 +233,13 @@ pub const OWN: &[Provider] = &[
         name: "mlx-serve",
         at: At::Own {
             address: "http://localhost:11234/v1",
-            start: Start::Command("mlx-serve serve"),
+            start: Start::Command("mlx-serve serve --host 127.0.0.1"),
         },
         thinking: MLX_SERVE,
         ..SERVER
     },
-    // github.com/ROCm/FastFlowLM, docs/docs/instructions/server. Only for AMD's Ryzen AI.
+    // github.com/ROCm/FastFlowLM, docs/docs/instructions/server. Only for AMD's Ryzen AI. Its usual
+    // list has every model that it knows, and it fetches one that is asked for and is not there.
     Provider {
         id: "fastflowlm",
         also: &["flm"],
@@ -243,6 +249,7 @@ pub const OWN: &[Provider] = &[
             start: Start::Command("flm serve <model>"),
         },
         thinking: NONE,
+        list: Some("/v1/models?installed=true"),
         ..SERVER
     },
     // docs.sglang.io/basic_usage/openai_api_vision.html
@@ -300,7 +307,7 @@ pub const OWN: &[Provider] = &[
         name: "llamafile",
         at: At::Own {
             address: "http://localhost:8080/v1",
-            start: Start::Command("llamafile --server -m <model> --mmproj <its file for pictures>"),
+            start: Start::Command("llamafile --server -m <model> --mmproj <its file for pictures> -c 20480"),
         },
         thinking: NONE,
         signs: &["llamacpp"],

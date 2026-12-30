@@ -1,0 +1,82 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.nano-gpt.com/api-reference/endpoint/chat-completion",
+    "https://docs.nano-gpt.com/api-reference/endpoint/models",
+    "https://docs.nano-gpt.com/api-reference/miscellaneous/error-handling",
+    "https://api.nano-gpt.com/api/v1/models"
+  ],
+  "address": "https://api.nano-gpt.com/api/v1",
+  "model": "meta/muse-ember-1.1",
+  "points": "grid",
+  "asks": {
+    "path": "/api/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "meta/muse-ember-1.1",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "never": ["max_completion_tokens", "cache_control", "promptCaching"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "meta/muse-ember-1.1", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "meta/muse-ember-1.1", "choices": [{ "index": 0, "delta": { "reasoning": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "meta/muse-ember-1.1", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "meta/muse-ember-1.1", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "meta/muse-ember-1.1", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "meta/muse-ember-1.1", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/api/v1/models?detailed=true",
+    "body": { "object": "list", "data": [
+      { "id": "meta/muse-ember-1.1", "object": "model", "created": 1796774400, "owned_by": "meta", "capabilities": { "vision": true, "reasoning": true } },
+      { "id": "zai-org/glm-5.3", "object": "model", "created": 1796774400, "owned_by": "zai-org", "capabilities": { "vision": false, "reasoning": true } }
+    ] },
+    "offers": ["meta/muse-ember-1.1"],
+    "leaves_out": ["zai-org/glm-5.3"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid session", "type": "invalid_api_key", "code": "invalid_api_key", "status": 401 }, "failure": { "code": "authentication_failed", "reason": "Authentication failed", "retryable": false, "guidance": "Check the API key and authorization header.", "request_id": "r1" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.nano-gpt.com/api-reference/miscellaneous/error-handling",
+      "status": 402,
+      "body": { "error": "Insufficient balance", "status": 402 },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.nano-gpt.com/api-reference/miscellaneous/error-handling",
+      "status": 429,
+      "body": { "error": { "message": "This API key was rejected repeatedly and is temporarily rate limited. Check that the key is correct and still active.", "type": "authentication_error", "code": "authentication_rate_limited" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.nano-gpt.com/api-reference/miscellaneous/error-handling",
+      "status": 200,
+      "body": [{ "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "meta/muse-ember-1.1", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] }, { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "meta/muse-ember-1.1", "choices": [{ "index": 0, "delta": {}, "finish_reason": "error" }], "error": { "status": 503, "message": "Service temporarily unavailable. Please try again later.", "code": "service_unavailable" } }, "data: [DONE]"],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "the words of a model that is not there, and of too much in a minute: their page has the numbers",
+    "whether an invented key can be told from a good one by the list: it is open to everybody",
+    "what it says of a conversation that is too long and of a picture that a model does not take"
+  ]
+}

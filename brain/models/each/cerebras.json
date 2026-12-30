@@ -1,0 +1,114 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://inference-docs.cerebras.ai/capabilities/image-inputs",
+    "https://inference-docs.cerebras.ai/support/error",
+    "https://github.com/Cerebras/cerebras-cloud-sdk-python/blob/main/src/cerebras/cloud/sdk/types/chat/chat_completion.py",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/cerebras-chat/cerebras-gpt-oss-120b-text.json"
+  ],
+  "address": "https://api.cerebras.ai/v1",
+  "model": "qwen-3.8-27b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen-3.8-27b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "never": ["prompt_cache_key", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "choices": [{ "delta": { "role": "assistant" }, "index": 0 }], "created": 1798600000, "model": "qwen-3.8-27b", "system_fingerprint": "fp_1", "object": "chat.completion.chunk" },
+    { "id": "chatcmpl-1", "choices": [{ "delta": { "reasoning": "Ada wants a note, so click 9 9 is wrong." }, "index": 0 }], "created": 1798600000, "model": "qwen-3.8-27b", "system_fingerprint": "fp_1", "object": "chat.completion.chunk" },
+    { "id": "chatcmpl-1", "choices": [{ "delta": { "content": "click" }, "index": 0 }], "created": 1798600000, "model": "qwen-3.8-27b", "system_fingerprint": "fp_1", "object": "chat.completion.chunk" },
+    { "id": "chatcmpl-1", "choices": [{ "delta": { "content": " 412 233" }, "index": 0 }], "created": 1798600000, "model": "qwen-3.8-27b", "system_fingerprint": "fp_1", "object": "chat.completion.chunk" },
+    { "id": "chatcmpl-1", "choices": [{ "delta": {}, "finish_reason": "stop", "index": 0 }], "created": 1798600000, "model": "qwen-3.8-27b", "system_fingerprint": "fp_1", "object": "chat.completion.chunk", "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } }, "time_info": { "queue_time": 0.001, "prompt_time": 0.02, "completion_time": 0.01, "total_time": 0.04, "created": 1798600000.1 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": { "object": "list", "data": [
+      { "id": "qwen-3.8-27b", "object": "model", "created": 0, "owned_by": "Cerebras" },
+      { "id": "gpt-oss-120b", "object": "model", "created": 0, "owned_by": "Cerebras" }
+    ] },
+    "offers": ["qwen-3.8-27b", "gpt-oss-120b"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "message": "Wrong API Key", "type": "invalid_request_error", "param": "api_key", "code": "wrong_api_key" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "message": "Wrong API Key", "type": "invalid_request_error", "param": "api_key", "code": "wrong_api_key" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": { "detail": "Not authenticated" },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/decolua/9router/issues/1106",
+      "status": 404,
+      "body": { "message": "Model qwen-3.8-27b does not exist or you do not have access to it.", "type": "not_found_error", "param": "model", "code": "model_not_found" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/theopenco/llmgateway/pull/5510",
+      "status": 429,
+      "headers": { "retry-after": "12" },
+      "body": { "message": "Tokens per minute limit exceeded - too many tokens processed.", "code": "token_quota_exceeded" },
+      "trouble": "NoMore",
+      "wait": 12
+    },
+    {
+      "of": "https://github.com/razzant/ouroboros/issues/3333",
+      "status": 400,
+      "body": { "message": "Please reduce the length of the messages or completion. Current length is 70000 while limit is 65536", "code": "context_length_exceeded" },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://inference-docs.cerebras.ai/capabilities/image-inputs",
+      "status": 400,
+      "body": { "message": "Model gpt-oss-120b does not support image inputs" },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://inference-docs.cerebras.ai/support/error",
+      "status": 402,
+      "body": "",
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://inference-docs.cerebras.ai/support/error",
+      "status": 503,
+      "body": "",
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "which models see: neither their list nor the kit's type for it has a word for it, so that all are offered",
+    "an error in the middle of a stream",
+    "what stands in a 402 and a 503: their page has only the numbers"
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.z.ai/api-reference/llm/chat-completion",
+    "https://docs.z.ai/guides/capabilities/streaming",
+    "https://docs.z.ai/guides/vlm/glm-5.3-flash",
+    "https://docs.z.ai/api-reference/api-code",
+    "https://github.com/enricoros/big-AGI/blob/main/src/modules/llms/server/openai/models/zai.models.ts",
+    "https://github.com/anomalyco/opencode/tree/dev/packages/ai/test/fixtures/recordings/zai-chat",
+    "https://github.com/lm15-dev/lm15-contract/tree/main/receipts/2026-10-02-zai-survey",
+    "https://github.com/xlang-ai/OSWorld-V2/tree/main/mm_agents"
+  ],
+  "address": "https://api.z.ai/api/paas/v4",
+  "model": "glm-5.3-flash",
+  "points": "pixels",
+  "asks": {
+    "path": "/api/paas/v4/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "glm-5.3-flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "low",
+      "temperature": 0.2
+    },
+    "never": ["stream_options", "max_completion_tokens", "thinking"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "1", "created": 1, "object": "chat.completion.chunk", "model": "glm-5.3-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "reasoning_content": "Ada wants a note, so " } }] },
+    { "id": "1", "created": 1, "object": "chat.completion.chunk", "model": "glm-5.3-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "reasoning_content": "click 9 9 is wrong." } }] },
+    { "id": "1", "created": 1, "object": "chat.completion.chunk", "model": "glm-5.3-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" } }] },
+    { "id": "1", "created": 1, "object": "chat.completion.chunk", "model": "glm-5.3-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": " 412 233" } }] },
+    { "id": "1", "created": 1, "object": "chat.completion.chunk", "model": "glm-5.3-flash", "choices": [{ "index": 0, "finish_reason": "stop", "delta": { "role": "assistant", "content": "" } }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/api/paas/v4/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "glm-5.2", "object": "model", "created": 1, "owned_by": "z-ai" },
+        { "id": "glm-5.3", "object": "model", "created": 1, "owned_by": "z-ai" },
+        { "id": "glm-5.3-flash", "object": "model", "created": 1, "owned_by": "z-ai" },
+        { "id": "glm-5.4", "object": "model", "created": 1, "owned_by": "z-ai" }
+      ]
+    },
+    "offers": ["glm-5.2", "glm-5.3", "glm-5.3-flash", "glm-5.4"],
+    "leaves_out": []
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": "401", "message": "token expired or incorrect" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": "401", "message": "token expired or incorrect" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": "1001", "message": "Authentication parameter not received in Header, unable to authenticate" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.z.ai/api-reference/api-code",
+      "status": 429,
+      "body": { "error": { "code": "1113", "message": "Insufficient balance or no resource package. Please recharge." } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.z.ai/api-reference/api-code",
+      "status": 429,
+      "body": { "error": { "code": "1302", "message": "Rate limit reached for requests" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.z.ai/api-reference/api-code",
+      "status": 429,
+      "body": { "error": { "code": "1308", "message": "Usage limit reached for 5 hour." } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.z.ai/api-reference/api-code",
+      "status": 429,
+      "body": { "error": { "code": "1305", "message": "The service may be temporarily overloaded, please try again later" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.z.ai/api-reference/api-code",
+      "status": 429,
+      "body": { "error": { "code": "1311", "message": "Your current subscription plan does not yet include access to glm-5.3-flash" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.z.ai/api-reference/api-code",
+      "status": 400,
+      "body": { "error": { "code": "1211", "message": "Unknown Model, please check the model code." } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/enricoros/big-AGI/blob/main/src/modules/llms/server/openai/models/zai.models.ts",
+      "status": 403,
+      "body": { "error": { "code": "1220", "message": "You do not have permission to access glm-5.3-flash" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.z.ai/api-reference/api-code",
+      "status": 400,
+      "body": { "error": { "code": "1261", "message": "Prompt too long" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/agentforce314/clawcodex/blob/main/src/models/configs.py",
+      "status": 400,
+      "body": { "error": { "code": "1210", "message": "messages.content.type is invalid, allowed values: ['text']" } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://docs.z.ai/api-reference/api-code",
+      "status": 400,
+      "body": { "error": { "code": "1301", "message": "System detected potentially unsafe or sensitive content in input or generation." } },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://docs.z.ai/api-reference/llm/chat-completion",
+      "status": 200,
+      "body": [{ "id": "1", "created": 1, "object": "chat.completion.chunk", "model": "glm-5.3-flash", "choices": [{ "index": 0, "finish_reason": "sensitive", "delta": { "role": "assistant", "content": "" } }] }, "data: [DONE]"],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://docs.z.ai/api-reference/llm/chat-completion",
+      "status": 200,
+      "body": [{ "id": "1", "created": 1, "object": "chat.completion.chunk", "model": "glm-5.3-flash", "choices": [{ "index": 0, "finish_reason": "network_error", "delta": { "role": "assistant", "content": "" } }] }, "data: [DONE]"],
+      "trouble": "BrokeOff"
+    },
+    {
+      "of": "https://docs.z.ai/api-reference/api-code",
+      "status": 500,
+      "body": { "error": { "code": "500", "message": "Internal server error" } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "which models of its list see: it does not say it, and its pages say it of glm-5.3-flash and glm-5.4"
+  ]
+}

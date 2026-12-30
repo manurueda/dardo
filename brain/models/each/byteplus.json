@@ -1,0 +1,176 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.byteplus.com/docs/en/modelark/chat-api",
+    "https://docs.byteplus.com/docs/en/modelark/deep-thinking",
+    "https://docs.byteplus.com/docs/en/modelark/image-understanding",
+    "https://docs.byteplus.com/docs/en/modelark/grounding",
+    "https://docs.byteplus.com/docs/en/modelark/model-list",
+    "https://docs.byteplus.com/docs/en/modelark/models-api",
+    "https://docs.byteplus.com/docs/en/modelark/error-codes",
+    "https://github.com/imoyao/fundmate/blob/main/scripts/ark_model_probe.py"
+  ],
+  "address": "https://ark.ap-southeast.bytepluses.com/api/v3",
+  "model": "seed-2-0-mini-260428",
+  "points": "grid",
+  "asks": {
+    "path": "/api/v3/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "seed-2-0-mini-260428",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "thinking": { "type": "disabled" },
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_completion_tokens", "reasoning_effort"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "seed-2-0-mini-260428", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "seed-2-0-mini-260428", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "seed-2-0-mini-260428", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": " 412 233" }, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "seed-2-0-mini-260428", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": "stop" }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "seed-2-0-mini-260428", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/api/v3/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "seed-2-0-mini-260428", "object": "model", "name": "seed-2-0-mini", "version": "260428", "created": 1, "domain": "VLM", "status": "Published", "task_type": [], "modalities": { "input_modalities": ["text", "image", "video"], "output_modalities": ["text"] }, "token_limits": { "context_window": 262144 } },
+        { "id": "dola-seed-2-1-turbo-260628", "object": "model", "name": "dola-seed-2-1-turbo", "version": "260628", "created": 1, "domain": "VLM", "status": "Published", "task_type": [], "modalities": { "input_modalities": ["text", "image", "video"], "output_modalities": ["text"] }, "token_limits": { "context_window": 262144 } },
+        { "id": "glm-5-2-260617", "object": "model", "name": "glm-5-2", "version": "260617", "created": 1, "domain": "LLM", "status": "Published", "task_type": [], "modalities": { "input_modalities": ["text"], "output_modalities": ["text"] }, "token_limits": { "context_window": 262144 } },
+        { "id": "dola-seedream-5-0-pro-260628", "object": "model", "name": "dola-seedream-5-0-pro", "version": "260628", "created": 1, "domain": "ImageGeneration", "status": "Published", "task_type": [], "modalities": { "input_modalities": ["text", "image"], "output_modalities": ["image"] }, "token_limits": { "context_window": 262144 } },
+        { "id": "seedance-2-0-260128", "object": "model", "name": "seedance-2-0", "version": "260128", "created": 1, "domain": "VideoGeneration", "status": "Published", "task_type": [], "modalities": { "input_modalities": ["text", "image"], "output_modalities": ["video"] }, "token_limits": { "context_window": 262144 } },
+        { "id": "skylark-embedding-vision-251215", "object": "model", "name": "skylark-embedding-vision", "version": "251215", "created": 1, "domain": "Embedding", "status": "Published", "task_type": [], "modalities": { "input_modalities": ["text", "image"], "output_modalities": ["embedding"] }, "token_limits": { "context_window": 262144 } },
+        { "id": "seed-2-0-pro-260215", "object": "model", "name": "seed-2-0-pro", "version": "260215", "created": 1, "domain": "VLM", "status": "Retiring", "task_type": [], "modalities": { "input_modalities": ["text", "image"], "output_modalities": ["text"] }, "token_limits": { "context_window": 262144 } },
+        { "id": "seed-1-6-250615", "object": "model", "name": "seed-1-6", "version": "250615", "created": 1, "domain": "VLM", "status": "Shutdown", "task_type": [], "modalities": { "input_modalities": ["text", "image"], "output_modalities": ["text"] }, "token_limits": { "context_window": 262144 } }
+      ]
+    },
+    "offers": ["seed-2-0-mini-260428", "dola-seed-2-1-turbo-260628"],
+    "leaves_out": ["glm-5-2-260617", "dola-seedream-5-0-pro-260628", "seedance-2-0-260128", "skylark-embedding-vision-251215", "seed-2-0-pro-260215", "seed-1-6-250615"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": "AuthenticationError", "message": "The API key format is incorrect.", "param": "", "type": "Unauthorized" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": "AuthenticationError", "message": "The API key format is incorrect.", "param": "", "type": "Unauthorized" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": "AuthenticationError", "message": "the API key or AK/SK in the request is missing or invalid.", "param": "", "type": "Unauthorized" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 404,
+      "body": { "error": { "code": "ModelNotOpen", "message": "Your account 1 has not activated the model seed-2-0-mini-260428.", "param": "", "type": "NotFound" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 403,
+      "body": { "error": { "code": "OperationDenied.ServiceNotOpen", "message": "Operation is denied because the model service is unavailable.", "param": "", "type": "Forbidden" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 404,
+      "body": { "error": { "code": "InvalidEndpointOrModel.NotFound", "message": "The model or endpoint seed-2-0-mini-260428 does not exist or you do not have access to it.", "param": "", "type": "NotFound" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 403,
+      "body": { "error": { "code": "AccountOverdueError", "message": "The request failed because your account has an overdue balance.", "param": "", "type": "Forbidden" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 429,
+      "body": { "error": { "code": "QuotaExceeded", "message": "Your account 1 has exhausted its free trial quota for the seed-2-0-mini-260428 model.", "param": "", "type": "TooManyRequests" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 429,
+      "body": { "error": { "code": "SetLimitExceeded", "message": "Your account 1 has reached the set inference limit for the seed-2-0-mini-260428 model, and the model service has been paused.", "param": "", "type": "TooManyRequests" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 429,
+      "body": { "error": { "code": "QuotaExceeded", "message": "You have exceeded the 5-hour usage quota.", "param": "", "type": "TooManyRequests" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 429,
+      "body": { "error": { "code": "RateLimitExceeded.EndpointRPMExceeded", "message": "The Requests Per Minute (RPM) limit of the account is exceeded.", "param": "", "type": "TooManyRequests" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 429,
+      "body": { "error": { "code": "ServerOverloaded", "message": "The service cannot handle more requests due to server overload.", "param": "", "type": "TooManyRequests" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/Kame696/kame-api-rotation-for-agent-zero/blob/main/tests/provider_keys/verdicts-batch-d.jsonl",
+      "status": 429,
+      "body": { "error": { "code": "ModelLoadingError", "message": "The request cannot be processed because the model is currently being loaded.", "param": "", "type": "TooManyRequests" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 400,
+      "body": { "error": { "code": "OutofContextError", "message": "Total tokens of image and text exceed max message tokens.", "param": "", "type": "BadRequest" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 400,
+      "body": { "error": { "code": "InputImageSensitiveContentDetected", "message": "The input image may contain sensitive information.", "param": "", "type": "BadRequest" } },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 400,
+      "body": { "error": { "code": "InputImageSensitiveContentDetected.PrivacyInformation", "message": "The input image may contain real person.", "param": "", "type": "BadRequest" } },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://docs.byteplus.com/docs/en/modelark/error-codes",
+      "status": 500,
+      "body": { "error": { "code": "InternalServiceError", "message": "The service encountered an unexpected internal error.", "param": "", "type": "InternalServerError" } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "whether a new key finds a model that is already switched on: their pages say that each is switched on in the console"
+  ]
+}

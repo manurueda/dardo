@@ -1,0 +1,77 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://api.berget.ai/openapi.json",
+    "https://docs.berget.ai/models/capabilities",
+    "https://docs.berget.ai/models/model-lifecycle",
+    "https://github.com/anomalyco/models.dev/blob/dev/providers/berget/models/zai-org/GLM-5.3-Flash.toml",
+    "live 30 December"
+  ],
+  "address": "https://api.berget.ai/v1",
+  "model": "zai-org/GLM-5.3-Flash",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "zai-org/GLM-5.3-Flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 6144,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "low"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "zai-org/GLM-5.3-Flash", "system_fingerprint": null, "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "zai-org/GLM-5.3-Flash", "system_fingerprint": null, "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "zai-org/GLM-5.3-Flash", "system_fingerprint": null, "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "zai-org/GLM-5.3-Flash", "system_fingerprint": null, "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "zai-org/GLM-5.3-Flash", "system_fingerprint": null, "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "zai-org/GLM-5.3-Flash", "system_fingerprint": null, "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop", "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "zai-org/GLM-5.3-Flash", "system_fingerprint": null, "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "zai-org/GLM-5.3-Flash", "object": "model", "created": 1775088000000, "owned_by": "zai-org", "name": "GLM-5.3-Flash", "capabilities": { "audio_input": false, "classification": false, "embeddings": false, "formatted_output": false, "function_calling": false, "json_mode": false, "streaming": true, "vision": true }, "reasoning_efforts": ["none", "minimal"] },
+        { "id": "ours/reads", "object": "model", "created": 1775088000000, "owned_by": "ours", "name": "reads", "capabilities": { "audio_input": false, "classification": false, "embeddings": false, "formatted_output": false, "function_calling": false, "json_mode": false, "streaming": true, "vision": false }, "reasoning_efforts": ["none", "minimal"] },
+        { "id": "ours/embeds", "object": "model", "created": 1775088000000, "owned_by": "ours", "name": "embeds", "capabilities": { "audio_input": false, "classification": false, "embeddings": true, "formatted_output": false, "function_calling": false, "json_mode": false, "streaming": false, "vision": false }, "reasoning_efforts": ["none", "minimal"] }
+      ]
+    },
+    "offers": ["zai-org/GLM-5.3-Flash"],
+    "leaves_out": ["ours/reads", "ours/embeds"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid token format", "type": "authentication_error", "param": null, "code": "invalid_token" }, "trace_id": "t1", "request_id": "r1" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.berget.ai/models/model-lifecycle",
+      "status": 404,
+      "body": { "error": { "message": "That one is retired.", "type": "invalid_request_error", "param": null, "code": "model_not_found" } },
+      "trouble": "NoModel"
+    }
+  ],
+  "not_found": [
+    "the words of a 403 for credits that are used up or for a plan: its specification has the case and no words",
+    "the words of its 413, 429 and 503",
+    "where a model that thinks writes its thoughts in a stream: the specification of a piece has no field for them, the one of a whole answer has `reasoning_content`, and models.dev says the same of this model",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

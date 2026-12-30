@@ -12,7 +12,7 @@ use dardo_kernel::recipient::recipients;
 use dardo_language::ENGLISH;
 use dardo_models::choose::{Chosen, Unclear, choose};
 use dardo_models::offers::look;
-use dardo_models::take::{check_address, is_no_use, with_typed};
+use dardo_models::take::{check_address, is_no_use, why_no_word, with_typed};
 use dardo_providers::{NoList, Pick, Provider, Trouble, Where, find, key_in};
 
 use crate::access::{Access, access_to};
@@ -76,8 +76,12 @@ async fn chosen(
     {
         person.tell(ASKS_IT);
     }
-    if let Some(trouble) = is_no_use(&chosen.spec, &config, &http).await {
-        return Err(Failure::Usage(format!("{trouble} {NOTHING_CHANGED}")));
+    let no_word = why_no_word(&chosen.spec, &config, &http).await;
+    if let Some(trouble) = no_word.as_ref().filter(|trouble| is_no_use(trouble)) {
+        let said = trouble.to_string();
+        // The words of a server end as they like.
+        let stop = if said.ends_with(['.', '!', '?']) { "" } else { "." };
+        return Err(Failure::Usage(format!("{said}{stop} {NOTHING_CHANGED}")));
     }
     // The key first: whoever reads the settings after that has it.
     if let Some(pick) = pick {
@@ -87,7 +91,7 @@ async fn chosen(
 
     let config = args.settings.clone().load(env)?;
     let access = access_to(&chosen.spec, &config, &http).await;
-    Ok(Some(said(&chosen, &config, &access)))
+    Ok(Some(said(&chosen, &config, &access, no_word.as_ref())))
 }
 
 /// Whoever they named, at the address that they typed. If the key that is saved was given
@@ -242,11 +246,13 @@ fn no_key_there(provider: &Provider, config: &Config) -> String {
     )
 }
 
-fn said(chosen: &Chosen, config: &Config, access: &Access) -> Vec<String> {
+/// `no_word`: why they gave none, if they were asked for one.
+fn said(chosen: &Chosen, config: &Config, access: &Access, no_word: Option<&Trouble>) -> Vec<String> {
     let spec = &chosen.spec;
-    let state = match &access.problem {
-        Some(problem) => format!("It {problem}"),
-        None => format!("It is ready: {}.", access.state),
+    let state = match (&access.problem, no_word) {
+        (Some(problem), _) => format!("It {problem}"),
+        (None, Some(trouble)) => trouble.to_string(),
+        (None, None) => format!("It is ready: {}.", access.state),
     };
     let mut lines = vec![thinks_now(spec), who_gets_it(spec, config), state];
     lines.extend(but(spec));
@@ -662,6 +668,57 @@ mod tests {
         let said = user.uses("vllm:m", Some(&nobody), None).await.unwrap();
         assert_eq!(said[0], "From now on vllm:m thinks for Dardo.");
         assert!(user.has().0.contains(&nobody), "{:?}", user.has().0);
+    }
+
+    /// Another minute helps nobody there: what does stands in its words. LocalAI lacks the program that runs a model.
+    #[tokio::test]
+    async fn a_problem_of_their_own_server_is_said_in_its_words() {
+        let body = r#"{"error":{"code":500,"message":"failed to load model: backend not found: llama-cpp","type":""}}"#;
+        let server = StubServer::start([Answer::status(500, body)]);
+        let (said, file) = used("localai:m", Some(&server.url("/v1")), &[]).await;
+        let says = "LocalAI did not answer as it should: HTTP 500 from 127.0.0.1: failed to load model: backend not \
+                    found: llama-cpp (500). Nothing has changed.";
+        assert_eq!((said.unwrap_err().to_string().as_str(), file.as_str()), (says, ""));
+    }
+
+    /// They read what can be done about it, in the words of whoever says why nobody can think.
+    #[tokio::test]
+    async fn whoever_does_not_answer_yet_is_taken_and_not_called_ready() {
+        let busy = "vLLM is busy, or has a problem of its own. Try again in a minute.";
+        let not_there = "vLLM has no model “m”, or has not loaded it. To see which there are, type “dardo models vllm” \
+                         in a terminal.";
+        for (status, body, says) in [
+            // llama.cpp reads its model.
+            (
+                503,
+                r#"{"error":{"message":"Loading model","type":"unavailable_error","code":503}}"#,
+                busy,
+            ),
+            (
+                404,
+                r#"{"error":{"message":"Model 'm' not found. Available models: x","code":null}}"#,
+                not_there,
+            ),
+        ] {
+            let server = StubServer::start([Answer::status(status, body), Answer::models(&["m"])]);
+            let (said, file) = used("vllm:m", Some(&server.url("/v1")), &[]).await;
+            assert_eq!(said.unwrap()[2], says);
+            assert!(file.contains("vllm:m"), "{file}");
+        }
+    }
+
+    /// TextGen takes the question all the same, and hangs up without a word.
+    #[tokio::test]
+    async fn whoever_hangs_up_because_it_has_no_model_is_said_to_have_none() {
+        let none = || Answer::models(&[]);
+        let server = StubServer::start([Answer::ok("").breaks_off(), none(), none()]);
+        let (said, file) = used("textgen:m", Some(&server.url("/v1")), &[]).await;
+        let state = said.unwrap()[2].clone();
+        assert!(
+            state.starts_with("It runs on TextGen, which has no model at "),
+            "{state}"
+        );
+        assert!(file.contains("textgen:m"), "{file}");
     }
 
     fn wants_one() -> Answer {

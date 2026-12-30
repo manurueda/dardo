@@ -1,0 +1,88 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.crusoe.ai/serverless-inference.md",
+    "https://docs.crusoe.ai/serverless-inference/rate-limits.md",
+    "https://docs.crusoe.ai/serverless-inference/available-models.md",
+    "https://docs.crusoe.ai/serverless-inference/model-deprecation-policy.md",
+    "https://docs.crusoe.ai/serverless-inference/fast-tier.md",
+    "https://www.crusoe.ai/models/deepseek-v4-1-flash",
+    "https://github.com/anomalyco/models.dev/blob/dev/providers/crusoe/models/deepseek-ai/DeepSeek-V4.1-Flash-1214.toml",
+    "live 30 December"
+  ],
+  "address": "https://api.inference.crusoecloud.com/v1",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none",
+      "temperature": 0.2
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214", "object": "model", "created": 1798600000, "owned_by": "deepseek-ai", "shutdown_date": null },
+        { "id": "ours-embedding", "object": "model", "created": 1798600000, "owned_by": "google", "shutdown_date": null }
+      ]
+    },
+    "offers": ["deepseek-ai/DeepSeek-V4.1-Flash-1214"],
+    "leaves_out": ["ours-embedding"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "errors": ["Authentication failed"], "id": "r1" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "errors": ["Authentication failed"], "id": "r1" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "errors": ["Authentication failed"] },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    }
+  ],
+  "not_found": [
+    "a sample of its stream: its pages say that it is OpenAI's, and that is what stands here",
+    "how one of its models is told to think less: its pages do not say it. Whoever keeps models.dev asked it on 16 December: at the effort `none` this one had no token of thought, and it took a picture",
+    "in its list, which model sees",
+    "the words of its 429 and 503, and of an account without credit",
+    "what it says of a model that it does not have",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

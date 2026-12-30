@@ -1,0 +1,188 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/authentication.mdx",
+    "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/streaming.mdx",
+    "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/errors-and-debugging.mdx",
+    "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/limits.mdx",
+    "https://github.com/OpenRouterTeam/docs/blob/HEAD/openapi/openapi.yaml",
+    "https://openrouter.ai/api/v1/models",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/openrouter-reasoning.json"
+  ],
+  "address": "https://openrouter.ai/api/v1",
+  "model": "anthropic/claude-haiku-5.5",
+  "points": "pixels",
+  "asks": {
+    "path": "/api/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json", "x-openrouter-title": "Dardo" },
+    "has": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        { "role": "system", "content": [{ "type": "text", "text": "SYS", "cache_control": { "type": "ephemeral" } }] },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning": { "enabled": false },
+      "cache_control": { "type": "ephemeral" }
+    },
+    "never": ["max_completion_tokens", "reasoning_effort", "/messages/0/role/developer"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    ": OPENROUTER PROCESSING",
+    "",
+    { "id": "gen-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "provider": "Anthropic", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "reasoning": "Ada wants a note, so click 9 9 is wrong.", "reasoning_details": [{ "type": "reasoning.text", "text": "Ada wants a note, so click 9 9 is wrong.", "format": "anthropic-claude-v1", "index": 0 }] }, "finish_reason": null, "native_finish_reason": null, "logprobs": null }] },
+    ": OPENROUTER PROCESSING",
+    "",
+    { "id": "gen-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "provider": "Anthropic", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "finish_reason": null, "native_finish_reason": null, "logprobs": null }] },
+    { "id": "gen-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "provider": "Anthropic", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": " 412 233" }, "finish_reason": null, "native_finish_reason": null, "logprobs": null }] },
+    { "id": "gen-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "provider": "Anthropic", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": "stop", "native_finish_reason": "end_turn", "logprobs": null }] },
+    { "id": "gen-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "provider": "Anthropic", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": "stop", "native_finish_reason": "end_turn", "logprobs": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 }, "cost": 0.0004, "is_byok": false } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/api/v1/models",
+    "body": { "data": [
+      { "id": "anthropic/claude-haiku-5.5", "canonical_slug": "anthropic/claude-haiku-5.5-20261007", "name": "Anthropic: Claude Haiku 5.5", "context_length": 1000000, "architecture": { "modality": "text+image+file->text", "input_modalities": ["text", "image", "file"], "output_modalities": ["text"], "tokenizer": "Claude", "instruct_type": null }, "supported_parameters": ["max_tokens", "reasoning", "tools"] },
+      { "id": "openai/gpt-oss-120b", "canonical_slug": "openai/gpt-oss-120b", "name": "OpenAI: gpt-oss-120b", "context_length": 131072, "architecture": { "modality": "text->text", "input_modalities": ["text"], "output_modalities": ["text"], "tokenizer": "GPT", "instruct_type": null }, "supported_parameters": ["max_tokens", "temperature"] }
+    ] },
+    "offers": ["anthropic/claude-haiku-5.5"],
+    "leaves_out": ["openai/gpt-oss-120b"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "User not found.", "code": 401 } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/toorop/fulla/issues/1",
+      "status": 402,
+      "body": { "error": { "message": "Insufficient credits. This account never purchased credits. Make sure your key is on the correct account or org, and if so, purchase more at https://openrouter.ai/settings/credits", "code": 402 } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/can1357/oh-my-pi/issues/9569",
+      "status": 402,
+      "body": { "error": { "message": "This request requires more credits, or fewer max_tokens. You requested up to 4096 tokens, but can only afford 90.", "code": 402 } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/limits.mdx",
+      "status": 402,
+      "headers": { "retry-after": "20" },
+      "body": { "error": { "code": 402, "message": "This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits.", "metadata": { "limit_source": "openrouter_in_flight_budget" } } },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://github.com/OpenHands/OpenHands/issues/21088",
+      "status": 403,
+      "body": { "error": { "message": "Key limit exceeded (daily limit). Manage it using https://openrouter.ai/workspaces/default/keys/ours $5.10 of $5.00 used; resets 2026-12-31T00:00:00.000Z. Limit: Per-API key limit.", "code": 403, "metadata": { "limit_source": "openrouter_key_limit" } } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/limits.mdx",
+      "status": 403,
+      "body": { "error": { "code": 403, "message": "Org member budget limit exceeded (weekly limit). Contact your org admin. $52.00 of $50.00 used; resets 2027-01-04T00:00:00.000Z." } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/crow-hq/crow-desktop/issues/3",
+      "status": 403,
+      "body": { "error": { "message": "This model is not available in your region.", "code": 403, "metadata": { "failed_routing_step": "Gate Endpoints with Geo Restrictions" } } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/tensorpass/aiconnect/issues/1201",
+      "status": 403,
+      "body": { "error": { "code": 403, "message": "Your chosen model requires moderation and your input was flagged" } },
+      "trouble": null,
+      "told": "The model gave no answer to that"
+    },
+    {
+      "of": "https://github.com/shogo-labs/shogo-ai/issues/2567",
+      "status": 400,
+      "body": { "error": { "message": "anthropic/claude-haiku-5.5 is not a valid model ID", "code": 400 } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/eclipse-theia/theia/issues/18541",
+      "status": 404,
+      "body": { "error": { "message": "No endpoints found that support image input", "code": 404 } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/Akhilesh-raje/You-factory/issues/461",
+      "status": 429,
+      "body": { "error": { "message": "Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day", "code": 429 } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/tomkaith13/pi-local-decision-router/issues/3",
+      "status": 429,
+      "body": { "error": { "message": "Provider returned error", "code": 429, "metadata": { "raw": "anthropic/claude-haiku-5.5 is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own limits", "provider_name": "Amazon Bedrock", "is_byok": false } } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/crmne/ruby_llm/blob/HEAD/spec/fixtures/vcr_cassettes/chat_real_error_scenarios_openrouter_claude-haiku-4-5_handles_context_length_exceeded_errors.yml",
+      "status": 400,
+      "body": { "error": { "message": "This endpoint's maximum context length is 1000000 tokens. However, you requested about 1200000 tokens (1200000 of text input).", "code": 400, "metadata": { "provider_name": null } } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/UKGovernmentBEIS/inspect_ai/pull/6908",
+      "status": 400,
+      "body": { "error": { "message": "Provider returned error", "code": 400, "metadata": { "raw": "{\"error\": {\"message\": \"Please reduce the length of the messages or completion.\", \"code\": \"context_length_exceeded\"}}", "provider_name": "Cerebras" } } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/earendil-works/pi/blob/HEAD/packages/ai/src/utils/overflow.ts",
+      "status": 400,
+      "body": { "error": { "message": "Input length 1200000 exceeds the maximum allowed input length of 1000000 tokens.", "code": 400 } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/BeehiveInnovations/pal-mcp-server/issues/477",
+      "status": 400,
+      "body": { "error": { "message": "Provider returned error", "code": 400, "metadata": { "raw": "{\"message\":\"max_tokens: 4096 exceeds maximum 2048\",\"type\":\"invalid_request_error\"}\n", "provider_name": "Novita", "is_byok": false } } },
+      "trouble": null,
+      "told": "The model failed: HTTP 400 from 127.0.0.1: max_tokens: 4096 exceeds maximum 2048"
+    },
+    {
+      "of": "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/errors-and-debugging.mdx",
+      "status": 408,
+      "body": { "error": { "code": 408, "message": "Your request timed out" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/errors-and-debugging.mdx",
+      "status": 503,
+      "body": { "error": { "code": 503, "message": "There is no available model provider that meets your routing requirements" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/streaming.mdx",
+      "status": 200,
+      "body": [{ "id": "gen-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "provider": "Anthropic", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "finish_reason": null, "native_finish_reason": null, "logprobs": null }] }, { "id": "gen-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "provider": "Anthropic", "error": { "code": 429, "message": "Rate limit exceeded", "metadata": { "error_type": "rate_limit_exceeded" } }, "choices": [{ "index": 0, "delta": { "content": "" }, "finish_reason": "error" }] }],
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/OpenRouterTeam/docs/blob/HEAD/api_reference/streaming.mdx",
+      "status": 200,
+      "body": [{ "id": "gen-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "anthropic/claude-haiku-5.5", "provider": "Anthropic", "error": { "code": 502, "message": "Provider disconnected unexpectedly", "metadata": { "error_type": "provider_unavailable" } }, "choices": [{ "index": 0, "delta": { "content": "" }, "finish_reason": "error" }] }],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "whether an invented key can be told from a good one by the list: it is open to everybody, so that only the first question shows it",
+    "which of the models that it passes on point on a grid beyond those whose makers say so: no page of OpenRouter has it"
+  ]
+}

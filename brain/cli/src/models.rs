@@ -8,7 +8,7 @@ use dardo_language::ENGLISH;
 use dardo_models::catalog::{Catalog, Listed, Vendor, load};
 use dardo_models::offers::look;
 use dardo_models::unknown;
-use dardo_providers::{Found, NoList, Offered, Provider, Where, find};
+use dardo_providers::{Found, NoList, Offered, Provider, Trouble, Where, find};
 
 use crate::args::Models;
 use crate::{Failure, runtime, tell, who};
@@ -131,6 +131,7 @@ fn no_list(provider: &Provider, why: &NoList, address: &str) -> String {
         NoList::Address(why) => provider.no_address(*why, Where::default()).to_string(),
         NoList::Key { said, .. } => format!("{name} wants a key, or another one than it got: dardo key {id} ({said})"),
         NoList::Nobody => format!("nothing answers at {address}"),
+        NoList::Status(503) => format!("{} ({why})", Trouble::Busy { of: provider.name }),
         NoList::Status(_) | NoList::Other => format!(
             "{name} gives no list of its models at {address} ({why}). You can name one all the same: dardo use \
              {id}:MODEL"
@@ -247,6 +248,10 @@ mod tests {
                  Dardo again.",
             ),
             (NoList::Nobody, "nothing answers at https://api.example/v1"),
+            (
+                NoList::Status(503),
+                "Groq is busy, or has a problem of its own. Try again in a minute. (HTTP 503)",
+            ),
             (
                 NoList::Status(404),
                 "Groq gives no list of its models at https://api.example/v1 (HTTP 404). You can name one all the \

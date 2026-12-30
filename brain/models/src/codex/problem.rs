@@ -13,9 +13,19 @@ use regex::Regex;
 use serde_json::Value;
 
 use crate::json::json_in;
-use crate::meant::{MAX_MODEL, Meant};
+use crate::meant::{MAX_MODEL, Meant, is_against_their_rules};
 
 const MAX_ERROR: usize = 300;
+
+// In the words of Codex 0.180, codex-rs/protocol/src/error.rs, and in small letters.
+
+/// No time brings this back, though Codex says of it what it says of a plan that is used
+/// up for now.
+const MONEY: [&str; 3] = ["out of credits", "spend cap", "check your plan and billing"];
+/// The same of a plan that Codex is no part of. Its words say how one gets it.
+const NOT_IN_IT: &str = "to use codex with your chatgpt plan";
+/// The model does not answer to that. Another question may be all right.
+const RULES: [&str; 3] = ["cyberPolicy", "bioPolicy", "misalignmentPolicyViolation"];
 
 /// The model Dardo asked Codex for.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -98,7 +108,12 @@ pub fn problem(what: &str, error: &Value, asked: Asked) -> ModelError {
     };
     // Scrubbed before it is cut, so a key is never left half visible.
     let message = format!("{what}: {}{hint}", prefix(&redact(&text), MAX_ERROR));
-    failed(&message, trouble(&error["codexErrorInfo"], raw, asked))
+    let kind = &error["codexErrorInfo"];
+    let is_refused = kind.as_str().is_some_and(|kind| RULES.contains(&kind));
+    if is_refused || is_against_their_rules(&text) {
+        return ModelError::refused(Some(&message));
+    }
+    failed(&message, trouble(kind, raw, asked))
 }
 
 /// What stands in the way of the user, if the kind of the error says it, or its words.
@@ -109,7 +124,17 @@ fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
         None => (kind.as_str().unwrap_or_default(), None),
     };
     let code = code.and_then(|code| u16::try_from(code).ok());
-    let meant = Meant::of(None, &in_words(name)).or_else(|| Meant::of(code, said));
+    let (name, words) = (in_words(name), said.to_lowercase());
+    if words.contains(NOT_IN_IT) {
+        return None;
+    }
+    let meant = if MONEY.iter().any(|phrase| words.contains(phrase)) {
+        Some(Meant::Money)
+    } else if name.ends_with("capacity unavailable") {
+        Some(Meant::Busy)
+    } else {
+        Meant::of(None, &name).or_else(|| Meant::of(code, said))
+    };
     let (model, choose_in) = match asked {
         Asked::Model(model, choose_in) => (model, choose_in),
         Asked::Nothing | Asked::Unknown => ("", Where::default()),
@@ -118,8 +143,8 @@ fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
         // Nobody can say which one that is.
         Some(meant) if meant.is_about_the_model() && model.is_empty() => None,
         Some(meant) => Some(meant.trouble(&CHATGPT, model, choose_in)),
-        // The connection broke, and nobody answered it.
-        None => kind.is_object().then(|| CHATGPT.away("")),
+        // The connection broke, and nobody answered it. With a number somebody did.
+        None => (kind.is_object() && code.is_none()).then(|| CHATGPT.away("")),
     }
 }
 

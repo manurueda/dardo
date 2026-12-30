@@ -1,0 +1,135 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://api-docs.deepseek.com/quick_start/pricing",
+    "https://api-docs.deepseek.com/api/create-chat-completion",
+    "https://api-docs.deepseek.com/api/list-models",
+    "https://api-docs.deepseek.com/guides/thinking_mode",
+    "https://api-docs.deepseek.com/guides/vision",
+    "https://api-docs.deepseek.com/quick_start/error_codes",
+    "https://api-docs.deepseek.com/quick_start/rate_limit"
+  ],
+  "address": "https://api.deepseek.com",
+  "model": "deepseek-flash",
+  "points": "grid",
+  "asks": {
+    "path": "/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "deepseek-flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "max_tokens": 4096,
+      "thinking": { "type": "disabled" },
+      "stream": true,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["reasoning_effort", "max_completion_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "deepseek-flash", "system_fingerprint": "f1", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "logprobs": null, "finish_reason": null }], "usage": null },
+    ": keep-alive",
+    "",
+    { "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "deepseek-flash", "system_fingerprint": "f1", "choices": [{ "index": 0, "delta": { "content": "click" }, "logprobs": null, "finish_reason": null }], "usage": null },
+    { "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "deepseek-flash", "system_fingerprint": "f1", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "logprobs": null, "finish_reason": null }], "usage": null },
+    { "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "deepseek-flash", "system_fingerprint": "f1", "choices": [{ "index": 0, "delta": { "content": "" }, "logprobs": null, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 12, "total_tokens": 1212, "prompt_tokens_details": { "cached_tokens": 800 }, "prompt_cache_hit_tokens": 800, "prompt_cache_miss_tokens": 400 } },
+    "[DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 12 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "deepseek-flash", "object": "model", "owned_by": "deepseek", "name": "DeepSeek-V4.1-Flash", "context_window": 1048576, "max_output_tokens": 393216, "input_modalities": ["text", "image"], "output_modalities": ["text"], "effort": { "supported_levels": ["low", "high", "max"], "default_level": "high" } },
+        { "id": "deepseek-v4-pro", "object": "model", "owned_by": "deepseek", "name": "DeepSeek-V4-Pro", "context_window": 1048576, "max_output_tokens": 393216, "input_modalities": ["text"], "output_modalities": ["text"], "effort": { "supported_levels": ["low", "high", "max"], "default_level": "high" } }
+      ]
+    },
+    "offers": ["deepseek-flash"],
+    "leaves_out": ["deepseek-v4-pro"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Authentication Fails, Your api key: ****0000 is invalid (request_id: r1)", "type": "authentication_error", "param": null, "code": "authentication_error" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Authentication Fails, Your api key: ****0000 is invalid (request_id: r1)", "type": "authentication_error", "param": null, "code": "authentication_error" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Authentication Fails (governor) (request_id: r1)", "type": "authentication_error", "param": null, "code": "authentication_error" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://api-docs.deepseek.com/quick_start/error_codes",
+      "status": 402,
+      "body": { "error": { "message": "Insufficient Balance", "type": "unknown_error", "param": null, "code": "invalid_request_error" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://api-docs.deepseek.com/quick_start/rate_limit",
+      "status": 429,
+      "body": { "error": { "message": "Too many at once.", "type": "rate_limit_error", "param": null, "code": "rate_limit_error" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://api-docs.deepseek.com/quick_start/error_codes",
+      "status": 503,
+      "body": { "error": { "message": "Too much is going on here.", "type": "service_unavailable_error", "param": null, "code": "service_unavailable_error" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/awu123-create/landfall/pull/170",
+      "status": 400,
+      "body": { "error": { "message": "The supported API model names are deepseek-v4-pro, but you passed deepseek-flash.", "type": "invalid_request_error", "param": null, "code": "invalid_request_error" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/thevibeworks/deepseek-docs/pull/50",
+      "status": 400,
+      "body": { "error": { "message": "Content Exists Risk", "type": "invalid_request_error", "param": null, "code": "invalid_request_error" } },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://api-docs.deepseek.com/api/create-chat-completion",
+      "status": 200,
+      "body": [{ "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "deepseek-flash", "choices": [{ "index": 0, "delta": { "content": "" }, "logprobs": null, "finish_reason": "content_filter" }], "usage": null }],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://api-docs.deepseek.com/api/create-chat-completion",
+      "status": 200,
+      "body": [{ "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "deepseek-flash", "choices": [{ "index": 0, "delta": { "content": "click" }, "logprobs": null, "finish_reason": "insufficient_system_resource" }], "usage": null }],
+      "trouble": "BrokeOff"
+    },
+    {
+      "of": "https://api-docs.deepseek.com/api/create-chat-completion",
+      "status": 200,
+      "body": [{ "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "deepseek-flash", "choices": [{ "index": 0, "delta": { "content": "click" }, "logprobs": null, "finish_reason": "aborted" }], "usage": null }],
+      "trouble": "BrokeOff"
+    }
+  ],
+  "not_found": [
+    "whether it points in pixels or on a grid: their page of vision speaks of no coordinates. We saw it land on the grid and miss in pixels (docs/models.md), and NVIDIA's agent asks V4.1 Flash for pixels, where four of four tries went well (github.com/NVIDIA/NOCA/pull/82)",
+    "the words of a full context, and of a model that gets a picture and takes none"
+  ]
+}

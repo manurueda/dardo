@@ -1,0 +1,61 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/NVIDIA/NOCA/blob/main/agent/examples/models/README.md",
+    "https://dev.synthetic.new/docs/openai/chat-completions",
+    "https://dev.synthetic.new/docs/api/models",
+    "https://dev.synthetic.new/docs/api/overview",
+    "https://synthetic.new/rate-limits",
+    "live 30 December"
+  ],
+  "address": "https://api.synthetic.new/openai/v1",
+  "model": "syn:small:vision",
+  "points": "pixels",
+  "asks": {
+    "path": "/openai/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "syn:small:vision",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 6144,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "low"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "syn:small:vision", "choices": [{ "index": 0, "delta": { "role": "assistant", "reasoning_content": "Ada wants a note, so " }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "syn:small:vision", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "syn:small:vision", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "syn:small:vision", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "syn:small:vision", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "total_tokens": 1240, "completion_tokens": 40 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/openai/v1/models",
+    "body": {
+      "data": [
+        { "provider": "synthetic", "display_name": "syn:small:vision", "always_on": true, "id": "syn:small:vision", "name": "syn:small:vision", "input_modalities": ["text", "image"], "output_modalities": ["text"], "context_length": 1024000, "max_output_length": 65536 },
+        { "provider": "synthetic", "display_name": "ours:reads", "always_on": true, "id": "ours:reads", "name": "ours:reads", "input_modalities": ["text"], "output_modalities": ["text"], "context_length": 1024000, "max_output_length": 65536 }
+      ]
+    },
+    "offers": ["syn:small:vision"],
+    "leaves_out": ["ours:reads"]
+  },
+  "refuses": [{ "of": "live 30 December", "status": 401, "body": { "error": "Invalid API Key." }, "trouble": "BadKey" }],
+  "not_found": [
+    "where its models write their thoughts: its pages do not say it",
+    "what it says when the week of a plan is used up, or too much was asked at once: its pages have the limits and no words",
+    "the words for a model that it no longer has: its page has the 404",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

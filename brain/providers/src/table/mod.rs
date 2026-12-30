@@ -35,6 +35,7 @@ const ROW: Provider = Provider {
     thinking: &[],
     keeps: Keeps::Unasked,
     start: None,
+    switch_on: None,
     by_plan: false,
     list: None,
     signs: &[],
@@ -127,7 +128,7 @@ mod tests {
     use std::collections::{BTreeSet, HashMap, HashSet};
 
     use super::*;
-    use crate::{BARRED, Program};
+    use crate::{BARRED, Program, Start};
 
     #[test]
     fn nobody_is_there_twice() {
@@ -302,6 +303,41 @@ mod tests {
             .map(|provider| provider.id)
             .collect();
         assert_eq!(unknown, ["azure"]);
+    }
+
+    /// What Dardo tells people to type, to have it running.
+    fn starts(id: &str) -> &'static str {
+        match find(id).unwrap().at {
+            At::Own {
+                start: Start::Command(command),
+                ..
+            } => command,
+            _ => panic!("{id}"),
+        }
+    }
+
+    /// With no word about it they give a model all that it was made for. For one of 262,144
+    /// tokens that took the 16 GB of a machine of GitHub's, and it ended there.
+    #[test]
+    fn whoever_would_take_all_the_memory_is_started_with_the_room_that_dardo_needs() {
+        for id in ["llama-cpp", "llamafile"] {
+            assert!(starts(id).ends_with(" -c 20480"), "{}", starts(id));
+        }
+    }
+
+    /// Few computers with Linux have Docker Desktop, and `docker desktop` is no command without it.
+    #[test]
+    fn docker_is_started_as_it_can_be_on_this_computer() {
+        let has_desktop = cfg!(not(target_os = "linux"));
+        assert_eq!(starts("docker").starts_with("docker desktop "), has_desktop);
+    }
+
+    /// By themselves these answer everybody on the network, and ask nobody for a key.
+    #[test]
+    fn whoever_would_answer_the_whole_network_is_started_for_this_computer() {
+        for id in ["vllm", "litellm", "localai", "mlx-vlm", "mlx-serve"] {
+            assert!(starts(id).contains(" 127.0.0.1"), "{}", starts(id));
+        }
     }
 
     fn is_one_object(fields: &str) -> bool {

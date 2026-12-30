@@ -1,0 +1,99 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/NVIDIA/NOCA/blob/main/agent/examples/models/README.md",
+    "https://docs.digitalocean.com/products/inference/how-to/use-multimodal-inference",
+    "https://docs.digitalocean.com/products/inference/how-to/use-reasoning/index.html.md",
+    "https://docs.digitalocean.com/products/inference/how-to/use-chat-completions-api/index.html.md",
+    "https://docs.digitalocean.com/products/inference/details/models/index.html.md",
+    "https://github.com/digitalocean/openapi",
+    "live 30 December"
+  ],
+  "address": "https://inference.do-ai.run/v1",
+  "model": "nemotron-3.5-super-vl",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "nemotron-3.5-super-vl",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none",
+      "temperature": 0.2
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "choices": [{ "delta": { "role": "assistant", "content": "" }, "logprobs": null, "finish_reason": null, "index": 0 }], "created": 1798600000, "model": "nemotron-3.5-super-vl", "object": "chat.completion.chunk", "usage": null },
+    { "id": "c1", "choices": [{ "delta": { "reasoning_content": "Ada wants a note, so " }, "logprobs": null, "finish_reason": null, "index": 0 }], "created": 1798600000, "model": "nemotron-3.5-super-vl", "object": "chat.completion.chunk", "usage": null },
+    { "id": "c1", "choices": [{ "delta": { "reasoning_content": "click 9 9 is wrong." }, "logprobs": null, "finish_reason": null, "index": 0 }], "created": 1798600000, "model": "nemotron-3.5-super-vl", "object": "chat.completion.chunk", "usage": null },
+    { "id": "c1", "choices": [{ "delta": { "content": "click" }, "logprobs": null, "finish_reason": null, "index": 0 }], "created": 1798600000, "model": "nemotron-3.5-super-vl", "object": "chat.completion.chunk", "usage": null },
+    { "id": "c1", "choices": [{ "delta": { "content": " 412 233" }, "logprobs": null, "finish_reason": null, "index": 0 }], "created": 1798600000, "model": "nemotron-3.5-super-vl", "object": "chat.completion.chunk", "usage": null },
+    { "id": "c1", "choices": [{ "delta": {}, "logprobs": null, "finish_reason": "stop", "index": 0 }], "created": 1798600000, "model": "nemotron-3.5-super-vl", "object": "chat.completion.chunk", "usage": null },
+    { "id": "c1", "choices": [], "created": 1798600000, "model": "nemotron-3.5-super-vl", "object": "chat.completion.chunk", "usage": { "completion_tokens": 40, "prompt_tokens": 1200, "cache_created_input_tokens": 0, "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 0 }, "cache_read_input_tokens": 0, "total_tokens": 1240 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "nemotron-3.5-super-vl", "object": "model", "created": 1798600000, "owned_by": "ours" },
+        { "id": "text-embedding-ours", "object": "model", "created": 1798600000, "owned_by": "ours" }
+      ]
+    },
+    "offers": ["nemotron-3.5-super-vl"],
+    "leaves_out": ["text-embedding-ours"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "id": "Unauthorized", "message": "Unable to authenticate you" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "id": "Unauthorized", "message": "Unable to authenticate you" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "id": "Unauthorized", "message": "Unable to authenticate you" },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/digitalocean/openapi",
+      "status": 429,
+      "body": { "id": "too_many_requests", "message": "API rate limit exceeded." },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/digitalocean/openapi",
+      "status": 500,
+      "body": { "id": "server_error", "message": "Unexpected server-side error" },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "in its list, which model sees: a row has a name, a day and an owner",
+    "whether what was kept (`cache_read_input_tokens`) is a part of `prompt_tokens`",
+    "what it says of a model that it does not have, and of credit that is used up",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

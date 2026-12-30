@@ -1,0 +1,81 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: Docker Model Runner 1.2.10 with Docker Engine, on Linux, with ai/qwen3-vl",
+    "https://docs.docker.com/ai/model-runner/api-reference/",
+    "https://docs.docker.com/ai/model-runner/configuration/",
+    "https://github.com/docker/model-runner/blob/main/pkg/inference/backends/llamacpp/errors.go",
+    "https://github.com/ggml-org/llama.cpp/blob/b12359/tools/server/README.md"
+  ],
+  "address": "http://localhost:12434/engines/v1",
+  "model": "docker.io/ai/qwen3-vl:4B-UD-Q4_K_XL",
+  "points": "grid",
+  "asks": {
+    "path": "/engines/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "docker.io/ai/qwen3-vl:4B-UD-Q4_K_XL",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-C1UIcbyN1F7aFw33B5UL3ishMeGFrotL", "object": "chat.completion.chunk", "created": 1798617600, "model": "/models/bundles/sha256/3e5d230bbae92673e7ac4a0d6da2f996e56a1ddf40005b7ada0adcc4695d5e08/model/model.gguf", "system_fingerprint": "b12359-b1b770d90", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": null }, "finish_reason": null }] },
+    ":",
+    { "id": "chatcmpl-C1UIcbyN1F7aFw33B5UL3ishMeGFrotL", "object": "chat.completion.chunk", "created": 1798617600, "model": "/models/bundles/sha256/3e5d230bbae92673e7ac4a0d6da2f996e56a1ddf40005b7ada0adcc4695d5e08/model/model.gguf", "system_fingerprint": "b12359-b1b770d90", "choices": [{ "index": 0, "delta": { "content": "click 412" }, "finish_reason": null }] },
+    { "id": "chatcmpl-C1UIcbyN1F7aFw33B5UL3ishMeGFrotL", "object": "chat.completion.chunk", "created": 1798617600, "model": "/models/bundles/sha256/3e5d230bbae92673e7ac4a0d6da2f996e56a1ddf40005b7ada0adcc4695d5e08/model/model.gguf", "system_fingerprint": "b12359-b1b770d90", "choices": [{ "index": 0, "delta": { "content": " 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-C1UIcbyN1F7aFw33B5UL3ishMeGFrotL", "object": "chat.completion.chunk", "created": 1798617600, "model": "/models/bundles/sha256/3e5d230bbae92673e7ac4a0d6da2f996e56a1ddf40005b7ada0adcc4695d5e08/model/model.gguf", "system_fingerprint": "b12359-b1b770d90", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-C1UIcbyN1F7aFw33B5UL3ishMeGFrotL", "object": "chat.completion.chunk", "created": 1798617600, "model": "/models/bundles/sha256/3e5d230bbae92673e7ac4a0d6da2f996e56a1ddf40005b7ada0adcc4695d5e08/model/model.gguf", "system_fingerprint": "b12359-b1b770d90", "choices": [], "timings": { "cache_n": 4484, "prompt_n": 1077 }, "usage": { "completion_tokens": 40, "prompt_tokens": 5561, "total_tokens": 5601, "prompt_tokens_details": { "cached_tokens": 4484 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 5561, "kept": 4484, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/engines/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "docker.io/ai/smollm2:360M-Q4_K_M", "object": "model", "created": 1742816981, "owned_by": "docker", "dmr": { "architecture": "llama", "parameters": "361.82 M", "quantization": "IQ2_XXS/Q4_K_M", "size": "256.35 MiB" } },
+        { "id": "docker.io/ai/qwen3-vl:4B-UD-Q4_K_XL", "object": "model", "created": 1761913716, "owned_by": "docker", "dmr": { "architecture": "qwen3vl", "parameters": "4.02 B", "quantization": "MOSTLY_Q4_K_M", "size": "2.37 GiB" } }
+      ]
+    },
+    "offers": ["docker.io/ai/smollm2:360M-Q4_K_M", "docker.io/ai/qwen3-vl:4B-UD-Q4_K_XL"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 404,
+      "body": "error while getting model: get model '\"nobody-4b\"': model not found\n",
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 500,
+      "body": { "error": { "code": 500, "message": "image input is not supported - hint: if this is unexpected, you may need to provide the mmproj", "type": "server_error" } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/docker/model-runner/blob/main/pkg/inference/backends/llamacpp/errors.go",
+      "status": 500,
+      "body": "unable to load runner: error waiting for runner to be ready: llama.cpp terminated unexpectedly: llama.cpp failed: not enough GPU memory to load the model (CUDA)\n\nVerbose output:\nggml_backend_cuda_buffer_type_alloc_buffer: cudaMalloc failed: out of memory",
+      "trouble": "NoMemory"
+    },
+    {
+      "of": "https://github.com/docker/model-runner/blob/main/pkg/inference/backends/llamacpp/errors.go",
+      "status": 500,
+      "body": "unable to load runner: error waiting for runner to be ready: llama.cpp terminated unexpectedly: llama.cpp failed: not enough GPU memory to load the model (Metal)\n\nVerbose output:\nggml_metal_buffer_init: error: failed to allocate buffer, size = 40960.00 MiB",
+      "trouble": "NoMemory"
+    }
+  ],
+  "not_found": [
+    "it asks for no key",
+    "its list says of no model whether it sees"
+  ]
+}

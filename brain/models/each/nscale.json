@@ -1,0 +1,96 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.nscale.com/docs/use-cases/chat.md",
+    "https://docs.nscale.com/api-reference/inference/create-a-chat-completion.md",
+    "https://docs.nscale.com/docs/faqs/error-codes.md",
+    "https://www.nscale.com/services/ai-services",
+    "live 30 December"
+  ],
+  "address": "https://inference.api.nscale.com/v1",
+  "model": "Qwen/Qwen3.8-27B",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "Qwen/Qwen3.8-27B",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_completion_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "never": ["max_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "logprobs": null, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [{ "index": 0, "delta": { "reasoning": "Ada wants a note, so " }, "logprobs": null, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [{ "index": 0, "delta": { "reasoning": "click 9 9 is wrong." }, "logprobs": null, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [{ "index": 0, "delta": { "content": "click" }, "logprobs": null, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "logprobs": null, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [{ "index": 0, "delta": {}, "logprobs": null, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid or expired token", "type": "authentication_error", "param": null, "code": null } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid or expired token", "type": "authentication_error", "param": null, "code": null } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unauthorized access", "type": "authentication_error", "param": null, "code": null } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.nscale.com/docs/faqs/error-codes.md",
+      "status": 429,
+      "body": { "error": { "message": "Insufficient credit" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.nscale.com/docs/faqs/error-codes.md",
+      "status": 404,
+      "body": { "error": { "message": "Model not found or unavailable" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.nscale.com/docs/faqs/error-codes.md",
+      "status": 503,
+      "body": { "error": { "message": "Service temporarily unavailable" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.nscale.com/api-reference/inference/create-a-chat-completion.md",
+      "status": 200,
+      "body": [{ "error": { "message": "The reply broke off.", "type": "server_error", "param": null, "code": null } }],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "the fields of its list, which wants a key",
+    "the types and codes of its errors: its page has only that there are some",
+    "what it says when there are too many at once: its table has 429 only for credit",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none"
+  ]
+}

@@ -20,9 +20,12 @@ pub struct Provider {
     /// adapter knows.
     pub thinking: &'static [Thinking],
     pub keeps: Keeps,
-    /// The model to start with: it sees, and it answers soon. `None`: only the
-    /// user knows one.
+    /// The model to start with: it sees, and it answers soon. Never one that they mark as Preview,
+    /// which may go without notice, unless no other of theirs sees (Groq, SambaNova, Vertex AI).
+    /// `None`: only the user knows one.
     pub start: Option<&'static str>,
+    /// Where the user switches a model on before it answers them. `None`: all are on.
+    pub switch_on: Option<&'static str>,
     /// What the user pays there by the month pays for it, too: the key belongs to a plan.
     pub by_plan: bool,
     /// The path of a list that says of each model what it can, from the root of the

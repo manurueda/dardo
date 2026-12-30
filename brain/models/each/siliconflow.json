@@ -1,0 +1,84 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.siliconflow.com/en/api-reference/chat-completions/chat-completions",
+    "https://docs.siliconflow.com/en/faqs/error-code",
+    "https://docs.siliconflow.com/en/release-notes/overview",
+    "https://www.siliconflow.com/models/qwen3-8-27b"
+  ],
+  "address": "https://api.siliconflow.com/v1",
+  "model": "Qwen/Qwen3.8-27B",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "Qwen/Qwen3.8-27B",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "enable_thinking": false
+    },
+    "never": ["max_completion_tokens", "stream_options", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [{ "index": 0, "delta": { "content": "", "reasoning_content": null, "role": "assistant" }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 0, "total_tokens": 1200 }, "system_fingerprint": "" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [{ "index": 0, "delta": { "content": null, "reasoning_content": "Ada wants a note, so click 9 9 is wrong.", "role": "assistant" }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 28, "total_tokens": 1228 }, "system_fingerprint": "" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [{ "index": 0, "delta": { "content": "click", "reasoning_content": null, "role": "assistant" }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 30, "total_tokens": 1230 }, "system_fingerprint": "" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [{ "index": 0, "delta": { "content": " 412 233", "reasoning_content": null, "role": "assistant" }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 39, "total_tokens": 1239 }, "system_fingerprint": "" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.8-27B", "choices": [{ "index": 0, "delta": { "content": "", "reasoning_content": null, "role": "assistant" }, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "completion_tokens_details": { "reasoning_tokens": 28 } }, "system_fingerprint": "" },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "code": 30014, "data": null, "message": "Token is invalid." },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "code": 30014, "data": null, "message": "Token is invalid." },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.siliconflow.com/en/faqs/error-code",
+      "status": 400,
+      "body": { "code": 20012, "message": "Model does not exist. Please check it carefully.", "data": null },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/CherryHQ/cherry-studio/issues/27582",
+      "status": 400,
+      "body": { "code": 20041, "message": "The model is not a VLM (Vision Language Model). Please use text-only prompts.", "error": { "code": "bad_request", "message": "The model is not a VLM (Vision Language Model). Please use text-only prompts.", "type": "invalid_request_error" } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/LevenST24/galgame2voice/pull/1030",
+      "status": 403,
+      "body": { "code": 30001, "message": "Sorry, your account balance is insufficient", "data": null },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.siliconflow.com/en/faqs/error-code",
+      "status": 503,
+      "body": { "code": 50505, "message": "Model service overloaded. Please try again later.", "data": null },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "the list of models: it wants a key, and their page of it names no field that says which see",
+    "whether more than ten messages are refused of a model that sees, as their page for the call has it",
+    "what it says of a conversation that is too long and of an error in the middle of a reply"
+  ]
+}

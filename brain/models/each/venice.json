@@ -1,0 +1,107 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.venice.ai/api-reference/api-spec",
+    "https://docs.venice.ai/api-reference/error-codes",
+    "https://docs.venice.ai/overview/guides/reasoning-models",
+    "https://api.venice.ai/api/v1/models",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/venice-chat/qwen-disables-reasoning.json"
+  ],
+  "address": "https://api.venice.ai/api/v1",
+  "model": "qwen3-vl-235b-a22b",
+  "points": "grid",
+  "asks": {
+    "path": "/api/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen3-vl-235b-a22b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_completion_tokens": 6144,
+      "venice_parameters": { "include_venice_system_prompt": false, "disable_thinking": true }
+    },
+    "never": ["max_tokens", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null, "service_tier": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "role": null, "content": "click", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null, "service_tier": "default" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "role": null, "content": " 412 233", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null, "service_tier": "default" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [{ "index": 0, "delta": { "role": null, "content": "", "reasoning_content": null, "tool_calls": null }, "finish_reason": "stop", "logprobs": null }], "service_tier": "default" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3-vl-235b-a22b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } }, "service_tier": "default", "cost": { "usd": 0.0002, "diem": 0 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/api/v1/models",
+    "body": { "object": "list", "type": "text", "data": [
+      { "context_length": 128000, "created": 1768521600, "id": "qwen3-vl-235b-a22b", "model_spec": { "availableContextTokens": 128000, "maxCompletionTokens": 16384, "capabilities": { "supportsVision": true, "supportsMultipleImages": true, "supportsReasoning": false }, "name": "qwen3-vl-235b-a22b", "traits": [] }, "object": "model", "owned_by": "venice.ai", "type": "text" },
+      { "context_length": 128000, "created": 1768521600, "id": "z-ai-glm-5-3", "model_spec": { "availableContextTokens": 128000, "maxCompletionTokens": 16384, "capabilities": { "supportsVision": false, "supportsMultipleImages": false, "supportsReasoning": true }, "name": "z-ai-glm-5-3", "traits": [] }, "object": "model", "owned_by": "venice.ai", "type": "text" }
+    ] },
+    "offers": ["qwen3-vl-235b-a22b"],
+    "leaves_out": ["z-ai-glm-5-3"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": "Authentication failed: this does not look like a Venice API key. Create one at https://venice.ai/settings/api", "venice_request_id": "r1" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.venice.ai/api-reference/error-codes",
+      "status": 401,
+      "body": { "error": "Authentication failed - Pro subscription is inactive. Please upgrade your subscription to continue using the API" },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.venice.ai/api-reference/error-codes",
+      "status": 402,
+      "body": { "error": "Insufficient USD or Diem balance to complete request. Visit https://venice.ai/settings/api to add credits." },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.venice.ai/api-reference/error-codes",
+      "status": 402,
+      "body": { "error": "API key USD spend limit exceeded. Your account may still have USD balance, but this API key has reached its configured USD spending limit." },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.venice.ai/api-reference/error-codes",
+      "status": 401,
+      "body": { "error": "This model is only available to Pro users" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/venice-chat/surfaces-venice-model-errors.json",
+      "status": 404,
+      "body": { "error": "Specified model not found: qwen3-vl-235b-a22b. Did you mean: qwen3-6-27b?" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.venice.ai/api-reference/error-codes",
+      "status": 400,
+      "body": { "error": { "message": "Your request exceeds the model's maximum context. Please reduce your prompt or completion length.", "code": "context_length_exceeded" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://docs.venice.ai/api-reference/error-codes",
+      "status": 422,
+      "body": { "error": "Your prompt violates the content policy of Venice.ai or the model provider" },
+      "trouble": null,
+      "told": "The model gave no answer to that"
+    }
+  ],
+  "not_found": [
+    "whether an invented key can be told from a good one by the list: it is open to everybody",
+    "the words when too much is asked in a minute, or when a model is too busy: their page is cut off for them",
+    "what it says of a picture that a model does not take and of an error in the middle of a reply"
+  ]
+}

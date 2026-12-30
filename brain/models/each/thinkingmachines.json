@@ -1,0 +1,83 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://tinker-docs.thinkingmachines.ai/tinker/serving/quickstart/",
+    "https://tinker-docs.thinkingmachines.ai/tinker/serving/features/",
+    "https://tinker-docs.thinkingmachines.ai/tinker/serving/reliability/",
+    "https://github.com/lm15-dev/lm15-contract/tree/main/receipts/2026-11-09-tinker-survey",
+    "live 30 December"
+  ],
+  "address": "https://serving.thinkingmachines.dev/prod/oai/api/v1",
+  "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving",
+  "points": "pixels",
+  "asks": {
+    "path": "/prod/oai/api/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_completion_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": null, "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null },
+    { "id": "1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "role": null, "content": "click", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null },
+    { "id": "1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "role": null, "content": " 412 233", "reasoning_content": null, "tool_calls": null }, "finish_reason": null, "logprobs": null }], "usage": null },
+    { "id": "1", "object": "chat.completion.chunk", "created": 1, "model": "thinkingmachines/Inkling-2-Mini:peft:262144:serving", "choices": [{ "index": 0, "delta": { "role": null, "content": null, "reasoning_content": null, "tool_calls": null }, "finish_reason": "stop", "logprobs": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unable to validate api-key", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unable to validate api-key", "type": "invalid_request_error", "param": null, "code": null } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "X-Api-Key token is empty", "type": "invalid_request_error", "param": null, "code": null } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/lm15-dev/lm15-contract/tree/main/receipts/2026-11-09-tinker",
+      "status": 200,
+      "body": { "object": "list", "data": [] },
+      "asked": "list",
+      "trouble": null,
+      "told": ""
+    },
+    {
+      "of": "https://tinker-docs.thinkingmachines.ai/tinker/serving/reliability/",
+      "status": 429,
+      "body": { "error": { "message": "Too many in-flight requests, please try again later.", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": "NoMore"
+    }
+  ],
+  "not_found": [
+    "what the list of this address names: at the other one of Tinker it has only what the user trained there, and is empty for whoever trained nothing",
+    "how it counts a place in a picture: whoever tried it asked for pixels"
+  ]
+}

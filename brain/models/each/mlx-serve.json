@@ -1,0 +1,103 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: mlx-serve 26.12.6 on an Apple chip, with Qwen3.5-0.8B",
+    "https://github.com/ddalcu/mlx-serve/blob/v26.12.6/docs/api.md",
+    "https://github.com/ddalcu/mlx-serve/blob/v26.12.6/docs/cli.md",
+    "https://github.com/ddalcu/mlx-serve/blob/v26.12.6/src/host/http/errors.zig"
+  ],
+  "address": "http://localhost:11234/v1",
+  "model": "mlx-community/Qwen3.5-0.8B-4bit",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "mlx-community/Qwen3.5-0.8B-4bit",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "enable_thinking": false,
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1798619462802", "object": "chat.completion.chunk", "created": 1798617600, "model": "mlx-community/Qwen3.5-0.8B-4bit", "system_fingerprint": "mlx-serve", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1798619462802", "object": "chat.completion.chunk", "created": 1798617600, "model": "mlx-community/Qwen3.5-0.8B-4bit", "system_fingerprint": "mlx-serve", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1798619462802", "object": "chat.completion.chunk", "created": 1798617600, "model": "mlx-community/Qwen3.5-0.8B-4bit", "system_fingerprint": "mlx-serve", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1798619462802", "object": "chat.completion.chunk", "created": 1798617600, "model": "mlx-community/Qwen3.5-0.8B-4bit", "system_fingerprint": "mlx-serve", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1798619462802", "object": "chat.completion.chunk", "created": 1798617600, "model": "mlx-community/Qwen3.5-0.8B-4bit", "system_fingerprint": "mlx-serve", "choices": [], "timings": { "prompt_n": 4595, "cached_n": 4564 }, "usage": { "prompt_tokens": 4595, "completion_tokens": 5, "total_tokens": 4600, "prompt_tokens_details": { "cached_tokens": 4564 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4595, "kept": 4564, "wrote": 5 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "mlx-community/Qwen3.5-0.8B-4bit", "object": "model", "created": 0, "owned_by": "mlx-serve", "loaded": true, "state": "ready", "context_length": 31744, "capabilities": ["chat", "tool_use", "streaming", "vision", "reasoning", "json_schema"], "input_modalities": ["text", "image", "video"] },
+        { "id": "mlx-community/Qwen3.5-4B-4bit", "object": "model", "created": 0, "owned_by": "mlx-serve", "loaded": false, "state": "unloaded", "context_length": 262144, "capabilities": ["chat", "tool_use", "streaming", "json_schema"], "input_modalities": ["text"] },
+        { "id": "mlx-community/Qwen3-0.6B-4bit", "object": "model", "created": 0, "owned_by": "mlx-serve", "loaded": false, "state": "unloaded", "context_length": 40960, "capabilities": ["chat", "tool_use", "streaming", "json_schema"], "input_modalities": ["text"] }
+      ]
+    },
+    "offers": ["mlx-community/Qwen3.5-0.8B-4bit", "mlx-community/Qwen3.5-4B-4bit", "mlx-community/Qwen3-0.6B-4bit"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 503,
+      "body": { "error": { "message": "No default model configured", "type": "no_model", "param": null, "code": 503 } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "error": { "message": "This model is serving without its vision tower (--no-vision, no vision weights, or on the Neural Engine); image/video content is not supported", "type": "invalid_request_error", "param": null, "code": 400 } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/ddalcu/mlx-serve/blob/v26.12.6/src/host/http/errors.zig",
+      "status": 400,
+      "body": { "error": { "message": "Prompt exceeds maximum context length: 4595 tokens requested, 4096 available (the model's served context; change it with --ctx-size / --memory-preset)", "type": "invalid_request_error", "param": null, "code": 400 } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/ddalcu/mlx-serve/blob/v26.12.6/src/host/http/errors.zig",
+      "status": 503,
+      "body": { "error": { "message": "Not enough free memory to load model: weights + warmup headroom exceed what is currently available. Close other apps or models and retry (the server log names the peak estimate and available memory), or pass --skip-mem-preflight to override.", "type": "out_of_memory", "param": null, "code": 503 } },
+      "trouble": "NoMemory"
+    },
+    {
+      "of": "https://github.com/ddalcu/mlx-serve/blob/v26.12.6/src/host/http/errors.zig",
+      "status": 503,
+      "body": { "error": { "message": "Not enough memory to load model: it would exceed the resident-model budget and no loaded model can be evicted. Unload the model you are chatting with (tray > Models > eject), or raise a cap: --max-resident-models <n>, --max-resident-mem <size>|0. The server log names the exact figures and the current cap.", "type": "out_of_memory", "param": null, "code": 503 } },
+      "trouble": "NoMemory"
+    },
+    {
+      "of": "https://github.com/ddalcu/mlx-serve/blob/v26.12.6/src/host/http/errors.zig",
+      "status": 503,
+      "body": { "error": { "message": "The engine ran out of GPU memory during this request and it was abandoned. The server is still running. Reduce the prompt length, lower --ctx-size, or free memory on the machine.", "type": "server_error", "param": null, "code": 503 } },
+      "trouble": "NoMemory"
+    },
+    {
+      "of": "https://github.com/ddalcu/mlx-serve/blob/v26.12.6/src/host/http/errors.zig",
+      "status": 400,
+      "body": { "error": { "message": "This prompt (4595 tokens) does not fit in GPU memory even after freeing the prefix cache: it requires ~5120MB GPU memory but only ~2048MB is available. It was refused before any work started. Reduce the prompt length, lower --ctx-size, or free memory on the machine.", "type": "invalid_request_error", "param": null, "code": 400, "reason": "memory_refused" } },
+      "trouble": "NoMemory"
+    },
+    {
+      "of": "https://github.com/ddalcu/mlx-serve/blob/v26.12.6/src/host/http/errors.zig",
+      "status": 503,
+      "body": { "error": { "message": "Server is shutting down", "type": "shutting_down", "param": null, "code": 503 } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "it asks for a key only when it is started with one, and its page does not say in which words it refuses another"
+  ]
+}

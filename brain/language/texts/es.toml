@@ -1839,8 +1839,8 @@ not_verified = "Sin comprobar: {claim}"
 # en: I cannot wait that long here, so I stopped.
 takes_minutes = "Aquí no puedo esperar tanto, así que lo dejo."
 
-# en: The model gave no answer to that. Try saying it another way.
-no_answer = "El modelo no ha contestado a eso. Prueba a decirlo de otra manera."
+# en: The model gave no answer to that. It may be the words, or something on your screen: try it another way.
+no_answer = "El modelo no ha contestado a eso. Puede ser por las palabras o por algo que hay en tu pantalla: prueba de otra manera."
 # en: The model failed: {cause}
 model_failed = "El modelo ha fallado: {cause}"
 # en: Check your key for this service.
@@ -2004,6 +2004,18 @@ get_one = "Para conseguir uno, escribe {command} en un terminal."
 which_model = "¿Qué modelo de {name}? Elige uno."
 # en: {name} does not say which models you have there. Write the name of one.
 write_model = "{name} no dice qué modelos tienes allí. Escribe el nombre de uno."
+# en: {model} has to be switched on at {name} before it answers you.
+not_on = "Antes de usar {model} hay que activarlo en {name}."
+# en: Switch it on here: {page}
+switch_on = "Actívalo aquí: {page}"
+# en: {name} has no model {model}, or has not loaded it.
+not_loaded = "{name} no tiene el modelo {model}, o no lo ha cargado."
+# en: Load one there that does.
+load_one = "Carga allí uno que las admita."
+# en: {model} needs more memory than {name} has free.
+no_memory = "{model} necesita más memoria de la que {name} tiene libre."
+# en: Close other programs, or take a smaller model.
+free_memory = "Cierra otros programas, o elige un modelo más pequeño."
 
 # en: {name} needs an address, which looks like {example}.
 no_address = "{name} necesita una dirección, que es así: {example}"

@@ -1,0 +1,97 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion",
+    "https://docs.tokenfactory.nebius.com/api-reference/introduction",
+    "https://github.com/NVIDIA/NOCA/blob/main/agent/src/noca_agent/compatibility.py"
+  ],
+  "address": "https://api.tokenfactory.nebius.com/v1",
+  "model": "nvidia/Nemotron-3.5-Super-VL",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "nvidia/Nemotron-3.5-Super-VL",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "never": ["max_completion_tokens", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/Nemotron-3.5-Super-VL", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/Nemotron-3.5-Super-VL", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/Nemotron-3.5-Super-VL", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/Nemotron-3.5-Super-VL", "choices": [{ "index": 0, "delta": { "content": "" }, "finish_reason": "stop", "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/Nemotron-3.5-Super-VL", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "type": "invalid_request_error", "message": "Couldn't authenticate. Reason: Unable authenticate", "code": "unauthenticated" }, "detail": "Invalid request. Please check the parameters and try again." },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "detail": "Couldn't authenticate. Reason: Unable authenticate" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "detail": "Couldn't authenticate. Reason: token is not present" },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion",
+      "status": 402,
+      "body": { "error": { "type": "insufficient_quota", "message": "Payment Required: You have exhausted your budget.", "code": "credit_balance_exhausted" }, "detail": "Invalid request. Please check the parameters and try again." },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion",
+      "status": 404,
+      "body": { "error": { "type": "invalid_request_error", "message": "The model `unknown-model` does not exist.", "param": "model", "code": "model_not_found" }, "detail": "Invalid request. Please check the parameters and try again." },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion",
+      "status": 429,
+      "body": { "error": { "type": "rate_limit_error", "message": "You exceeded your rate limits", "code": "rate_limit_exceeded" }, "detail": "Invalid request. Please check the parameters and try again." },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion",
+      "status": 429,
+      "body": { "error": { "type": "rate_limit_error", "message": "System is overloaded", "code": "slow_down" }, "detail": "Invalid request. Please check the parameters and try again." },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion",
+      "status": 200,
+      "body": [{ "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "nvidia/Nemotron-3.5-Super-VL", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] }, { "error": { "type": "server_error", "message": "Unable to process request. Repeat the request later.", "code": null } }, "data: [DONE]"],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "the list of models: it wants a key, and their page does not say what is in it",
+    "which of its models see",
+    "what it says of a conversation that is too long and of a picture that a model does not take"
+  ]
+}

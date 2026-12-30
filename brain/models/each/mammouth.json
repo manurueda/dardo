@@ -1,0 +1,78 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://info.mammouth.ai/docs/api-quick-start/",
+    "https://info.mammouth.ai/docs/choosing-the-right-ai-model/",
+    "https://info.mammouth.ai/docs/openclaw",
+    "https://github.com/BerriAI/litellm",
+    "live 30 December"
+  ],
+  "address": "https://api.mammouth.ai/v1",
+  "model": "gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "gpt-6-luna",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key.", "type": "security_gateway", "code": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key.", "type": "security_gateway", "code": "invalid_api_key" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Missing API key.", "type": "security_gateway", "code": "missing_api_key" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://github.com/BerriAI/litellm",
+      "status": 400,
+      "body": { "error": { "message": "/chat/completions: Invalid model name passed in model=ours. Call `/v1/models` to view available models for your key.", "type": "invalid_request_error", "param": "model", "code": "400" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/BerriAI/litellm",
+      "status": 429,
+      "body": { "error": { "message": "Budget has been exceeded! Current cost: 5.1, Max budget: 5.0", "type": "budget_exceeded", "param": null, "code": "429" } },
+      "trouble": "NoMoney"
+    }
+  ],
+  "not_found": [
+    "the fields of its list, which wants a key",
+    "whether it takes `stream_options`: its page does not name it, and LiteLLM behind it does. The pieces of its sample have no field for what was used",
+    "the words of its 429 and 503: its page has the numbers. It answers its key itself, and LiteLLM behind it, whose words stand here",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

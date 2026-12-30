@@ -10,7 +10,7 @@ use dardo_providers::{Is, Offer, Provider, SignIn, Trouble, Where, find};
 use dardo_text::text::prefix;
 
 use super::limits::now;
-use crate::meant::Meant;
+use crate::meant::{Meant, is_against_their_rules};
 
 pub const SIGN_IN_HINT: &str = "Run `claude` once in Terminal and sign in with your Claude account.";
 const MAX_ERROR: usize = 300;
@@ -22,7 +22,8 @@ const UNKNOWN: &str = "unknown option";
 
 /// Nobody is signed in, or no longer. Whole phrases: "auth" is in "unknown certificate
 /// authority" too, and some networks want a "sign in".
-const SIGNED_OUT: [&str; 5] = [
+const SIGNED_OUT: [&str; 6] = [
+    "sign in again to continue",
     "not logged in",
     "run /login",
     "run `claude auth login`",
@@ -39,10 +40,15 @@ const MONEY: [&str; 2] = ["credits ran out", "out of usage credits"];
 const MODEL: &str = "is not available with";
 const ROOM: &str = "input is too long";
 /// It had begun to answer.
-const BROKE_OFF: [&str; 2] = ["mid-response", "while thinking"];
+const BROKE_OFF: [&str; 3] = ["mid-response", "while thinking", "may be incomplete"];
+/// The model does not answer to that. Another question may be all right.
+const RULES: [&str; 2] = ["can't help with this", "safeguards flagged"];
+/// The model takes no pictures.
+const BLIND: &str = "read images";
 /// Nobody answered it.
-const UNREACHED: [&str; 8] = [
+const UNREACHED: [&str; 9] = [
     "unable to connect",
+    "connection dropped",
     "connection refused",
     "reach the api server",
     "no internet route",
@@ -102,6 +108,9 @@ fn problem(what: &str, said: &str, known: &Known) -> ModelError {
     // Scrubbed before it is cut, so a key is never left half visible.
     let scrubbed = redact(said);
     let shown = prefix(&scrubbed, MAX_ERROR);
+    if has(&words, &RULES) || is_against_their_rules(said) {
+        return ModelError::refused(Some(shown));
+    }
     let (cause, message) = match has(&words, &SIGNED_OUT) {
         true => (
             Cause::SignedOut,
@@ -182,6 +191,13 @@ fn meant(words: &str) -> Option<Meant> {
     // what may be spent in a month. That one is money for all services, and here nothing is empty.
     if both("hit your", "limit") {
         return Some(Meant::Limit);
+    }
+    if words.contains(BLIND) {
+        return Some(Meant::Pictures);
+    }
+    // They have the model, and this program is too old for it. Its own words say what helps.
+    if words.contains("or newer is required") {
+        return None;
     }
     if let Some(meant) = Meant::of(None, words) {
         return Some(meant);

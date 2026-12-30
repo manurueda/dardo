@@ -12,6 +12,9 @@ const CLAUDE: &[Thinking] = &[
     off(r#"{"thinking": {"type": "disabled"}}"#),
     low(r#"{"output_config": {"effort": "low"}}"#),
 ];
+/// They think at medium by themselves, and OpenAI counts it with the answer. They were asked
+/// so for what docs/models.md says: nobody has tried whether less would do.
+const OPENAI: &[Thinking] = &[BY_ITSELF];
 /// Grok refuses "none".
 const GROK: &[Thinking] = &[low(r#"{"reasoning": {"effort": "low"}}"#), BY_ITSELF];
 /// It is on otherwise, at high effort: that would delay the first command, and it
@@ -47,6 +50,7 @@ pub const MAKERS: &[Provider] = &[
             "https://platform.openai.com/api-keys",
         ),
         speaks: Speaks::Responses,
+        thinking: OPENAI,
         start: Some("gpt-6-luna"),
         ..ROW
     },
@@ -92,7 +96,7 @@ pub const MAKERS: &[Provider] = &[
         start: Some("gemini-4-neon"),
         ..ROW
     },
-    // docs.grok.com/developers/quickstart, docs.grok.com/docs/guides/reasoning
+    // docs.grok.com/developers/quickstart, and what else it says: brain/models/each/xai.json
     Provider {
         id: "xai",
         also: &["grok", "x-ai"],
@@ -102,13 +106,16 @@ pub const MAKERS: &[Provider] = &[
         key: key(
             "xai",
             "xAI",
-            &["XAI_API_KEY"],
+            &["XAI_API_KEY", "GROK_API_KEY"],
             "https://console.x.ai/team/default/api-keys",
         ),
         speaks: Speaks::Responses,
         thinking: GROK,
         keeps: KEEPS_BY_NAME,
         start: Some("grok-4.7"),
+        // The usual one also has those that make pictures, films and voices, and does
+        // not say which they are.
+        list: Some("/v1/language-models"),
         ..ROW
     },
     // docs.mistral.ai/api/endpoint/chat: a field that it does not know is an
@@ -156,8 +163,8 @@ pub const MAKERS: &[Provider] = &[
         start: Some("deepseek-flash"),
         ..ROW
     },
-    // alibabacloud.com/help/en/model-studio/vision. `qwen` is the one of Live.
-    // A key works in its region only: this is Singapore.
+    // alibabacloud.com/help/en/model-studio/regions. `qwen` is the one of Live.
+    // A key works in its region only: this is Singapore, and so are its two pages.
     Provider {
         id: "alibaba",
         name: "Qwen",
@@ -167,10 +174,15 @@ pub const MAKERS: &[Provider] = &[
             "alibaba",
             "Alibaba Model Studio",
             &["DASHSCOPE_API_KEY"],
-            "https://modelstudio.console.alibabacloud.com/model/settings/api-key",
+            "https://modelstudio.console.alibabacloud.com/ap-southeast-1/model/settings/api-key",
         ),
         thinking: NOT_ENABLED,
+        speaks: Speaks::Chat(Chat {
+            longest: "max_completion_tokens",
+            ..CHAT
+        }),
         start: Some("qwen3.8-flash"),
+        switch_on: Some("https://modelstudio.console.alibabacloud.com/ap-southeast-1/model/market"),
         ..ROW
     },
     // platform.kimi.ai/docs/api/chat.md: any temperature but 1 is an error.
@@ -189,9 +201,10 @@ pub const MAKERS: &[Provider] = &[
         thinking: LOW,
         speaks: Speaks::Chat(Chat {
             temperature: false,
+            longest: "max_completion_tokens",
             ..CHAT
         }),
-        start: Some("kimi-k3.1-pro"),
+        start: Some("kimi-k3.2-flash"),
         ..ROW
     },
     // docs.z.ai/api-reference/llm/chat-completion
@@ -253,7 +266,7 @@ pub const MAKERS: &[Provider] = &[
         key: key("meta", "Meta", SAYS_NOBODY, "https://dev.meta.ai/"),
         thinking: META,
         speaks: Speaks::Chat(Chat {
-            usage: false,
+            longest: "max_completion_tokens",
             on_grid: true,
             ..CHAT
         }),
@@ -293,6 +306,7 @@ pub const MAKERS: &[Provider] = &[
         ),
         thinking: DISABLED,
         start: Some("seed-2-0-mini-260428"),
+        switch_on: Some("https://ai.byteplus.com/ark/region:ap-southeast-1/openManagement"),
         ..ROW
     },
     // docs.volcengine.com/docs/zh/ark/model-list.md. The same in China, and by its terms
@@ -312,6 +326,7 @@ pub const MAKERS: &[Provider] = &[
         ),
         thinking: DISABLED,
         start: Some("doubao-seed-2-0-mini-260428"),
+        switch_on: Some("https://ark.volcengine.com/region:cn-beijing/openManagement"),
         ..ROW
     },
     // tencentcloud.com/document/product/1300/82345. One first switches the model on in
@@ -331,6 +346,7 @@ pub const MAKERS: &[Provider] = &[
         thinking: DISABLED,
         keeps: KEEPS_BY_NAME,
         start: Some("hy4-flash"),
+        switch_on: Some("https://console.tencentcloud.com/tokenhub/inference"),
         ..ROW
     },
     // docs.perplexity.ai/docs/orchestrator/models.md. A field that it does not know is an

@@ -1,0 +1,126 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/anomalyco/opencode/blob/HEAD/services/site/src/docs/content/console/api/inference.mdx",
+    "https://github.com/anomalyco/opencode/blob/HEAD/services/site/src/docs/content/console/api/models.mdx",
+    "https://github.com/anomalyco/opencode/blob/HEAD/services/site/src/docs/content/console/billing.mdx",
+    "https://github.com/anomalyco/opencode/blob/HEAD/services/site/src/docs/content/console/budgets.mdx",
+    "https://opencode.ai/inference/openai/v1/models",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/opencode/answers-over-chat-completions.json"
+  ],
+  "address": "https://opencode.ai/inference/openai/v1",
+  "model": "qwen3.8-omni-flash",
+  "points": "grid",
+  "asks": {
+    "path": "/inference/openai/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen3.8-omni-flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "never": ["max_completion_tokens", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3.8-omni-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3.8-omni-flash", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3.8-omni-flash", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3.8-omni-flash", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen3.8-omni-flash", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 }, "cost": 0.0002, "opencode": { "billing_source": "balance", "list_cost": 0.0002 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/inference/openai/v1/models",
+    "body": { "object": "list", "data": [
+      { "id": "qwen3.8-omni-flash", "object": "model", "created": 1798615141, "owned_by": "opencode", "type": "chat", "modalities": { "input": ["text", "image/png", "image/jpeg", "audio/wav", "video/mp4"], "output": ["text"] }, "api": { "chat-completions": { "base_url": "https://opencode.ai/inference/openai/v1", "compatibility": { "reasoning_field": "reasoning_content" } } }, "cost": { "text": { "input": { "price": 0.113 }, "output": { "price": 0.382 } } } },
+      { "id": "deepseek-v4-pro", "object": "model", "created": 1798615141, "owned_by": "opencode", "type": "chat", "modalities": { "input": ["text"], "output": ["text"] }, "api": { "chat-completions": { "base_url": "https://opencode.ai/inference/openai/v1", "compatibility": { "reasoning_field": "reasoning_content" } } }, "cost": { "text": { "input": { "price": 0.5 }, "output": { "price": 1.5 } } } },
+      { "id": "claude-haiku-5-5", "object": "model", "created": 1798615141, "owned_by": "opencode", "type": "chat", "modalities": { "input": ["text", "image/png"], "output": ["text"] }, "api": { "messages": { "base_url": "https://opencode.ai/inference/anthropic/v1" } }, "cost": { "text": { "input": { "price": 0.1 }, "output": { "price": 0.5 } } } }
+    ] },
+    "offers": ["qwen3.8-omni-flash"],
+    "leaves_out": ["deepseek-v4-pro", "claude-haiku-5-5"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "type": "authentication_error", "message": "Invalid credential" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "type": "authentication_error", "message": "Invalid credential" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/BerriAI/litellm/issues/41385",
+      "status": 401,
+      "body": { "type": "error", "error": { "type": "ModelError", "message": "Model kimi-k3 is not supported for format openai" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/decolua/9router/pull/3057",
+      "status": 401,
+      "body": { "type": "error", "error": { "type": "CreditsError", "message": "No payment method" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/hindsightai/hindsight/issues/7879",
+      "status": 429,
+      "body": { "type": "FreeUsageLimitError", "message": "Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going..." },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/core/test/session-error.test.ts",
+      "status": 402,
+      "body": { "type": "error", "error": { "type": "CreditLimitExceeded", "message": "Credit limit exceeded." } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/core/test/session-error.test.ts",
+      "status": 429,
+      "body": { "error": { "type": "BudgetLimitError", "message": "A budget policy for this model has been reached." }, "metadata": { "coverage": "models", "resetsAt": "2027-01-01T00:00:00.000Z" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/core/test/session-error.test.ts",
+      "status": 429,
+      "headers": { "retry-after": "45" },
+      "body": { "error": { "type": "server_error", "message": "Upstream request failed: Rate limit exceeded." } },
+      "trouble": "NoMore",
+      "wait": 45
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/provider-error.test.ts",
+      "status": 400,
+      "body": { "error": { "type": "server_error", "message": "Upstream request failed: [content_filter] The response was filtered" } },
+      "trouble": null,
+      "told": "The model gave no answer to that"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/provider-error.test.ts",
+      "status": 400,
+      "body": { "error": { "message": "This text request is too large for the model's configured input limit." } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/provider-error.test.ts",
+      "status": 400,
+      "body": { "error": { "type": "server_error", "message": "Upstream request failed: [400003] Input tokens exceed the model context limit." } },
+      "trouble": "NoRoom"
+    }
+  ],
+  "not_found": ["what it says of a picture that a model does not take and of an error in the middle of a reply"]
+}

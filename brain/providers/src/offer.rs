@@ -6,7 +6,7 @@ use std::fmt;
 use dardo_language::Texts;
 
 use crate::ollama;
-use crate::provider::{At, Keeps, Provider};
+use crate::provider::{At, Keeps, Provider, Start};
 use crate::table::all;
 use crate::trouble::{NoAddress, Trouble, Where};
 
@@ -98,6 +98,18 @@ impl Provider {
         (self.keeps == Keeps::Nothing).then(|| texts.unready.charges_again(self.name))
     }
 
+    /// What brings them a model that sees, where that is a line for a terminal.
+    fn gets_one(&self) -> Option<String> {
+        match self.at {
+            At::Own { .. } if self.id == "ollama" => Some(format!("ollama pull {}", ollama::START)),
+            At::Own {
+                start: Start::Command(command),
+                ..
+            } if command.contains("<model>") => Some(command.into()),
+            _ => None,
+        }
+    }
+
     /// Whether it is this one that answers there, and not another one of the table: several
     /// servers listen at the same place by themselves. `owners`: what each of the models there
     /// has in `owned_by`. Where the user says that this one is, it is.
@@ -155,14 +167,18 @@ impl Found {
     pub fn trouble(&self, provider: &Provider, choose_in: Where) -> Option<Trouble> {
         match &self.models {
             Ok(_) if !self.that_see(provider).is_empty() => None,
+            // Thinking Machines lists what the user trained there, and none of its own.
+            Ok(models) if models.is_empty() && provider.start.is_some() => None,
             Ok(_) => Some(Trouble::AllBlind {
                 of: provider.name,
-                get: (provider.id == "ollama").then(|| format!("ollama pull {}", ollama::START)),
+                get: provider.gets_one(),
             }),
             Err(NoList::Address(why)) => Some(provider.no_address(*why, choose_in)),
             Err(NoList::Nobody) => Some(provider.away(&self.address)),
             Err(NoList::Key { was_sent: true, .. }) => Some(provider.bad_key()),
             Err(NoList::Key { was_sent: false, .. }) => Some(provider.no_key(choose_in)),
+            // Their list too waits until they have read their model.
+            Err(NoList::Status(503)) => Some(Trouble::Busy { of: provider.name }),
             // Somebody is there, and some have no list.
             Err(NoList::Status(_) | NoList::Other) => None,
         }
@@ -269,6 +285,7 @@ mod tests {
             })
         };
         let get = Some(format!("ollama pull {}", ollama::START));
+        let serve = Some("vllm serve <model> --host 127.0.0.1".to_owned());
         for (id, models, expected) in [
             ("vllm", Err(NoList::Nobody), Some(vllm.away("http://localhost:1/v1"))),
             ("vllm", asks(false), Some(vllm.no_key(Where::Here))),
@@ -278,10 +295,13 @@ mod tests {
                 Err(NoList::Address(NoAddress::IsOpen)),
                 Some(vllm.no_address(NoAddress::IsOpen, Where::Here)),
             ),
+            // It reads its model from the disk.
+            ("vllm", Err(NoList::Status(503)), Some(Trouble::Busy { of: "vLLM" })),
             // Somebody is there, and has no list.
             ("vllm", Err(NoList::Status(404)), None),
-            ("vllm", Ok(&[][..]), blind("vLLM", None)),
-            ("vllm", Ok(&[("reads", Some(false))]), blind("vLLM", None)),
+            ("vllm", Ok(&[][..]), blind("vLLM", serve.clone())),
+            ("lmstudio", Ok(&[][..]), blind("LM Studio", None)),
+            ("vllm", Ok(&[("reads", Some(false))]), blind("vLLM", serve)),
             ("vllm", Ok(&[("reads", Some(false)), ("who-knows", None)]), None),
             // The list of an older Ollama says nothing, and their names do.
             ("ollama", Ok(&[("llama3:8b", None)]), blind("Ollama", get.clone())),

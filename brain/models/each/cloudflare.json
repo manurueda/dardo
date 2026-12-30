@@ -1,0 +1,117 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/configuration/open-ai-compatibility.mdx",
+    "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
+    "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/workers-ai-models/qwen3.8-27b.json",
+    "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/fixtures/recordings/cloudflare-workers-ai/cloudflare-workers-ai-llama-3-1-8b-text.json"
+  ],
+  "address": "https://api.cloudflare.com/client/v4/accounts/<account>/ai/v1",
+  "model": "@cf/qwen/qwen3.8-27b",
+  "points": "grid",
+  "asks": {
+    "path": "/client/v4/accounts/account/ai/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json", "x-session-affinity": "dardo" },
+    "has": {
+      "model": "@cf/qwen/qwen3.8-27b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_completion_tokens": 6144,
+      "reasoning_effort": "low"
+    },
+    "never": ["max_tokens", "cache_control", "prompt_cache_key"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null, "logprobs": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "@cf/qwen/qwen3.8-27b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "prompt_tokens_details": { "cached_tokens": 0 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "result": null, "success": false, "errors": [{ "code": 10000, "message": "Authentication error" }], "messages": [] },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 405,
+      "body": { "result": null, "success": false, "errors": [{ "code": 7001, "message": "GET not supported for requested URI." }], "messages": [] },
+      "asked": "list",
+      "trouble": null,
+      "told": ""
+    },
+    {
+      "of": "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
+      "status": 400,
+      "body": { "errors": [{ "message": "No such model @cf/qwen/qwen3.8-27b or task", "code": 5007 }], "success": false, "result": {}, "messages": [] },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
+      "status": 403,
+      "body": { "errors": [{ "message": "The account is not allowed to access this model", "code": 5018 }], "success": false, "result": {}, "messages": [] },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
+      "status": 403,
+      "body": { "errors": [{ "message": "This model requires a Workers Paid plan.", "code": 5035 }], "success": false, "result": {}, "messages": [] },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
+      "status": 410,
+      "body": { "errors": [{ "message": "@cf/qwen/qwen3.8-27b was deprecated on 2026-12-01. See the model catalog for alternatives.", "code": 5028 }], "success": false, "result": {}, "messages": [] },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/UKGovernmentBEIS/inspect_ai/issues/7550",
+      "status": 413,
+      "body": { "errors": [{ "message": "AiError: Ai: The estimated number of input and maximum output tokens (300000) exceeded this model context window limit (262144).", "code": 5021 }], "success": false, "result": {}, "messages": [] },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
+      "status": 413,
+      "body": { "errors": [{ "message": "Request is too large", "code": 3006 }], "success": false, "result": {}, "messages": [] },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
+      "status": 408,
+      "body": { "errors": [{ "message": "Request timeout", "code": 3007 }], "success": false, "result": {}, "messages": [] },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
+      "status": 429,
+      "body": { "errors": [{ "message": "You have used up your daily free allocation of 10,000 neurons. Please upgrade to Cloudflare's Workers Paid plan if you would like to continue usage.", "code": 3036 }], "success": false, "result": {}, "messages": [] },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/cloudflare/cloudflare-docs/blob/HEAD/src/content/docs/workers-ai/platform/errors.mdx",
+      "status": 429,
+      "body": { "errors": [{ "message": "Capacity temporarily exceeded, please try again.", "code": 3040 }], "success": false, "result": {}, "messages": [] },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "a list of models at this address: it answers 405 to a GET (live 30 December). Another address of theirs, `/ai/models/search`, has one of another form, which nobody has read with a key",
+    "the whole body of a refusal: their page has the number and the words, and the form is that of the real answers",
+    "what it says of a picture that a model does not take and of an error in the middle of a reply"
+  ]
+}

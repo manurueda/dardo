@@ -1,0 +1,97 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://chutes.ai/docs/inference/reasoning/",
+    "https://chutes.ai/docs/inference/streaming/",
+    "https://chutes.ai/docs/guides/error-handling/",
+    "https://github.com/chutesai/chutes-api/blob/main/api/invocation/router.py",
+    "https://github.com/chutesai/chutes-api/blob/main/api/chute/util.py",
+    "https://llm.chutes.ai/v1/models"
+  ],
+  "address": "https://llm.chutes.ai/v1",
+  "model": "Qwen/Qwen3.6-27B-TEE",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "Qwen/Qwen3.6-27B-TEE",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "chat_template_kwargs": { "enable_thinking": false }
+    },
+    "never": ["max_completion_tokens", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.6-27B-TEE", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.6-27B-TEE", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.6-27B-TEE", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.6-27B-TEE", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.6-27B-TEE", "choices": [{ "index": 0, "delta": { "content": "" }, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "Qwen/Qwen3.6-27B-TEE", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": { "object": "list", "data": [
+      { "id": "Qwen/Qwen3.6-27B-TEE", "root": "Qwen/Qwen3.6-27B-FP8", "object": "model", "created": 1798614745, "owned_by": "vllm", "max_model_len": 262144, "input_modalities": ["text", "image"], "output_modalities": ["text"], "supported_features": ["json_mode", "tools", "reasoning"] },
+      { "id": "zai-org/GLM-5.1-TEE", "root": "zai-org/GLM-5.1", "object": "model", "created": 1798614745, "owned_by": "vllm", "max_model_len": 202752, "input_modalities": ["text"], "output_modalities": ["text"], "supported_features": ["json_mode", "tools", "reasoning"] }
+    ] },
+    "offers": ["Qwen/Qwen3.6-27B-TEE"],
+    "leaves_out": ["zai-org/GLM-5.1-TEE"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "detail": "Invalid token." },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "detail": "Invalid token." },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/chutesai/chutes/issues/18",
+      "status": 402,
+      "body": { "detail": "Quota exceeded and account balance is $0.0, please pay with fiat or send tao to ours" },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/chutesai/chutes-api/blob/main/api/invocation/router.py",
+      "status": 404,
+      "body": { "detail": "model not found: Qwen/Qwen3.6-27B-TEE" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/chutesai/chutes-api/blob/main/api/chute/util.py",
+      "status": 429,
+      "body": { "detail": "Infrastructure is at maximum capacity, try again later" },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/chutesai/chutes-api/blob/main/api/invocation/router.py",
+      "status": 503,
+      "body": { "detail": "This chute is currently disabled." },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "the words when too much is asked in a minute",
+    "whether thoughts come as `reasoning_content` or as `reasoning`: their page says that it may be either",
+    "what it says of a conversation that is too long, of a picture that a model does not take and of an error in the middle of a reply"
+  ]
+}

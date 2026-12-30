@@ -367,6 +367,9 @@ fn server(server: &Provider, start: Start, model: &str, found: &Found) -> Access
             "runs on {name}, but what answers at {address} has no list of models. Most addresses end in /v1. If yours \
              is right, dardo doctor --ping says whether it works all the same."
         ),
+        Err(NoList::Status(503)) => {
+            format!("runs on {name}, which is busy, or still reads its model. Try again in a minute.")
+        }
         Err(NoList::Nobody | NoList::Status(_)) => {
             let start = match start {
                 Start::Command(command) => format!(" ({command})"),
@@ -537,7 +540,7 @@ mod tests {
             (
                 "xai:m",
                 MemoryVault::missing(),
-                "key missing (XAI_API_KEY)",
+                "key missing (XAI_API_KEY | GROK_API_KEY)",
                 nobody_knows,
             ),
         ] {
@@ -659,13 +662,14 @@ mod tests {
 
     #[tokio::test]
     async fn a_server_of_the_users_has_to_list_a_model() {
-        let is_away = "which is not serving any model at URL. Start it (vllm serve <model>) and load a model.";
+        let is_away = "which is not serving any model at URL. Start it (vllm serve <model> --host 127.0.0.1) and load a \
+                       model.";
         for (answer, said, lacks) in [
             (Some(Answer::ok(MODELS)), "reachable at URL (1 model)", ""),
             (
                 Some(Answer::ok(r#"{"data": []}"#)),
                 "reachable at URL (no model)",
-                "which has no model at URL. Load one that takes pictures.",
+                "which has no model at URL. To get one that takes pictures, type vllm serve <model> --host 127.0.0.1.",
             ),
             (None, "not running (URL)", is_away),
         ] {
@@ -744,6 +748,11 @@ mod tests {
                 Answer::status(404, "404 page not found"),
                 "HTTP 404 (URL)",
                 "runs on vLLM, but what answers at URL has no list of models. Most addresses end in /v1. ",
+            ),
+            (
+                Answer::status(503, "Loading model"),
+                "HTTP 503 (URL)",
+                "runs on vLLM, which is busy, or still reads its model. Try again in a minute.",
             ),
             (
                 Answer::ok("<html>"),

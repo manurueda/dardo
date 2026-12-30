@@ -1,0 +1,68 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.parasail.io/parasail-docs/api-reference/chat-completions",
+    "https://docs.parasail.io/parasail-docs/products/overview/models",
+    "https://docs.parasail.io/parasail-docs/products/overview/model-specific-notes",
+    "https://docs.parasail.io/parasail-docs/guides/multi-modal"
+  ],
+  "address": "https://api.parasail.io/v1",
+  "model": "parasail-qwen38-27b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "parasail-qwen38-27b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "chat_template_kwargs": { "enable_thinking": false }
+    },
+    "never": ["max_completion_tokens", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "parasail-qwen38-27b", "choices": [{ "index": 0, "delta": { "role": "assistant" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "parasail-qwen38-27b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "parasail-qwen38-27b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "parasail-qwen38-27b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "parasail-qwen38-27b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": "",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": "Unauthorized. Invalid token format.\n",
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": "Unauthorized. No bearer token provided.\n",
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    }
+  ],
+  "not_found": [
+    "the list of models: it wants a key, and their page does not say what is in it",
+    "the words of 400, 403, 404 and 429: their page has the numbers and what each means",
+    "what it says of a conversation that is too long, of a picture that a model does not take and of an error in the middle of a reply"
+  ]
+}

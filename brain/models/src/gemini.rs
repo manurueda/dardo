@@ -121,9 +121,8 @@ fn end_of(event: &Value) -> Option<(Ending, &str)> {
         .find_map(|candidate| reason(&candidate["finishReason"]))?;
     let ending = match word {
         "MAX_TOKENS" => Ending::TooLong,
-        "SAFETY" | "RECITATION" | "LANGUAGE" | "BLOCKLIST" | "PROHIBITED_CONTENT" | "SPII" | "IMAGE_SAFETY" => {
-            Ending::Refused
-        }
+        "SAFETY" | "RECITATION" | "LANGUAGE" | "BLOCKLIST" | "PROHIBITED_CONTENT" | "SPII" | "IMAGE_SAFETY"
+        | "MODEL_ARMOR" => Ending::Refused,
         "MALFORMED_FUNCTION_CALL" | "UNEXPECTED_TOOL_CALL" | "OTHER" => Ending::BrokeOff,
         _ => Ending::Whole,
     };
@@ -139,7 +138,14 @@ fn read<'e>(event: &'e Value, timing: &StreamTiming) -> Result<Vec<Piece>, Model
         } else {
             format!(": {detail}")
         };
-        return Err(ModelError::other(format!("Gemini error: {status}{detail}")));
+        let cause = match event["error"]["code"].as_u64() {
+            Some(code @ 400..=599) => Cause::Status {
+                code: code as u16,
+                retry_after: None,
+            },
+            _ => Cause::Other,
+        };
+        return Err(ModelError::new(cause, format!("Gemini error: {status}{detail}")));
     }
     let list = |value: &'e Value| value.as_array().into_iter().flatten();
     let mut pieces = vec![];
@@ -391,6 +397,8 @@ mod tests {
             (writes_nothing, "PROHIBITED_CONTENT", Ending::Refused),
             (writes_nothing, "SPII", Ending::Refused),
             (writes_nothing, "IMAGE_SAFETY", Ending::Refused),
+            // Vertex, where a company has rules of its own.
+            (writes, "MODEL_ARMOR", Ending::Refused),
             (is_stopped, "OTHER", Ending::Refused),
             (writes, "MALFORMED_FUNCTION_CALL", Ending::BrokeOff),
             (writes, "UNEXPECTED_TOOL_CALL", Ending::BrokeOff),

@@ -1,0 +1,191 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions",
+    "https://www.alibabacloud.com/help/en/model-studio/vision",
+    "https://www.alibabacloud.com/help/en/model-studio/error-code",
+    "https://github.com/enricoros/big-AGI/blob/main/src/modules/llms/server/openai/models/alibaba.models.ts",
+    "https://github.com/anomalyco/opencode/tree/dev/packages/ai/test/fixtures/recordings/alibaba-chat"
+  ],
+  "address": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+  "model": "qwen3.8-flash",
+  "points": "grid",
+  "asks": {
+    "path": "/compatible-mode/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen3.8-flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "enable_thinking": false,
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_tokens", "reasoning_effort", "thinking"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen3.8-flash", "choices": [{ "index": 0, "delta": { "reasoning_content": "", "content": "", "role": "assistant" }, "logprobs": null, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen3.8-flash", "choices": [{ "index": 0, "delta": { "content": "", "reasoning_content": "Ada wants a note, so " }, "logprobs": null, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen3.8-flash", "choices": [{ "index": 0, "delta": { "content": "", "reasoning_content": "click 9 9 is wrong." }, "logprobs": null, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen3.8-flash", "choices": [{ "index": 0, "delta": { "content": "click", "reasoning_content": "" }, "logprobs": null, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen3.8-flash", "choices": [{ "index": 0, "delta": { "content": " 412 233", "reasoning_content": "" }, "logprobs": null, "finish_reason": null }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen3.8-flash", "choices": [{ "index": 0, "delta": { "content": "", "reasoning_content": "" }, "logprobs": null, "finish_reason": "stop" }], "usage": null },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen3.8-flash", "choices": [], "usage": { "prompt_tokens": 1200, "total_tokens": 1240, "completion_tokens": 40, "prompt_tokens_details": { "cached_tokens": 800, "text_tokens": 200 }, "completion_tokens_details": { "reasoning_tokens": 28, "text_tokens": 40 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/compatible-mode/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "qwen4-max", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "qwen3.8-flash", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "qwen3.8-max", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "qwen-image-3", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "qwen3-tts-flash", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "qwen3-asr-flash", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "qwen3-livetranslate-flash", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "qwen-vl-ocr", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "wan2.7-t2v", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "wan2.7-i2v", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "wan2.7-r2v", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "qwen-mt-plus", "object": "model", "created": 1, "owned_by": "system" },
+        { "id": "text-embedding-v4", "object": "model", "created": 1, "owned_by": "system" }
+      ]
+    },
+    "offers": ["qwen4-max", "qwen3.8-flash", "qwen3.8-max"],
+    "leaves_out": ["qwen-image-3", "qwen3-tts-flash", "qwen3-asr-flash", "qwen3-livetranslate-flash", "qwen-vl-ocr", "wan2.7-t2v", "wan2.7-i2v", "wan2.7-r2v", "qwen-mt-plus", "text-embedding-v4"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API-key provided.", "id": "1", "type": "invalid_request_error", "code": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Incorrect API key provided.", "type": "invalid_request_error", "param": null, "code": "invalid_api_key" }, "request_id": "1" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "You didn't provide an API key.", "type": "invalid_request_error", "param": null, "code": null }, "request_id": "1" },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 400,
+      "body": { "error": { "message": "Access denied, please make sure your account is in good standing.", "type": "Arrearage", "param": null, "code": "Arrearage" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 403,
+      "body": { "error": { "message": "The free tier of the model has been exhausted.", "type": "AllocationQuota.FreeTierOnly", "param": null, "code": "AllocationQuota.FreeTierOnly" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 429,
+      "body": { "error": { "message": "Requests rate limit exceeded, please try again later.", "type": "limit_requests", "param": null, "code": "limit_requests" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 429,
+      "body": { "error": { "message": "Allocated quota exceeded, please increase your quota limit.", "type": "insufficient_quota", "param": null, "code": "insufficient_quota" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/openclaw/openclaw/issues/148236",
+      "status": 429,
+      "body": { "error": { "message": "You exceeded your current quota, please check your plan and billing details. For details, see: https://www.alibabacloud.com/help/en/model-studio/error-code#token-limit", "type": "insufficient_quota", "param": null, "code": "insufficient_quota" } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 429,
+      "body": { "error": { "message": "Free allocated quota exceeded.", "type": "Throttling.AllocationQuota", "param": null, "code": "Throttling.AllocationQuota" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 429,
+      "body": { "error": { "message": "Commodity has not purchased yet.", "type": "CommodityNotPurchased", "param": null, "code": "CommodityNotPurchased" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 404,
+      "body": { "error": { "message": "The model `qwen3.8-flash` does not exist or you do not have access to it.", "type": "invalid_request_error", "param": null, "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 403,
+      "body": { "error": { "message": "Model access denied.", "type": "Model.AccessDenied", "param": null, "code": "Model.AccessDenied" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 403,
+      "body": { "error": { "message": "Access to model denied. Please make sure you are eligible for using the model.", "type": "AccessDenied.Unpurchased", "param": null, "code": "AccessDenied.Unpurchased" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 400,
+      "body": { "error": { "message": "The product is not activated.", "type": "invalid_request_error", "param": null, "code": "invalid_parameter_error" } },
+      "trouble": "NotOn"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 400,
+      "body": { "error": { "message": "Range of input length should be [1, 1000]", "type": "invalid_request_error", "param": null, "code": "invalid_parameter_error" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 400,
+      "body": { "error": { "message": "The error info is [Unexpected item type in content]", "type": "invalid_request_error", "param": null, "code": "invalid_parameter_error" } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 400,
+      "body": { "error": { "message": "Input data may contain inappropriate content.", "type": "data_inspection_failed", "param": null, "code": "data_inspection_failed" } },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 503,
+      "body": { "error": { "message": "Too many requests. Your requests are being throttled due to system capacity limits.", "type": "ServiceUnavailable", "param": null, "code": "ServiceUnavailable" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://www.alibabacloud.com/help/en/model-studio/error-code",
+      "status": 500,
+      "body": { "error": { "message": "An internal error has occured, please try again later.", "type": "internal_error", "param": null, "code": "internal_error" } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "whether each model of its list may be used with a key: it also names some that the key is not allowed"
+  ]
+}

@@ -65,6 +65,10 @@ impl OpenAiResponses {
                         Err(self.endpoint.refused(FILTERED))?;
                     }
                     kind @ "response.refusal.done" => Err(self.endpoint.refused(kind))?,
+                    // Grok writes some with nothing but a code and its words.
+                    "" if event["error"].is_string() => {
+                        Err(ModelError::other(format!("{whose} Responses: error{}", reason(&event))))?;
+                    }
                     kind @ ("error" | "response.failed" | "response.incomplete") => {
                         Err(ModelError::other(format!("{whose} Responses: {kind}{}", reason(&event))))?;
                     }
@@ -111,7 +115,7 @@ fn ended(response: &Value, timing: &StreamTiming) {
 fn reason(event: &Value) -> String {
     let response = &event["response"];
     // An `error` event is the error itself.
-    let own = event["message"].is_string().then_some(event);
+    let own = (event["message"].is_string() || event["error"].is_string()).then_some(event);
     [&event["error"], &response["error"], &response["incomplete_details"]]
         .into_iter()
         .chain(own)
@@ -221,7 +225,7 @@ mod tests {
                 ],
                 "stream": true,
                 "store": false,
-                "max_output_tokens": 800,
+                "max_output_tokens": 2848,
             })
         );
     }

@@ -1,0 +1,125 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.compactif.ai/features/chat-completion/",
+    "https://docs.compactif.ai/models/qwen_3_8_27b/",
+    "https://docs.compactif.ai/openai-compatibility/",
+    "https://docs.compactif.ai/api_reference/",
+    "https://docs.compactif.ai/error-handling/"
+  ],
+  "address": "https://api.compactif.ai/v1",
+  "model": "qwen-3-8-27b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen-3-8-27b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "chat_template_kwargs": { "enable_thinking": false },
+      "temperature": 0.2,
+      "stream_options": { "include_usage": true }
+    },
+    "never": ["max_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen-3-8-27b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 0, "total_tokens": 1200 } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen-3-8-27b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 9, "total_tokens": 1209 } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen-3-8-27b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }], "usage": { "prompt_tokens": 1200, "completion_tokens": 39, "total_tokens": 1239 } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen-3-8-27b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } } },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1, "model": "qwen-3-8-27b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": {
+    "/messages/2": { "role": "assistant", "content": "click 412 233" },
+    "/messages/3/role": "user"
+  },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "glm-5-3", "object": "model", "created": 1, "owned_by": "someone", "supports_audio": false, "supports_audio_transcription": false, "supports_image": false, "supports_video": false, "supports_embeddings": false, "supports_messages": true },
+        { "id": "qwen-3-8-27b", "object": "model", "created": 1, "owned_by": "someone", "supports_audio": false, "supports_audio_transcription": false, "supports_image": true, "supports_video": true, "supports_embeddings": false, "supports_messages": true },
+        { "id": "whisper-large-v3-turbo-slim", "object": "model", "created": 1, "owned_by": "someone", "supports_audio": false, "supports_audio_transcription": true, "supports_image": false, "supports_video": false, "supports_embeddings": false, "supports_messages": false }
+      ]
+    },
+    "offers": ["qwen-3-8-27b"],
+    "leaves_out": ["glm-5-3", "whisper-large-v3-turbo-slim"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid authentication token", "type": "authentication_error", "param": null, "code": null } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid token. Please verify your token and try again.", "type": "authentication_error", "param": null, "code": null } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 200,
+      "body": { "object": "list", "data": [] },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.compactif.ai/error-handling/",
+      "status": 402,
+      "body": { "error": { "message": "Your prepaid balance is exhausted.", "type": "invalid_request_error", "param": null, "code": "wallet_depleted" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.compactif.ai/error-handling/",
+      "status": 402,
+      "body": { "error": { "message": "The department budget for this month has been reached.", "type": "invalid_request_error", "param": null, "code": "budget_exceeded" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.compactif.ai/error-handling/",
+      "status": 429,
+      "headers": { "retry-after": "12" },
+      "body": { "error": { "message": "Rate limit exceeded. Please retry in 12 seconds.", "type": "rate_limit_error", "param": null, "code": "rate_limit_exceeded" } },
+      "trouble": "NoMore",
+      "wait": 12
+    },
+    {
+      "of": "https://docs.compactif.ai/error-handling/",
+      "status": 400,
+      "body": { "error": { "message": "The model `qwen-3-8-27b` does not exist or you do not have access to it.", "type": "invalid_request_error", "param": null, "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.compactif.ai/error-handling/",
+      "status": 403,
+      "body": { "error": { "message": "The request was blocked.", "type": "permission_error", "param": null, "code": "content_policy_violation" } },
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://docs.compactif.ai/error-handling/",
+      "status": 503,
+      "body": { "error": { "message": "Unexpected server error! Please retry shortly.", "type": "server_error", "param": null, "code": "no_healthy_llm_provider" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.compactif.ai/error-handling/",
+      "status": 200,
+      "body": ["event: error", { "error": { "message": "Unexpected server error! Please retry shortly.", "type": "server_error", "param": null, "code": "internal_error" } }, "data: [DONE]"],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": []
+}

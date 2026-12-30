@@ -1,0 +1,83 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://github.com/ollama/ollama/blob/main/openai/openai.go",
+    "https://docs.ollama.com/cloud",
+    "https://docs.ollama.com/api/errors",
+    "https://ollama.com/api/tags"
+  ],
+  "address": "https://ollama.com/v1",
+  "model": "gemma4:31b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "gemma4:31b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "reasoning_effort": "none"
+    },
+    "never": ["max_completion_tokens", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4:31b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "system_fingerprint": "fp_ollama" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4:31b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "", "reasoning": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }], "system_fingerprint": "fp_ollama" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4:31b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "finish_reason": null }], "system_fingerprint": "fp_ollama" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4:31b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": " 412 233" }, "finish_reason": null }], "system_fingerprint": "fp_ollama" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4:31b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": "stop" }], "system_fingerprint": "fp_ollama" },
+    { "id": "chatcmpl-1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4:31b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 }, "system_fingerprint": "fp_ollama" },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/api/tags",
+    "body": { "models": [
+      { "name": "glm-5.2", "model": "glm-5.2", "modified_at": "2026-04-02T09:00:00-08:00", "size": 0, "digest": "221b330d11a8", "details": { "parent_model": "", "format": "", "family": "", "families": null, "parameter_size": "", "quantization_level": "" }, "capabilities": ["thinking", "completion", "tools"] },
+      { "name": "gemma4:31b", "model": "gemma4:31b", "modified_at": "2026-04-02T09:00:00-08:00", "size": 0, "digest": "221b330d11a8", "details": { "parent_model": "", "format": "", "family": "", "families": null, "parameter_size": "", "quantization_level": "" }, "capabilities": ["completion", "thinking", "tools", "vision"] },
+      { "name": "clef:27b", "model": "clef:27b", "modified_at": "2026-04-02T09:00:00-08:00", "size": 0, "digest": "221b330d11a8", "details": { "parent_model": "", "format": "", "family": "", "families": null, "parameter_size": "", "quantization_level": "" }, "capabilities": ["decision", "vision"] }
+    ] },
+    "offers": ["gemma4:31b"],
+    "leaves_out": ["glm-5.2", "clef:27b"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Unauthorized", "type": "api_error", "param": null, "code": null } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/ollama/ollama/issues/15741",
+      "status": 403,
+      "body": { "error": "this model requires a subscription, upgrade for access: https://ollama.com/upgrade" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/MindStone-Agent/MindStone-Agent/issues/582",
+      "status": 429,
+      "body": { "error": { "message": "you (ada) have reached your weekly usage limit, add usage credits: https://ollama.com/settings", "type": "api_error", "param": null, "code": null } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/korziner/train_nanogpt_golf.jl/issues/5",
+      "status": 400,
+      "body": { "error": { "message": "prompt too long; exceeded max context length by 100 tokens", "type": "api_error", "param": null, "code": null } },
+      "trouble": "NoRoom"
+    }
+  ],
+  "not_found": [
+    "whether an invented key can be told from a good one by the list: it is open to everybody",
+    "which of its models a free account may ask: the list does not say it, and the refusal does",
+    "what it says of a picture that a model does not take and of an error in the middle of a reply"
+  ]
+}

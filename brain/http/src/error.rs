@@ -9,6 +9,8 @@ use serde_json::Value;
 
 /// A provider's error body is shown up to here.
 const MAX_ERROR_CHARS: usize = 400;
+/// The kinds of an error that most give to everything that comes with a 400.
+const SAYS_NOTHING: [&str; 4] = ["error", "invalid_request_error", "bad_request_error", "badrequesterror"];
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Problem {
@@ -139,24 +141,41 @@ pub fn error_text(body: &[u8]) -> String {
 }
 
 fn message_in(body: &Value) -> String {
-    let inner = |v: &Value| v.get("error").unwrap_or(v).clone();
+    // Cloudflare has a list of them.
+    let inner = |v: &Value| v.get("error").or(v["errors"].get(0)).unwrap_or(v).clone();
     let mut error = inner(body);
     if let Some(first) = error.get(0).filter(|v| v.is_object()) {
         error = inner(first);
     }
-    let Value::Object(fields) = &error else {
-        return plain(&error);
+    // OpenRouter says "Provider returned error", and hands on what that one wrote.
+    if let Some(raw) = error["metadata"]["raw"].as_str().filter(|raw| !raw.trim().is_empty()) {
+        return error_text(raw.as_bytes());
+    }
+    let filled = |of: &Value, name: &str| {
+        let value = of.get(name)?;
+        (!value.is_null() && value.as_str() != Some("")).then(|| value.clone())
     };
-    let filled = |name: &str| {
-        fields
-            .get(name)
-            .filter(|v| !matches!(v, Value::Null) && v.as_str() != Some(""))
+    let (text, code) = if error.is_object() {
+        let text = ["message", "detail", "type", "status"]
+            .iter()
+            .find_map(|name| filled(&error, name));
+        // A word says more than a number, which HTTP has said before.
+        let is_word = |v: &Value| v.as_str().is_some_and(|word| word.parse::<f64>().is_err());
+        let says = |kind: &Value| is_word(kind) && !SAYS_NOTHING.contains(&&*plain(kind).to_lowercase());
+        let code = match filled(&error, "code") {
+            Some(code) if is_word(&code) => Some(code),
+            code => filled(&error, "type")
+                .filter(says)
+                .or(code)
+                .or_else(|| filled(&error, "status")),
+        };
+        (text.unwrap_or_else(|| error.to_string().into()), code)
+    } else {
+        // Grok has both side by side: `{"code": "slow_down", "error": "…"}`.
+        (error, filled(body, "code"))
     };
-    let text = ["message", "detail", "type", "status"]
-        .iter()
-        .find_map(|n| filled(n))
-        .map_or_else(|| error.to_string(), plain);
-    match filled("code").or_else(|| filled("status")) {
+    let text = plain(&text);
+    match &code {
         // After the message: "invalid_api_key: Incorrect..." would read as a
         // labelled key and lose a word.
         Some(code) if (code.is_string() || code.is_i64()) && !text.contains(&plain(code)) => {
@@ -190,7 +209,45 @@ mod tests {
                 "HTTP 404 again",
             ),
             (r#"{"error": "plain words"}"#, "plain words"),
+            (r#"{"code": "slow_down", "error": "too fast"}"#, "too fast (slow_down)"),
             (r#"{"message": "", "type": "overloaded"}"#, "overloaded"),
+            // Perplexity has a number for the code, and Kimi none, and the word is in `type`.
+            (
+                r#"{"error": {"message": "add credits", "type": "insufficient_quota", "code": 401}}"#,
+                "add credits (insufficient_quota)",
+            ),
+            (
+                r#"{"error": {"message": "no more", "type": "exceeded_current_quota_error"}}"#,
+                "no more (exceeded_current_quota_error)",
+            ),
+            (
+                r#"{"error": {"message": "slow down", "code": 1302}}"#,
+                "slow down (1302)",
+            ),
+            // Most call everything so that comes with a 400.
+            (
+                r#"{"error": {"message": "bad", "type": "invalid_request_error", "code": null}}"#,
+                "bad",
+            ),
+            (r#"{"type": "error", "message": "bad"}"#, "bad"),
+            // Cloudflare.
+            (
+                r#"{"result": null, "success": false, "errors": [{"code": 3040, "message": "full"}]}"#,
+                "full (3040)",
+            ),
+            // OpenRouter, of whoever is behind it: JSON in a text, or plain words.
+            (
+                r#"{"error": {"message": "Provider returned error", "code": 400, "metadata": {"raw": "{\"error\": {\"message\": \"too long\", \"code\": \"no_room\"}}"}}}"#,
+                "too long (no_room)",
+            ),
+            (
+                r#"{"error": {"message": "Provider returned error", "code": 429, "metadata": {"raw": "slow down"}}}"#,
+                "slow down",
+            ),
+            (
+                r#"{"error": {"message": "User not found.", "code": 401, "metadata": {"raw": " "}}}"#,
+                "User not found. (401)",
+            ),
             ("<html>busy</html>", "<html>busy</html>"),
         ] {
             assert_eq!(error_text(body.as_bytes()), text, "{body}");

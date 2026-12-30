@@ -1,0 +1,73 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: LiteRT-LM 0.21.0 from PyPI, on Linux, with gemma-4-E2B-it",
+    "https://developers.google.com/edge/litert-lm/cli/openai_server",
+    "https://developers.google.com/edge/litert-lm/cli/configuration",
+    "https://github.com/google-ai-edge/LiteRT-LM/blob/main/python/litert_lm_cli/commands/serve/openai_common.py",
+    "https://github.com/google-ai-edge/LiteRT-LM/blob/main/python/litert_lm_cli/commands/serve/openai_chat_completions.py"
+  ],
+  "address": "http://127.0.0.1:9379/v1",
+  "model": "gemma4",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "gemma4",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl_20261230082152167121", "object": "chat.completion.chunk", "created": 1798617600, "model": "gemma4", "usage": null, "choices": [{ "index": 0, "delta": { "role": "assistant" }, "finish_reason": null }] },
+    { "id": "chatcmpl_20261230082152167121", "object": "chat.completion.chunk", "created": 1798617600, "model": "gemma4", "usage": null, "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "chatcmpl_20261230082152167121", "object": "chat.completion.chunk", "created": 1798617600, "model": "gemma4", "usage": null, "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl_20261230082152167121", "object": "chat.completion.chunk", "created": 1798617600, "model": "gemma4", "usage": null, "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl_20261230082152167121", "object": "chat.completion.chunk", "created": 1798617600, "model": "gemma4", "usage": { "prompt_tokens": 4785, "completion_tokens": 40, "total_tokens": 4825, "prompt_tokens_details": { "cached_tokens": 3806 }, "completion_tokens_details": { "reasoning_tokens": 0 } }, "choices": [] },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4785, "kept": 3806, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "gemma4", "object": "model", "created": 1798618881, "owned_by": "litert-lm" }
+      ]
+    },
+    "offers": ["gemma4"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 404,
+      "body": { "error": { "message": "FileNotFoundError: Model gemma4 not found", "type": "not_found_error", "param": null, "code": null } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 200,
+      "body": [{ "id": "chatcmpl_20261230082152167121", "object": "chat.completion.chunk", "created": 1798617600, "model": "gemma4", "usage": null, "choices": [{ "index": 0, "delta": { "role": "assistant" }, "finish_reason": null }] }, "event: response.error", { "error": "litert_lm._ffi.LiteRtLmError: RESOURCE_EXHAUSTED: Input token ids are too long. Exceeding the maximum number of tokens allowed: 4785 >= 4096 [type.googleapis.com/odml.litert_lm.ContextLimitReached='']\n" }],
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "live 30 December",
+      "status": 200,
+      "body": [{ "id": "chatcmpl_20261230082152167121", "object": "chat.completion.chunk", "created": 1798617600, "model": "gemma4", "usage": null, "choices": [{ "index": 0, "delta": { "role": "assistant" }, "finish_reason": null }] }, "event: response.error", { "error": "litert_lm._ffi.LiteRtLmError: RESOURCE_EXHAUSTED: Not enough space left in the context window for the input: 3806 tokens in the context + 349 input tokens >= 4096 max number of tokens. [type.googleapis.com/odml.litert_lm.ContextLimitReached='']\n" }],
+      "trouble": "NoRoom"
+    }
+  ],
+  "not_found": [
+    "it asks for no key",
+    "its list says of no model whether it sees"
+  ]
+}

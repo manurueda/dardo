@@ -1,0 +1,74 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.novita.ai/api-reference/model-apis-llm-create-chat-completion",
+    "https://docs.novita.ai/api-reference/basic-error-code",
+    "https://api.novita.ai/openai/v1/models"
+  ],
+  "address": "https://api.novita.ai/openai/v1",
+  "model": "qwen/qwen3.8-flash",
+  "points": "grid",
+  "asks": {
+    "path": "/openai/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen/qwen3.8-flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "stream_options": { "include_usage": true },
+      "temperature": 0.2,
+      "max_tokens": 4096,
+      "enable_thinking": false
+    },
+    "never": ["max_completion_tokens", "cache_control"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "usage": null, "system_fingerprint": "" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-flash", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }], "usage": null, "system_fingerprint": "" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-flash", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }], "usage": null, "system_fingerprint": "" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-flash", "choices": [{ "index": 0, "delta": { "content": "" }, "finish_reason": "stop" }], "usage": null, "system_fingerprint": "" },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "qwen/qwen3.8-flash", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 0 } }, "system_fingerprint": "" },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/openai/v1/models",
+    "body": { "data": [
+      { "created": 1787815610, "id": "qwen/qwen3.8-flash", "object": "model", "owned_by": "novita", "title": "qwen/qwen3.8-flash", "context_size": 1000000, "max_output_tokens": 131072, "model_type": "chat", "features": ["serverless", "function-calling", "reasoning"], "endpoints": ["chat/completions", "anthropic", "responses"], "input_modalities": ["text", "image", "video"], "output_modalities": ["text"] },
+      { "created": 1787815600, "id": "zai-org/glm-5.3", "object": "model", "owned_by": "novita", "title": "zai-org/glm-5.3", "model_type": "chat", "endpoints": ["chat/completions"], "input_modalities": ["text"], "output_modalities": ["text"] }
+    ] },
+    "offers": ["qwen/qwen3.8-flash"],
+    "leaves_out": ["zai-org/glm-5.3"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "code": 401, "reason": "FAILED_TO_AUTH", "message": "failed to authenticate API key", "metadata": {} },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/brianroberg/email-labeler/issues/73",
+      "status": 403,
+      "body": { "code": 403, "reason": "NOT_ENOUGH_BALANCE", "message": "not enough balance", "metadata": {} },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/anomalyco/opencode/blob/HEAD/packages/ai/test/provider-error.test.ts",
+      "status": 400,
+      "body": { "code": 400, "message": "The input is longer than the model's context length", "metadata": {} },
+      "trouble": "NoRoom"
+    }
+  ],
+  "not_found": [
+    "the words of a model that is not there, and of too much in a minute: their page of errors has only those for pictures",
+    "whether an invented key can be told from a good one by the list: it is open to everybody",
+    "what it says of a picture that a model does not take and of an error in the middle of a reply"
+  ]
+}

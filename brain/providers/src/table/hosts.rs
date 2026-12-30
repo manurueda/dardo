@@ -1,8 +1,8 @@
 //! Those who run or pass on the models of others.
 
 use super::{
-    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NOT_ENABLED, PERHAPS, ROW, SAYS_NOBODY, TEMPLATE, asked,
-    key, key_in, low, off,
+    BY_ITSELF, CHAT, CLAUDE_KEEPS, KEEPS_BY_NAME, LOW, NONE, NONE_IF_HEEDED, NOT_ENABLED, PERHAPS, ROW, SAYS_NOBODY,
+    TEMPLATE, asked, key, key_in, low, off,
 };
 use crate::provider::{At, Chat, Keeps, Provider, Speaks, Thinking};
 
@@ -28,8 +28,18 @@ const TOGETHER: &[Thinking] = &[
     off(r#"{"reasoning": {"enabled": false}, "chat_template_kwargs": {"enable_thinking": false}}"#),
     BY_ITSELF,
 ];
-/// It puts a prompt of its own before ours unless one asks it not to.
-const VENICE: &[Thinking] = &[low(r#"{"venice_parameters": {"include_venice_system_prompt": false}}"#)];
+/// It puts a prompt of its own before ours unless one asks it not to. Some of its models think
+/// all the same.
+const VENICE: &[Thinking] = &[
+    low(r#"{"venice_parameters": {"include_venice_system_prompt": false, "disable_thinking": true}}"#),
+    low(r#"{"venice_parameters": {"include_venice_system_prompt": false}}"#),
+];
+/// Each of its bots has fields of its own, which its list names, and these are Claude's. By
+/// themselves they search the web and show what they think.
+const POE: &[Thinking] = &[
+    low(r#"{"effort": "low", "web_search": false, "thinking_display": false}"#),
+    BY_ITSELF,
+];
 
 pub const HOSTS: &[Provider] = &[
     // openrouter.ai/docs/api/reference/authentication
@@ -67,6 +77,7 @@ pub const HOSTS: &[Provider] = &[
             &["AI_GATEWAY_API_KEY"],
             "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys&title=AI+Gateway+API+Keys",
         ),
+        thinking: OPENROUTER,
         keeps: asked(r#"{"providerOptions": {"gateway": {"caching": "auto"}}}"#, ""),
         start: Some("anthropic/claude-haiku-5.5"),
         ..ROW
@@ -110,6 +121,8 @@ pub const HOSTS: &[Provider] = &[
         ),
         speaks: Speaks::Responses,
         thinking: OPENAI,
+        // What the user has there. The usual one has all that is for sale.
+        list: Some("/deployments?api-version=2022-12-01"),
         ..ROW
     },
     // docs.cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview
@@ -189,7 +202,7 @@ pub const HOSTS: &[Provider] = &[
         ),
         thinking: LOW,
         keeps: KEEPS_BY_NAME,
-        start: Some("accounts/fireworks/models/kimi-k3"),
+        start: Some("accounts/fireworks/models/kimi-k3p2-flash"),
         ..ROW
     },
     // huggingface.co/docs/inference-providers/tasks/chat-completion
@@ -210,16 +223,16 @@ pub const HOSTS: &[Provider] = &[
         start: Some("moonshotai/Kimi-K3"),
         ..ROW
     },
-    // docs.api.nvidia.com/nim/reference: a field that it does not know is an error.
+    // docs.api.nvidia.com/nim/reference: a field that it does not know is an error. It calls its
+    // own Nemotron "early-access", so that is not the first.
     Provider {
         id: "nvidia",
         name: "NVIDIA",
         company: "NVIDIA",
         at: At::Web("https://integrate.api.nvidia.com/v1"),
         key: key("nvidia", "NVIDIA", &["NVIDIA_API_KEY"], "https://build.nvidia.com"),
-        thinking: NONE,
-        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
-        start: Some("nvidia/nemotron-3.5-super-vl-120b-a12b"),
+        thinking: TEMPLATE,
+        start: Some("qwen/qwen4-35b-a3b"),
         ..ROW
     },
     // developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility. With the
@@ -257,8 +270,7 @@ pub const HOSTS: &[Provider] = &[
             &["SAMBANOVA_API_KEY"],
             "https://cloud.sambanova.ai/apis",
         ),
-        thinking: PERHAPS,
-        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
+        thinking: LOW,
         start: Some("MiniMax-M3.1-Flash"),
         ..ROW
     },
@@ -292,7 +304,7 @@ pub const HOSTS: &[Provider] = &[
         ),
         thinking: NOT_ENABLED,
         speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
-        start: Some("zai-org/GLM-4.6V"),
+        start: Some("Qwen/Qwen3.8-27B"),
         ..ROW
     },
     // docs.tokenfactory.nebius.com/api-reference/introduction.md
@@ -323,8 +335,8 @@ pub const HOSTS: &[Provider] = &[
             &["NOVITA_API_KEY"],
             "https://novita.ai/settings/key-management",
         ),
-        thinking: PERHAPS,
-        start: Some("zai-org/glm-4.5v"),
+        thinking: NOT_ENABLED,
+        start: Some("qwen/qwen3.8-flash"),
         ..ROW
     },
     // docs.venice.ai/guides/features/vision
@@ -360,9 +372,9 @@ pub const HOSTS: &[Provider] = &[
             &["REQUESTY_API_KEY"],
             "https://app.requesty.ai/api-keys",
         ),
-        thinking: PERHAPS,
+        thinking: NONE_IF_HEEDED,
         keeps: asked(r#"{"requesty": {"auto_cache": true}}"#, ""),
-        start: Some("anthropic/claude-sonnet-5-6"),
+        start: Some("anthropic/claude-haiku-5-5"),
         ..ROW
     },
     // creator.poe.com/docs/external-applications/openai-compatible-api: a key spends
@@ -374,8 +386,8 @@ pub const HOSTS: &[Provider] = &[
         passes_on: true,
         at: At::Web("https://api.poe.com/v1"),
         key: key("poe", "Poe", &["POE_API_KEY"], "https://poe.com/api/keys"),
-        thinking: PERHAPS,
-        start: Some("Claude-Sonnet-4.6"),
+        thinking: POE,
+        start: Some("claude-haiku-5.5"),
         by_plan: true,
         ..ROW
     },
@@ -398,6 +410,8 @@ pub const HOSTS: &[Provider] = &[
         keeps: asked(r#"{"promptCaching": {"enabled": true, "ttl": "5m"}}"#, "claude"),
         start: Some("meta/muse-ember-1.1"),
         by_plan: true,
+        // The usual one has only names.
+        list: Some("/v1/models?detailed=true"),
         ..ROW
     },
     // opencode.ai/docs/zen
@@ -414,7 +428,7 @@ pub const HOSTS: &[Provider] = &[
             &["OPENCODE_API_KEY"],
             "https://opencode.ai/console",
         ),
-        thinking: PERHAPS,
+        thinking: BEDROCK,
         start: Some("qwen3.8-omni-flash"),
         ..ROW
     },
@@ -428,10 +442,10 @@ pub const HOSTS: &[Provider] = &[
             "parasail",
             "Parasail",
             &["PARASAIL_API_KEY"],
-            "https://www.saas.parasail.io/keys",
+            "https://platform.parasail.io/api-keys",
         ),
-        thinking: PERHAPS,
-        start: Some("parasail-qwen25-vl-72b-instruct"),
+        thinking: TEMPLATE,
+        start: Some("parasail-qwen38-27b"),
         ..ROW
     },
     // chutes.ai/docs/inference/chat-completions
@@ -446,7 +460,7 @@ pub const HOSTS: &[Provider] = &[
             &["CHUTES_API_KEY"],
             "https://chutes.ai/account/access/",
         ),
-        thinking: PERHAPS,
+        thinking: TEMPLATE,
         start: Some("Qwen/Qwen3.6-27B-TEE"),
         ..ROW
     },
@@ -466,6 +480,8 @@ pub const HOSTS: &[Provider] = &[
         ),
         thinking: NONE,
         start: Some("gemma4:31b"),
+        // That of the program, open to everybody: it says what each can.
+        list: Some("/api/tags"),
         by_plan: true,
         ..ROW
     },
@@ -509,19 +525,19 @@ pub const HOSTS: &[Provider] = &[
         ..ROW
     },
     // docs.berget.ai/models/capabilities, and berget.ai/terms: only for companies and the
-    // self-employed. Its pages name no variable.
+    // self-employed. Its pages name no variable. Its DeepSeek is a preview; GLM cannot be off.
     Provider {
         id: "berget",
         name: "Berget AI",
         company: "Berget AI",
         at: At::Web("https://api.berget.ai/v1"),
         key: key("berget", "Berget AI", &["BERGET_API_KEY"], "https://console.berget.ai"),
-        thinking: NONE,
-        start: Some("google/gemma-4-31B-it"),
+        thinking: LOW,
+        start: Some("zai-org/GLM-5.3-Flash"),
         ..ROW
     },
-    // docs.regolo.ai/models/features/vision. Which of its models see is said only in
-    // github.com/regolo-ai/opencode-configs.
+    // docs.regolo.ai/models/features/reasoning: some of its models heed an effort of none.
+    // Which of them see is said only in github.com/regolo-ai/opencode-configs.
     Provider {
         id: "regolo",
         also: &["regolo-ai"],
@@ -529,9 +545,9 @@ pub const HOSTS: &[Provider] = &[
         company: "Seeweb",
         at: At::Web("https://api.regolo.ai/v1"),
         key: key("regolo", "Regolo", &["REGOLOAI_API_KEY"], "https://dashboard.regolo.ai"),
-        thinking: NONE,
+        thinking: NONE_IF_HEEDED,
         speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
-        start: Some("mistral-small-4-119b"),
+        start: Some("deepseek-v4.1-flash"),
         ..ROW
     },
     // docs.nscale.com/docs/use-cases/chat.md. That the model sees is said by
@@ -569,12 +585,11 @@ pub const HOSTS: &[Provider] = &[
             "https://cloud.digitalocean.com/model-studio/manage-keys",
         ),
         thinking: NONE,
-        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
         start: Some("nemotron-3.5-super-vl"),
         ..ROW
     },
     // docs.crusoe.ai/serverless-inference.md, and for the pictures
-    // www.crusoe.ai/models/gemma-4-31b-it. How to think less is not said.
+    // www.crusoe.ai/models/deepseek-v4-1-flash. How to think less is said by models.dev alone.
     Provider {
         id: "crusoe",
         name: "Crusoe",
@@ -586,8 +601,8 @@ pub const HOSTS: &[Provider] = &[
             &["CRUSOE_API_KEY"],
             "https://console.crusoecloud.com/security/inference-api-keys",
         ),
-        thinking: PERHAPS,
-        start: Some("google/gemma-4-31b-it"),
+        thinking: NONE,
+        start: Some("deepseek-ai/DeepSeek-V4.1-Flash-1214"),
         ..ROW
     },
     // docs.coreweave.com/products/inference/serverless/multimodal.md. It was W&B Inference
@@ -646,7 +661,7 @@ pub const HOSTS: &[Provider] = &[
         ),
         thinking: TEMPLATE,
         speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
-        start: Some("google/gemma-4-26B-A4B-it"),
+        start: Some("Qwen/Qwen4-35B-A3B"),
         ..ROW
     },
     // docs.lyceum.technology/docs/inference/serverless.md: only for companies. Its pages
@@ -666,16 +681,17 @@ pub const HOSTS: &[Provider] = &[
         start: Some("deepseek/deepseek-v4.1-flash-1214"),
         ..ROW
     },
-    // docs.evroc.com/products/think/supported-models.html
+    // docs.evroc.com/products/think/concepts/reasoning.html: all that think and can be
+    // told not to take it by the template; Qwen3.8 knows no effort of none.
     Provider {
         id: "evroc",
         name: "evroc",
         company: "evroc",
         at: At::Web("https://models.think.evroc.com/v1"),
         key: key("evroc", "evroc", &["EVROC_API_KEY"], "https://cloud.evroc.com"),
-        thinking: NONE,
+        thinking: TEMPLATE,
         speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
-        start: Some("google/gemma-4-26B-A4B-it"),
+        start: Some("Qwen/Qwen3.8-27B"),
         ..ROW
     },
     // docs.tinfoil.sh/guides/image-processing.md. Its makers would rather have a small
@@ -687,8 +703,7 @@ pub const HOSTS: &[Provider] = &[
         at: At::Web("https://inference.tinfoil.sh/v1"),
         key: key("tinfoil", "Tinfoil", &["TINFOIL_API_KEY"], "https://tinfoil.sh"),
         thinking: NONE,
-        speaks: Speaks::Chat(Chat { usage: false, ..CHAT }),
-        start: Some("gemma4-31b"),
+        start: Some("deepseek-v4-1-flash"),
         ..ROW
     },
     // friendli.ai/docs/examples/models/zai-glm-5-3-flash/overview.md: it cannot be off,
@@ -709,7 +724,8 @@ pub const HOSTS: &[Provider] = &[
         start: Some("zai-org/GLM-5.3-Flash"),
         ..ROW
     },
-    // docs.near.ai/api-reference/chat/create-chat-completion.md
+    // docs.near.ai/cloud/reasoning-models.md: this one hardly thinks at `low`, and told not to,
+    // it thinks aloud. Its cheapest that sees has room for 16,384 tokens, and Dardo needs more.
     Provider {
         id: "near-ai",
         also: &["nearai"],
@@ -717,12 +733,12 @@ pub const HOSTS: &[Provider] = &[
         company: "NEAR AI",
         at: At::Web("https://cloud-api.near.ai/v1"),
         key: key("near-ai", "NEAR AI", &["NEARAI_API_KEY"], "https://cloud.near.ai"),
-        thinking: PERHAPS,
+        thinking: LOW,
         speaks: Speaks::Chat(Chat {
             longest: "max_completion_tokens",
             ..CHAT
         }),
-        start: Some("Qwen/Qwen3-VL-30B-A3B-Instruct"),
+        start: Some("z-ai/glm-5.3-flash"),
         ..ROW
     },
     // api.pinference.ai/api/v1/models: this one does not think unless asked. The key needs
@@ -758,7 +774,7 @@ pub const HOSTS: &[Provider] = &[
             "https://console.scaleway.com/iam/users",
         ),
         thinking: NONE,
-        start: Some("mistral-small-3.2-24b-instruct-2506"),
+        start: Some("deepseek-v4.1-flash-1214"),
         ..ROW
     },
     // qwen3-vl-30b-a3b.endpoints.kepler.ai.cloud.ovh.net/doc/readme. Its guide for a code
@@ -862,8 +878,8 @@ pub const HOSTS: &[Provider] = &[
         by_plan: true,
         ..ROW
     },
-    // info.mammouth.ai/docs/api-quick-start. Only info.mammouth.ai/docs/openclaw says
-    // which models take pictures here: three, and this is the cheapest.
+    // info.mammouth.ai/docs/api-quick-start: the one that it recommends. Only
+    // info.mammouth.ai/docs/openclaw says that pictures go through, of three older models.
     Provider {
         id: "mammouth",
         name: "Mammouth",
@@ -876,8 +892,8 @@ pub const HOSTS: &[Provider] = &[
             &["MAMMOUTH_API_KEY"],
             "https://mammouth.ai/app/account/settings/api",
         ),
-        thinking: PERHAPS,
-        start: Some("kimi-k2.5"),
+        thinking: NONE,
+        start: Some("gpt-6-luna"),
         by_plan: true,
         ..ROW
     },
@@ -1017,9 +1033,9 @@ pub const HOSTS: &[Provider] = &[
         start: Some("gpt-6-luna"),
         ..ROW
     },
-    // docs.merge.dev/merge-gateway/capabilities/multimodal/images: the cheaper of the
-    // two in its samples. Whether openai/gpt-6-luna is there, its own pages do not
-    // agree.
+    // docs.merge.dev/merge-gateway/capabilities/multimodal/images and .../reasoning, where
+    // this one can be told not to think. Its list gives 50 models to whoever does not ask for
+    // more (docs.merge.dev/merge-gateway/api-overview).
     Provider {
         id: "merge-gateway",
         also: &["merge"],
@@ -1034,7 +1050,8 @@ pub const HOSTS: &[Provider] = &[
             "https://gateway.merge.dev/api-keys",
         ),
         thinking: NONE,
-        start: Some("openai/gpt-5.1"),
+        start: Some("openai/gpt-6-luna"),
+        list: Some("/v1/models?limit=500"),
         ..ROW
     },
     // docs.orq.ai/ai-gateway/features/multimodal.md. It keeps what is sent for 14 or 30

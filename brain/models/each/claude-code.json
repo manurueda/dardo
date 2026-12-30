@@ -1,0 +1,241 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://code.claude.com/docs/en/cli-reference",
+    "https://code.claude.com/docs/en/headless",
+    "https://code.claude.com/docs/en/agent-sdk/typescript",
+    "https://code.claude.com/docs/en/model-config",
+    "https://code.claude.com/docs/en/errors"
+  ],
+  "model": "claude-sonnet-5-6",
+  "points": "pixels",
+  "asks": {
+    "path": "-p --input-format stream-json --output-format stream-json --verbose --include-partial-messages --tools  --strict-mcp-config --setting-sources  --disable-slash-commands --no-session-persistence --model claude-sonnet-5-6 --effort low --system-prompt SYS",
+    "headers": {},
+    "has": {"type": "user", "message": {"role": "user", "content": [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg"}}, {"type": "text", "text": "What do you see?"}]}},
+    "picture": "/message/content/0/source/data"
+  },
+  "answers": [
+    {"type": "system", "subtype": "init", "cwd": "/ours", "session_id": "s1", "tools": [], "mcp_servers": [], "model": "claude-sonnet-5-6", "permissionMode": "default", "slash_commands": [], "apiKeySource": "none", "claude_code_version": "2.1.358", "output_style": "default", "agents": [], "skills": [], "plugins": [], "capabilities": ["interrupt_receipt_v1"], "uuid": "u0"},
+    {"type": "stream_event", "event": {"type": "message_start", "message": {"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-sonnet-5-6", "content": [], "stop_reason": null, "stop_sequence": null, "stop_details": null, "usage": {"input_tokens": 200, "cache_creation_input_tokens": 200, "cache_read_input_tokens": 800, "cache_creation": {"ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 200}, "output_tokens": 1}}}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+    {"type": "stream_event", "event": {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+    {"type": "stream_event", "event": {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "click"}}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+    {"type": "stream_event", "event": {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": " 412 233"}}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+    {"type": "assistant", "message": {"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-sonnet-5-6", "content": [{"type": "text", "text": "click 412 233"}], "stop_reason": null, "usage": {"input_tokens": 200, "cache_creation_input_tokens": 200, "cache_read_input_tokens": 800, "output_tokens": 12}}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u2"},
+    {"type": "stream_event", "event": {"type": "content_block_stop", "index": 0}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+    {"type": "stream_event", "event": {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": null, "stop_details": null}, "usage": {"input_tokens": 200, "cache_creation_input_tokens": 200, "cache_read_input_tokens": 800, "output_tokens": 12}}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+    {"type": "stream_event", "event": {"type": "message_stop"}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+    {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "resetsAt": 1798700000}, "uuid": "u3", "session_id": "s1"},
+    {"type": "result", "subtype": "success", "is_error": false, "api_error_status": null, "duration_ms": 900, "duration_api_ms": 800, "num_turns": 1, "result": "click 412 233", "stop_reason": "end_turn", "session_id": "s1", "total_cost_usd": 0.001, "usage": {"input_tokens": 200, "cache_creation_input_tokens": 200, "cache_read_input_tokens": 800, "output_tokens": 12}, "modelUsage": {"claude-sonnet-5-6": {"inputTokens": 200, "outputTokens": 12, "cacheReadInputTokens": 800, "cacheCreationInputTokens": 200, "webSearchRequests": 0, "costUSD": 0.001}}, "permission_denials": [], "uuid": "u4"}
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 12 },
+  "goes_on": { "/message/role": "user" },
+  "refuses": [
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": null, "result": "Not logged in · Please run /login"}
+      ],
+      "trouble": "NoSignIn"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": null, "result": "Failed to authenticate: OAuth session expired and could not be refreshed"}
+      ],
+      "trouble": "NoSignIn"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": null, "result": "Login expired · Sign in again to continue"}
+      ],
+      "trouble": "NoSignIn"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "rate_limit_event", "rate_limit_info": {"status": "rejected"}},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": 429, "result": "You've hit your session limit · resets 3:45pm"}
+      ],
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": 429, "result": "You've hit your Sonnet limit · resets 3:45pm"}
+      ],
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": 400, "result": "Credit balance is too low"}
+      ],
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": 429, "result": "API Error: Server is temporarily limiting requests (not your usage limit)"}
+      ],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": 529, "result": "API Error: Repeated 529 Overloaded errors"}
+      ],
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": 404, "result": "There's an issue with the selected model (claude-sonnet-5-6). It may not exist or you may not have access to it. Run --model to pick a different model."}
+      ],
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": 400, "result": "API Error: 400 Claude Code 2.1.340 does not support this model; version 2.1.354 or newer is required. Run 'claude update', or update the Claude desktop app, then try again."}
+      ],
+      "trouble": "Odd",
+      "told": "Claude Code did not answer as it should: API Error: 400 Claude Code 2.1.340 does not support this model; version 2.1.354 or newer is required. Run 'claude update', or update the Claude desktop app, then try again."
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": null, "result": "This model can’t read images. Switch models to use them."}
+      ],
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": 400, "result": "Prompt is too long"}
+      ],
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": null, "result": "Unable to connect to API. Check your internet connection"}
+      ],
+      "trouble": "Offline"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": null, "result": "Connection dropped (ECONNRESET)"}
+      ],
+      "trouble": "Offline"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": 403, "result": "API Error: Request blocked before it reached Anthropic's API (HTTP 403)"}
+      ],
+      "trouble": "Odd",
+      "told": "Claude Code did not answer as it should: API Error: Request blocked before it reached Anthropic's API (HTTP 403)"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": 403, "result": "Your account is on hold and can't use Claude Code. View details or appeal: https://claude.ai/restricted"}
+      ],
+      "trouble": "Odd",
+      "told": "Claude Code did not answer as it should: Your account is on hold and can't use Claude Code. View details or appeal: https://claude.ai/restricted"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "stream_event", "event": {"type": "message_start", "message": {"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-sonnet-5-6", "content": [], "stop_reason": null, "stop_sequence": null, "stop_details": null, "usage": {"input_tokens": 200, "cache_creation_input_tokens": 200, "cache_read_input_tokens": 800, "cache_creation": {"ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 200}, "output_tokens": 1}}}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+        {"type": "stream_event", "event": {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+        {"type": "stream_event", "event": {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "click"}}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": null, "result": "API Error: The response stopped arriving. The response above may be incomplete."}
+      ],
+      "trouble": "BrokeOff"
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "stream_event", "event": {"type": "message_start", "message": {"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-sonnet-5-6", "content": [], "stop_reason": null, "stop_sequence": null, "stop_details": null, "usage": {"input_tokens": 200, "cache_creation_input_tokens": 200, "cache_read_input_tokens": 800, "cache_creation": {"ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 200}, "output_tokens": 1}}}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+        {"type": "stream_event", "event": {"type": "message_delta", "delta": {"stop_reason": "refusal", "stop_sequence": null}, "usage": {"input_tokens": 200, "cache_creation_input_tokens": 200, "cache_read_input_tokens": 800, "output_tokens": 12}}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+        {"type": "stream_event", "event": {"type": "message_stop"}, "parent_tool_use_id": null, "session_id": "s1", "uuid": "u1"},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": null, "result": "API Error: Sonnet 5.6 can't help with this. Start a new session to continue."}
+      ],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": null, "result": "API Error: Sonnet 5.6 can't help with this. Start a new session to continue.\nSend feedback with /feedback or learn more: https://www.anthropic.com/legal/aup"}
+      ],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://code.claude.com/docs/en/errors",
+      "status": 0,
+      "body": [
+        {"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+        {"type": "result", "subtype": "success", "is_error": true, "api_error_status": null, "result": "API Error: Sonnet 5.6's safeguards flagged this message."}
+      ],
+      "trouble": null,
+      "told": "The model gave no answer to that."
+    },
+    {
+      "of": "https://code.claude.com/docs/en/cli-reference",
+      "status": 1,
+      "body": "error: unknown option '--effort'",
+      "trouble": "Odd",
+      "told": "Claude Code did not answer as it should: unknown option '--effort'. Run `claude update` in Terminal."
+    }
+  ],
+  "not_found": [
+    "a list of its models: the program writes none in print mode, so whoever wants another one types its name",
+    "how long there is nothing, in the words of a used-up plan: they say it in the user's own time (resets 3:45pm)",
+    "whether it points in pixels: that is of the model, and Anthropic's page says it (see anthropic.json)"
+  ]
+}
