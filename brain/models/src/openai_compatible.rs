@@ -92,6 +92,11 @@ impl OpenAiCompatible {
                 if !event["error"].is_null() {
                     Err(self.refused(&event["error"]))?;
                 }
+                // MiniMax says it here, with a number of its own, and that of HTTP is 200.
+                let inner = &event["base_resp"];
+                if inner["status_code"].as_i64().is_some_and(|code| code != 0) {
+                    Err(self.refused(&inner["status_msg"]))?;
+                }
                 let choices = event["choices"].as_array().map_or(&[][..], Vec::as_slice);
                 for choice in choices {
                     let text = self.endpoint.said(&mut thoughts, &written(&choice["delta"]["content"]), timing)?;
