@@ -1,0 +1,109 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: Unsloth Studio 2026.12.17, put in place by the script of its makers, on Linux, with Qwen3-VL-4B-Instruct",
+    "https://unsloth.ai/docs/basics/api",
+    "https://github.com/unslothai/unsloth/blob/v0.1.943-beta/studio/backend/routes/inference.py"
+  ],
+  "address": "http://localhost:8888/v1",
+  "model": "unsloth/Qwen3-VL-4B-Instruct-GGUF",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "unsloth/Qwen3-VL-4B-Instruct-GGUF",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "enable_thinking": false,
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-c5d32e3cbd93", "object": "chat.completion.chunk", "created": 1798617600, "model": "unsloth/Qwen3-VL-4B-Instruct-GGUF", "choices": [{ "index": 0, "delta": { "role": "assistant" }, "finish_reason": null }] },
+    { "id": "chatcmpl-c5d32e3cbd93", "object": "chat.completion.chunk", "created": 1798617600, "model": "unsloth/Qwen3-VL-4B-Instruct-GGUF", "choices": [{ "index": 0, "delta": { "content": "click 412" }, "finish_reason": null }] },
+    { "id": "chatcmpl-c5d32e3cbd93", "object": "chat.completion.chunk", "created": 1798617600, "model": "unsloth/Qwen3-VL-4B-Instruct-GGUF", "choices": [{ "index": 0, "delta": { "content": " 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-c5d32e3cbd93", "object": "chat.completion.chunk", "created": 1798617600, "model": "unsloth/Qwen3-VL-4B-Instruct-GGUF", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-c5d32e3cbd93", "object": "chat.completion.chunk", "created": 1798617600, "model": "unsloth/Qwen3-VL-4B-Instruct-GGUF", "choices": [], "timings": { "cache_n": 4484, "prompt_n": 1077 }, "usage": { "prompt_tokens": 5561, "completion_tokens": 9, "total_tokens": 5570, "prompt_tokens_details": { "cached_tokens": 4484, "audio_tokens": 0 }, "completion_tokens_details": { "reasoning_tokens": 0, "audio_tokens": 0, "accepted_prediction_tokens": 0, "rejected_prediction_tokens": 0 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 5561, "kept": 4484, "wrote": 9 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "unsloth/Qwen3-VL-4B-Instruct-GGUF", "object": "model", "created": 1798623184, "owned_by": "unsloth-studio", "quant": "Q4_K_M", "context_length": 20480, "max_context_length": 262144, "native_context_length": 262144, "capabilities": { "vision": true, "tools": true, "reasoning": false }, "loaded": true, "status": { "value": "loaded" } },
+        { "id": "unsloth/Qwen3-0.6B-GGUF", "object": "model", "created": 1798623184, "owned_by": "unsloth-studio", "loaded": false, "quant": "Q8_0", "native_context_length": 40960, "max_context_length": 40960, "capabilities": { "vision": false, "tools": true, "reasoning": true }, "display_name": "Qwen3-0.6B-GGUF", "status": { "value": "unloaded" } }
+      ]
+    },
+    "offers": ["unsloth/Qwen3-VL-4B-Instruct-GGUF"],
+    "leaves_out": ["unsloth/Qwen3-0.6B-GGUF"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "headers": { "www-authenticate": "Bearer" },
+      "body": { "error": { "message": "Not authenticated", "type": "authentication_error", "param": null, "code": null } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid token payload", "type": "authentication_error", "param": null, "code": null } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid token payload", "type": "authentication_error", "param": null, "code": null } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/unslothai/unsloth/blob/v0.1.943-beta/studio/backend/auth/authentication.py",
+      "status": 401,
+      "body": { "error": { "message": "Invalid or expired API key", "type": "authentication_error", "param": null, "code": null } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/unslothai/unsloth/blob/v0.1.943-beta/studio/backend/routes/inference.py",
+      "status": 400,
+      "body": { "error": { "message": "No model loaded. Call POST /models/load first. Or enable Model auto-switch (Settings > API) to load a requested model automatically.", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/unslothai/unsloth/blob/v0.1.943-beta/studio/backend/routes/inference.py",
+      "status": 404,
+      "body": { "error": { "message": "The model 'nobody-4b' is not downloaded on this server. Available models: unsloth/Qwen3-VL-4B-Instruct-GGUF.", "type": "not_found_error", "param": "model", "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/unslothai/unsloth/blob/v0.1.943-beta/studio/backend/routes/inference.py",
+      "status": 503,
+      "body": { "error": { "message": "This server is still indexing its local models, so it cannot confirm 'nobody-4b' yet. Retry shortly.", "type": "api_error", "param": null, "code": "model_indexing" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/unslothai/unsloth/blob/v0.1.943-beta/studio/backend/routes/inference.py",
+      "status": 400,
+      "body": { "error": { "message": "Image provided but current GGUF model does not support vision.", "type": "invalid_request_error", "param": null, "code": null } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/unslothai/unsloth/blob/v0.1.943-beta/studio/backend/core/inference/context_refusal.py",
+      "status": 400,
+      "body": { "error": { "message": "Message too long: 4592 tokens exceeds the 4096-token context window. Try increasing the Context Length in Model settings, or shorten the conversation.", "type": "invalid_request_error", "param": "messages", "code": "context_length_exceeded" } },
+      "trouble": "NoRoom"
+    }
+  ],
+  "not_found": []
+}

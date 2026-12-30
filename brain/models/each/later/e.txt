@@ -1,3 +1,2 @@
-unsloth
 magnitude
 textgen
