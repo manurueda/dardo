@@ -145,8 +145,9 @@ const ROOM: &[&str] = &[
     "maximum prompt length",
     "max_prompt_tokens",
     "input token count",
-    // LiteRT-LM, behind whatever else it says of it.
+    // LiteRT-LM, behind whatever else it says of it, and MLX-VLM.
     "contextlimitreached",
+    "max_kv_size",
 ];
 const KEY: &[&str] = &[
     "incorrect api key",
