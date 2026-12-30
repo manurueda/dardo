@@ -1,0 +1,87 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.evroc.com/products/think/supported-models.html",
+    "https://docs.evroc.com/products/think/concepts/openai-compatibility.html",
+    "https://docs.evroc.com/products/think/concepts/reasoning.html",
+    "https://docs.evroc.com/products/think/rate-limiting.html",
+    "live 30 December"
+  ],
+  "address": "https://models.think.evroc.com/v1",
+  "model": "google/gemma-4-26B-A4B-it",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "google/gemma-4-26B-A4B-it",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "reasoning_effort": "none",
+      "temperature": 0.2
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-26B-A4B-it", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-26B-A4B-it", "choices": [{ "index": 0, "delta": { "reasoning": "Ada wants a note, so " }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-26B-A4B-it", "choices": [{ "index": 0, "delta": { "reasoning": "click 9 9 is wrong." }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-26B-A4B-it", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-26B-A4B-it", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "google/gemma-4-26B-A4B-it", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": "401", "message": "Invalid or expired API key", "type": "authentication_error" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": "401", "message": "Invalid or expired API key", "type": "authentication_error" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "code": "401", "message": "Missing or invalid Authorization header", "type": "authentication_error" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.evroc.com/products/think/rate-limiting.html",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": "",
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://docs.evroc.com/products/think/rate-limiting.html",
+      "status": 503,
+      "headers": { "retry-after": "20" },
+      "body": "",
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "the fields of its list, which wants a key",
+    "a sample of its stream: its pages say that it is OpenAI's, and that is what stands here",
+    "how much was used: its pages name no `stream_options`",
+    "the words of its 429 and 503: its page has the number and `Retry-After`",
+    "what it says of a model that it does not have, and of credit that is used up",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

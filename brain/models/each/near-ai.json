@@ -1,0 +1,113 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.near.ai/api-reference/chat/create-chat-completion.md",
+    "https://docs.near.ai/cloud/reasoning-models.md",
+    "https://docs.near.ai/cloud/guides/openai-compatibility.md",
+    "https://github.com/nearai/cloud-api/blob/main/crates/api/src/middleware/authorize.rs",
+    "https://github.com/nearai/cloud-api/blob/main/crates/services/src/completions/mod.rs",
+    "https://github.com/nearai/cloud-api/blob/main/crates/api/src/routes/completions/chat_stream.rs",
+    "https://github.com/zai-org/GLM-skills",
+    "live 30 December"
+  ],
+  "address": "https://cloud-api.near.ai/v1",
+  "model": "z-ai/glm-5.3-flash",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "z-ai/glm-5.3-flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_completion_tokens": 6144,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "low"
+    },
+    "never": ["max_tokens"],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "z-ai/glm-5.3-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }], "usage": null },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "z-ai/glm-5.3-flash", "choices": [{ "index": 0, "delta": { "reasoning_content": "Ada wants a note, so " }, "finish_reason": null }], "usage": null },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "z-ai/glm-5.3-flash", "choices": [{ "index": 0, "delta": { "reasoning_content": "click 9 9 is wrong." }, "finish_reason": null }], "usage": null },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "z-ai/glm-5.3-flash", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }], "usage": null },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "z-ai/glm-5.3-flash", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }], "usage": null },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "z-ai/glm-5.3-flash", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": null },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "z-ai/glm-5.3-flash", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "z-ai/glm-5.3-flash", "object": "model", "created": 1798600000, "owned_by": "nearai", "name": "z-ai/glm-5.3-flash", "context_length": 1048576, "max_output_length": 131072, "architecture": { "inputModalities": ["text", "image"], "outputModalities": ["text"] }, "input_modalities": ["text", "image"], "output_modalities": ["text"] },
+        { "id": "ours/reads", "object": "model", "created": 1798600000, "owned_by": "nearai", "name": "ours/reads", "context_length": 1048576, "max_output_length": 131072, "architecture": { "inputModalities": ["text"], "outputModalities": ["text"] }, "input_modalities": ["text"], "output_modalities": ["text"] },
+        { "id": "ours/embeds", "object": "model", "created": 1798600000, "owned_by": "nearai", "name": "ours/embeds", "context_length": 1048576, "max_output_length": 131072, "architecture": { "inputModalities": ["text"], "outputModalities": ["embedding"] }, "input_modalities": ["text"], "output_modalities": ["embedding"] }
+      ]
+    },
+    "offers": ["z-ai/glm-5.3-flash"],
+    "leaves_out": ["ours/reads", "ours/embeds"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid or expired API key", "type": "invalid_api_key", "param": null, "code": null } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://github.com/nearai/cloud-api/blob/main/crates/api/src/middleware/authorize.rs",
+      "status": 402,
+      "body": { "error": { "message": "No credits available.", "type": "no_credits", "param": null, "code": null } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/nearai/cloud-api/blob/main/crates/api/src/middleware/authorize.rs",
+      "status": 402,
+      "body": { "error": { "message": "API key spend limit exceeded.", "type": "api_key_limit_exceeded", "param": null, "code": null } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/nearai/cloud-api/blob/main/crates/api/src/middleware/authorize.rs",
+      "status": 400,
+      "body": { "error": { "message": "This request needs more context than this model allows for your organization (limit: 1000 tokens).", "type": "invalid_request_error", "param": null, "code": "context_length_exceeded" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://github.com/nearai/cloud-api/blob/main/crates/services/src/completions/mod.rs",
+      "status": 429,
+      "body": { "error": { "message": "Rate limit exceeded", "type": "rate_limit_exceeded", "param": null, "code": null } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/nearai/cloud-api/blob/main/crates/services/src/completions/mod.rs",
+      "status": 429,
+      "body": { "error": { "message": "Concurrent request limit exceeded for model ours.", "type": "rate_limit_exceeded", "param": null, "code": null } },
+      "trouble": "NoMore"
+    },
+    {
+      "of": "https://github.com/nearai/cloud-api/blob/main/crates/services/src/completions/mod.rs",
+      "status": 429,
+      "body": { "error": { "message": "All inference backends are overloaded.", "type": "service_overloaded", "param": null, "code": null } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/nearai/cloud-api/blob/main/crates/api/src/routes/completions/chat_stream.rs",
+      "status": 200,
+      "body": [{ "error": { "message": "All inference backends are overloaded.", "type": "service_overloaded" } }],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "what it says of a picture for a model that takes none",
+    "whether its models are as quick as their makers' own: they answer from machines that nobody can look into"
+  ]
+}

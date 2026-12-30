@@ -229,8 +229,9 @@ impl Endpoint {
         }
         match Meant::of(code, without_server(&said)) {
             Some(meant) => e.means(self.trouble(meant, wait)),
-            // Such as a country that they do not serve. The key would be known by now.
-            None if code == Some(403) => ModelError::other(said),
+            // Such as a country that they do not serve, or a key that the user left with ngrok.ai
+            // for a maker. The one that Dardo has would be known by now.
+            None if matches!(code, Some(401 | 403)) => ModelError::other(said),
             None => e,
         }
     }

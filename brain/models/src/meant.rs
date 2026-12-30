@@ -22,6 +22,8 @@ pub enum Meant {
     Pictures,
     /// The model has no room for all that it was told.
     Room,
+    /// The computer has too little memory free for it.
+    Memory,
     /// Somebody answers there who offers no models.
     Address,
     /// They have too much to do, or a problem of their own.
@@ -52,6 +54,16 @@ const MONEY: &[&str] = &[
     "spending limit",
     // Grok, of a team that never paid.
     "any credits",
+    // What they allow themselves: a budget, or what one key may use.
+    "budget_exceeded",
+    "budget has been exceeded",
+    "key_usage_limit_exceeded",
+    "project_usage_limit_exceeded",
+    // Gateways made from New API, as OrcaRouter is.
+    "insufficient_user_quota",
+    "pre_consume_token_quota_failed",
+    // OVHcloud, of a project without a means of payment.
+    "resource tag 'discovery' is forbidden",
 ];
 const MODEL: &[&str] = &[
     "model_not_found",
@@ -72,9 +84,35 @@ const MODEL: &[&str] = &[
     "not a valid model",
     "deploymentnotfound",
     "no endpoints found",
+    // Nobody loaded one: mlx-serve, LM Studio, TabbyAPI, FastFlowLM and Jan.
+    "no default model",
+    "no models loaded",
+    "no models are currently loaded",
+    "no model is loaded",
+    "no running model",
+    // Hetzner. Of a key it says "unauthorized" and no more.
+    "inference error: unauthorized",
+    // Merge, of what an account or a key may use.
+    "model_not_allowed",
+    "vendor_access_required",
 ];
+/// Of the computer that a model runs on, and not of what fits into one question.
+const MEMORY: &[&str] = &[
+    "memory guard",
+    "memory ceiling",
+    "system memory",
+    "insufficient memory",
+    "not enough memory",
+    "out of memory",
+    "failed to allocate",
+    // LM Studio.
+    "insufficient system resources",
+];
+
 /// Of a model.
 const IS_NOT_THERE: &[&str] = &[
+    "' not found",
+    "\" not found",
     "does not exist",
     "is not found",
     "not have access",
@@ -82,6 +120,7 @@ const IS_NOT_THERE: &[&str] = &[
     "not support this model",
     "n't have access",
     "is not supported when",
+    "is not installed",
 ];
 const ROOM: &[&str] = &[
     "context length",
@@ -89,6 +128,7 @@ const ROOM: &[&str] = &[
     "context size",
     "context_size",
     "context window",
+    "context_window",
     "prompt is too long",
     // Z.ai, Kimi, Alibaba and ByteDance.
     "prompt too long",
@@ -125,11 +165,17 @@ const BUSY: &[&str] = &[
     "server_error",
     "server error",
     "internal error",
+    // LiteLLM, of whoever runs the model.
+    "apiconnectionerror",
     // Grok, Reka, MiniMax and ByteDance.
     "at capacity",
     "at_capacity",
     "under high load",
     "server overload",
+    // Featherless and Lyceum.
+    "capacity_exhausted",
+    "capacity exhausted",
+    "temporarily unavailable",
 ];
 /// Words that mean something else elsewhere: Alibaba writes OpenAI's for no money
 /// beside these when too much came at once, and Interfaze beside a wrong key.
@@ -172,6 +218,9 @@ impl Meant {
         if let Some((_, meant)) = FIRST.iter().find(|(words, _)| said.contains(words)) {
             return Some(*meant);
         }
+        if names(MEMORY) {
+            return Some(Meant::Memory);
+        }
         if names(ROOM) {
             return Some(Meant::Room);
         }
@@ -182,6 +231,10 @@ impl Meant {
         let is_not_for_it = code == Some(403) && said.contains("not allow");
         if names(MODEL) || is_about_a_model && (names(IS_NOT_THERE) || is_not_for_it) {
             return Some(Meant::Model);
+        }
+        // ngrok.ai, of the key that the user left there for a maker. Its own is good.
+        if said.contains("upstream provider rejected the api key") {
+            return None;
         }
         if names(KEY) {
             return Some(Meant::Key);
@@ -194,9 +247,17 @@ impl Meant {
         if names(LIMIT) {
             return Some(Meant::Limit);
         }
-        match code? {
+        let Some(code) = code else {
+            // Who passes questions on has a word for the one behind it that broke off. Beside a
+            // number it says nothing: that one may have refused.
+            return said.contains("upstream_error").then_some(Meant::Busy);
+        };
+        match code {
             401 => Some(Meant::Key),
             402 => Some(Meant::Money),
+            // STACKIT says nothing of a key that it does not know, and the door of Regolo no more
+            // than this.
+            403 if said.is_empty() || said.contains("request forbidden\n") => Some(Meant::Key),
             // Any other is about a country, or comes from a network in between.
             403 if names(&["key", "permission", "auth", "token"]) => Some(Meant::Key),
             404 if is_about_a_model => Some(Meant::Model),
@@ -229,7 +290,8 @@ impl Meant {
             },
             Meant::Pictures => Trouble::Blind { id, model, choose_in },
             Meant::Room => Trouble::NoRoom { id, model, choose_in },
-            Meant::Busy => Trouble::Busy { of },
+            Meant::Memory if provider.is_their_own() => Trouble::NoMemory { of, model },
+            Meant::Memory | Meant::Busy => Trouble::Busy { of },
         }
     }
 }
@@ -244,18 +306,26 @@ fn takes_no_pictures(said: &str) -> bool {
         "n't support",
         "that support",
         "only supported by certain models",
+        "modality is not enabled",
         "not a multimodal",
         "is missing data",
+        "cannot read images",
         "at most 0 ",
         "unknown variant",
     ];
-    // Alibaba's says nothing of a picture.
-    let of_a_part = ["content must be a string", "unexpected item type in content"];
+    // Alibaba's says nothing of a picture. The last is Osaurus.
+    let of_a_part = [
+        "content must be a string",
+        "unexpected item type in content",
+        "no local vision runtime",
+    ];
     about_pictures && names(&none) || names(&of_a_part)
 }
 
 #[cfg(test)]
 mod tests {
+    use dardo_providers::find;
+
     use super::*;
 
     /// In their words, or in such words.
@@ -280,6 +350,11 @@ mod tests {
             (
                 400,
                 "Invalid content type. image_url is only supported by certain models.",
+                Meant::Pictures,
+            ),
+            (
+                400,
+                "Image input modality is not enabled for this model",
                 Meant::Pictures,
             ),
             (401, r#"{"detail":"Unauthorized"}"#, Meant::Key),
@@ -390,6 +465,51 @@ mod tests {
             (400, "prompt is too long: 215000 tokens > 200000 maximum", Meant::Room),
             (404, "404 page not found", Meant::Address),
             (405, "Method Not Allowed", Meant::Address),
+            // Merge, of a key that is good.
+            (403, "Not for this key. (model_not_allowed)", Meant::Model),
+            (403, "Not for this account. (vendor_access_required)", Meant::Model),
+            (400, "Too much for it. (context_window_exceeded)", Meant::Room),
+            // Theirs is used up: Featherless and Lyceum.
+            (429, "No room for one more. (capacity_exhausted)", Meant::Busy),
+            (429, "inference capacity exhausted", Meant::Busy),
+            (429, "inference service temporarily rate limited", Meant::Limit),
+            // STACKIT has no word for a key that it does not know, and the door of Regolo only these.
+            (403, "", Meant::Key),
+            (
+                403,
+                "<html><body><h1>403</h1>\nRequest forbidden\n</body></html>\n\n",
+                Meant::Key,
+            ),
+            // Hetzner says the first of a model that it does not have, and the second of a key.
+            (401, "inference error: Unauthorized - unauthorized", Meant::Model),
+            (401, "unauthorized", Meant::Key),
+            // A good key, and what it may spend is spent: LLM Gateway, OrcaRouter, and LiteLLM,
+            // which Regolo and Mammouth run.
+            (
+                401,
+                "Unauthorized: LLMGateway API key reached its usage limit. (api_key_usage_limit_exceeded)",
+                Meant::Money,
+            ),
+            (
+                401,
+                "Unauthorized: LLMGateway project reached its usage limit. (project_usage_limit_exceeded)",
+                Meant::Money,
+            ),
+            (
+                403,
+                "Member has reached their total spend budget. (member_budget_exceeded)",
+                Meant::Money,
+            ),
+            (
+                403,
+                "token quota is not enough (pre_consume_token_quota_failed)",
+                Meant::Money,
+            ),
+            (
+                429,
+                "Budget has been exceeded! Current cost: 5.1, Max budget: 5.0 (429)",
+                Meant::Money,
+            ),
             (529, "Overloaded (overloaded_error)", Meant::Busy),
             (502, "<html>Bad Gateway</html>", Meant::Busy),
             // Kimi, whose word behind it is no help, Z.ai, Alibaba and ByteDance.
@@ -495,6 +615,94 @@ mod tests {
         }
     }
 
+    /// As real ones said it, or as it stands in their code.
+    #[test]
+    fn a_server_of_the_users_says_what_it_lacks() {
+        for (code, said, meant) in [
+            // Nobody loaded one: mlx-serve, LM Studio, TabbyAPI, FastFlowLM and Jan.
+            (503, "No default model configured (503)", Meant::Model),
+            (
+                400,
+                "No models loaded. Please load a model in the developer page or use the 'lms load' command.",
+                Meant::Model,
+            ),
+            (503, "No models are currently loaded.", Meant::Model),
+            (400, "No model is loaded; name one in 'model'.", Meant::Model),
+            (503, "No running model sessions available", Meant::Model),
+            // Another one is there.
+            (400, "model 'nobody-4b' not found", Meant::Model),
+            (
+                400,
+                "model \"nobody-4b\" not found. To see available models, call GET /v1/models",
+                Meant::Model,
+            ),
+            // Strata.
+            (
+                400,
+                "this server was started without the vision encoder (run setup again and choose 'vision'), so it \
+                 cannot read images",
+                Meant::Pictures,
+            ),
+        ] {
+            assert_eq!(Meant::of(Some(code), said), Some(meant), "{code} {said}");
+        }
+        assert_eq!(Meant::of(Some(400), "tool 'move' not found"), None);
+    }
+
+    /// Another try helps nobody then: a program has to go, or a smaller model to come.
+    #[test]
+    fn a_computer_without_the_memory_for_a_model_is_no_busy_one() {
+        let told = |id: &str, code, said| {
+            let meant = Meant::of(Some(code), said).expect(said);
+            meant.trouble(find(id).unwrap(), "m", Where::Here).to_string()
+        };
+        for (id, code, said) in [
+            (
+                "omlx",
+                507,
+                "Model 'm' (1.74GB) does not fit under the dynamic memory ceiling (1.47GB). Close other apps to \
+                 free RAM",
+            ),
+            (
+                "omlx",
+                400,
+                "oMLX prefill memory guard rejected this prompt: Prefill would require ~1.19 GB peak but the \
+                 prefill limit is 1.14 GB",
+            ),
+            (
+                "lmstudio",
+                400,
+                "Model loading was stopped due to insufficient system resources. Under the current settings, this \
+                 model requires approximately 117.52 GB of memory",
+            ),
+            (
+                "exo",
+                400,
+                "Insufficient memory to create instance. Required: 5.1GB, Available: 3.9GB",
+            ),
+            (
+                "strata",
+                400,
+                "not enough GPU/system memory to grow the context cache for this request; start a shorter \
+                 conversation or lower --ctx",
+            ),
+            (
+                "ollama",
+                500,
+                "llama-server process has terminated: error loading model: failed to allocate buffer",
+            ),
+        ] {
+            let name = find(id).unwrap().name;
+            let says = format!(
+                "“m” needs more memory than {name} has free. Close other programs, or take a smaller model."
+            );
+            assert_eq!(told(id, code, said), says);
+        }
+        // The user can do nothing about the memory of a company.
+        let busy = "Groq is busy, or has a problem of its own. Try again in a minute.";
+        assert_eq!(told("groq", 500, "CUDA out of memory"), busy);
+    }
+
     /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance and `CompactifAI`.
     #[test]
     fn what_stands_on_the_screen_may_be_against_their_rules() {
@@ -517,8 +725,26 @@ mod tests {
         for (said, meant) in [
             ("rate_limit_error", Some(Meant::Limit)),
             ("overloaded_error", Some(Meant::Busy)),
+            // Lyceum, LLM Gateway and OrcaRouter.
+            ("inference service temporarily unavailable", Some(Meant::Busy)),
+            ("the one behind it broke off (upstream_error)", Some(Meant::Busy)),
             ("insufficient_quota", Some(Meant::Money)),
             (r#"{"reason":"max_prompt_tokens"}"#, Some(Meant::Room)),
+            // Osaurus, and LiteLLM when nobody answers behind it.
+            (
+                "Request is blocked by local MLX runtime policy for m: The configured architecture has no local vision runtime.",
+                Some(Meant::Pictures),
+            ),
+            (
+                "Model 'm' is not installed or registered with any provider.",
+                Some(Meant::Model),
+            ),
+            (
+                "litellm.APIConnectionError: APIConnectionError: OpenAIException - Connection error.",
+                Some(Meant::Busy),
+            ),
+            // OVHcloud, of a project without a means of payment.
+            ("Resource tag 'discovery' is forbidden", Some(Meant::Money)),
             ("went wrong", None),
             ("", None),
         ] {
@@ -533,6 +759,16 @@ mod tests {
             (400, "Image format is not supported: image/webp"),
             (400, "Unknown parameter: 'temperature' with this model"),
             (403, "Country, region, or territory not supported"),
+            // The key of ngrok.ai is good, and the one that the user left there for a maker is not.
+            (
+                401,
+                "[ERR_NGROK_27211] Upstream provider rejected the API key. (authentication_error)",
+            ),
+            // The word of who passes it on says nothing of what the one behind it said.
+            (400, "Unsupported value: temperature (upstream_error)"),
+            // A network in between, and what a model may think.
+            (403, "Request forbidden by administrative rules."),
+            (400, "thinking.budget_tokens: Input should be at least 1024"),
             (413, "Payload Too Large"),
         ] {
             assert_eq!(Meant::of(Some(code), said), None, "{code} {said}");

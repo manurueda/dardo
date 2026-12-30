@@ -1,0 +1,64 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://abacus.ai/help/route-llm",
+    "https://abacus.ai/help/route-llm/chat-completions",
+    "https://abacus.ai/help/route-llm/chat-completions/image-analysis",
+    "https://abacus.ai/help/route-llm/chat-completions/streaming",
+    "https://abacus.ai/help/route-llm/errors",
+    "live 30 December"
+  ],
+  "address": "https://routellm.abacus.ai/v1",
+  "model": "claude-haiku-5-5",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "claude-haiku-5-5",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 6144
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "claude-haiku-5-5", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "claude-haiku-5-5", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "data": [
+        { "id": "claude-haiku-5-5", "name": "claude-haiku-5-5", "display_name": "claude-haiku-5-5", "model_type": "text_generation", "input_modalities": ["text", "image"], "output_modalities": ["text"], "context_length": 1000000, "max_completion_tokens": 128000, "provider": "ours" },
+        { "id": "ours-reads", "name": "ours-reads", "display_name": "ours-reads", "model_type": "text_generation", "input_modalities": ["text"], "output_modalities": ["text"], "context_length": 1000000, "max_completion_tokens": 128000, "provider": "ours" },
+        { "id": "ours-draws", "name": "ours-draws", "display_name": "ours-draws", "model_type": "image_generation", "input_modalities": ["text", "image"], "output_modalities": ["image"], "context_length": 1000000, "max_completion_tokens": 128000, "provider": "ours" }
+      ]
+    },
+    "offers": ["claude-haiku-5-5"],
+    "leaves_out": ["ours-reads", "ours-draws"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 403,
+      "body": { "success": false, "error": "Invalid API Key", "errorType": "GenericPermissionDeniedError" },
+      "trouble": "BadKey"
+    }
+  ],
+  "not_found": [
+    "how much was used: the pieces of its sample have no field for it",
+    "how Claude is told to think less by way of it",
+    "what it says when the credits of a plan are used up, or too much was asked at once: its page has only that there is a 429",
+    "what it says of a model that it does not have",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: LM Studio's server without a window, llmster 0.1.6, of its makers, on Linux, with qwen/qwen3-vl-4b and qwen/qwen3-0.6b",
+    "https://lmstudio.ai/docs/developer/openai-compat/chat-completions",
+    "https://lmstudio.ai/docs/developer/rest/list",
+    "https://lmstudio.ai/docs/developer/core/authentication"
+  ],
+  "address": "http://localhost:1234/v1",
+  "model": "qwen/qwen3-vl-4b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen/qwen3-vl-4b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-vpfjj0uvjqw85eimjwtug", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen/qwen3-vl-4b", "system_fingerprint": "qwen/qwen3-vl-4b", "choices": [{ "index": 0, "delta": { "role": "assistant", "reasoning_content": "Ada wants a note, so click 9 9 is wrong." }, "finish_reason": null }], "logprobs": null },
+    { "id": "chatcmpl-vpfjj0uvjqw85eimjwtug", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen/qwen3-vl-4b", "system_fingerprint": "qwen/qwen3-vl-4b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "finish_reason": null }], "logprobs": null },
+    { "id": "chatcmpl-vpfjj0uvjqw85eimjwtug", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen/qwen3-vl-4b", "system_fingerprint": "qwen/qwen3-vl-4b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }], "logprobs": null },
+    { "id": "chatcmpl-vpfjj0uvjqw85eimjwtug", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen/qwen3-vl-4b", "system_fingerprint": "qwen/qwen3-vl-4b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "logprobs": null },
+    { "id": "chatcmpl-vpfjj0uvjqw85eimjwtug", "object": "chat.completion.chunk", "created": 1798617600, "model": "qwen/qwen3-vl-4b", "system_fingerprint": "qwen/qwen3-vl-4b", "choices": [], "usage": { "prompt_tokens": 4592, "completion_tokens": 40, "total_tokens": 4632, "completion_tokens_details": { "reasoning_tokens": 28 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 4592, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/api/v1/models",
+    "body": {
+      "models": [
+        { "type": "llm", "publisher": "qwen", "key": "qwen/qwen3-vl-4b", "display_name": "Qwen3 VL 4B", "architecture": "qwen3vl", "quantization": { "name": "Q4_K_M", "bits_per_weight": 4 }, "size_bytes": 3333641502, "params_string": "4B", "loaded_instances": [], "max_context_length": 262144, "format": "gguf", "capabilities": { "vision": true, "trained_for_tool_use": true } },
+        { "type": "llm", "publisher": "qwen", "key": "qwen/qwen3-0.6b", "display_name": "Qwen3 0.6B", "architecture": "qwen3", "quantization": { "name": "Q4_K_M", "bits_per_weight": 4 }, "size_bytes": 3333641502, "params_string": "0.6B", "loaded_instances": [], "max_context_length": 262144, "format": "gguf", "capabilities": { "vision": false, "trained_for_tool_use": true, "reasoning": { "allowed_options": ["off", "on"], "default": "on" } } },
+        { "type": "embedding", "publisher": "nomic-ai", "key": "text-embedding-nomic-embed-text-v1.5", "display_name": "Nomic Embed Text v1.5", "quantization": { "name": "Q4_K_M", "bits_per_weight": 4 }, "size_bytes": 84106624, "params_string": null, "loaded_instances": [], "max_context_length": 2048, "format": "gguf" }
+      ]
+    },
+    "offers": ["qwen/qwen3-vl-4b"],
+    "leaves_out": ["qwen/qwen3-0.6b", "text-embedding-nomic-embed-text-v1.5"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "error": { "message": "No models loaded. Please load a model in the developer page or use the 'lms load' command.", "type": "invalid_request_error", "param": "model", "code": null } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 200,
+      "body": ["event: error", { "error": { "message": "Engine protocol predict request returned 400: {\"error\":{\"code\":400,\"message\":\"request (4592 tokens) exceeds the available context size (4096 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":4592,\"n_ctx\":4096}}" }, "message": "Engine protocol predict request returned 400: {\"error\":{\"code\":400,\"message\":\"request (4592 tokens) exceeds the available context size (4096 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":4592,\"n_ctx\":4096}}" }],
+      "trouble": "NoRoom"
+    }
+  ],
+  "not_found": []
+}

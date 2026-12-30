@@ -233,7 +233,8 @@ pub const OWN: &[Provider] = &[
         thinking: MLX_SERVE,
         ..SERVER
     },
-    // github.com/ROCm/FastFlowLM, docs/docs/instructions/server. Only for AMD's Ryzen AI.
+    // github.com/ROCm/FastFlowLM, docs/docs/instructions/server. Only for AMD's Ryzen AI. Its usual
+    // list has every model that it knows, and it fetches one that is asked for and is not there.
     Provider {
         id: "fastflowlm",
         also: &["flm"],
@@ -243,6 +244,7 @@ pub const OWN: &[Provider] = &[
             start: Start::Command("flm serve <model>"),
         },
         thinking: NONE,
+        list: Some("/v1/models?installed=true"),
         ..SERVER
     },
     // docs.sglang.io/basic_usage/openai_api_vision.html

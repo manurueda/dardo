@@ -1,0 +1,108 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.tinfoil.sh/guides/image-processing.md",
+    "https://docs.tinfoil.sh/guides/reasoning.md",
+    "https://docs.tinfoil.sh/sdk/error-handling.md",
+    "https://github.com/tinfoilsh/confidential-model-router/blob/main/manager/errors.go",
+    "https://github.com/tinfoilsh/confidential-model-router/blob/main/tokencount/extractor_streaming_test.go",
+    "live 30 December"
+  ],
+  "address": "https://inference.tinfoil.sh/v1",
+  "model": "gemma4-31b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "gemma4-31b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none",
+      "temperature": 0.2
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4-31b", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4-31b", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4-31b", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4-31b", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "gemma4-31b", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "context_window": 262144, "created": 1775088000, "endpoints": ["/v1/chat/completions"], "id": "gemma4-31b", "multimodal": true, "name": "gemma4-31b", "object": "model", "owned_by": "tinfoil", "type": "chat" },
+        { "context_window": 262144, "created": 1775088000, "endpoints": ["/v1/chat/completions"], "id": "ours-reads", "multimodal": false, "name": "ours-reads", "object": "model", "owned_by": "tinfoil", "type": "chat" },
+        { "context_window": 262144, "created": 1775088000, "endpoints": ["/v1/embeddings"], "id": "ours-embeds", "multimodal": false, "name": "ours-embeds", "object": "model", "owned_by": "tinfoil", "type": "embedding" }
+      ]
+    },
+    "offers": ["gemma4-31b"],
+    "leaves_out": ["ours-reads", "ours-embeds"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Incorrect API key provided.", "type": "invalid_request_error", "param": null, "code": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.tinfoil.sh/sdk/error-handling.md",
+      "status": 429,
+      "body": { "error": { "message": "Spend limit reached for this API key.", "type": "insufficient_quota", "code": "insufficient_quota" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.tinfoil.sh/sdk/error-handling.md",
+      "status": 402,
+      "body": { "error": { "message": "API access is paused because the account is out of credits.", "type": "insufficient_quota", "code": "insufficient_quota" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://github.com/tinfoilsh/confidential-model-router/blob/main/manager/errors.go",
+      "status": 404,
+      "body": { "error": { "message": "The model 'ours' does not exist or you do not have access to it.", "type": "invalid_request_error", "param": null, "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/tinfoilsh/confidential-model-router/blob/main/manager/errors.go",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "error": { "message": "Rate limit reached for requests. Retry after 20 seconds.", "type": "rate_limit_error", "param": null, "code": "rate_limit_exceeded" } },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://github.com/tinfoilsh/confidential-model-router/blob/main/manager/errors.go",
+      "status": 503,
+      "headers": { "retry-after": "20" },
+      "body": { "error": { "message": "The model 'gemma4-31b' is currently overloaded. Retry after 20 seconds.", "type": "service_unavailable_error", "param": null, "code": "server_is_overloaded" } },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://github.com/tinfoilsh/confidential-model-router/blob/main/manager/errors.go",
+      "status": 500,
+      "body": { "error": { "message": "The server had an error while processing your request.", "type": "server_error", "param": null, "code": null } },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "how much of a question was kept: in the test of its own code a piece has only what was read and written",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none",
+    "an error in the middle of a stream"
+  ]
+}

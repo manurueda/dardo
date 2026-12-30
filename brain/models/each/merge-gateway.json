@@ -1,0 +1,127 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "https://docs.merge.dev/merge-gateway/api-overview.md",
+    "https://docs.merge.dev/merge-gateway/streaming.md",
+    "https://docs.merge.dev/merge-gateway/errors.md",
+    "https://docs.merge.dev/merge-gateway/rate-limits.md",
+    "https://docs.merge.dev/merge-gateway/capabilities/reasoning.md",
+    "https://docs.merge.dev/merge-gateway/capabilities/multimodal/images.md",
+    "https://docs.merge.dev/merge-gateway/models/details/openai-gpt-6-luna.md",
+    "live 30 December"
+  ],
+  "address": "https://api-gateway.merge.dev/v1",
+  "model": "openai/gpt-6-luna",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 4096,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": "click" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "c1", "object": "chat.completion.chunk", "created": 1798600000, "model": "openai/gpt-6-luna", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "cost": 0.0002 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models?limit=500",
+    "body": {
+      "object": "list",
+      "data": [
+        { "model": "openai/gpt-6-luna", "provider": "ours", "display_name": "openai/gpt-6-luna", "aliases": [], "vendors": { "ours": { "context_window": 1050000, "max_output_tokens": 128000, "availability_status": "available", "capabilities": { "input": ["text", "image", "document"], "output": ["text", "tool_use"], "streaming": true } } }, "availability_status": "available" },
+        { "model": "ours/reads", "provider": "ours", "display_name": "ours/reads", "aliases": [], "vendors": { "ours": { "context_window": 1050000, "max_output_tokens": 128000, "availability_status": "available", "capabilities": { "input": ["text"], "output": ["text", "tool_use"], "streaming": true } } }, "availability_status": "available" },
+        { "model": "ours/draws", "provider": "ours", "display_name": "ours/draws", "aliases": [], "vendors": { "ours": { "context_window": 1050000, "max_output_tokens": 128000, "availability_status": "available", "capabilities": { "input": ["text", "image"], "output": ["image"], "streaming": true } } }, "availability_status": "available" }
+      ],
+      "has_more": false,
+      "next_cursor": null
+    },
+    "offers": ["openai/gpt-6-luna"],
+    "leaves_out": ["ours/reads", "ours/draws"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key", "type": "invalid_api_key" } },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Invalid API key", "type": "invalid_api_key" } },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": { "error": { "message": "Missing API key. Provide via 'Authorization: Bearer <key>' or 'X-API-Key' header.", "type": "invalid_request_error" } },
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "https://docs.merge.dev/merge-gateway/errors.md",
+      "status": 402,
+      "body": { "error": { "message": "The budget is used up.", "type": "budget_exceeded" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.merge.dev/merge-gateway/errors.md",
+      "status": 402,
+      "body": { "error": { "message": "This key has spent what it may.", "type": "api_key_limit_exceeded" } },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.merge.dev/merge-gateway/errors.md",
+      "status": 404,
+      "body": { "error": { "message": "Model 'ours' is not supported. Check /v1/models", "type": "not_found_error", "code": "model_not_found" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.merge.dev/merge-gateway/errors.md",
+      "status": 403,
+      "body": { "error": { "message": "Not for this key.", "type": "model_not_allowed" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.merge.dev/merge-gateway/errors.md",
+      "status": 400,
+      "body": { "error": { "message": "That is more than it has room for.", "type": "context_window_exceeded" } },
+      "trouble": "NoRoom"
+    },
+    {
+      "of": "https://docs.merge.dev/merge-gateway/rate-limits.md",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "error": { "message": "Rate limit exceeded. Please retry later.", "type": "rate_limit_error" } },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://docs.merge.dev/merge-gateway/streaming.md",
+      "status": 200,
+      "body": ["event: response.error", { "error": { "type": "provider_error", "message": "The one behind it broke off.", "status_code": "503", "source": "provider" } }, "data: [DONE]"],
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "how much of a question was kept: its page has the usage of a stream and not its fields",
+    "what it says of a picture for a model that takes none"
+  ]
+}

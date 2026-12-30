@@ -408,6 +408,7 @@ fn may_do_later(trouble: &Trouble) -> bool {
             | Trouble::NoMore { .. }
             | Trouble::Busy { .. }
             | Trouble::BrokeOff { .. }
+            | Trouble::NoMemory { .. }
             | Trouble::NotKept { .. }
     )
 }
@@ -421,6 +422,7 @@ fn about(trouble: &Trouble, provider: &Provider) -> Option<Part> {
         Trouble::NoModel { .. }
         | Trouble::Blind { .. }
         | Trouble::NoRoom { .. }
+        | Trouble::NoMemory { .. }
         | Trouble::AllBlind { .. }
         | Trouble::WhichModel { .. }
         | Trouble::NoMoney { .. }
@@ -917,7 +919,7 @@ mod tests {
                 "openai:",
                 "unknown provider vendor '3' (dardo models lists them all)",
             ),
-            (&["supergrok", "1"], "openai:", "xAI allows SuperGrok"),
+            (&["supergrok", "1"], "openai:", "It is not clear yet"),
             (&[&format!("groq:{key}"), "1"], "openai:", NO_NAME),
             (&[&key, "1"], "openai:", "that looks like a key"),
         ] {

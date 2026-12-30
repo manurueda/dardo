@@ -51,6 +51,8 @@ pub enum Trouble {
         model: String,
         choose_in: Where,
     },
+    /// It needs more memory than is free where the user runs it.
+    NoMemory { of: &'static str, model: String },
     /// None that is there does. `get`: what brings one, in a terminal.
     AllBlind { of: &'static str, get: Option<String> },
     /// Only the user knows which one they want. `models`: those that there are, if anybody
@@ -183,9 +185,13 @@ impl Trouble {
             Trouble::BadKey { of, .. } => says.bad_key(of),
             Trouble::NoMoney { of } => says.no_money(of),
             Trouble::NoMore { of, .. } => says.no_more(of),
+            Trouble::NoModel { of, id, model, .. } if find(id).is_some_and(Provider::is_their_own) => {
+                says.not_loaded(&quoted(model), of)
+            }
             Trouble::NoModel { of, model, .. } => says.no_model(&quoted(model), of),
             Trouble::Blind { model, .. } => says.blind(&quoted(model)),
             Trouble::NoRoom { model, .. } => says.no_room(&quoted(model)),
+            Trouble::NoMemory { of, model } => says.no_memory(&quoted(model), of),
             Trouble::AllBlind { of, .. } => says.all_blind(of),
             Trouble::WhichModel { of, models } if models.is_empty() => says.write_model(of),
             Trouble::WhichModel { of, .. } => says.which_model(of),
@@ -240,7 +246,11 @@ impl Trouble {
             Trouble::NoModel { id, choose_in, .. }
             | Trouble::Blind { id, choose_in, .. }
             | Trouble::NoRoom { id, choose_in, .. } => another(id, choose_in),
-            Trouble::AllBlind { get, .. } => get.as_ref().map(|command| says.get_one(&quoted(command))),
+            Trouble::NoMemory { .. } => Some(says.free_memory.into()),
+            Trouble::AllBlind { get: Some(command), .. } => Some(says.get_one(&quoted(command))),
+            Trouble::AllBlind { of, .. } if all().any(|one| one.name == *of && one.is_their_own()) => {
+                Some(says.load_one.into())
+            }
             Trouble::NoAddress { id, choose_in, .. } => match choose_in {
                 Where::Terminal(dardo) => Some(type_it(format!("{dardo} use {id}:MODEL --at ADDRESS"))),
                 Where::Settings(_) => Some(says.give_address(page)),
@@ -583,6 +593,42 @@ mod tests {
             (
                 no_room("groq"),
                 "“m” has too little room for all that Dardo tells it. Take another one in the settings, under General.",
+            ),
+        ] {
+            assert_eq!(trouble.to_string(), says);
+        }
+    }
+
+    /// Nothing there is for one user and not for another, and it is the user who loads what is missing.
+    #[test]
+    fn a_server_of_the_users_lacks_what_they_can_bring() {
+        let no_model = |id: &str| Trouble::NoModel {
+            of: of(id).name,
+            id: of(id).id,
+            model: "m".into(),
+            choose_in: SETTINGS,
+        };
+        let all_blind = |id: &str| Trouble::AllBlind {
+            of: of(id).name,
+            get: None,
+        };
+        for (trouble, says) in [
+            (
+                no_model("exo"),
+                "exo has no model “m”, or has not loaded it. Take another one in the settings, under General.",
+            ),
+            (
+                no_model("groq"),
+                "Groq has no model “m”, or not for you. Take another one in the settings, under General.",
+            ),
+            (
+                all_blind("lmstudio"),
+                "LM Studio has no model that takes pictures, and Dardo has to show it the screen. Load one there that \
+                 does.",
+            ),
+            (
+                all_blind("groq"),
+                "Groq has no model that takes pictures, and Dardo has to show it the screen.",
             ),
         ] {
             assert_eq!(trouble.to_string(), says);
