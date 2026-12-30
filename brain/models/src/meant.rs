@@ -337,6 +337,35 @@ mod tests {
         }
     }
 
+    /// As real ones said it, or as it stands in their code.
+    #[test]
+    fn a_server_of_the_users_says_what_it_lacks() {
+        for (code, said, meant) in [
+            // Nobody loaded one: mlx-serve, TabbyAPI, FastFlowLM and Jan.
+            (503, "No default model configured (503)", Meant::Model),
+            (503, "No models are currently loaded.", Meant::Model),
+            (400, "No model is loaded; name one in 'model'.", Meant::Model),
+            (503, "No running model sessions available", Meant::Model),
+            // Another one is there.
+            (400, "model 'nobody-4b' not found", Meant::Model),
+            (
+                400,
+                "model \"nobody-4b\" not found. To see available models, call GET /v1/models",
+                Meant::Model,
+            ),
+            // Strata.
+            (
+                400,
+                "this server was started without the vision encoder (run setup again and choose 'vision'), so it \
+                 cannot read images",
+                Meant::Pictures,
+            ),
+        ] {
+            assert_eq!(Meant::of(Some(code), said), Some(meant), "{code} {said}");
+        }
+        assert_eq!(Meant::of(Some(400), "tool 'move' not found"), None);
+    }
+
     /// An error in the middle of a reply has none.
     #[test]
     fn without_a_number_only_the_words_count() {
