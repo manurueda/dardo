@@ -195,6 +195,10 @@ const ROOM: &[&str] = &[
     "maximum input length",
     "maximum allowed input length",
     "prompt exceeds max length",
+    // OpenCode, and Together of what Hugging Face's program runs.
+    "configured input limit",
+    "context limit",
+    "`max_new_tokens` must be",
     // LiteRT-LM, behind whatever else it says of it.
     "contextlimitreached",
 ];
@@ -279,6 +283,10 @@ const RULES: &[&str] = &[
     "censorship_blocked",
     // DeepSeek.
     "content exists risk",
+    // Azure, OpenRouter and Google.
+    "content_filter",
+    "input was flagged",
+    "terms of use and policies",
 ];
 
 /// Whether they do not answer to that. Another question may be all right.
@@ -809,7 +817,8 @@ mod tests {
         assert_eq!(told("groq", 500, "CUDA out of memory"), busy);
     }
 
-    /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance, StepFun and `CompactifAI`.
+    /// MiniMax, Z.ai, Alibaba, Kimi, ByteDance, StepFun, `CompactifAI`, Azure, OpenRouter and
+    /// Google.
     #[test]
     fn what_stands_on_the_screen_may_be_against_their_rules() {
         for said in [
@@ -821,6 +830,9 @@ mod tests {
             "The input image may contain real person. (InputImageSensitiveContentDetected.PrivacyInformation)",
             "It is blocked. (censorship_blocked)",
             "Not allowed there. (content_policy_violation)",
+            "The response was filtered (content_filter)",
+            "Your chosen model requires moderation and your input was flagged",
+            "Rejected in accordance with our terms of use and policies.",
         ] {
             assert!(is_against_their_rules(said), "{said}");
         }
@@ -999,6 +1011,18 @@ mod tests {
             (400, "Prompt exceeds max length (1261)", Meant::Room),
             (413, "Request is too large (3006)", Meant::Room),
             (400, "The model is not a VLM (Vision Language Model).", Meant::Pictures),
+            // OpenCode, and Together of what Hugging Face's program runs.
+            (400, "Too large for the model's configured input limit.", Meant::Room),
+            (
+                400,
+                "Input tokens exceed the model context limit. (server_error)",
+                Meant::Room,
+            ),
+            (
+                400,
+                "`inputs` tokens + `max_new_tokens` must be <= 262144.",
+                Meant::Room,
+            ),
         ] {
             assert_eq!(Meant::of(Some(code), said), Some(meant), "{code} {said}");
         }
