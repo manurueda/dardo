@@ -11,9 +11,9 @@ another.
 - **The smallest one that was tried is Claude Haiku 5.5.** It did 21 of 24 single orders, but only 6 of
   12 jobs of several steps. Of the six that went wrong, it called four done.
 - **Open models can be connected,** also one on your own computer, if they take pictures. Nobody has
-  measured one with Dardo beyond [five jobs](#open-models-and-how-to-connect-one) with a small one, which
-  came to the end of none. So nobody knows yet how small it may be, and [ten orders](#try-one-yourself)
-  would tell.
+  measured one properly with Dardo. [A small one](#open-models-and-how-to-connect-one) did an order of three
+  steps on a computer without a graphics card, in three to ten minutes, and none of five other jobs. So
+  nobody knows yet how small it may be, and [ten orders](#try-one-yourself) would tell.
 
 On this page:
 
@@ -189,11 +189,15 @@ coordinate_space = "norm1000"
 
 ## Open models, and how to connect one
 
-**Nobody has measured them properly with Dardo.** Five jobs were tried with `qwen3-vl:4b-instruct` in
-Ollama, on a computer without a graphics card. It came to the end of none, in two to five and a half minutes
-each, and said once that it had sent what it had only typed. So ask one of that size for one step at a time,
-and look whether it is done. The rest of what stands here was checked in December 2026 against the code of Dardo
-and the pages of the makers.
+**Nobody has measured them properly with Dardo.** On 30 December 2026 one order was tried with
+`Qwen3-VL-4B-Instruct` on a computer with four processors and no graphics card: write a name into a field, press
+a button, and then another one. It was done in each of twelve programs, in three to ten minutes: Ollama,
+llama.cpp, LM Studio, Jan, LocalAI, Docker Model Runner, KoboldCpp, llamafile, Lemonade, TextGen, llama-swap and
+LiteLLM. That was not always at the first try: once it wrote the whole order into the field, and once it pressed
+the last button until its time was over. Of five other jobs, tried before in Ollama, it came to the end of none,
+and said once that it had sent what it had only typed. So ask one of that size for one step at a time, and look
+whether it is done. The rest of what stands here was checked in December 2026 against the code of Dardo and the
+pages of the makers.
 
 On a Mac, start the model as the table below says, and press **This Mac** at the top of **General** in the settings
 of Dardo. For one on another computer press **Your server** and paste its address. That one thinks as soon as it has
@@ -215,15 +219,19 @@ same.
 | [Ollama](https://ollama.com/library/qwen3-vl/tags) | `ollama pull qwen3-vl:4b-instruct` | `ollama:qwen3-vl:4b-instruct` |
 | [LM Studio](https://lmstudio.ai/docs/developer/core/server) | **Start server** under **Developer**, or `lms server start` | `lmstudio:qwen/qwen3-vl-4b` |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) | `llama-server -hf Qwen/Qwen3-VL-4B-Instruct-GGUF --alias qwen3-vl-4b -c 20480` | `llama-cpp:qwen3-vl-4b` |
-| [vLLM](https://docs.vllm.ai/en/latest/features/multimodal_inputs.html) | `vllm serve Qwen/Qwen3-VL-4B-Instruct --max-model-len 20480` | `vllm:Qwen/Qwen3-VL-4B-Instruct` |
+| [vLLM](https://docs.vllm.ai/en/latest/features/multimodal_inputs.html) | `vllm serve Qwen/Qwen3-VL-4B-Instruct --host 127.0.0.1 --max-model-len 20480` | `vllm:Qwen/Qwen3-VL-4B-Instruct` |
 | [OpenRouter](https://openrouter.ai/models?input_modalities=image), over the internet | `dardo key openrouter` asks for your key. In the app it is behind **Others** | `openrouter:` and the name that it has there |
 
 - **A key** is saved in the Keychain of your Mac, in the Credential Manager of Windows or in the keyring of your
   Linux desktop, and in no file of Dardo.
-- **Room.** Many servers give a model 4,096 tokens, and that is too little. With Ollama Dardo sees to it by
-  itself. For the others the commands above say it.
-- **Thinking.** Dardo tells those of them that heed it to leave it out. The page of LM Studio does not say that it
-  does, so take one there that does not think.
+- **Room.** Many servers give a model 4,096 tokens, and that is too little: it needs 20,480. With Ollama Dardo
+  sees to it by itself. For llama.cpp and vLLM the commands above say it. In LM Studio load the model with
+  `lms load qwen/qwen3-vl-4b --context-length 20480`. LiteRT-LM reads it from `~/.litert-lm/config.json`:
+  `{"default": {"max_num_tokens": 20480}}`.
+- **Thinking.** Dardo tells them to leave it out, since it only costs time here, and LM Studio, llama.cpp and
+  nearly all the others heed it.
+- **Only for you.** Some of these programs answer everybody in the same network and ask for no key. That is what
+  `--host 127.0.0.1` in the command for vLLM is for: then only your own computer reaches it.
 - **Another address.** Dardo looks where these programs are by themselves. If yours is somewhere else, name it:
   `dardo use llama-cpp:qwen3-vl-4b --at http://localhost:8080/v1`. An older llama.cpp is at that one. An address
   on another computer has to begin with `https://`.
@@ -231,8 +239,9 @@ same.
 
 ### Small ones that read pictures
 
-What Ollama has of them, and how much there is to download, on 25 December 2026. Nobody has tried one of these
-in Dardo, but for the five jobs with `qwen3-vl:4b-instruct`.
+What Ollama has of them, and how much there is to download, on 25 December 2026. Three of them got the order of
+three steps that is told above. `4b-instruct` of the first did it. Its `2b-instruct` wrote the name and pressed the
+buttons again and again, and `e2b` of the third gave up after the name.
 
 | In Ollama | Download | What to know |
 |---|---|---|

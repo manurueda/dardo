@@ -103,7 +103,8 @@ const MODEL: &[&str] = &[
     // SambaNova, with the number 503. It does not come back by waiting.
     "model_not_available",
     "model_no_serving_capacity",
-    // Nobody loaded one: mlx-serve, LM Studio, TabbyAPI, FastFlowLM and Jan.
+    // Nobody loaded one: mlx-serve, LM Studio, TabbyAPI, FastFlowLM, Unsloth Studio and Jan.
+    "no model loaded",
     "unknown engine route",
     "no default model",
     "no models loaded",
