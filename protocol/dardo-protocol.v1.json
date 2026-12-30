@@ -198,7 +198,7 @@
       "type": "object", "required": ["text"], "additionalProperties": false,
       "properties": {
         "text": {"type": "string"},
-        "replay": {"type": "boolean", "description": "true: a History replay. The title may be model text, so the task starts with origin model and is never remembered. Absent or false: typed by the user."},
+        "replay": {"type": "boolean", "description": "true: a History replay, or the order of a button of an error. The title may be model text, so the task starts with origin model and is never remembered. Absent or false: typed by the user."},
         "spoken": {"type": "boolean", "description": "true: the app transcribed a push to talk on device after the brain answered error speech_fallback. Handled like the brain's own transcript: noise tags dropped, a stop word stops, the pointer from input.audio.end is kept. Never with replay."}
       },
       "examples": [{"text": "show me a dry run"}, {"text": "show me a dry run", "replay": true}, {"text": "open safari", "spoken": true}]
@@ -637,13 +637,26 @@
       "x-events": ["error"], "x-direction": "brain-to-client",
       "type": "object", "required": ["code", "message"], "additionalProperties": false,
       "properties": {
-        "code": {"type": "string"}, "message": {"type": "string"}, "speech_fallback": {"type": "boolean"},
+        "code": {"type": "string"},
+        "message": {"type": "string", "description": "What is the matter, in a sentence or two. Behind them stands a question when the ways are there to choose from."},
+        "speech_fallback": {"type": "boolean"},
+        "ways": {"type": "array", "maxItems": 2, "items": {"$ref": "#/$defs/Way"},
+                 "description": "How the user can go on, the likelier way first. Show each as a button under the message, for as long as that. Absent: there is nothing to propose."},
         "tried": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 120}, "maxItems": 5,
-                  "description": "Something that the user asked for did not work, and the agent goes on with it no longer. message says what, and this what was tried for it, each with what came of it. Empty when nobody knows. A client shows it until the user has read it. Absent: nothing that they asked for ends with this error."},
+                  "description": "Something that the user asked for did not work, and the agent goes on with it no longer. message says what, and this what was tried for it, each with what came of it. Empty when nobody knows. A client shows the message until the user has read it, and keeps this for whoever wants to know more. Absent: nothing that they asked for ends with this error."},
         "sign_in": {"type": "string", "minLength": 1,
                     "description": "Nobody is signed in to the plan whose model thinks: this one, by its id (claude-code, chatgpt). message says so in a sentence to stand over a button that opens the browser for that. Only for a client whose capabilities include sign_in; the others get a message with what to type in a terminal."}
       },
-      "examples": [{"code": "dry_run_only", "message": "a scripted model plans in dry-run only"}, {"code": "audio", "message": "No key for OpenAI speech.", "speech_fallback": true}, {"code": "failed", "message": "I could not copy the links of Audio.", "tried": ["Open the collection: it is not available", "Load it again: the same"]}, {"code": "timeout", "message": "Task exceeded its time limit", "tried": []}, {"code": "error", "message": "Dardo thinks with Claude Code. Sign in with your Claude plan.", "tried": [], "sign_in": "claude-code"}]
+      "examples": [{"code": "dry_run_only", "message": "a scripted model plans in dry-run only"}, {"code": "audio", "message": "No key for OpenAI speech.", "speech_fallback": true}, {"code": "failed", "message": "I could not copy the links of Audio.", "tried": ["Open the collection: it is not available", "Load it again: the same"]}, {"code": "failed", "message": "The budget does not open. Where do I put the total?", "ways": [{"says": "Another file", "order": "Put the total of the invoice in another budget", "icon": "file"}, {"says": "Repeat", "order": "Put the total of the invoice in the budget", "icon": "again"}], "tried": ["Open the budget: Numbers says that it is damaged"]}, {"code": "timeout", "message": "Task exceeded its time limit", "tried": []}, {"code": "error", "message": "Dardo thinks with Claude Code. Sign in with your Claude plan.", "tried": [], "sign_in": "claude-code"}]
+    },
+    "Way": {
+      "description": "A button of an error. When the user presses it, take the error away and send its order as input.text.append with replay. They can also say what stands on it, and then the brain does the same by itself. For the brain either is the request that did not work, once more: it asks before whatever it asks about in that one. It is never the answer to a question.",
+      "type": "object", "required": ["says", "order"], "additionalProperties": false,
+      "properties": {
+        "says": {"type": "string", "minLength": 1, "maxLength": 40, "description": "What stands on the button."},
+        "order": {"type": "string", "minLength": 1},
+        "icon": {"type": "string", "description": "What the picture before the words is of: again, file, app, page, person, settings. For any other word, and without one, it says that it goes on."}
+      }
     },
     "LiveState": {
       "x-events": ["live.state"], "x-direction": "brain-to-client",

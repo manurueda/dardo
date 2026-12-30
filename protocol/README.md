@@ -90,7 +90,12 @@ others. It has twelve parts at most.
 
 When something that the user asked for did not work, the `error` that ends it has
 a list, `tried`: what the agent did for it, each with what came of it. Show its
-`message` and that list until the user has read them.
+`message` until the user has read it, and keep that list for whoever wants to know more.
+How they can go on is in `ways`, the likelier one first: a button each, with what it
+`says` and a picture of its `icon`. When they press one, take the error away and send
+its `order` as `input.text.append` with `replay`. The brain asks before the same things
+as in the request that did not work, and takes no press as the answer to a question.
+When they say those words instead, it does the same by itself.
 
 An app that can sign the user in to Claude Code or ChatGPT says `sign_in` in its
 `capabilities`. When nobody is signed in to the one that thinks, that `error` has
