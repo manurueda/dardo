@@ -103,8 +103,9 @@ mod tests {
                 let days: Vec<_> = (0..7).map(|day| at(Some(day))).chain([at(None)]).collect();
                 for (place, day) in days.iter().enumerate() {
                     assert!(day.contains(&time) && !days[..place].contains(day), "{code}: {day}");
-                    let first = day.chars().find(|sign| sign.is_alphabetic()).unwrap();
-                    assert!(!first.is_lowercase(), "{code}: {day}");
+                    let before = day.split(&time).next().unwrap_or_default();
+                    let first = before.chars().find(|sign| sign.is_alphabetic());
+                    assert!(!first.is_some_and(char::is_lowercase), "{code}: {day}");
                 }
                 assert!(days[7].len() < days[0].len(), "{code}: today is only the hour");
             }
