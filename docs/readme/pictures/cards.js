@@ -17,7 +17,7 @@ const chat = ([x, y, wide, high], typed, sent) => app(t('chat.name'), [x, y, wid
   <div style="width:62px;height:62px;border-radius:50%;background:var(--blue);display:grid;place-items:center">${svg(32, 32, '0 0 24 24', '<path d="M12 19V5M6 11l6-6 6 6" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>')}</div></div></div>`);
 
 /** Dardo's own window, as its own code draws it. A language that it is not written in sees the English one. */
-const itself = () => `<img class="itself" src="window/${['en', 'es'].includes(language) ? language : 'en'}-${look}.webp">`;
+const itself = () => `<img class="itself" src="window/${language}-${look}.webp" onerror="this.onerror = null; this.src = 'window/en-${look}.webp'">`;
 
 /** What it asks before it pays, as its own code draws it: the example `payments` of mac/stage, `readme`. Its arrow
  * points at the button. `TIMES`: how large it is here. */

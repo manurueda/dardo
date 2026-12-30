@@ -33,7 +33,7 @@ Télécharger pour Linux, une première version d’essai
 Ou laissez votre IA l’installer
 
 ## badge.tests
-Plus de 4 400 tests, tous au vert
+Plus de 7 600 tests, tous au vert
 
 ## badge.version
 La dernière version
@@ -536,7 +536,7 @@ Une étape compte comme faite quand l’app le montre : le texte est dans son 
 Il est
 
 ## inside.is.with
-Un seul programme en Rust, 44 Mo. Pas de serveur, pas de compte, pas de port ouvert
+Un seul programme en Rust, 50 Mo. Pas de serveur, pas de compte, pas de port ouvert
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) (en anglais) suit une demande tout au long de ce chemin, milliseconde par milliseconde.

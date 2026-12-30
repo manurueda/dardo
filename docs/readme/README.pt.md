@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <p align="center">
   <a href="https://github.com/manurueda/dardo/releases/latest"><img src="https://img.shields.io/github/v/release/manurueda/dardo?label=version&color=3f6bff" alt="A versão mais recente"></a>
   <a href="#stars"><img src="https://img.shields.io/github/stars/manurueda/dardo?style=flat&color=3f6bff" alt="Estrelas"></a>
-  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="Mais de 4.400 testes, todos passando"></a>
+  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-7%2C600%2B%20passing-2ea44f" alt="Mais de 7.600 testes, todos passando"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="Licença MIT"></a>
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>“Mostra onde fica o relógio”</td><td>Aponta para ele e não clica em nada</td></tr>
 <tr><td rowspan="2">📋 <b>Tarefas longas</b></td><td>“Procura um trem, põe no meu calendário e avisa a Marta”</td><td>Faz uma coisa depois da outra e vai riscando da lista</td></tr>
 <tr><td>“Faz o que está escrito nesta página”</td><td>Lê todos os passos primeiro e risca cada um depois de ver que deu certo</td></tr>
-<tr><td rowspan="2">🔁 <b>Repetir</b></td><td>“A cada 10 minutos, vê se a Ana escreveu”</td><td>Olha sozinho e avisa você assim que ela escrever</td></tr>
+<tr><td rowspan="2">⏳ <b>Repetir</b></td><td>“A cada 10 minutos, vê se a Ana escreveu”</td><td>Olha sozinho e avisa você assim que ela escrever</td></tr>
 <tr><td>“A cada hora, me diz para levantar”</td><td>Avisa no alto da tela, até você dizer para parar</td></tr>
 <tr><td rowspan="2">📌 <b>Guardar</b></td><td>“Põe leite na minha lista”</td><td>Anota. A sua lista fica pequena em um canto da tela</td></tr>
 <tr><td>“Lembra que eu uso o Safari”</td><td>Daí em diante, leva isso em conta</td></tr>
@@ -273,7 +273,7 @@ Dos modelos abertos do Ollama, o Dardo prefere o `qwen3-vl:4b-instruct`. Um mode
 | 👀 **Vê** | Uma imagem da tela, e o que o macOS diz que há nela |
 | 🖱️ **Age** | Cliques de verdade e teclas de verdade. Um clique leva 2 ms |
 | 🔁 **Confere** | Um passo só conta como feito quando o app mostra: o texto está no campo, a aba sumiu |
-| 🦀 **É** | Um programa só, em Rust, de 44 MB. Sem servidor, sem conta, sem porta aberta |
+| 🦀 **É** | Um programa só, em Rust, de 50 MB. Sem servidor, sem conta, sem porta aberta |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md) (em inglês) acompanha um pedido por tudo isso, milissegundo a milissegundo.
 

@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <p align="center">
   <a href="https://github.com/manurueda/dardo/releases/latest"><img src="https://img.shields.io/github/v/release/manurueda/dardo?label=version&color=3f6bff" alt="最新バージョン"></a>
   <a href="#stars"><img src="https://img.shields.io/github/stars/manurueda/dardo?style=flat&color=3f6bff" alt="スター"></a>
-  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-4%2C400%2B%20passing-2ea44f" alt="4,400件を超えるテスト、すべて合格"></a>
+  <a href="../../docs/REFERENCE.md#development"><img src="https://img.shields.io/badge/tests-7%2C600%2B%20passing-2ea44f" alt="7,600件を超えるテスト、すべて合格"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/manurueda/dardo?label=licence&color=555" alt="MITライセンス"></a>
   <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20"></a>
 </p>
@@ -79,7 +79,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 <tr><td>「時計がどこにあるか教えて」</td><td>その場所を指します。クリックはしません</td></tr>
 <tr><td rowspan="2">📋 <b>長い用事</b></td><td>「電車を探して、カレンダーに入れて、<br>Martaさんに知らせて」</td><td>1つずつ順番に片付けて、<br>リストの済んだものに線を引きます</td></tr>
 <tr><td>「このページに書いてあるとおりにやって」</td><td>先に手順を全部読み、できたのを見届けて、<br>リストに1つずつ線を引きます</td></tr>
-<tr><td rowspan="2">🔁 <b>繰り返す</b></td><td>「10分ごとに、Anaさんから<br>連絡が来たか見て」</td><td>自分で見に行き、来たらすぐ知らせます</td></tr>
+<tr><td rowspan="2">⏳ <b>繰り返す</b></td><td>「10分ごとに、Anaさんから<br>連絡が来たか見て」</td><td>自分で見に行き、来たらすぐ知らせます</td></tr>
 <tr><td>「1時間ごとに、立つように言って」</td><td>画面の上で知らせます。<br>やめてと言うまで続けます</td></tr>
 <tr><td rowspan="2">📌 <b>覚える</b></td><td>「リストに牛乳を入れて」</td><td>書き留めます。<br>リストは画面の隅に小さく残ります</td></tr>
 <tr><td>「Safariを使っていると覚えておいて」</td><td>それからは、そのつもりで動きます</td></tr>
@@ -273,7 +273,7 @@ Ollamaのオープンなモデルの中では、Dardoは`qwen3-vl:4b-instruct`�
 | 👀 **見る** | 画面の画像と、そこに何があるかを教えるmacOSの情報 |
 | 🖱️ **動かす** | 本物のクリックと本物のキー入力。クリック1回に2ミリ秒 |
 | 🔁 **見直す** | アプリの画面に表れて、はじめて1つの手順が済んだことになります。<br>文字が欄に入っている、タブが閉じている、など |
-| 🦀 **正体** | Rustで書いた44MBのプログラム1つ。サーバーなし、アカウントなし、開いたポートなし |
+| 🦀 **正体** | Rustで書いた50MBのプログラム1つ。サーバーなし、アカウントなし、開いたポートなし |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md)（英語）では、1つの頼みごとがこの全部を通っていく様子を、1ミリ秒ずつ追っています。
 
