@@ -314,6 +314,7 @@ fn sees(model: &Value) -> Option<bool> {
         &model["capabilities"]["vision"],
         &model["capabilities"]["image_input"]["supported"],
         &model["supports_image_in"],
+        &model["supports_image"],
         &model["supports_vision"],
         &model["vision"],
     ];
