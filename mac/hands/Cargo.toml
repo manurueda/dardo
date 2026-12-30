@@ -39,6 +39,10 @@ harness = false
 name = "behind"
 harness = false
 
+[[test]]
+name = "control"
+harness = false
+
 [features]
 ## Hands that touch nothing, for the tests of other crates.
 testing = []
