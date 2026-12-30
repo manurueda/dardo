@@ -8,7 +8,7 @@ use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_clas
 use objc2_app_kit::{NSButton, NSLayoutAttribute, NSStackView, NSTextField, NSUserInterfaceLayoutOrientation, NSView};
 use objc2_foundation::{NSEdgeInsets, NSPoint, NSRect};
 
-use super::button::has_keyboard;
+use super::button::{Button, has_keyboard};
 use super::ground::{EDGE, Laid, lay};
 use super::invite;
 use super::lesson::LessonView;
@@ -222,6 +222,19 @@ impl Sheet {
         if let Some(next) = usize::try_from(place).ok().and_then(|place| buttons.get(place)) {
             window.makeFirstResponder(Some(next));
         }
+    }
+
+    /// The key that invites is no row, so it has no keyboard with the pointer over
+    /// it. `false`: the pointer is elsewhere.
+    pub fn press_what_invites(&self) -> bool {
+        let buttons: Vec<Retained<NSButton>> = self.rows.borrow().iter().flat_map(RowView::buttons).collect();
+        let invites = |button: &&Retained<NSButton>| button.downcast_ref::<Button>().is_some_and(Button::invites);
+        let key = buttons.iter().find(invites);
+        if let Some(key) = key {
+            // SAFETY: a button asks nothing of who presses it.
+            unsafe { key.performClick(None) };
+        }
+        key.is_some()
     }
 
     /// The first place to write in.

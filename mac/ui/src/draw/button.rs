@@ -229,6 +229,12 @@ impl Button {
         self.ivars().face.is_row()
     }
 
+    /// The key that invites to look, with the pointer over it.
+    pub fn invites(&self) -> bool {
+        let Ivars { face, is_near, .. } = self.ivars();
+        *face == Face::Invites && is_near.get()
+    }
+
     fn is_lit(&self) -> bool {
         let is_near = self.ivars().is_near.get();
         match self.menu() {
