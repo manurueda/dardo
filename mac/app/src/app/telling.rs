@@ -460,7 +460,6 @@ impl App {
         self.show.failed(what, ways);
     }
 
-
     /// Nobody the brain can ask understood it, and macOS may.
     fn understand_here(&mut self, said: Vec<i16>, error: ErrorEvent) {
         let Some(thinker) = &self.thinker else { return };

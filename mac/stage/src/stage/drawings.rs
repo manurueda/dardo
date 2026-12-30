@@ -186,8 +186,8 @@ mod tests {
     use super::*;
     use crate::board::event;
     use crate::choices::Choices;
-    use crate::testing::{line, to_do};
     use crate::failure::{Icon, Way};
+    use crate::testing::{line, to_do};
     use crate::touch::Touch;
 
     fn by_user(kind: DrawKind, ids: &[&str]) -> Option<DrawEvent> {
@@ -323,7 +323,11 @@ mod tests {
         world.draw("answer \"It is there.\"").unwrap();
         fails(&mut world, 100);
         world.draw_at("answer \"It is here.\"", 200).unwrap();
-        assert_eq!(world.drawn(), ["It is here.", "It is gone."], "they may not have read that yet");
+        assert_eq!(
+            world.drawn(),
+            ["It is here.", "It is gone."],
+            "they may not have read that yet"
+        );
     }
 
     #[test]

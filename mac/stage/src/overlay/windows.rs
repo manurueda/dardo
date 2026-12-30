@@ -312,7 +312,11 @@ impl Windows {
         let Some(display) = at(mark) else { return WIDE };
         let is_there = |other: &&Arc<Mark>| at(other).is_some_and(|other| other.id == display.id);
         let all = scene.read_on_cards(now).filter(is_there);
-        let there = |number: u64| once(&self.answer).chain(&self.failures).find_map(|card| card.wide(number));
+        let there = |number: u64| {
+            once(&self.answer)
+                .chain(&self.failures)
+                .find_map(|card| card.wide(number))
+        };
         let words = texts(self.setting.shown_in);
         Card::wide(self.setting.canvas(display), words, all, there, display.area)
     }
@@ -435,7 +439,10 @@ impl Windows {
         }
         self.tell_seen(scene);
         let look = self.setting.look;
-        let is_on_answer = self.answer.area().is_some_and(|(number, _)| over == Some(Waits::Answer(number)));
+        let is_on_answer = self
+            .answer
+            .area()
+            .is_some_and(|(number, _)| over == Some(Waits::Answer(number)));
         let answer = self.answer.hover(is_on_answer, look, now);
         let is_on_steps = pointer.is_some_and(|place| self.steps.is_held(place));
         let steps = self.steps.hover(is_on_steps, look, now);

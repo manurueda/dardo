@@ -33,11 +33,18 @@ async fn no_button_gets_past_a_question() {
     let world = World::new(holds(true), "Delete account", replies).await;
     world.holds_and_says(NOTE).await;
     let ways = ways(&world).await;
-    assert_eq!(words(&ways), ["Repetir"], "nobody had asked for what the other one does");
+    assert_eq!(
+        words(&ways),
+        ["Repetir"],
+        "nobody had asked for what the other one does"
+    );
     world.touches.send(ways[0].press.clone()).unwrap();
     world.is_asked().await;
     assert!(world.did().is_empty());
-    assert!(world.scene.borrow().read(now()).failures.is_empty(), "they have read it");
+    assert!(
+        world.scene.borrow().read(now()).failures.is_empty(),
+        "they have read it"
+    );
     world.touches.send(Touch::No).unwrap();
     world.ends(2).await;
     assert!(world.did().is_empty());

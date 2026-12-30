@@ -55,7 +55,11 @@ impl Inks {
 
     fn breaks(self) -> NSLineBreakStrategy {
         let words = NSLineBreakStrategy::HangulWordPriority;
-        if self.is_short { words } else { words | NSLineBreakStrategy::PushOut }
+        if self.is_short {
+            words
+        } else {
+            words | NSLineBreakStrategy::PushOut
+        }
     }
 }
 

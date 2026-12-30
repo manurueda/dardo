@@ -296,7 +296,9 @@ impl WholeFilm {
         let wide = Card::wide(self.canvas, words, scene.read_on_cards(now), there, self.area);
         let mut panes = Vec::new();
         for mark in scene.card(now).into_iter().chain(scene.failures(now)) {
-            let same = before.iter().position(|there| (there.number, there.wide) == (mark.number, wide));
+            let same = before
+                .iter()
+                .position(|there| (there.number, there.wide) == (mark.number, wide));
             let there = same.map(|place| before.swap_remove(place));
             let mut there = there.unwrap_or_else(|| self.answered(scene, (mark, wide), list));
             let pane = self.show_answer(&mut there, mark, on, now);

@@ -69,7 +69,10 @@ impl Failure {
                 false => format!("{said}."),
             };
             let all = [&*said, more, question].into_iter().filter(|one| !one.is_empty());
-            *what = all.map(String::from).reduce(|all, one| texts.writing.sentences(&all, &one)).unwrap_or_default();
+            *what = all
+                .map(String::from)
+                .reduce(|all, one| texts.writing.sentences(&all, &one))
+                .unwrap_or_default();
         }
         self
     }
@@ -169,10 +172,16 @@ mod tests {
     #[test]
     fn a_question_is_the_last_that_they_read() {
         for (what, both) in [
-            ("It is gone. Which one do I take?", "It is gone. 1 of 2 is done. Which one do I take?"),
+            (
+                "It is gone. Which one do I take?",
+                "It is gone. 1 of 2 is done. Which one do I take?",
+            ),
             ("It is gone, ¿cojo otra?", "1 of 2 is done. It is gone, ¿cojo otra?"),
             ("Which one?", "1 of 2 is done. Which one?"),
-            ("“Which one?” does not open.", "“Which one?” does not open. 1 of 2 is done."),
+            (
+                "“Which one?” does not open.",
+                "“Which one?” does not open. 1 of 2 is done.",
+            ),
         ] {
             assert_eq!(read(&[what]).unwrap().with("1 of 2 is done.", ENGLISH).what, both);
         }

@@ -40,11 +40,7 @@ impl Report {
 
 /// How wide the row has to be, and never wider than `most`: before something of it goes, the card gets wider.
 pub(crate) fn needs(most: f64, report: Report, ways: &[f64]) -> f64 {
-    let looks = [
-        report.beside(true, ways),
-        report.beside(false, ways),
-        in_a_row(ways),
-    ];
+    let looks = [report.beside(true, ways), report.beside(false, ways), in_a_row(ways)];
     let one_by_one = ways.iter().copied().fold(0.0, f64::max).min(most);
     looks.into_iter().find(|wide| *wide <= most).unwrap_or(one_by_one)
 }
@@ -111,14 +107,18 @@ mod tests {
     /// What reports it, and each of the others: from where to where, and in which row.
     fn places(foot: &Foot) -> Vec<(f64, f64, f64)> {
         let all = foot.ways.iter().chain([&foot.report]);
-        all.map(|place| (place.x, place.right(), place.y / (HIGH + GAP))).collect()
+        all.map(|place| (place.x, place.right(), place.y / (HIGH + GAP)))
+            .collect()
     }
 
     #[test]
     fn the_likelier_one_stands_at_the_end() {
         let usual = foot(USUAL, report(80.0), &[118.0, 98.0]);
         assert!(usual.has_flag);
-        assert_eq!(places(&usual), [(226.0, 344.0, 0.0), (122.0, 220.0, 0.0), (0.0, 101.0, 0.0)]);
+        assert_eq!(
+            places(&usual),
+            [(226.0, 344.0, 0.0), (122.0, 220.0, 0.0), (0.0, 101.0, 0.0)]
+        );
         assert_eq!(usual.high, HIGH);
     }
 
@@ -147,7 +147,10 @@ mod tests {
                     let is_inside = place.x >= 0.0 && place.right() <= room && place.bottom() <= foot.high;
                     assert!(is_inside, "{way} in {room}: {place:?}");
                     let others = &places[n + 1..];
-                    assert!(others.iter().all(|other| place.common(**other).is_none()), "{way} in {room}");
+                    assert!(
+                        others.iter().all(|other| place.common(**other).is_none()),
+                        "{way} in {room}"
+                    );
                 }
             }
         }

@@ -105,8 +105,14 @@ impl Texts {
     /// What one says to have the settings opened, for a button that does it. Dardo knows it without a model, in every
     /// language.
     pub fn opens_the_settings(&self) -> &'static str {
-        let mut things = self.groups.iter().filter(|group| group.name == "dardo").flat_map(|group| group.things);
-        things.find(|thing| thing.name == "settings").map_or("", |thing| thing.says)
+        let mut things = self
+            .groups
+            .iter()
+            .filter(|group| group.name == "dardo")
+            .flat_map(|group| group.things);
+        things
+            .find(|thing| thing.name == "settings")
+            .map_or("", |thing| thing.says)
     }
 
     /// The groups with those things that have all of these words, in what one says, when, or
@@ -194,7 +200,10 @@ mod tests {
     #[test]
     fn the_settings_open_in_every_language() {
         let says = |code: &str| Written::of(code).unwrap().texts().learn.opens_the_settings();
-        assert_eq!(["en", "es"].map(says), ["Open Dardo’s settings", "Abre los ajustes de Dardo"]);
+        assert_eq!(
+            ["en", "es"].map(says),
+            ["Open Dardo’s settings", "Abre los ajustes de Dardo"]
+        );
         for language in Written::all() {
             let says = language.texts().learn.opens_the_settings();
             let thing = all(language).find(|thing| thing.says == says);

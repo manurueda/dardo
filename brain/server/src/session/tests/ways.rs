@@ -82,7 +82,10 @@ async fn the_words_of_a_button_do_the_same_as_its_press() {
         let (world, model) = gives_up("envía la foto a Ana", ANOTHER, &["DONE Hecho."]).await;
         world.types(words, spoken).await;
         let told = model.prompt(1);
-        assert!(told.contains("[the user asks] Haz lo mismo con otra foto"), "{words}: {told}");
+        assert!(
+            told.contains("[the user asks] Haz lo mismo con otra foto"),
+            "{words}: {told}"
+        );
     }
 }
 
@@ -155,7 +158,11 @@ async fn the_buttons_go_with_the_next_order_and_with_their_card() {
     let (world, model) = gives_up("envía la foto a Ana", ANOTHER, &then).await;
     world.types("abre el correo de Ana", false).await;
     world.types("otra foto", false).await;
-    assert!(model.prompt(2).contains("[the user asks] otra foto"), "{}", model.prompt(2));
+    assert!(
+        model.prompt(2).contains("[the user asks] otra foto"),
+        "{}",
+        model.prompt(2)
+    );
 
     let (world, model) = gives_up("envía la foto a Ana", ANOTHER, &[CLICKS]).await;
     world
@@ -185,10 +192,7 @@ async fn dardo_knows_what_helps_when_no_model_answers() {
     let of = "OpenAI";
     let network = ModelError::network("reset").means(Trouble::Unreached { of });
     let money = ModelError::other("pay first").means(Trouble::NoMoney { of });
-    for (problem, buttons) in [
-        (network, ["Repetir", "Otra IA"]),
-        (money, ["Otra IA", "Repetir"]),
-    ] {
+    for (problem, buttons) in [(network, ["Repetir", "Otra IA"]), (money, ["Otra IA", "Repetir"])] {
         let config = Config {
             choose_in: Where::Settings("dardo"),
             ..judged_by_words()

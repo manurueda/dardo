@@ -191,13 +191,7 @@ fn does<'a>(way: &'a Way, words: &'a Texts) -> &'a str {
 
 /// The red sign with a white cross. It is what takes the card away, too, and so
 /// no other button lies beside the words.
-fn close(
-    main: MainThreadMarker,
-    canvas: Canvas,
-    says: &str,
-    number: u64,
-    tell: Rc<dyn Fn(Touch)>,
-) -> Retained<Button> {
+fn close(main: MainThreadMarker, canvas: Canvas, says: &str, number: u64, tell: Rc<dyn Fn(Touch)>) -> Retained<Button> {
     let shades = RED.map(|share| canvas.look.fails().faded(share));
     let sign = Button::painted(main, canvas, size(SIGN), shades, [says; 2], move |_| {
         tell(Touch::Dismiss(number));
@@ -231,7 +225,6 @@ impl Label {
             bare: self.wide,
         }
     }
-
 }
 
 /// What is on a button, from where one begins to read.
@@ -249,7 +242,11 @@ impl Row {
         let Size { w, h } = on.size();
         let mut begins = self.before;
         if let Some((picture, large)) = self.icon {
-            let area = side(Rect::new(begins, (h - large) / 2.0, large, large), w, self.is_from_right);
+            let area = side(
+                Rect::new(begins, (h - large) / 2.0, large, large),
+                w,
+                self.is_from_right,
+            );
             on.put(&picture.layer(canvas, canvas.sharp(area), says.ink, self.is_from_right));
             begins += large + self.gap;
         }

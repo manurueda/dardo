@@ -130,11 +130,9 @@ fn ways(outcome: &Outcome) -> Vec<Way> {
     match outcome {
         Outcome::Failed(error) => Way::after(error),
         Outcome::Blocked(by) => Way::around(*by),
-        Outcome::Stopped(_)
-        | Outcome::OutOfTurns(_)
-        | Outcome::OutOfTime
-        | Outcome::Stuck(_)
-        | Outcome::Unseen(_) => vec![Way::Again],
+        Outcome::Stopped(_) | Outcome::OutOfTurns(_) | Outcome::OutOfTime | Outcome::Stuck(_) | Outcome::Unseen(_) => {
+            vec![Way::Again]
+        }
         Outcome::Done { .. } | Outcome::Asked { .. } | Outcome::Unverified { .. } => vec![],
     }
 }

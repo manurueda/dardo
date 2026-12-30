@@ -37,7 +37,10 @@ async fn after_ten_seconds_they_are_told_and_can_report_it() {
         panic!("one page")
     };
     assert!(title.starts_with("Dardo could not stop for you: "), "{title}");
-    assert!(text.contains("1. I tried it again for 10 seconds, and I go on"), "{text}");
+    assert!(
+        text.contains("1. I tried it again for 10 seconds, and I go on"),
+        "{text}"
+    );
     pass(&world, 300).await;
     assert_eq!(world.scene().failed, None, "once is enough");
 }

@@ -14,7 +14,10 @@ const MOST_WORDS: usize = 3;
 /// a no that they begin with. No button says so that a model wrote: "Yes, pay" would look like the one that pays.
 pub fn may_answer(words: &str) -> bool {
     let is_an_end = |c: char| !c.is_alphanumeric() && !"'’".contains(c);
-    let mut ends = words.match_indices(is_an_end).filter(|(at, _)| *at > 0).take(MOST_WORDS);
+    let mut ends = words
+        .match_indices(is_an_end)
+        .filter(|(at, _)| *at > 0)
+        .take(MOST_WORDS);
     // "Para Ana" is no "para".
     let begins_so = |(at, end): (usize, &str)| approves(&words[..at]) || end != " " && is_no(&words[..at]);
     is_yes_or_no(words)
@@ -135,7 +138,9 @@ mod tests {
 
     #[test]
     fn a_press_has_the_leave_of_the_request() {
-        let asked = AskedFor::in_words("Send Ana the invoice from March").once_more().unwrap();
+        let asked = AskedFor::in_words("Send Ana the invoice from March")
+            .once_more()
+            .unwrap();
         assert!(asked.allows("Send Ana the invoice from April"));
         for more in ["Buy the tickets", "Delete the invoice from March", "Borra el correo"] {
             assert!(!asked.allows(more), "{more}");

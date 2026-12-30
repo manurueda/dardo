@@ -1717,7 +1717,11 @@ async fn what_did_not_work_is_on_a_card_until_they_ask_for_more() {
         world.say("error", error)
     };
     fails(json!(["Look in Downloads: no"])).await;
-    assert_eq!(world.failure().await, "It is gone.", "what was tried is for whoever makes the app");
+    assert_eq!(
+        world.failure().await,
+        "It is gone.",
+        "what was tried is for whoever makes the app"
+    );
     let seen = world.scene();
     assert_eq!((seen.bubble, &*seen.pill), (None, ""), "it is said once");
     world.wish(Wish::Ask("open Notes".into())).await;

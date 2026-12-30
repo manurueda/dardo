@@ -105,10 +105,22 @@ mod tests {
                 written("Another file", "Put the total in another budget", "file"),
             ),
             // Whatever that is, it is a word for the picture.
-            ("Or Sheet:  A new one:\nMake a new budget", written("A new one", "Make a new budget", "sheet")),
-            ("or: Without the photo: Send it without the photo", written("Without the photo", "Send it without the photo", "")),
-            ("or app: At 17:30: Call Ana at 17:30", written("At 17:30", "Call Ana at 17:30", "app")),
-            ("or file：別のファイル：別のファイルに書いて", written("別のファイル", "別のファイルに書いて", "file")),
+            (
+                "Or Sheet:  A new one:\nMake a new budget",
+                written("A new one", "Make a new budget", "sheet"),
+            ),
+            (
+                "or: Without the photo: Send it without the photo",
+                written("Without the photo", "Send it without the photo", ""),
+            ),
+            (
+                "or app: At 17:30: Call Ana at 17:30",
+                written("At 17:30", "Call Ana at 17:30", "app"),
+            ),
+            (
+                "or file：別のファイル：別のファイルに書いて",
+                written("別のファイル", "別のファイルに書いて", "file"),
+            ),
             ("or again", Some(Way::Again)),
             ("OR AGAIN", Some(Way::Again)),
             ("or again: Repeat", Some(Way::Again)),

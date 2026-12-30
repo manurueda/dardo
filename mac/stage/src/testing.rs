@@ -476,9 +476,7 @@ impl Shot {
             drawings.hover(hovered.map(|(number, _)| number));
             desk.addSublayer(&drawings.layer);
             let cards = [&steps, &list, &to_do, &news].map(|list| list.as_ref().map(|(area, _)| *area));
-            let cards = cards
-                .into_iter()
-                .chain([bar_area, again_area]);
+            let cards = cards.into_iter().chain([bar_area, again_area]);
             let cards: Vec<Rect> = cards.flatten().chain(read.iter().map(|(_, area)| *area)).collect();
             let copied = scene.copied.as_ref();
             let copied = copied.and_then(|new| paint::copied(canvas, &new.picture, self.area, &cards));
