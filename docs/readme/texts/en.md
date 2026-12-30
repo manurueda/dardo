@@ -595,7 +595,7 @@ Its limits
 ## bad.text
 **It makes mistakes, and it makes them with your mouse.** In our own test it did 27 of 30 spoken tasks right.
 
-**It is made for Claude.** What you saw above was all done with it, and what you ask counts toward the limits of your plan. [Another model](#models) can do the thinking, but so far each was only tried with a made-up server. A small one, on a computer without a graphics card, finished none of five spoken orders.
+**It is made for Claude.** What you saw above was all done with it, and what you ask counts toward the limits of your plan. [Another model](#models) can do the thinking, but none was tried with a real account or key yet. A small one of your own, on a computer without a graphics card, did an order of three steps and none of five others.
 
 **You can only talk to it.** There is no place to type. On Windows and Linux it is the other way round.
 

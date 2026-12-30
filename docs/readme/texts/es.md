@@ -595,7 +595,7 @@ Sus límites
 ## bad.text
 **Se equivoca, y se equivoca con tu ratón.** En nuestra propia prueba hizo bien 27 de 30 tareas habladas.
 
-**Está hecho para Claude.** Todo lo que has visto arriba se hizo con él, y lo que le pides cuenta para los límites de tu plan. Puede pensar [otro modelo](#models), pero por ahora solo los hemos probado con un servidor inventado. Uno pequeño, en un ordenador sin tarjeta gráfica, no acabó ninguna de cinco órdenes habladas.
+**Está hecho para Claude.** Todo lo que has visto arriba se hizo con él, y lo que le pides cuenta para los límites de tu plan. Puede pensar [otro modelo](#models), pero todavía no se ha probado ninguno con una cuenta o una clave de verdad. Uno pequeño, en un ordenador sin tarjeta gráfica, hizo una orden de tres pasos y ninguna de otras cinco.
 
 **Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux es al revés.
 
