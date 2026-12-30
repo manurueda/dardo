@@ -239,8 +239,7 @@ async fn whoever_gets_no_answer_hears_of_it_and_can_go_on() {
         let answer = mind.answer(words, None, false, &SetOnce::new_with(Some(()))).await;
         ends.push(answer.problem(Tongue::SPANISH.texts()).map(|problem| problem.what));
     }
-    let says = "El modelo no ha contestado a eso. Puede ser por las palabras o por algo que hay en tu pantalla: \
-                prueba de otra manera.";
+    let says = Tongue::SPANISH.texts().gave_up.no_answer;
     assert_eq!(ends, [None, Some(says.into()), None]);
     assert_eq!(model.prompt(2), format!("open the mail\n\n{NO_LOOK}"));
     let all = mind.history.next_message(true);
