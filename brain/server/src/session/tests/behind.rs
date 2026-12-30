@@ -3,6 +3,7 @@
 use dardo_gate::AskedFor;
 use dardo_planner::alone;
 use dardo_protocol::Origin;
+use dardo_protocol::ends::{AtWork, WorkKind};
 use futures_util::future::join3;
 use tokio::time::Instant;
 
@@ -123,26 +124,40 @@ async fn what_they_ask_for_there_is_done_as_it_is_in_front_of_them() {
     }
 }
 
-/// "Every minute", and then no more of it.
+/// "Every minute" and "when the download is over", and then no more of it. Step by step nobody can wait for either.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_goes_on_by_itself_begins_and_ends_there_too() {
-    let begins = "every 60 tell \"Look at the plan\"\nDONE I tell you.";
-    let kept = ScriptedModel::new([begins, "repeat r_1 stop\nDONE No more."]);
-    let can = json!({"capabilities": ["ax.query", "ax.at", "ax.focus", "repeats"]});
-    let (world, planner) = in_the_chat(can, &[]).await;
-    world.services.kept.replace(Some(kept.clone()));
-    world.app.show_screen();
-    let goes_on = || world.services.repeats.read(|all| all.all().len());
-    for (says, are) in [
-        ("tell me every minute to look at the plan", 1),
-        ("no more of that about every minute", 0),
+    for (says, line) in [
+        (
+            "tell me every minute to look at the plan",
+            "every 60 tell \"Look at the plan\"",
+        ),
+        ("tell me when the download is over", "watch download"),
     ] {
-        world.types(says, false).await;
-        sleep(Duration::from_secs(5)).await;
-        assert_eq!(goes_on(), are, "{says}: {}", kept.prompt(kept.turns() - 1));
+        let begins = format!("{line}\nDONE I tell you.");
+        let kept = ScriptedModel::new([begins.as_str(), "repeat r_1 stop\nDONE No more."]);
+        let can = json!({"capabilities": ["ax.query", "ax.at", "ax.focus", "ax.looks", "repeats", "ends"]});
+        let (world, planner) = in_the_chat(can, &[]).await;
+        world.services.kept.replace(Some(kept.clone()));
+        world.app.show_screen();
+        world.app.at_work.replace(vec![AtWork {
+            thing: "film".into(),
+            kind: WorkKind::Download,
+            name: "film.mp4".into(),
+            size: None,
+            app: Some("Chrome".into()),
+            near: None,
+            endless: false,
+        }]);
+        let goes_on = || world.services.repeats.read(|all| all.all().len());
+        for (says, are) in [(says, 1), ("no more of that", 0)] {
+            world.types(says, false).await;
+            sleep(Duration::from_secs(5)).await;
+            assert_eq!(goes_on(), are, "{says}: {}", kept.prompt(kept.turns() - 1));
+        }
+        assert_eq!((kept.turns(), planner.turns()), (2, 0), "{says}");
+        assert!(world.app.heard("error").is_empty(), "{says}");
     }
-    assert_eq!((kept.turns(), planner.turns()), (2, 0));
-    assert!(world.app.heard("error").is_empty());
 }
 
 /// They mean the button that they see. A task that worked in the chat has made room for this, and the pictures are on
