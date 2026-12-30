@@ -21,6 +21,7 @@ const ELSEWHERE: Duration = Duration::from_secs(10);
 /// Each stands in the name of a model that hears, speaks, draws, sorts or only does one
 /// thing, and with which nobody can talk in writing. Whole words: "Inkling" is no Kling.
 const WRITES_NOTHING: &[&str] = &[
+    "3d",
     "antigravity",
     "asr",
     "audio",
@@ -47,6 +48,8 @@ const WRITES_NOTHING: &[&str] = &[
     "lyria",
     "moderation",
     "mt",
+    "mt2",
+    "music",
     "ocr",
     "r2v",
     "realtime",
@@ -57,11 +60,14 @@ const WRITES_NOTHING: &[&str] = &[
     "seedance",
     "seedream",
     "sora",
+    "speech",
+    "stt",
     "t2v",
     "transcribe",
     "tts",
     "veo",
     "video",
+    "voice",
     "wan",
     "whisper",
 ];
