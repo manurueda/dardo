@@ -861,12 +861,10 @@ cancel = "Zrušit"
 how_with_control = "Dardo ztlumíte dvojím stisknutím Control a dalším dvojím zapnete poslouchání. Chcete-li při ztlumení říct jednu věc, podruhé klávesu podržte."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Dardo ztlumíte stisknutím {keys} a dalším stisknutím zapnete poslouchání. Chcete-li při ztlumení říct jednu věc, klávesy podržte."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Stiskněte dvakrát Control a při mluvení ho držte."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Stiskněte {keys} a při mluvení držte."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Stiskněte {drawn_keys} a při mluvení držte"
+# en: Hold {keys} to talk.
+how_to_hold = "Podržte {keys} a mluvte."
+# en: Hold {drawn_keys} to talk
+to_hold = "Podržte {drawn_keys} a mluvte"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Stiskněte s nimi ještě jinou klávesu, třeba mezerník nebo písmeno."

@@ -244,14 +244,13 @@ async fn who_has_muted_it_sees_which_keys_they_need() {
     assert_eq!((world.scene().talk, tries(&world)), (None, all([false; 5])));
 
     let mut world = World::new();
+    world.settings.talk = Some("option+cmd+k".parse().unwrap());
     world.start();
     world.until(|view| view.doing.is_some()).await;
-    let theirs = TalkKey::Keys("option+cmd+k".parse().unwrap());
-    world.wish(Wish::TalkKeys(Ok(theirs))).await;
     pauses(&world).await;
     assert_eq!(world.scene().talk.as_deref(), Some("Press ⌥⌘K to talk"));
     world.change(|settings| settings.hold_to_talk(true)).await;
-    assert_eq!(world.scene().talk.as_deref(), Some("Press ⌥⌘K and hold to talk"));
+    assert_eq!(world.scene().talk.as_deref(), Some("Hold ⌥⌘K to talk"));
 }
 
 /// Also with nothing on it that they do not know.

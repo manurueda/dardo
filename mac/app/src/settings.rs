@@ -136,7 +136,7 @@ pub struct Settings {
     pub rate: f64,
 
     // Shortcuts.
-    /// `None`: Control twice.
+    /// `None`: Control, whichever way they talk ([`Settings::usual_key`]).
     pub talk: Option<Shortcut>,
     pub open: Option<Shortcut>,
     /// Besides Esc twice.
@@ -296,7 +296,15 @@ impl Settings {
     }
 
     pub fn talk_key(&self) -> TalkKey {
-        self.talk.clone().map_or(TalkKey::ControlTwice, TalkKey::Keys)
+        self.talk.clone().map_or(self.usual_key(), TalkKey::Keys)
+    }
+
+    /// Unless they choose others.
+    pub fn usual_key(&self) -> TalkKey {
+        match self.holds_to_talk {
+            true => TalkKey::ControlHeld,
+            false => TalkKey::ControlTwice,
+        }
     }
 }
 

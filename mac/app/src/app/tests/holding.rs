@@ -8,7 +8,7 @@ use super::orders::over;
 use super::updating::{self, pass, words};
 use super::*;
 
-const HOW: &str = "Press Control twice and hold to talk";
+const HOW: &str = "Hold Control to talk";
 
 /// As they left it the last time, and a session is open.
 async fn at_rest() -> World {
@@ -20,15 +20,15 @@ async fn at_rest() -> World {
     world
 }
 
-/// They press them, and do not let go.
+/// They press it, and do not let go.
 async fn holds(world: &World) {
-    world.mac.touch(Takeover::Control(Twice::Down));
+    world.mac.touch(Takeover::Held(Twice::Down));
     settle().await;
 }
 
 async fn lets_go(world: &World) {
     sleep(Duration::from_millis(300)).await;
-    world.mac.touch(Takeover::Control(Twice::Up));
+    world.mac.touch(Takeover::Held(Twice::Up));
     settle().await;
 }
 
@@ -86,12 +86,16 @@ async fn the_microphone_is_closed_until_they_hold_the_keys() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_say_meanwhile_is_heard_from_the_first_sound_and_ends_as_they_let_go() {
     let world = at_rest().await;
-    for _ in 0..2 {
-        holds(&world).await;
+    // Once, or as they may have learned it: the second time that they press it.
+    for keys in [Takeover::Held, Takeover::Control, Takeover::Held] {
+        world.mac.touch(keys(Twice::Down));
+        settle().await;
         world.speak(&[1]).await;
         assert_eq!((world.view().talk, &*world.scene().pill), (Talk::Held, "Listening"));
         world.sound.speak(&[2]);
-        lets_go(&world).await;
+        sleep(Duration::from_millis(300)).await;
+        world.mac.touch(keys(Twice::Up));
+        settle().await;
         let heard = world.brain().heard();
         assert!(matches!(heard[..], [ClientEvent::InputAudioEnd(_)]), "{heard:?}");
         assert_eq!(world.brain().voice(), [1, 2], "nobody waits for a silence");
@@ -177,7 +181,7 @@ async fn a_tap_changes_nothing_and_says_how_to_talk() {
     let world = at_rest().await;
     control_twice(&world).await;
     assert_eq!(says(&world).as_deref(), Some(HOW));
-    assert_eq!(world.scene().keys, Some(TalkKey::ControlTwice.keys(ENGLISH)));
+    assert_eq!(world.scene().keys, Some(TalkKey::ControlHeld.keys(ENGLISH)));
     let heard = world.brain().heard();
     assert!(
         matches!(heard[..], [ClientEvent::LiveStop]),
@@ -188,7 +192,7 @@ async fn a_tap_changes_nothing_and_says_how_to_talk() {
     let theirs = TalkKey::Keys("option+cmd+k".parse().unwrap());
     world.wish(Wish::TalkKeys(Ok(theirs.clone()))).await;
     world.tap().await;
-    assert_eq!(says(&world).as_deref(), Some("Press ⌥⌘K and hold to talk"));
+    assert_eq!(says(&world).as_deref(), Some("Hold ⌥⌘K to talk"));
     assert_eq!(world.scene().keys, Some(theirs.keys(ENGLISH)));
 }
 
@@ -208,6 +212,228 @@ async fn a_shortcut_that_begins_as_a_tap_is_none() {
         assert!(matches!(heard[..], [ClientEvent::LiveStop]), "{heard:?}");
         assert_eq!((world.sound.is_open(), says(&world)), (false, None));
     }
+}
+
+/// They held it while they thought about a shortcut, and somebody was talking.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_it_hears_before_a_shortcut_is_for_nobody() {
+    let world = at_rest().await;
+    holds(&world).await;
+    world.speak(&[1]).await;
+    pass(&world, 5).await;
+    assert!(world.sound.is_open());
+    world.mac.touch(Takeover::Held(Twice::Lost));
+    settle().await;
+    let heard = world.brain().heard();
+    assert!(matches!(heard[..], [ClientEvent::LiveStop]), "{heard:?}");
+    assert_eq!((world.sound.is_open(), says(&world)), (false, None));
+    assert_eq!(chosen(&world), (false, true));
+}
+
+/// Whoever only thinks about a shortcut goes on reading.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_there_is_to_read_stays_until_it_is_no_shortcut() {
+    for (comes, stays) in [(Twice::Lost, true), (Twice::Up, false)] {
+        let world = at_rest().await;
+        world.say("say", json!({"text": "It is Tuesday."})).await;
+        holds(&world).await;
+        world.speak(&[1]).await;
+        assert_eq!(says(&world).as_deref(), Some("It is Tuesday."));
+        world.mac.touch(Takeover::Held(comes));
+        settle().await;
+        assert_eq!(says(&world).is_some(), stays, "{comes:?}");
+    }
+}
+
+/// Nor does the answer end that they listen to.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_it_says_aloud_waits_until_it_is_no_shortcut() {
+    for (comes, goes_on) in [(Twice::Lost, true), (Twice::Up, false)] {
+        let world = World::aloud().await;
+        let speaks = || (world.sound.speaks.get(), world.sound.is_paused.get());
+        world.say("say", json!({"text": "It is Tuesday."})).await;
+        holds(&world).await;
+        assert_eq!(speaks(), (true, true));
+        world.mac.touch(Takeover::Held(comes));
+        settle().await;
+        assert_eq!(speaks(), (goes_on, false), "{comes:?}");
+    }
+}
+
+/// Nobody tells of it: who listens to the keys goes with the session, and Control may be none of those
+/// that they have just chosen.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn nobody_is_heard_who_may_have_let_go() {
+    for chooses in [true, false] {
+        let world = at_rest().await;
+        holds(&world).await;
+        world.speak(&[1]).await;
+        assert!(world.sound.is_open());
+        match chooses {
+            true => {
+                world
+                    .change(|settings| settings.talk = Some("option+cmd+k".parse().unwrap()))
+                    .await
+            }
+            false => world.another_session().await,
+        }
+        pass(&world, 5).await;
+        assert_eq!((world.sound.is_open(), world.sound.is_paused.get()), (false, false));
+        assert_eq!(world.view().talk, Talk::Off, "{chooses}");
+    }
+}
+
+/// Also when both come at once, because the app was busy.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn control_held_once_mutes_and_unmutes_nothing() {
+    for holds_to_talk in [true, false] {
+        let mut world = World::new();
+        world.settings.holds_to_talk = holds_to_talk;
+        world.start();
+        world.until(|view| view.doing.is_some()).await;
+        world.mac.touch(Takeover::Held(Twice::Down));
+        world.mac.touch(Takeover::Held(Twice::Up));
+        settle().await;
+        assert_eq!((says(&world), chosen(&world)), (None, (false, holds_to_talk)));
+        assert!(!world.sound.is_open());
+    }
+}
+
+/// They mute it and unmute it with Control twice, and hold it for something else.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn control_held_once_means_nothing_where_it_hears_them_all_the_time() {
+    let world = World::hearing().await;
+    for is_muted in [false, true] {
+        if is_muted {
+            control_twice(&world).await;
+        }
+        world.say("say", json!({"text": "It is Tuesday."})).await;
+        world.brain().heard();
+        for comes in [Twice::Up, Twice::Lost] {
+            holds(&world).await;
+            assert_eq!(world.sound.is_open(), !is_muted, "nobody hears who has muted it");
+            world.mac.touch(Takeover::Held(comes));
+            settle().await;
+            assert_eq!(says(&world).as_deref(), Some("It is Tuesday."));
+            assert!(world.brain().heard().is_empty() && world.view().settings.live != is_muted);
+        }
+    }
+    // To say one thing: the second time that they press it.
+    world.mac.touch(Takeover::Control(Twice::Down));
+    settle().await;
+    assert!(world.sound.is_open());
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_chose_other_keys_means_nothing_by_control() {
+    let world = at_rest().await;
+    let theirs = |settings: &mut Settings| settings.talk = Some("option+cmd+k".parse().unwrap());
+    world.change(theirs).await;
+    holds(&world).await;
+    assert!(world.sound.opened.borrow().is_empty());
+    // Nor does it end what they say with their own.
+    world.wish(Wish::Talk(true)).await;
+    lets_go(&world).await;
+    assert!(world.sound.is_open());
+}
+
+/// The brain tells nobody that it heard nothing when they may have thought about a shortcut.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_holds_control_only_for_a_moment_may_mean_nothing_by_it() {
+    let world = at_rest().await;
+    let [once, twice] = [Takeover::Held, Takeover::Control];
+    for (keys, millis, brief) in [(once, 700, Some(true)), (once, 2100, None), (twice, 700, None)] {
+        world.mac.touch(keys(Twice::Down));
+        settle().await;
+        world.speak(&[1]).await;
+        sleep(Duration::from_millis(millis)).await;
+        world.mac.touch(keys(Twice::Up));
+        settle().await;
+        let heard = world.brain().heard();
+        let [ClientEvent::InputAudioEnd(end)] = &heard[..] else {
+            panic!("{heard:?}");
+        };
+        assert_eq!(end.brief, brief, "{millis}");
+    }
+}
+
+/// Who only writes to it holds Control for something else.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_has_muted_it_and_never_let_it_hear_is_asked_for_nothing() {
+    for access in [Access::NotAsked, Access::Denied] {
+        for holds_to_talk in [true, false] {
+            let mut world = World::new();
+            world.settings.holds_to_talk = holds_to_talk;
+            world.lack(Permission::Microphone, access);
+            world.start();
+            world.until(|view| view.doing.is_some()).await;
+            holds(&world).await;
+            let has_tried = !world.sound.opened.borrow().is_empty() || says(&world).is_some();
+            assert_eq!(has_tried, holds_to_talk && access == Access::NotAsked, "{access:?}");
+        }
+    }
+}
+
+/// Nor does somebody who holds the key to talk hear at every shortcut that nobody can.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn why_nobody_hears_is_for_whoever_talks() {
+    for (comes, learns) in [(Twice::Lost, false), (Twice::Up, true)] {
+        let mut world = World::new();
+        world.settings.hold_to_talk(true);
+        world.lack(Permission::Microphone, Access::Denied);
+        world.start();
+        world.until(|view| view.doing.is_some()).await;
+        holds(&world).await;
+        world.mac.touch(Takeover::Held(comes));
+        settle().await;
+        assert_eq!(says(&world).is_some(), learns, "{comes:?}");
+    }
+}
+
+/// It is at something when they choose to hold the keys. That goes on, and hears nothing of a shortcut.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_it_is_at_hears_them_only_when_they_mean_it() {
+    for (comes, hears) in [(Twice::Lost, &[][..]), (Twice::Up, &[7, 8])] {
+        let world = at_work().await;
+        world.change(|settings| settings.hold_to_talk(true)).await;
+        world.brain().voice();
+        holds(&world).await;
+        world.speak(&[7]).await;
+        world.speak(&[8]).await;
+        assert!(world.brain().voice().is_empty() && world.sound.is_open());
+        world.mac.touch(Takeover::Held(comes));
+        settle().await;
+        let mut voice = world.brain().voice();
+        voice.retain(|sample| *sample != 0);
+        assert_eq!((&*voice, world.sound.is_open()), (hears, false), "{comes:?}");
+        assert!(world.brain().heard().is_empty(), "it is the same conversation");
+    }
+}
+
+/// It is through with that before they let go. Somebody still has to hear what they said.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_say_while_it_ends_is_heard_to_its_end() {
+    let world = at_work().await;
+    world.change(|settings| settings.hold_to_talk(true)).await;
+    holds(&world).await;
+    world.speak(&[7]).await;
+    world.label("Listening").await;
+    words(&world, "agent", "").await;
+    world.speak(&[8]).await;
+    world.brain().voice();
+    lets_go(&world).await;
+    let voice = world.brain().voice();
+    assert!(
+        voice.starts_with(&[7, 8]) && voice.len() > 24_000,
+        "and that they are silent now"
+    );
+    assert!(world.brain().heard().is_empty(), "it is not over yet");
+    updating::talks(&world, false).await;
+    words(&world, "agent", "").await;
+    assert!(
+        matches!(world.brain().heard()[..], [ClientEvent::LiveStop]),
+        "now it is"
+    );
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]
@@ -339,9 +565,13 @@ async fn who_wants_it_to_listen_all_the_time_again_is_heard_and_can_mute_it() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn who_has_no_keys_or_no_microphone_for_it_learns_that() {
     let world = World::hearing().await;
-    let why = "Another app uses ⌃Space.";
+    let why = "Another app uses ⌥⌘K.";
     world.wish(Wish::TalkKeys(Err(why.into()))).await;
-    world.change(|settings| settings.hold_to_talk(true)).await;
+    let chooses = |settings: &mut Settings| {
+        settings.talk = Some("option+cmd+k".parse().unwrap());
+        settings.hold_to_talk(true);
+    };
+    world.change(chooses).await;
     assert_eq!(says(&world).as_deref(), Some(why));
 
     for holds_to_talk in [true, false] {

@@ -861,12 +861,10 @@ cancel = "Odustani"
 how_with_control = "Dvaput pritisnite Control da utišate Dardo i opet dvaput da uključite slušanje. Želite li dok je utišan reći samo jednu stvar, drugi put zadržite tipku."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Pritisnite {keys} da utišate Dardo i još jednom da uključite slušanje. Želite li dok je utišan reći samo jednu stvar, zadržite tipke."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Dvaput pritisnite Control i držite ga dok govorite."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Pritisnite {keys} i držite dok govorite."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Pritisnite {drawn_keys} i držite dok govorite"
+# en: Hold {keys} to talk.
+how_to_hold = "Držite {keys} dok govorite."
+# en: Hold {drawn_keys} to talk
+to_hold = "Držite {drawn_keys} dok govorite"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Zajedno s njima pritisnite još jednu tipku, na primjer razmaknicu ili slovo."

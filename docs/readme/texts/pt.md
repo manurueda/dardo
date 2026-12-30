@@ -683,7 +683,7 @@ Uma chave de API
 A chave, que o Dardo pede a você
 
 ## models.live
-Com uma chave, você paga por cada coisa que ele ouve e não sabe fazer sozinho. Escolha **Enquanto seguro as teclas** em **Geral**, e ele só ouve o que você diz enquanto segura Control: aperte duas vezes e, na segunda, não solte.
+Com uma chave, você paga por cada coisa que ele ouve e não sabe fazer sozinho. Escolha **Enquanto seguro as teclas** em **Geral**, e ele só ouve o que você diz enquanto segura Control.
 
 Com um plano, o Dardo abre o `claude` ou o `codex` como você faria, e nunca lê o seu login. Confira se os termos do seu plano permitem isso.
 

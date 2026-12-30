@@ -2,7 +2,7 @@
 //! or the internet. Whatever was done is not done again.
 
 use dardo_app::{Settings, Talk, Wish};
-use dardo_hands::Input;
+use dardo_hands::{Input, Takeover, Twice};
 use dardo_kernel::ModelError;
 use dardo_kernel::testing::Reply;
 use dardo_language::Written;
@@ -115,6 +115,57 @@ async fn what_they_said_before_a_mute_is_done_and_afterwards_it_hears_again() {
         );
         world.pass(5.0).await;
         assert!(world.did().is_empty());
+    }
+}
+
+/// It heard them all the time, and from now on only while they hold Control.
+fn chooses_to_hold(world: &World) {
+    let holds = |settings: &mut Settings| settings.hold_to_talk(true);
+    world.wishes.send(Wish::Change(Box::new(holds))).unwrap();
+}
+
+/// They hold Control to think about a shortcut, and somebody talks meanwhile or nobody does.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_it_is_at_goes_on_after_a_shortcut() {
+    for somebody_talks in [false, true] {
+        let writes = lines(0.6, 1.0, ["click 40 20", "press escape", "DONE It is there."]);
+        let world = World::new(Settings::default(), "New note", [writes, next()]).await;
+        world.says(NOTE).await;
+        world.pass(0.3).await;
+        chooses_to_hold(&world);
+        world.pass(0.2).await;
+        world.mac.touch(Takeover::Held(Twice::Down));
+        if somebody_talks {
+            world.voice.says(NEXT);
+        }
+        world.pass(0.5).await;
+        world.mac.touch(Takeover::Held(Twice::Lost));
+        world.ends(1).await;
+        assert_eq!(world.did(), ["click", "escape"], "somebody talks: {somebody_talks}");
+        world.pass(10.0).await;
+        assert!(world.did().is_empty(), "nobody meant that for it");
+        assert_eq!(world.orders(), [(NOTE.into(), End::Done)]);
+    }
+}
+
+/// The rest of its answer goes, as whenever they say something else, if it is still at that when they let go.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_say_with_control_held_while_it_is_at_something_is_done_too() {
+    for (seconds, did) in [(0.0, &["click", "tab"][..]), (10.0, &["click", "escape", "tab"])] {
+        let writes = lines(0.6, 3.0, ["click 40 20", "press escape", "DONE It is there."]);
+        let world = World::new(Settings::default(), "New note", [writes, next()]).await;
+        world.says(NOTE).await;
+        world.pass(0.3).await;
+        chooses_to_hold(&world);
+        world.pass(0.2).await;
+        world.mac.touch(Takeover::Held(Twice::Down));
+        world.says(NEXT).await;
+        world.pass(seconds).await;
+        world.mac.touch(Takeover::Held(Twice::Up));
+        world.ends(2).await;
+        assert_eq!(world.did(), did, "{seconds} s later");
+        assert_eq!(world.orders()[0], (NEXT.into(), End::Done));
+        assert!(!world.sound.is_open());
     }
 }
 

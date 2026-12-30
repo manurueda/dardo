@@ -52,6 +52,8 @@ pub struct About {
     pub ended: Option<Instant>,
     /// All of it. Empty when only the app has it.
     pub sound: Samples,
+    /// They may have held the key for something else.
+    pub is_brief: bool,
 }
 
 #[derive(Default)]
@@ -114,8 +116,9 @@ impl Talk {
         }
     }
 
-    /// The user let the keys go. `pointer`: where they pointed then.
-    pub fn end(&self, pointer: Option<Point>) {
+    /// The user let the keys go. `pointer`: where they pointed then. `is_brief`: they may have held
+    /// them for something else, and when they said nothing nobody tells them so.
+    pub fn end(&self, pointer: Option<Point>, is_brief: bool) {
         let mut recording = self.recording.take();
         let ended = Instant::now();
         let nobody_heard = |why| {
@@ -137,7 +140,10 @@ impl Talk {
             return (self.unread)(ended, Unheard::StillBusy);
         }
         if recording.samples.is_empty() {
-            return nobody_heard(Unheard::NoSound);
+            return match is_brief && self.client.question().is_none() {
+                true => self.client.misheard(),
+                false => nobody_heard(Unheard::NoSound),
+            };
         }
         let question = recording.asked.take();
         let sound: Samples = take(&mut recording.samples).into();
@@ -147,6 +153,7 @@ impl Talk {
             pointer,
             ended: Some(ended),
             sound: sound.clone(),
+            is_brief,
         }));
         self.client.falls_silent();
         let client = self.client.clone();
@@ -271,7 +278,7 @@ mod tests {
             let world = world(&speech, early);
             speak(&world.talk, &[sound(500, true), sound(500, false)]).await;
             assert!(world.said.borrow().is_empty());
-            world.talk.end(None);
+            world.talk.end(None, false);
             sleep(Duration::from_millis(1)).await;
             assert_eq!(*world.said.borrow(), ["open Notes"]);
             let heard = speech.heard.borrow();
@@ -285,7 +292,7 @@ mod tests {
         let speech = ScriptedRecognizer::saying(["thanks for watching"]);
         let world = world(&speech, true);
         speak(&world.talk, &[sound(900, false)]).await;
-        world.talk.end(None);
+        world.talk.end(None, false);
         sleep(Duration::from_secs(1)).await;
         assert_eq!(*world.said.borrow(), [""]);
         assert!(speech.heard.borrow().is_empty());
@@ -301,7 +308,7 @@ mod tests {
             let sounds = [sound(500, true), sound(300, false), sound(500, true), sound(300, false)];
             speak(&world.talk, &sounds).await;
             assert!(phrases.try_recv().is_err());
-            world.talk.end(None);
+            world.talk.end(None, false);
             sleep(Duration::from_millis(1)).await;
             let phrase = phrases.try_recv().unwrap();
             assert_eq!(phrase.words.unwrap(), "open Notes");
@@ -316,18 +323,18 @@ mod tests {
         let speech = ScriptedRecognizer::saying(["one", "two"]);
         speech.delay.set(Duration::from_secs(2));
         let world = world(&speech, false);
-        world.talk.end(None);
+        world.talk.end(None, false);
         assert_eq!(world.unread.take(), [Unheard::NoSound]);
         world.talk.hear(&sound(500, true));
-        world.talk.end(None);
+        world.talk.end(None, false);
         world.talk.hear(&sound(500, true));
-        world.talk.end(None);
+        world.talk.end(None, false);
         assert_eq!(world.unread.take(), [Unheard::StillBusy]);
         assert!(world.client.they_talk().is_some(), "the first one is still read");
         sleep(Duration::from_secs(9)).await;
         assert_eq!(*world.said.borrow(), ["one"]);
         // What was said meanwhile is not put before the next request.
-        world.talk.end(None);
+        world.talk.end(None, false);
         assert_eq!(world.unread.take(), [Unheard::NoSound]);
     }
 
@@ -338,11 +345,11 @@ mod tests {
         for _ in 0..13 {
             world.talk.hear(&sound(10_000, true));
         }
-        world.talk.end(None);
+        world.talk.end(None, false);
         let is_too_long = |why: &Unheard| matches!(why, Unheard::Failed(SpeechError::TooLong { .. }));
         assert!(matches!(&world.unread.take()[..], [why] if is_too_long(why)));
         world.talk.hear(&sound(500, true));
-        world.talk.end(None);
+        world.talk.end(None, false);
         sleep(Duration::from_millis(1)).await;
         assert_eq!(*world.said.borrow(), ["one"]);
     }
@@ -369,7 +376,7 @@ mod tests {
             let (reply, ()) = join(line, async {
                 for samples in said {
                     samples.chunks(480).for_each(|chunk| world.talk.hear(chunk));
-                    world.talk.end(None);
+                    world.talk.end(None, false);
                 }
             })
             .await;
@@ -384,12 +391,12 @@ mod tests {
         speech.delay.set(Duration::from_secs(2));
         let world = world(&speech, false);
         world.talk.hear(&sound(500, true));
-        world.talk.end(None);
+        world.talk.end(None, false);
         world.talk.hear(&sound(500, true));
         world.talk.cancel();
         sleep(Duration::from_secs(9)).await;
         assert!(world.said.borrow().is_empty() && world.unread.borrow().is_empty());
-        world.talk.end(None);
+        world.talk.end(None, false);
         assert_eq!(world.unread.take(), [Unheard::NoSound]);
     }
 
@@ -406,12 +413,12 @@ mod tests {
         world.talk.forget();
         assert!(!they_talk(), "the microphone is for somebody else");
         world.talk.hear(&sound(500, true));
-        world.talk.end(None);
+        world.talk.end(None, false);
         sleep(Duration::from_secs(1)).await;
         assert!(they_talk(), "it is still written down");
         world.talk.cancel();
         assert!(!they_talk());
-        world.talk.end(None);
+        world.talk.end(None, false);
         assert!(!they_talk(), "it was a short press");
     }
 
@@ -420,7 +427,7 @@ mod tests {
         let failed = SpeechError::Status(503);
         let world = world(&ScriptedRecognizer::new([Err(failed.clone())]), false);
         world.talk.hear(&sound(500, true));
-        world.talk.end(None);
+        world.talk.end(None, false);
         sleep(Duration::from_millis(1)).await;
         assert_eq!(world.unread.take(), [Unheard::Failed(failed)]);
         assert!(world.said.borrow().is_empty());

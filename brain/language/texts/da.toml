@@ -850,12 +850,10 @@ cancel = "Annuller"
 how_with_control = "Tryk på Ctrl to gange for at slå mikrofonen fra, og to gange mere for at slå den til igen. Vil du kun sige én ting, mens den er slået fra, så hold tasten nede anden gang."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Tryk på {keys} for at slå mikrofonen fra, og én gang mere for at slå den til igen. Vil du kun sige én ting, mens den er slået fra, så hold tasterne nede."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Tryk på Ctrl to gange, og hold nede, mens du taler."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Tryk på {keys}, og hold nede, mens du taler."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Tryk på {drawn_keys}, og hold nede, mens du taler"
+# en: Hold {keys} to talk.
+how_to_hold = "Hold {keys} nede for at tale."
+# en: Hold {drawn_keys} to talk
+to_hold = "Hold {drawn_keys} nede for at tale"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Tryk også på en anden tast, for eksempel mellemrum eller et bogstav."

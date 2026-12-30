@@ -850,11 +850,9 @@ cancel = "రద్దు చేయండి"
 how_with_control = "మ్యూట్ చేయడానికి Controlను రెండుసార్లు నొక్కండి, అన్‌మ్యూట్ చేయడానికి మళ్లీ రెండుసార్లు నొక్కండి. మ్యూట్‌లో ఉన్నప్పుడు ఒక్క మాట చెప్పాలంటే, రెండోసారి నొక్కినప్పుడు దాన్ని వదలకుండా పట్టుకోండి."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "మ్యూట్ చేయడానికి {keys} నొక్కండి, అన్‌మ్యూట్ చేయడానికి మళ్లీ ఒకసారి నొక్కండి. మ్యూట్‌లో ఉన్నప్పుడు ఒక్క మాట చెప్పాలంటే, వాటిని నొక్కి పట్టుకోండి."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "మాట్లాడటానికి Controlను రెండుసార్లు నొక్కి, రెండోసారి వదలకుండా పట్టుకోండి."
-# en: Press {keys} and hold to talk.
+# en: Hold {keys} to talk.
 how_to_hold = "మాట్లాడటానికి {keys} నొక్కి పట్టుకోండి."
-# en: Press {drawn_keys} and hold to talk
+# en: Hold {drawn_keys} to talk
 to_hold = "మాట్లాడటానికి {drawn_keys} నొక్కి పట్టుకోండి"
 
 # en: Press another key with them, such as Space or a letter.

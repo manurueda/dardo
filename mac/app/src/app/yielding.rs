@@ -91,7 +91,7 @@ impl App {
     }
 
     /// Something of what they said is still to be done.
-    fn live_goes_on(&self) -> bool {
+    pub(super) fn live_goes_on(&self) -> bool {
         self.is_at_work() || self.live.is_in_talk()
     }
 

@@ -257,7 +257,7 @@ La segunda línea te pide la clave y la guarda en el llavero, sin enseñarla. La
 | Un modelo tuyo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modelo que vea imágenes, con una longitud de contexto de 20.000 o más. Con Ollama se encarga Dardo |
 | Una clave de API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La clave, que te pide Dardo |
 
-Con una clave pagas por cada cosa que oye y no sabe hacer por sí mismo. Elige **Mientras pulso las teclas** en **General**, y solo oirá lo que digas mientras mantienes pulsada Control: púlsala dos veces, y no la sueltes la segunda.
+Con una clave pagas por cada cosa que oye y no sabe hacer por sí mismo. Elige **Mientras pulso las teclas** en **General**, y solo oirá lo que digas mientras mantienes pulsada Control.
 
 Con un plan, Dardo arranca `claude` o `codex` como lo harías tú, y nunca lee cómo has iniciado sesión. Comprueba que las condiciones de tu plan lo permiten.
 

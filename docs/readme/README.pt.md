@@ -257,7 +257,7 @@ A segunda linha pede a sua chave e a guarda nas Chaves do Mac, sem mostrá-la. A
 | Um modelo seu | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Um modelo que veja imagens, com um tamanho de contexto de 20.000 ou mais. Com o Ollama, o Dardo cuida disso |
 | Uma chave de API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | A chave, que o Dardo pede a você |
 
-Com uma chave, você paga por cada coisa que ele ouve e não sabe fazer sozinho. Escolha **Enquanto seguro as teclas** em **Geral**, e ele só ouve o que você diz enquanto segura Control: aperte duas vezes e, na segunda, não solte.
+Com uma chave, você paga por cada coisa que ele ouve e não sabe fazer sozinho. Escolha **Enquanto seguro as teclas** em **Geral**, e ele só ouve o que você diz enquanto segura Control.
 
 Com um plano, o Dardo abre o `claude` ou o `codex` como você faria, e nunca lê o seu login. Confira se os termos do seu plano permitem isso.
 

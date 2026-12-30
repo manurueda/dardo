@@ -141,10 +141,10 @@
     },
     "InputAudioEnd": {
       "x-events": ["input.audio.end"], "x-direction": "client-to-brain",
-      "description": "Push to talk was released. pointer: where the user points then, in global points, so a spoken \"click\" lands there.",
+      "description": "Push to talk was released. pointer: where the user points then, in global points, so a spoken \"click\" lands there. brief: the key was held so briefly that it may have been for something else, so when nobody spoke, no error is sent.",
       "type": "object", "additionalProperties": false,
-      "properties": {"pointer": {"$ref": "#/$defs/Point"}},
-      "examples": [{}, {"pointer": {"x": 612, "y": 340}}]
+      "properties": {"pointer": {"$ref": "#/$defs/Point"}, "brief": {"type": "boolean"}},
+      "examples": [{}, {"pointer": {"x": 612, "y": 340}}, {"pointer": {"x": 612, "y": 340}, "brief": true}]
     },
     "Point": {"type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": {"x": {"type": "number"}, "y": {"type": "number"}}},
     "Size": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 2, "maxItems": 2},

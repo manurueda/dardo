@@ -861,12 +861,10 @@ cancel = "Anulați"
 how_with_control = "Apăsați Control de două ori ca să opriți microfonul, și încă de două ori ca să-l porniți. Ca să spuneți un singur lucru cu microfonul oprit, țineți tasta apăsată a doua oară."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Apăsați {keys} ca să opriți microfonul, și încă o dată ca să-l porniți. Ca să spuneți un singur lucru cu microfonul oprit, țineți aceste taste apăsate."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Apăsați Control de două ori și țineți apăsat cât vorbiți."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Apăsați {keys} și țineți apăsat cât vorbiți."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Apăsați {drawn_keys} și țineți apăsat cât vorbiți"
+# en: Hold {keys} to talk.
+how_to_hold = "Țineți apăsat {keys} ca să vorbiți."
+# en: Hold {drawn_keys} to talk
+to_hold = "Țineți apăsat {drawn_keys} ca să vorbiți"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Apăsați odată cu ele și altă tastă, cum ar fi Spațiu sau o literă."

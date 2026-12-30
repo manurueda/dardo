@@ -853,12 +853,10 @@ cancel = "Cancelar"
 how_with_control = "Carregue duas vezes em Controlo para desligar o microfone, e mais duas para o voltar a ligar. Para dizer uma única coisa com o microfone desligado, não largue a tecla à segunda vez."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Carregue em {keys} para desligar o microfone, e outra vez para o voltar a ligar. Para dizer uma única coisa com o microfone desligado, mantenha as teclas premidas."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Carregue duas vezes em Controlo e não largue enquanto fala."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Carregue em {keys} e não largue enquanto fala."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Carregue em {drawn_keys} e não largue enquanto fala"
+# en: Hold {keys} to talk.
+how_to_hold = "Mantenha premido {keys} para falar."
+# en: Hold {drawn_keys} to talk
+to_hold = "Mantenha premido {drawn_keys} para falar"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Carregue noutra tecla ao mesmo tempo, como Espaço ou uma letra."

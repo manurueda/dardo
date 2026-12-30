@@ -861,12 +861,10 @@ cancel = "Anuluj"
 how_with_control = "Naciśnij dwa razy Control, żeby wyciszyć Dardo, i znów dwa razy, żeby włączyć słuchanie. Żeby mimo wyciszenia powiedzieć jedną rzecz, za drugim razem przytrzymaj ten klawisz."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Naciśnij {keys}, żeby wyciszyć Dardo, i jeszcze raz, żeby włączyć słuchanie. Żeby mimo wyciszenia powiedzieć jedną rzecz, przytrzymaj te klawisze."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Naciśnij dwa razy Control i przytrzymaj, gdy mówisz."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Naciśnij {keys} i przytrzymaj, gdy mówisz."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Naciśnij {drawn_keys} i przytrzymaj, gdy mówisz"
+# en: Hold {keys} to talk.
+how_to_hold = "Przytrzymaj {keys} i mów."
+# en: Hold {drawn_keys} to talk
+to_hold = "Przytrzymaj {drawn_keys} i mów"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Naciśnij razem z nimi inny klawisz, na przykład spację lub literę."

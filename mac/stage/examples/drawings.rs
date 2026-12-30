@@ -1093,8 +1093,8 @@ mod pictures {
             ("ready-tapped", 1000, &|world| {
                 let [before, after] = texts.keys.to_hold;
                 world.ready();
-                let text = [before, texts.keys.control_twice, after];
-                world.stage.say_keys(text, twice(), world.start);
+                let text = [before, texts.keys.names.control, after];
+                world.stage.say_keys(text, Keys::Together(vec![control()]), world.start);
             }),
             ("where-it-lives", 1000, &|world| {
                 let [before, after] = first.home_with_keys;

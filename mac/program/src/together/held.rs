@@ -2,6 +2,7 @@
 //! listens all the time.
 
 use dardo_app::Settings;
+use dardo_hands::{Takeover, Twice};
 use dardo_protocol::brain::End;
 use dardo_stage::Touch;
 
@@ -34,6 +35,51 @@ async fn it_does_what_they_say_while_they_hold_them_and_nothing_that_is_said_aro
     world.ends(1).await;
     assert_eq!(world.orders(), [(NOTE.into(), End::Done)]);
     assert!(!world.sound.is_open());
+}
+
+/// They held it to think about a shortcut, and talked to somebody meanwhile.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_it_heard_before_a_shortcut_is_no_order() {
+    let writes = lines(0.6, 0.1, ["click 40 20", "DONE It is there."]);
+    let world = World::new(holds(false), "New note", [writes]).await;
+    world.mac.touch(Takeover::Held(Twice::Down));
+    world.says(NEXT).await;
+    world.mac.touch(Takeover::Held(Twice::Lost));
+    world.pass(10.0).await;
+    assert!(world.did().is_empty() && world.orders().is_empty());
+    world.holds_and_says(NOTE).await;
+    assert_eq!(world.does().await, ["click"]);
+    world.ends(1).await;
+    assert_eq!(world.orders(), [(NOTE.into(), End::Done)]);
+}
+
+/// Nobody spoke, and they let go again. There is nothing to read about that.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn who_thinks_about_a_shortcut_and_leaves_it_at_that_reads_nothing() {
+    let world = World::new(holds(false), "New note", []).await;
+    world.mac.touch(Takeover::Held(Twice::Down));
+    world.pass(1.0).await;
+    assert!(world.sound.is_open());
+    world.mac.touch(Takeover::Held(Twice::Up));
+    world.pass(1.0).await;
+    let seen = world.scene.borrow().read(super::now());
+    assert_eq!((&*seen.pill, seen.bubble, seen.notice), ("Hold to talk", None, None));
+    assert!(world.orders().is_empty() && !world.sound.is_open());
+}
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_shortcut_stops_nothing_that_it_does() {
+    let writes = lines(0.6, 1.0, ["click 40 20", "press escape", "DONE It is there."]);
+    let world = World::new(holds(false), "New note", [writes]).await;
+    world.holds_and_says(NOTE).await;
+    world.pass(1.2).await;
+    world.mac.touch(Takeover::Held(Twice::Down));
+    world.says(NEXT).await;
+    world.mac.touch(Takeover::Held(Twice::Lost));
+    world.ends(1).await;
+    assert_eq!(world.did(), ["click", "escape"]);
+    world.pass(10.0).await;
+    assert!(world.did().is_empty(), "nobody meant that for it");
+    assert_eq!(world.orders(), [(NOTE.into(), End::Done)]);
 }
 
 /// At no moment does it look as if nobody had heard them.

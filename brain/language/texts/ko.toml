@@ -837,12 +837,10 @@ cancel = "취소"
 how_with_control = "Control 키를 두 번 누르면 음소거되고, 다시 두 번 누르면 해제돼요. 음소거한 채로 한 가지만 부탁하려면 두 번째에 키를 누른 채로 말하세요."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "{keys} 키를 누르면 음소거되고, 한 번 더 누르면 해제돼요. 음소거한 채로 한 가지만 부탁하려면 키를 누른 채로 말하세요."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Control 키를 두 번 누르고, 두 번째에 누른 채로 말하세요."
-# en: Press {keys} and hold to talk.
+# en: Hold {keys} to talk.
 how_to_hold = "{keys} 키를 누른 채로 말하세요."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "{drawn_keys} 누른 채로 말하세요"
+# en: Hold {drawn_keys} to talk
+to_hold = "{drawn_keys} 키를 누른 채로 말하세요"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "스페이스 바나 글자 같은 다른 키를 함께 누르세요."

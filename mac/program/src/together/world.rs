@@ -113,9 +113,9 @@ impl World {
 
     /// The same with the keys held, which they let go with the last word: nobody has written any of it down by then.
     pub async fn holds_and_says(&self, words: &str) {
-        self.mac.touch(Takeover::Control(Twice::Down));
+        self.mac.touch(Takeover::Held(Twice::Down));
         self.says(words).await;
-        self.mac.touch(Takeover::Control(Twice::Up));
+        self.mac.touch(Takeover::Held(Twice::Up));
     }
 
     pub fn types(&self, words: &str) {

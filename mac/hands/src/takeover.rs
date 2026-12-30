@@ -13,8 +13,10 @@ pub enum Touch {
     Ours,
     /// The modifier keys that are down now.
     Modifiers(u64),
-    /// A click, a drag or the wheel.
+    /// A click, a drag or the notch of a wheel.
     Mouse,
+    /// Fingers that scroll, by so many points. 0: what they scrolled goes on without them.
+    Scroll(f64),
     /// The pointer is there now.
     Motion(Point),
 }
@@ -103,7 +105,7 @@ impl Arbiter {
             // Who mutes it or talks to it goes on wanting what it does. A
             // modifier alone changes nothing anywhere: what comes with it may.
             Touch::Ours | Touch::Modifiers(_) => false,
-            Touch::Key | Touch::Mouse => true,
+            Touch::Key | Touch::Mouse | Touch::Scroll(_) => true,
             Touch::Motion(to) => busy && self.is_deliberate(to, at, tolerance),
         };
         match means_it && busy {

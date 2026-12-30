@@ -169,6 +169,7 @@ fn describe(event: &NSEvent) -> Option<String> {
                 (NSEventModifierFlags::Command, "cmd"),
                 (NSEventModifierFlags::Shift, "shift"),
                 (NSEventModifierFlags::Option, "option"),
+                (NSEventModifierFlags::Control, "control"),
             ];
             let flags = event.modifierFlags();
             let down: Vec<_> = names

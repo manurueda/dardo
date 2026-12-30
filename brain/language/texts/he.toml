@@ -864,12 +864,10 @@ cancel = "ביטול"
 how_with_control = "שתי לחיצות על Control מכבות את ההאזנה, ועוד שתיים מפעילות אותה. כדי לומר דבר אחד כשההאזנה כבויה, יש להחזיק את המקש לחוץ בלחיצה השנייה."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "לחיצה על {keys} מכבה את ההאזנה, ועוד לחיצה מפעילה אותה. כדי לומר דבר אחד כשההאזנה כבויה, יש להחזיק את המקשים לחוצים."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "יש ללחוץ פעמיים על Control ולהחזיק בזמן הדיבור."
-# en: Press {keys} and hold to talk.
-how_to_hold = "יש ללחוץ על {keys} ולהחזיק בזמן הדיבור."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "יש ללחוץ על {drawn_keys} ולהחזיק בזמן הדיבור"
+# en: Hold {keys} to talk.
+how_to_hold = "יש להחזיק {keys} כדי לדבר."
+# en: Hold {drawn_keys} to talk
+to_hold = "יש להחזיק {drawn_keys} כדי לדבר"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "יש ללחוץ איתם על מקש נוסף, למשל רווח או אות."

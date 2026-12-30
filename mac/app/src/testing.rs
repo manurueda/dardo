@@ -702,6 +702,7 @@ pub struct FakeSound {
     pub read: RefCell<Vec<String>>,
     pub reading: RefCell<Reading>,
     pub speaks: Cell<bool>,
+    pub is_paused: Cell<bool>,
     pub hushed: Cell<usize>,
     /// What this Mac understands by itself.
     pub words: RefCell<Option<String>>,
@@ -798,6 +799,10 @@ impl Sound for FakeSound {
 
     fn speaks(&self) -> bool {
         self.speaks.get()
+    }
+
+    fn pause(&self, is_paused: bool) {
+        self.is_paused.set(is_paused);
     }
 
     fn hush(&self) {

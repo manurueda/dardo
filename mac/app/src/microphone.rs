@@ -25,6 +25,8 @@ pub struct Microphone {
     watch: Watch,
     is_shut: bool,
     hears: bool,
+    /// They have let go of Control so soon that they may have held it for something else.
+    pub is_brief: bool,
 }
 
 #[derive(Debug, PartialEq)]
@@ -62,6 +64,7 @@ impl Microphone {
             watch: Watch::new(0.0),
             is_shut: false,
             hears: false,
+            is_brief: false,
         }
     }
 

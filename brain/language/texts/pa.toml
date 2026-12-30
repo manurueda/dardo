@@ -850,12 +850,10 @@ cancel = "ਰੱਦ ਕਰੋ"
 how_with_control = "ਮਿਊਟ ਕਰਨ ਲਈ Control ਦੋ ਵਾਰ ਦਬਾਓ, ਅਤੇ ਅਨਮਿਊਟ ਕਰਨ ਲਈ ਫਿਰ ਦੋ ਵਾਰ। ਮਿਊਟ ਹੁੰਦਿਆਂ ਸਿਰਫ਼ ਇੱਕ ਗੱਲ ਕਹਿਣੀ ਹੋਵੇ, ਤਾਂ ਦੂਜੀ ਵਾਰ ਉਸਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ।"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "ਮਿਊਟ ਕਰਨ ਲਈ {keys} ਦਬਾਓ, ਅਤੇ ਅਨਮਿਊਟ ਕਰਨ ਲਈ ਇੱਕ ਵਾਰ ਫਿਰ। ਮਿਊਟ ਹੁੰਦਿਆਂ ਸਿਰਫ਼ ਇੱਕ ਗੱਲ ਕਹਿਣੀ ਹੋਵੇ, ਤਾਂ ਉਨ੍ਹਾਂ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ।"
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "ਬੋਲਣ ਲਈ Control ਦੋ ਵਾਰ ਦਬਾਓ ਅਤੇ ਦਬਾ ਕੇ ਰੱਖੋ।"
-# en: Press {keys} and hold to talk.
-how_to_hold = "ਬੋਲਣ ਲਈ {keys} ਦਬਾਓ ਅਤੇ ਦਬਾ ਕੇ ਰੱਖੋ।"
-# en: Press {drawn_keys} and hold to talk
-to_hold = "ਬੋਲਣ ਲਈ {drawn_keys} ਦਬਾਓ ਅਤੇ ਦਬਾ ਕੇ ਰੱਖੋ"
+# en: Hold {keys} to talk.
+how_to_hold = "ਬੋਲਣ ਲਈ {keys} ਦਬਾ ਕੇ ਰੱਖੋ।"
+# en: Hold {drawn_keys} to talk
+to_hold = "ਬੋਲਣ ਲਈ {drawn_keys} ਦਬਾ ਕੇ ਰੱਖੋ"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "ਇਨ੍ਹਾਂ ਨਾਲ ਕੋਈ ਹੋਰ ਬਟਨ ਵੀ ਦਬਾਓ, ਜਿਵੇਂ Space ਜਾਂ ਕੋਈ ਅੱਖਰ।"

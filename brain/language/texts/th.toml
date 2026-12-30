@@ -837,12 +837,10 @@ cancel = "ยกเลิก"
 how_with_control = "กดปุ่ม Control สองครั้งเพื่อปิดไมค์ และอีกสองครั้งเพื่อเปิด ถ้าจะพูดแค่เรื่องเดียวขณะปิดไมค์อยู่ ให้กดครั้งที่สองค้างไว้แล้วพูด"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "กด {keys} เพื่อปิดไมค์ และกดอีกครั้งเพื่อเปิด ถ้าจะพูดแค่เรื่องเดียวขณะปิดไมค์อยู่ ให้กดค้างไว้แล้วพูด"
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "กด Control สองครั้ง แล้วกดค้างไว้ขณะพูด"
-# en: Press {keys} and hold to talk.
-how_to_hold = "กด {keys} แล้วกดค้างไว้ขณะพูด"
-# en: Press {drawn_keys} and hold to talk
-to_hold = "กด {drawn_keys} แล้วกดค้างไว้ขณะพูด"
+# en: Hold {keys} to talk.
+how_to_hold = "กด {keys} ค้างไว้แล้วพูด"
+# en: Hold {drawn_keys} to talk
+to_hold = "กด {drawn_keys} ค้างไว้แล้วพูด"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "กดปุ่มอื่นพร้อมกันด้วย เช่น Space bar หรือตัวอักษร"

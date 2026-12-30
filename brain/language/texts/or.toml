@@ -851,12 +851,10 @@ cancel = "ବାତିଲ କରନ୍ତୁ"
 how_with_control = "ମ୍ୟୁଟ୍ କରିବାକୁ Control ଦୁଇଥର ଦବାନ୍ତୁ, ଅନମ୍ୟୁଟ୍ କରିବାକୁ ପୁଣି ଦୁଇଥର। ମ୍ୟୁଟ୍ ଥିବା ବେଳେ କେବଳ ଗୋଟିଏ କଥା କହିବାକୁ ହେଲେ ଦ୍ୱିତୀୟ ଥର ତାହାକୁ ଦବାଇ ରଖନ୍ତୁ।"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "ମ୍ୟୁଟ୍ କରିବାକୁ {keys} ଦବାନ୍ତୁ, ଅନମ୍ୟୁଟ୍ କରିବାକୁ ଆଉ ଥରେ। ମ୍ୟୁଟ୍ ଥିବା ବେଳେ କେବଳ ଗୋଟିଏ କଥା କହିବାକୁ ହେଲେ ସେଗୁଡ଼ିକ ଦବାଇ ରଖନ୍ତୁ।"
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "କଥା କହିବାକୁ Control ଦୁଇଥର ଦବାନ୍ତୁ ଏବଂ ଦବାଇ ରଖନ୍ତୁ।"
-# en: Press {keys} and hold to talk.
-how_to_hold = "କଥା କହିବାକୁ {keys} ଦବାନ୍ତୁ ଏବଂ ଦବାଇ ରଖନ୍ତୁ।"
-# en: Press {drawn_keys} and hold to talk
-to_hold = "କଥା କହିବାକୁ {drawn_keys} ଦବାନ୍ତୁ ଏବଂ ଦବାଇ ରଖନ୍ତୁ"
+# en: Hold {keys} to talk.
+how_to_hold = "କଥା କହିବାକୁ {keys} ଦବାଇ ରଖନ୍ତୁ।"
+# en: Hold {drawn_keys} to talk
+to_hold = "କଥା କହିବାକୁ {drawn_keys} ଦବାଇ ରଖନ୍ତୁ"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "ଏହା ସହିତ ଆଉ ଗୋଟିଏ ବଟନ୍ ଦବାନ୍ତୁ, ଯେପରି Space କିମ୍ବା କୌଣସି ଅକ୍ଷର।"

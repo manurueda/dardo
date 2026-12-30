@@ -250,6 +250,9 @@ struct Wants {
     talks: bool,
     /// Since when. In Live too, which hears them without.
     pressed: Option<Instant>,
+    /// What they say while it is still at something from when it heard them all the time, until it is sure
+    /// that they hold Control for that: the brain cannot take back what it has heard, and goes on.
+    unsure: Option<Vec<i16>>,
 }
 
 enum Request {
@@ -381,6 +384,7 @@ impl App {
         let (welcomed, known) = (view.settings.welcomed, view.settings.known_news);
         let (told, signs) = unbounded_channel();
         let usage = letters::usage(&ports, view.version);
+        let talk_keys = Ok(view.settings.talk_key());
         let mut app = App {
             mind: Mind::new(ports.brains.clone(), ports.env.clone(), &ports.places.app),
             show: Show::new(stage, touches, ports.mac.desk()),
@@ -434,7 +438,7 @@ impl App {
             model_thinks: false,
             answer: None,
             behind: Behind::default(),
-            talk_keys: Ok(TalkKey::ControlTwice),
+            talk_keys,
             is_guarded: true,
             escaped: [false; 2],
             glance: Glance::default(),

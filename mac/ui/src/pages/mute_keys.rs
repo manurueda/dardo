@@ -14,14 +14,14 @@ pub fn keys(settings: &Settings, own: &Own, all: &dardo_language::Texts) -> Cont
         return button(texts.cancel, |own| own.record(false));
     }
     let now = settings.talk_key();
-    let mut keys = vec![TalkKey::ControlTwice, now.clone()];
+    let mut keys = vec![settings.usual_key(), now.clone()];
     keys.dedup();
     let keys = keys
         .into_iter()
         .map(|key| (Some(key.clone()), to_press(&key, own, all)));
     let others = (None, texts.others.to_owned().into());
     let keys = choice(keys.chain([others]).collect(), &Some(now), |key, own| match key {
-        Some(TalkKey::ControlTwice) => own.change(|settings| settings.talk = None),
+        Some(TalkKey::ControlTwice | TalkKey::ControlHeld) => own.change(|settings| settings.talk = None),
         Some(TalkKey::Keys(keys)) => own.change(|settings| settings.talk = Some(keys)),
         None => own.record(true),
     });
@@ -54,7 +54,7 @@ pub fn how(settings: &Settings, own: &Own, texts: &Texts) -> String {
         return now.how_to_hold(texts);
     }
     match now {
-        TalkKey::ControlTwice => texts.how_with_control.into(),
+        TalkKey::ControlTwice | TalkKey::ControlHeld => texts.how_with_control.into(),
         TalkKey::Keys(keys) => texts.how(&keys.shown(&texts.names)),
     }
 }
@@ -289,17 +289,26 @@ mod tests {
         settings.hold_to_talk(true);
         let page = shown(&settings, &own);
         assert!(!page.has(MUTE));
-        assert_eq!(
-            page.options("Hold to talk"),
-            (vec!["Control twice", OTHERS], Some("Control twice"))
-        );
-        assert_eq!(how(&settings, &own), "Press Control twice and hold to talk.");
+        assert_eq!(page.options("Hold to talk"), (vec!["Control", OTHERS], Some("Control")));
+        let once = ToPress {
+            keys: Keys::Together(vec![cap(Some('⌃'), "control")]),
+            how: texts(None).keys.press,
+            short: "Control".into(),
+            has_light: false,
+        };
+        assert_eq!(page.keys("Hold to talk"), [Some(&once), None]);
+        own.keyboard.dictates = true;
+        assert_eq!(trouble(&settings, &own), None, "macOS does that with Control twice");
+        assert_eq!(how(&settings, &own), "Hold Control to talk.");
         page.choose("Hold to talk", OTHERS, &mut own);
         assert_eq!(how(&settings, &own), "");
         own.pressed(shortcut("option+cmd+k"), &settings);
         let settings = own.changed(&settings);
         assert!(settings.holds_to_talk, "that stays as they want it");
-        assert_eq!(how(&settings, &own), "Press ⌥⌘K and hold to talk.");
+        assert_eq!(how(&settings, &own), "Hold ⌥⌘K to talk.");
+        let page = shown(&settings, &own);
+        page.choose("Hold to talk", "Control", &mut own);
+        assert_eq!(own.changed(&settings).talk, None);
         own.keyboard.taken = vec![shortcut("option+cmd+k")];
         assert_eq!(how(&settings, &own), "", "nobody would hear them");
     }

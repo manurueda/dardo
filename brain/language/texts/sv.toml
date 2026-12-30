@@ -850,12 +850,10 @@ cancel = "Avbryt"
 how_with_control = "Tryck på Kontroll två gånger för att slå av mikrofonen, och två gånger till för att slå på den igen. Om du bara vill säga en sak medan den är av håller du ner tangenten andra gången."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Tryck på {keys} för att slå av mikrofonen, och en gång till för att slå på den igen. Om du bara vill säga en sak medan den är av håller du ner tangenterna."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Tryck på Kontroll två gånger och håll ner för att prata."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Tryck på {keys} och håll ner för att prata."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Tryck på {drawn_keys} och håll ner för att prata"
+# en: Hold {keys} to talk.
+how_to_hold = "Håll ner {keys} för att prata."
+# en: Hold {drawn_keys} to talk
+to_hold = "Håll ner {drawn_keys} för att prata"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Tryck på en tangent till samtidigt, till exempel mellanslag eller en bokstav."

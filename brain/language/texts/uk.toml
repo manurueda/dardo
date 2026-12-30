@@ -861,12 +861,10 @@ cancel = "Скасувати"
 how_with_control = "Натисніть Control двічі, щоб вимкнути мікрофон, і ще двічі, щоб увімкнути. Щоб сказати щось одне, поки він вимкнений, під час другого натискання не відпускайте клавішу."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Натисніть {keys}, щоб вимкнути мікрофон, і ще раз, щоб увімкнути. Щоб сказати щось одне, поки він вимкнений, утримуйте ці клавіші."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Натисніть Control двічі й утримуйте, поки говорите."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Натисніть {keys} і утримуйте, поки говорите."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Натиснути {drawn_keys} і утримувати, поки говорите"
+# en: Hold {keys} to talk.
+how_to_hold = "Утримуйте {keys} і говоріть."
+# en: Hold {drawn_keys} to talk
+to_hold = "Утримуйте {drawn_keys} і говоріть"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Натисніть разом із ними ще одну клавішу, наприклад Пробіл або літеру."

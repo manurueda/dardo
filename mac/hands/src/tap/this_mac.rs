@@ -1,6 +1,6 @@
 //! Listens to the events of this Mac, on a thread of its own.
 
-use std::cell::{OnceCell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::ffi::c_void;
 use std::ptr::NonNull;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -9,14 +9,14 @@ use std::thread::{self, JoinHandle};
 use std::time::Instant;
 
 use dardo_lines::Button;
-use dardo_system::{EVENT_TAG, Point};
+use dardo_system::{Desk, EVENT_TAG, Mac, Point};
 use objc2_core_foundation::{
     CFAbsoluteTimeGetCurrent, CFMachPort, CFRetained, CFRunLoop, CFRunLoopTimer, CFRunLoopTimerContext,
     kCFRunLoopCommonModes,
 };
 use objc2_core_graphics::{
-    CGEvent, CGEventField, CGEventFlags, CGEventTapLocation, CGEventTapOptions, CGEventTapPlacement, CGEventTapProxy,
-    CGEventType,
+    CGEvent, CGEventField, CGEventFlags, CGEventSource, CGEventSourceStateID, CGEventTapLocation, CGEventTapOptions,
+    CGEventTapPlacement, CGEventTapProxy, CGEventType,
 };
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
@@ -25,13 +25,16 @@ use crate::brake::Brake;
 use crate::layout::Stroke;
 use crate::takeover::{Arbiter, Stops, Tolerance, Touch, Verdict};
 use crate::touched::{Did, Touched};
-use crate::twice::{ControlTwice, Together, Twice};
+use crate::twice::{ControlHeld, ControlTwice, Together, Twice};
 
 const ESCAPE: i64 = 53;
 
 /// In seconds. Another key of a shortcut comes sooner after its modifiers, and
 /// whoever begins to talk has said nothing yet.
 const A_MOMENT: f64 = 0.3;
+/// The same: by then macOS has counted a key that it let nobody hear. Those it counts only every half a
+/// second, and says the wrong time of them.
+const COUNTED: f64 = 0.6;
 /// A date that never comes, in seconds.
 const NEVER: f64 = 1e10;
 
@@ -54,6 +57,10 @@ const LET_GO: [CGEventType; 3] = [
     CGEventType::RightMouseUp,
     CGEventType::OtherMouseUp,
 ];
+
+/// Of these a tap does not hear all: not what somebody types where a password is asked for, or in a
+/// terminal that keeps its keys to itself, and maybe not the scrolling that macOS zooms with.
+const KEPT: [CGEventType; 2] = [CGEventType::KeyDown, CGEventType::ScrollWheel];
 
 /// The modifiers of a shortcut, and nothing about which side of the keyboard.
 const OF_SHORTCUTS: u64 = CGEventFlags::MaskShift.0
@@ -164,7 +171,20 @@ struct Ears {
     since: Instant,
     arbiter: RefCell<Arbiter>,
     control: RefCell<ControlTwice>,
+    held: RefCell<ControlHeld>,
     together: RefCell<Together>,
+    /// When the last of each of [`KEPT`] was heard.
+    heard: Cell<[f64; 2]>,
+    /// How many seconds ago the last of this kind was, as the keyboard and the mouse know it.
+    ago: Cell<fn(CGEventType) -> f64>,
+    /// Whether macOS lets nobody hear the keys now.
+    are_kept: Cell<fn() -> bool>,
+    /// How many it has counted so far.
+    count: Cell<fn() -> u32>,
+    /// So many when Control went down, if nobody could hear them.
+    before: Cell<Option<u32>>,
+    /// The same once it is up, as long as a key that came with it may not be counted yet.
+    unsure: Cell<Option<u32>>,
     /// It goes off when those have waited for a moment.
     timer: OnceCell<CFRetained<CFRunLoopTimer>>,
     port: OnceCell<CFRetained<CFMachPort>>,
@@ -180,7 +200,20 @@ impl Ears {
             since: Instant::now(),
             arbiter: RefCell::default(),
             control: RefCell::default(),
+            held: RefCell::default(),
             together: RefCell::default(),
+            heard: Cell::default(),
+            ago: Cell::new(|kind| {
+                let hands = CGEventSourceStateID::HIDSystemState;
+                CGEventSource::seconds_since_last_event_type(hands, kind)
+            }),
+            are_kept: Cell::new(|| Mac.types_in_secret()),
+            count: Cell::new(|| {
+                let hands = CGEventSourceStateID::HIDSystemState;
+                CGEventSource::counter_for_event_type(hands, CGEventType::KeyDown)
+            }),
+            before: Cell::default(),
+            unsure: Cell::default(),
             timer: OnceCell::new(),
             port: OnceCell::new(),
         }
@@ -261,6 +294,12 @@ impl Ears {
             }
             return;
         }
+        let at = self.since.elapsed().as_secs_f64();
+        let mut heard = self.heard.get();
+        for (_, last) in KEPT.iter().zip(&mut heard).filter(|(kept, _)| **kept == kind) {
+            *last = at;
+        }
+        self.heard.set(heard);
         let touch = touch(kind, event);
         let is_ours = touch == Some(Touch::Key) && self.heeded.is_ours(event);
         if !is_ours && let Some(did) = did(kind, event) {
@@ -271,7 +310,6 @@ impl Ears {
             Some(_) if is_ours => Touch::Ours,
             Some(touch) => touch,
         };
-        let at = self.since.elapsed().as_secs_f64();
         let stops = *self.heeded.stops.lock().unwrap_or_else(PoisonError::into_inner);
         let tolerance = *self.heeded.tolerance.lock().unwrap_or_else(PoisonError::into_inner);
         let verdict = self
@@ -289,8 +327,15 @@ impl Ears {
             Verdict::StopAll => Some(Takeover::StopAll),
         };
         let control = self.control.borrow_mut().observe(touch, at).map(Takeover::Control);
+        let held = self.held(touch, at).map(Takeover::Held);
         let modifiers = self.modifiers(touch).iter().copied().map(Takeover::Modifiers);
-        for told in escape.into_iter().chain(takeover).chain(control).chain(modifiers) {
+        for told in escape
+            .into_iter()
+            .chain(takeover)
+            .chain(control)
+            .chain(held)
+            .chain(modifiers)
+        {
             let _ = self.told.send(told);
         }
     }
@@ -300,18 +345,70 @@ impl Ears {
         let mut together = self.together.borrow_mut();
         let waited = together.waits();
         let comes = together.observe(touch, self.heeded.talk.load(Ordering::Relaxed));
-        if !waited
-            && together.waits()
-            && let Some(timer) = self.timer.get()
-        {
-            timer.set_next_fire_date(CFAbsoluteTimeGetCurrent() + A_MOMENT);
+        if !waited && together.waits() {
+            self.wait(A_MOMENT);
         }
         comes
     }
 
+    /// What comes of Control when they press it once.
+    fn held(&self, touch: Touch, at: f64) -> Option<Twice> {
+        let mut held = self.held.borrow_mut();
+        let lost = self.missed(&held, at).and_then(|other| held.observe(other, at, false));
+        let waited = held.waits();
+        let comes = held.observe(touch, at, self.control.borrow().is_held());
+        if !waited && held.waits() {
+            let ended = self.ended();
+            self.before.set(self.are_kept.get()().then(self.count.get()));
+            self.wait(A_MOMENT);
+            return ended;
+        }
+        if comes == Some(Twice::Up)
+            && let Some(before) = self.before.take()
+        {
+            self.unsure.set(Some(before));
+            self.wait(COUNTED);
+            return None;
+        }
+        lost.or(comes)
+    }
+
+    /// Control went up some time ago, and what came with it is counted now.
+    fn ended(&self) -> Option<Twice> {
+        let before = self.unsure.take()?;
+        match self.count.get()() == before {
+            true => Some(Twice::Up),
+            false => Some(Twice::Lost),
+        }
+    }
+
+    /// Something else came since Control went down, and this did not hear of it.
+    fn missed(&self, held: &ControlHeld, at: f64) -> Option<Touch> {
+        let since = held.since()?;
+        let is_missed = |(kind, heard): (CGEventType, f64)| heard < since && at - self.ago.get()(kind) > since;
+        KEPT.into_iter()
+            .zip(self.heard.get())
+            .any(is_missed)
+            .then_some(Touch::Key)
+    }
+
+    /// One timer does for both: what the one waits for is over with the key that the other needs.
+    fn wait(&self, seconds: f64) {
+        if let Some(timer) = self.timer.get() {
+            timer.set_next_fire_date(CFAbsoluteTimeGetCurrent() + seconds);
+        }
+    }
+
     fn waited(&self) {
-        if let Some(comes) = self.together.borrow_mut().waited() {
-            let _ = self.told.send(Takeover::Modifiers(comes));
+        let at = self.since.elapsed().as_secs_f64();
+        let mut held = self.held.borrow_mut();
+        if let Some(other) = self.missed(&held, at) {
+            held.observe(other, at, false);
+        }
+        let held = self.ended().or_else(|| held.waited()).map(Takeover::Held);
+        let modifiers = self.together.borrow_mut().waited().map(Takeover::Modifiers);
+        for told in held.into_iter().chain(modifiers) {
+            let _ = self.told.send(told);
         }
     }
 }
@@ -344,6 +441,16 @@ fn did(kind: CGEventType, event: &CGEvent) -> Option<Did> {
     }
 }
 
+/// So far in points, whatever the direction. 0: their fingers are off, and it runs out.
+fn scrolled(event: Option<&CGEvent>) -> f64 {
+    let field = |field| CGEvent::integer_value_field(event, field);
+    if field(CGEventField::ScrollWheelEventMomentumPhase) != 0 {
+        return 0.0;
+    }
+    let across = field(CGEventField::ScrollWheelEventPointDeltaAxis2).abs();
+    (field(CGEventField::ScrollWheelEventPointDeltaAxis1).abs() + across) as f64
+}
+
 /// `None`: ours, or nothing that counts.
 fn touch(kind: CGEventType, event: &CGEvent) -> Option<Touch> {
     if is_sent(event) {
@@ -361,6 +468,9 @@ fn touch(kind: CGEventType, event: &CGEvent) -> Option<Touch> {
         CGEventType::MouseMoved => {
             let at = CGEvent::location(event);
             Some(Touch::Motion(Point::new(at.x, at.y)))
+        }
+        CGEventType::ScrollWheel if field(CGEventField::ScrollWheelEventIsContinuous) != 0 => {
+            Some(Touch::Scroll(scrolled(event)))
         }
         kind if HEARD.contains(&kind) => Some(Touch::Mouse),
         _ => None,
@@ -391,7 +501,7 @@ unsafe extern "C-unwind" fn waited(_: *mut CFRunLoopTimer, ears: *mut c_void) {
 #[cfg(test)]
 mod tests {
     use objc2_core_foundation::{CGPoint, kCFRunLoopDefaultMode};
-    use objc2_core_graphics::CGMouseButton;
+    use objc2_core_graphics::{CGMouseButton, CGScrollEventUnit};
 
     use super::*;
 
@@ -605,6 +715,112 @@ mod tests {
             press(code, flags);
             assert!(!ticket.holds(), "{code} with {flags:x} is for the app in front");
             assert_eq!(takeovers.try_recv(), Ok(Takeover::Interrupt));
+        }
+    }
+
+    #[test]
+    fn scrolling_says_how_far_and_what_runs_on_by_itself_says_nothing() {
+        let scrolls = |unit| CGEvent::new_scroll_wheel_event2(None, unit, 2, -30, 5, 0).unwrap();
+        let kind = CGEventType::ScrollWheel;
+        assert_eq!(
+            touch(kind, &scrolls(CGScrollEventUnit::Line)),
+            Some(Touch::Mouse),
+            "a wheel"
+        );
+        let fingers = scrolls(CGScrollEventUnit::Pixel);
+        assert_eq!(touch(kind, &fingers), Some(Touch::Scroll(35.0)));
+        CGEvent::set_integer_value_field(Some(&fingers), CGEventField::ScrollWheelEventMomentumPhase, 2);
+        assert_eq!(touch(kind, &fingers), Some(Touch::Scroll(0.0)));
+    }
+
+    /// Ears that wait on this thread, and what they tell. Nobody types on this Mac.
+    fn that_wait() -> (Box<Ears>, UnboundedReceiver<Takeover>) {
+        let (told, takeovers) = unbounded_channel();
+        // The timer has to find them where they were.
+        let ears = Box::new(Ears::new(Arc::default(), Brake::default(), Touched::default(), told));
+        ears.add_timer(&CFRunLoop::current().unwrap()).unwrap();
+        ears.ago.set(|_| NEVER);
+        ears.are_kept.set(|| false);
+        (ears, takeovers)
+    }
+
+    /// These modifiers are down from now on.
+    fn hold(ears: &Ears, flags: CGEventFlags) {
+        let control = key(59);
+        CGEvent::set_flags(Some(&control), flags);
+        ears.hear(CGEventType::FlagsChanged, &control);
+    }
+
+    /// The first that they tell in so many thirds of a moment.
+    fn comes(takeovers: &mut UnboundedReceiver<Takeover>, thirds: usize) -> Option<Takeover> {
+        (0..thirds).find_map(|_| {
+            // SAFETY: a name of the system, there for as long as the program
+            // runs.
+            CFRunLoop::run_in_mode(unsafe { kCFRunLoopDefaultMode }, A_MOMENT / 3.0, false);
+            takeovers.try_recv().ok()
+        })
+    }
+
+    #[test]
+    fn control_is_told_of_once_it_has_been_down_for_a_moment() {
+        let (ears, mut takeovers) = that_wait();
+        for _ in 0..2 {
+            hold(&ears, CGEventFlags::MaskControl);
+            assert!(takeovers.try_recv().is_err(), "a shortcut may begin like that");
+            assert_eq!(comes(&mut takeovers, 100), Some(Takeover::Held(Twice::Down)));
+            ears.hear(CGEventType::KeyDown, &key(0));
+            assert_eq!(takeovers.try_recv(), Ok(Takeover::Held(Twice::Lost)));
+            hold(&ears, CGEventFlags(0));
+            assert!(takeovers.try_recv().is_err());
+        }
+        ears.close();
+    }
+
+    #[test]
+    fn a_key_that_macos_lets_nobody_hear_makes_a_shortcut_of_it_too() {
+        let (ears, mut takeovers) = that_wait();
+        let just_now: fn(CGEventType) -> f64 = |kind| if kind == CGEventType::KeyDown { 0.0 } else { NEVER };
+        hold(&ears, CGEventFlags::MaskControl);
+        assert_eq!(comes(&mut takeovers, 100), Some(Takeover::Held(Twice::Down)));
+        ears.ago.set(just_now);
+        hold(&ears, CGEventFlags(0));
+        assert_eq!(takeovers.try_recv(), Ok(Takeover::Held(Twice::Lost)));
+        ears.close();
+        let (ears, mut takeovers) = that_wait();
+        ears.ago.set(just_now);
+        hold(&ears, CGEventFlags::MaskControl);
+        assert_eq!(comes(&mut takeovers, 6), None, "before anybody hears of it");
+        hold(&ears, CGEventFlags(0));
+        assert!(takeovers.try_recv().is_err());
+        ears.close();
+    }
+
+    #[test]
+    fn what_came_with_control_where_keys_are_kept_is_known_later() {
+        for ends in [Twice::Lost, Twice::Up] {
+            let (ears, mut takeovers) = that_wait();
+            let talks = |takeovers: &mut _| {
+                ears.count.set(|| 7);
+                ears.are_kept.set(|| true);
+                hold(&ears, CGEventFlags::MaskControl);
+                assert_eq!(comes(takeovers, 100), Some(Takeover::Held(Twice::Down)));
+                assert_eq!(comes(takeovers, 6), None);
+                // ⌃C has ended what asked for the password.
+                ears.are_kept.set(|| false);
+                hold(&ears, CGEventFlags(0));
+            };
+            talks(&mut takeovers);
+            assert!(takeovers.try_recv().is_err(), "nobody knows it yet");
+            if ends == Twice::Lost {
+                ears.count.set(|| 8);
+            }
+            assert_eq!(comes(&mut takeovers, 100), Some(Takeover::Held(ends)));
+            // They hold it again at once.
+            talks(&mut takeovers);
+            hold(&ears, CGEventFlags::MaskControl);
+            assert_eq!(takeovers.try_recv(), Ok(Takeover::Held(Twice::Up)));
+            assert_eq!(comes(&mut takeovers, 100), Some(Takeover::Held(Twice::Down)));
+            ears.close();
         }
     }
 

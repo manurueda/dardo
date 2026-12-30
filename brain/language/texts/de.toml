@@ -851,12 +851,10 @@ cancel = "Abbrechen"
 how_with_control = "Zweimal Control macht das Mikrofon aus, noch zweimal wieder an. Wenn es aus ist und du nur eine Sache sagen willst, halt die Taste beim zweiten Mal gedrückt."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Drück {keys}, um das Mikrofon auszumachen, und noch einmal, um es wieder anzumachen. Wenn es aus ist und du nur eine Sache sagen willst, halt die Tasten gedrückt."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Drück zweimal Control und halt es beim Sprechen gedrückt."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Drück {keys} und halt die Tasten beim Sprechen gedrückt."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Drück {drawn_keys} und halt beim Sprechen gedrückt"
+# en: Hold {keys} to talk.
+how_to_hold = "Halt {keys} gedrückt, um zu sprechen."
+# en: Hold {drawn_keys} to talk
+to_hold = "Halt {drawn_keys} gedrückt, um zu sprechen"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Drück dazu noch eine andere Taste, zum Beispiel die Leertaste oder einen Buchstaben."

@@ -850,12 +850,10 @@ cancel = "Mégsem"
 how_with_control = "A mikrofon némításához nyomja meg kétszer a Controlt, a feloldáshoz megint kétszer. Ha némítás közben mondana valamit, másodszorra tartsa lenyomva."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "A mikrofon némításához nyomja meg: {keys}, a feloldáshoz pedig még egyszer. Ha némítás közben mondana valamit, tartsa lenyomva ezeket."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Nyomja meg kétszer a Control billentyűt, és tartsa nyomva, amíg beszél."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Nyomja meg ezt: {keys}, és tartsa nyomva, amíg beszél."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Nyomja meg, és tartsa nyomva, amíg beszél: {drawn_keys}"
+# en: Hold {keys} to talk.
+how_to_hold = "Beszédhez tartsa lenyomva: {keys}."
+# en: Hold {drawn_keys} to talk
+to_hold = "Beszédhez tartsa lenyomva: {drawn_keys}"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Nyomjon meg velük együtt még egy billentyűt, például a Szóközt vagy egy betűt."

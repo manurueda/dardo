@@ -26,6 +26,8 @@ const SLICE: Duration = Duration::from_millis(20);
 
 enum Order {
     Play(Vec<i16>),
+    /// Or it goes on.
+    Pause(bool),
     Flush,
 }
 
@@ -44,6 +46,8 @@ struct Playing<O> {
     /// What the ring has no room for yet.
     waiting: VecDeque<i16>,
     is_on: bool,
+    /// All of it waits, and what comes meanwhile.
+    is_paused: bool,
     /// Since when there is nothing to play.
     quiet: Option<Instant>,
     /// So many pieces were given to the player and are not over, and it has
@@ -59,6 +63,7 @@ impl<O: Output> Playing<O> {
             mouth,
             waiting: VecDeque::new(),
             is_on: false,
+            is_paused: false,
             quiet: None,
             busy,
             taken: 0,
@@ -74,6 +79,7 @@ impl<O: Output> Playing<O> {
             };
             match order {
                 Ok(Order::Play(sound)) => self.take(sound),
+                Ok(Order::Pause(is_paused)) => self.pause(is_paused),
                 Ok(Order::Flush) => self.flush(),
                 Err(RecvTimeoutError::Timeout) => {}
                 Err(RecvTimeoutError::Disconnected) => break,
@@ -101,9 +107,27 @@ impl<O: Output> Playing<O> {
         self.mouth.forget();
     }
 
+    /// What nobody has heard yet comes back out of the ring: whoever listens meanwhile waits for
+    /// nothing more of it.
+    fn pause(&mut self, is_paused: bool) {
+        self.is_paused = is_paused;
+        if is_paused && mem::take(&mut self.is_on) {
+            self.output.stop();
+            let mut rest = vec![0.0; self.mouth.next.waiting()];
+            self.mouth.next.read(&mut rest);
+            for sample in rest.into_iter().rev() {
+                self.waiting.push_front((sample * 32_768.0) as i16);
+            }
+            self.mouth.forget();
+        }
+    }
+
     /// Does what is due. How long until something is again, if there is no
     /// order before.
     fn turn(&mut self, now: Instant) -> Option<Duration> {
+        if self.is_paused {
+            return None;
+        }
         let is_over = self.waiting.is_empty() && !self.mouth.has_more();
         if !is_over && !self.output.is_heard() {
             // It would only keep them from being heard.
@@ -264,6 +288,38 @@ mod tests {
         voice.flush();
         voice.flush();
         assert_eq!(voice.done(), ["stop"], "once is enough");
+    }
+
+    #[test]
+    fn it_goes_on_where_it_was_paused_with_what_came_meanwhile() {
+        let now = Instant::now();
+        let answer: Vec<i16> = (0..2 * RATE).map(|at| (at % 30_000) as i16 - 15_000).collect();
+        let mut voice = Playing::with(Fake::default());
+        voice.play(answer.iter().copied(), now);
+        let mut heard = voice.heard(Duration::from_millis(100));
+        voice.pause(true);
+        assert!(!voice.mouth.has_more(), "the microphone waits for nothing more of it");
+        assert_eq!(voice.play([7; 5], now), None);
+        assert_eq!((voice.heard(LONG).len(), voice.left()), (0, 2));
+        voice.pause(false);
+        while voice.turn(now).is_some() && voice.left() > 0 {
+            heard.extend(voice.heard(LONG));
+        }
+        assert!(heard == [&answer[..], &[7; 5]].concat());
+        assert_eq!(voice.done(), ["start", "stop", "start"]);
+    }
+
+    #[test]
+    fn what_was_paused_is_forgotten_with_all_the_rest() {
+        let now = Instant::now();
+        let mut voice = Playing::with(Fake::default());
+        voice.play([1; 50_000], now);
+        voice.pause(true);
+        voice.flush();
+        voice.pause(false);
+        assert_eq!((voice.turn(now), voice.heard(LONG).len(), voice.left()), (None, 0, 0));
+        voice.play([2; 5], now);
+        assert_eq!(voice.heard(LONG), [2; 5]);
     }
 
     #[test]

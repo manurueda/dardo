@@ -13,6 +13,13 @@ const CAPS_LOCK: u64 = 0x1_0000;
 /// click.
 const WITHIN: f64 = 0.5;
 
+/// Let go sooner than this after it went down, in seconds, nobody can have said a word: the
+/// microphone has just opened.
+const A_WORD: f64 = 0.6;
+
+/// Fingers that rest on a trackpad scroll by so many points, and nobody means it.
+const RESTS: f64 = 10.0;
+
 /// What became of the second time, or of those that are pressed together.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Twice {
@@ -40,8 +47,13 @@ impl ControlTwice {
             // A hand on its way to the keyboard bumps the mouse.
             Touch::Motion(_) => None,
             Touch::Modifiers(down) => self.modifiers(down & !CAPS_LOCK, at),
-            Touch::Escape | Touch::Key | Touch::Ours | Touch::Mouse => self.lost(),
+            Touch::Escape | Touch::Key | Touch::Ours | Touch::Mouse | Touch::Scroll(_) => self.lost(),
         }
+    }
+
+    /// For the second time.
+    pub fn is_held(&self) -> bool {
+        self.is_held
     }
 
     fn modifiers(&mut self, down: u64, at: f64) -> Option<Twice> {
@@ -64,6 +76,78 @@ impl ControlTwice {
     fn lost(&mut self) -> Option<Twice> {
         self.first = None;
         std::mem::take(&mut self.is_held).then_some(Twice::Lost)
+    }
+}
+
+/// Control held, once. Many a shortcut begins like that, so nobody hears of it before it has been
+/// down alone for a moment.
+#[derive(Default)]
+pub(crate) struct ControlHeld {
+    /// The modifiers that are down.
+    down: u64,
+    /// When it went down, and nothing else has come since.
+    since: Option<f64>,
+    /// Somebody has heard that it is down.
+    is_told: bool,
+    /// So far they have scrolled since, in points.
+    scrolled: f64,
+}
+
+impl ControlHeld {
+    /// `at`: in seconds. `is_second`: it is held for the second time, and [`ControlTwice`] tells that.
+    pub fn observe(&mut self, touch: Touch, at: f64, is_second: bool) -> Option<Twice> {
+        match touch {
+            // A hand on its way to the keyboard bumps the mouse.
+            Touch::Motion(_) => None,
+            Touch::Modifiers(down) => self.modifiers(down & !CAPS_LOCK, at, is_second),
+            Touch::Scroll(by) => {
+                self.scrolled += by;
+                if self.scrolled < RESTS { None } else { self.lost() }
+            }
+            Touch::Escape | Touch::Key | Touch::Ours | Touch::Mouse => self.lost(),
+        }
+    }
+
+    fn modifiers(&mut self, down: u64, at: f64, is_second: bool) -> Option<Twice> {
+        match (std::mem::replace(&mut self.down, down), down) {
+            // Keyboard remappers say it once more.
+            (before, down) if before == down => None,
+            (0, CONTROL) => {
+                self.since = (!is_second).then_some(at);
+                self.scrolled = 0.0;
+                None
+            }
+            (_, 0) => match self.since {
+                Some(since) if at - since >= A_WORD => {
+                    self.since = None;
+                    std::mem::take(&mut self.is_told).then_some(Twice::Up)
+                }
+                _ => self.lost(),
+            },
+            _ => self.lost(),
+        }
+    }
+
+    fn lost(&mut self) -> Option<Twice> {
+        self.since = None;
+        std::mem::take(&mut self.is_told).then_some(Twice::Lost)
+    }
+
+    /// When it went down, if nothing else has come.
+    pub fn since(&self) -> Option<f64> {
+        self.since
+    }
+
+    /// It is down alone, and nobody has heard of it.
+    pub fn waits(&self) -> bool {
+        self.since.is_some() && !self.is_told
+    }
+
+    /// It has waited for a moment.
+    pub fn waited(&mut self) -> Option<Twice> {
+        let is_sure = self.waits();
+        self.is_told |= is_sure;
+        is_sure.then_some(Twice::Down)
     }
 }
 
@@ -100,8 +184,8 @@ impl Together {
             Touch::Motion(_) => &[],
             Touch::Modifiers(down) => self.modifiers(down & !CAPS_LOCK),
             // Without a modifier it has nothing to do with them.
-            Touch::Escape | Touch::Key | Touch::Ours | Touch::Mouse if self.down == 0 => &[],
-            Touch::Escape | Touch::Key | Touch::Ours | Touch::Mouse => self.lost(),
+            _ if self.down == 0 => &[],
+            Touch::Escape | Touch::Key | Touch::Ours | Touch::Mouse | Touch::Scroll(_) => self.lost(),
         }
     }
 
@@ -206,7 +290,7 @@ mod tests {
 
     #[test]
     fn with_anything_else_it_is_a_shortcut() {
-        for other in [Touch::Key, Touch::Ours, Touch::Mouse, Touch::Escape] {
+        for other in [Touch::Key, Touch::Ours, Touch::Mouse, Touch::Escape, FAR] {
             assert_eq!(told(&[DOWN, other, UP, DOWN, UP]), [], "{other:?}");
             assert_eq!(told(&[DOWN, UP, other, DOWN, UP]), [], "{other:?}");
             let lost = [Twice::Down, Twice::Lost];
@@ -226,6 +310,93 @@ mod tests {
         assert_eq!(told(&[DOWN, DOWN, UP, UP, DOWN, DOWN, UP]), twice, "told once more");
         let (down, up) = (Touch::Modifiers(CONTROL | CAPS_LOCK), Touch::Modifiers(CAPS_LOCK));
         assert_eq!(told(&[down, up, down, up]), twice);
+    }
+
+    /// What comes of these at these times, in seconds, where Control twice is told of too and the tap
+    /// waits for a moment.
+    fn held(touches: &[(f64, Touch)]) -> Vec<(f64, Twice)> {
+        let (mut control, mut held) = (ControlTwice::default(), ControlHeld::default());
+        let (mut told, mut is_over) = (vec![], None);
+        for (at, touch) in touches {
+            if let Some(over) = is_over.take_if(|over| *over <= *at) {
+                told.extend(held.waited().map(|comes| (over, comes)));
+            }
+            control.observe(*touch, *at);
+            let waited = held.waits();
+            let comes = held.observe(*touch, *at, control.is_held());
+            told.extend(comes.map(|comes| (*at, comes)));
+            if !waited && held.waits() {
+                is_over = Some(at + 0.5);
+            }
+        }
+        told
+    }
+
+    const BOTH: Touch = Touch::Modifiers(CONTROL | SHIFT);
+    const FAR: Touch = Touch::Scroll(40.0);
+
+    #[test]
+    fn once_is_told_after_a_moment_and_when_it_goes_up() {
+        let talks = [(1.5, Twice::Down), (4.0, Twice::Up)];
+        assert_eq!(held(&[(1.0, DOWN), (4.0, UP)]), talks);
+        let again = [(1.0, DOWN), (4.0, UP), (5.0, DOWN), (8.0, UP)];
+        assert_eq!(held(&again), [talks, [(5.5, Twice::Down), (8.0, Twice::Up)]].concat());
+    }
+
+    #[test]
+    fn whoever_uses_a_shortcut_with_control_notices_nothing() {
+        for other in [Touch::Key, Touch::Ours, Touch::Mouse, Touch::Escape, FAR, BOTH] {
+            assert_eq!(held(&[(1.0, DOWN), (1.25, other), (4.0, UP)]), [], "{other:?}");
+            // They have thought about it for longer.
+            let lost = [(1.5, Twice::Down), (2.0, Twice::Lost)];
+            assert_eq!(held(&[(1.0, DOWN), (2.0, other), (4.0, UP)]), lost, "{other:?}");
+        }
+        assert_eq!(
+            held(&[(1.0, Touch::Modifiers(SHIFT)), (1.25, BOTH), (1.5, DOWN), (4.0, UP)]),
+            []
+        );
+    }
+
+    #[test]
+    fn nobody_says_a_word_in_so_short_a_time() {
+        assert_eq!(held(&[(1.0, DOWN), (1.25, UP), (4.0, UP)]), []);
+        let short = [(1.0, DOWN), (1.0 + A_WORD - 0.05, UP)];
+        assert_eq!(held(&short), [(1.5, Twice::Down), (1.0 + A_WORD - 0.05, Twice::Lost)]);
+    }
+
+    #[test]
+    fn the_second_time_is_not_told_as_a_first() {
+        let second = [(1.0, DOWN), (1.125, UP), (1.25, DOWN), (4.0, UP)];
+        assert_eq!(held(&second), []);
+        let third = [&second[..], &[(5.0, DOWN), (8.0, UP)]].concat();
+        assert_eq!(held(&third), [(5.5, Twice::Down), (8.0, Twice::Up)]);
+    }
+
+    /// A page runs on when nobody touches it, and a finger that only rests moves it a little.
+    #[test]
+    fn what_nobody_means_does_not_end_it() {
+        let talks = [(1.5, Twice::Down), (4.0, Twice::Up)];
+        let nothings = [
+            Touch::Scroll(0.0),
+            Touch::Scroll(RESTS / 4.0),
+            Touch::Motion(Point::new(1.0, 2.0)),
+            DOWN,
+            Touch::Modifiers(CONTROL | CAPS_LOCK),
+        ];
+        for nothing in nothings {
+            let all = [
+                (0.5, FAR),
+                (1.0, DOWN),
+                (1.25, nothing),
+                (2.0, nothing),
+                (3.0, nothing),
+                (4.0, UP),
+            ];
+            assert_eq!(held(&all), talks, "{nothing:?}");
+        }
+        let little = Touch::Scroll(RESTS / 2.0);
+        let all = [(1.0, DOWN), (2.0, little), (3.0, little), (4.0, UP)];
+        assert_eq!(held(&all), [(1.5, Twice::Down), (3.0, Twice::Lost)], "it adds up");
     }
 
     const OPTION: u64 = 0x8_0000;

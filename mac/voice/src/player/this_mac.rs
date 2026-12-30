@@ -45,6 +45,11 @@ impl Player {
         self.busy.load(Ordering::Acquire) > 0
     }
 
+    /// Not a word of it, nor of what it is told to play meanwhile, until it goes on where it was.
+    pub fn pause(&self, is_paused: bool) {
+        let _ = self.orders.send(Order::Pause(is_paused));
+    }
+
     /// The user speaks: what was not played yet is not heard any more.
     pub fn flush(&self) {
         let _ = self.orders.send(Order::Flush);

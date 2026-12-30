@@ -3,6 +3,7 @@
 
 use dardo_hands::Place;
 
+use super::orders::over;
 use super::updating::{pass, words};
 use super::*;
 
@@ -185,7 +186,7 @@ async fn who_holds_the_keys_to_talk_learns_that_first() {
     let [open, write, _, report] = SAYS;
     let all = |talked: bool| {
         let rest = [open, write, report].map(|says| (says.to_owned(), false));
-        let hold = ("Press Control twice and hold to talk".to_owned(), talked);
+        let hold = ("Hold Control to talk".to_owned(), talked);
         Some([vec![hold], rest.into()].concat())
     };
     let world = new_here().await;
@@ -204,6 +205,12 @@ async fn who_holds_the_keys_to_talk_learns_that_first() {
     world.wish(Wish::Talk(true)).await;
     world.speak(&[1]).await;
     world.let_go().await;
+    assert_eq!(
+        steps(&world),
+        all(false),
+        "nobody knows yet whether they said something"
+    );
+    world.say("order.ended", over(10.0, "open Notes", "done")).await;
     assert_eq!(steps(&world), all(true));
 
     world.touch(Touch::DismissFirstSteps).await;

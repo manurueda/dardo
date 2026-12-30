@@ -48,14 +48,17 @@ impl Session {
     }
 
     /// The user has let go of the talk keys. What they mean by "this" is
-    /// where the pointer is.
-    pub fn end_of_speech(&self) {
+    /// where the pointer is. `is_brief`: they may have held them for something else.
+    pub fn end_of_speech(&self, is_brief: bool) {
         let pointer = self.devices.desk.pointer();
-        let pointer = Some(Point {
-            x: pointer.x,
-            y: pointer.y,
-        });
-        self.wire.tell(ev::INPUT_AUDIO_END, &InputAudioEnd { pointer });
+        let end = InputAudioEnd {
+            pointer: Some(Point {
+                x: pointer.x,
+                y: pointer.y,
+            }),
+            brief: is_brief.then_some(true),
+        };
+        self.wire.tell(ev::INPUT_AUDIO_END, &end);
     }
 
     /// The model answers in writing: whoever wants to hear it hears the voice that they chose.

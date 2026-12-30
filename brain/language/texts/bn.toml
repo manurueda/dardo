@@ -850,12 +850,10 @@ cancel = "বাতিল করুন"
 how_with_control = "মিউট করতে Control দুবার চাপুন, আনমিউট করতে আবার দুবার। মিউট থাকা অবস্থায় শুধু একটি কথা বলতে চাইলে দ্বিতীয়বার সেটি চেপে রাখুন।"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "মিউট করতে {keys} চাপুন, আনমিউট করতে আরেকবার। মিউট থাকা অবস্থায় শুধু একটি কথা বলতে চাইলে সেগুলো চেপে রাখুন।"
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "কথা বলতে Control দুবার চাপুন আর চেপে রাখুন।"
-# en: Press {keys} and hold to talk.
-how_to_hold = "কথা বলতে {keys} চাপুন আর চেপে রাখুন।"
-# en: Press {drawn_keys} and hold to talk
-to_hold = "কথা বলতে {drawn_keys} চাপুন আর চেপে রাখুন"
+# en: Hold {keys} to talk.
+how_to_hold = "কথা বলতে {keys} চেপে রাখুন।"
+# en: Hold {drawn_keys} to talk
+to_hold = "কথা বলতে {drawn_keys} চেপে রাখুন"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "এগুলোর সঙ্গে আরেকটি বোতাম চাপুন, যেমন Space বা কোনো অক্ষর।"

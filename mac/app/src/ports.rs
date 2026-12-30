@@ -233,6 +233,9 @@ pub trait Sound {
     /// It says something, or is about to.
     fn speaks(&self) -> bool;
 
+    /// Not a word, nor of what it is told to say meanwhile, until it goes on where it was.
+    fn pause(&self, is_paused: bool);
+
     /// Not another word.
     fn hush(&self);
 

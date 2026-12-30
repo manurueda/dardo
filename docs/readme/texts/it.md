@@ -683,7 +683,7 @@ Una chiave API
 La chiave, che ti chiede Dardo
 
 ## models.live
-Con una chiave paghi per ogni cosa che sente e non sa fare da solo. Scegli **Mentre tengo premuti i tasti** in **Generali**, e sente solo quello che dici mentre tieni premuto Ctrl: premilo due volte, e la seconda volta non lasciarlo.
+Con una chiave paghi per ogni cosa che sente e non sa fare da solo. Scegli **Mentre tengo premuti i tasti** in **Generali**, e sente solo quello che dici mentre tieni premuto Ctrl.
 
 Con un abbonamento, Dardo avvia `claude` o `codex` come faresti tu, e non legge mai le tue credenziali. Controlla che le condizioni del tuo abbonamento lo permettano.
 

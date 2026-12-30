@@ -683,7 +683,7 @@ Una clave de API
 La clave, que te pide Dardo
 
 ## models.live
-Con una clave pagas por cada cosa que oye y no sabe hacer por sí mismo. Elige **Mientras pulso las teclas** en **General**, y solo oirá lo que digas mientras mantienes pulsada Control: púlsala dos veces, y no la sueltes la segunda.
+Con una clave pagas por cada cosa que oye y no sabe hacer por sí mismo. Elige **Mientras pulso las teclas** en **General**, y solo oirá lo que digas mientras mantienes pulsada Control.
 
 Con un plan, Dardo arranca `claude` o `codex` como lo harías tú, y nunca lee cómo has iniciado sesión. Comprueba que las condiciones de tu plan lo permiten.
 

@@ -839,11 +839,9 @@ cancel = "取消"
 how_with_control = "按两下 Control 关掉麦克风，再按两下重新打开。麦克风关着时只想说一件事，第二下按住不放就行。"
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "按 {keys} 关掉麦克风，再按一次重新打开。麦克风关着时只想说一件事，按住不放就行。"
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "按两下 Control，第二下按住不放，再说话。"
-# en: Press {keys} and hold to talk.
+# en: Hold {keys} to talk.
 how_to_hold = "按住 {keys} 说话。"
-# en: Press {drawn_keys} and hold to talk
+# en: Hold {drawn_keys} to talk
 to_hold = "按住 {drawn_keys} 说话"
 
 # en: Press another key with them, such as Space or a letter.

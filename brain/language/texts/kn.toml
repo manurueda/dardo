@@ -851,12 +851,10 @@ cancel = "ರದ್ದು ಮಾಡಿ"
 how_with_control = "ಮ್ಯೂಟ್ ಮಾಡಲು Control ಅನ್ನು ಎರಡು ಬಾರಿ ಒತ್ತಿ, ಅನ್‌ಮ್ಯೂಟ್ ಮಾಡಲು ಮತ್ತೆ ಎರಡು ಬಾರಿ ಒತ್ತಿ. ಮ್ಯೂಟ್ ಆಗಿರುವಾಗ ಒಂದೇ ಒಂದು ಮಾತು ಹೇಳಲು, ಎರಡನೇ ಬಾರಿ ಒತ್ತಿದಾಗ ಅದನ್ನು ಬಿಡದೆ ಹಿಡಿದುಕೊಳ್ಳಿ."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "ಮ್ಯೂಟ್ ಮಾಡಲು {keys} ಒತ್ತಿ, ಅನ್‌ಮ್ಯೂಟ್ ಮಾಡಲು ಮತ್ತೊಮ್ಮೆ ಒತ್ತಿ. ಮ್ಯೂಟ್ ಆಗಿರುವಾಗ ಒಂದೇ ಒಂದು ಮಾತು ಹೇಳಲು, ಅವುಗಳನ್ನು ಒತ್ತಿ ಹಿಡಿದುಕೊಳ್ಳಿ."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "ಮಾತನಾಡಲು Control ಅನ್ನು ಎರಡು ಬಾರಿ ಒತ್ತಿ, ಎರಡನೇ ಬಾರಿ ಬಿಡದೆ ಹಿಡಿದುಕೊಳ್ಳಿ."
-# en: Press {keys} and hold to talk.
-how_to_hold = "ಮಾತನಾಡಲು {keys} ಒತ್ತಿ ಹಿಡಿದುಕೊಳ್ಳಿ."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "ಮಾತನಾಡಲು {drawn_keys} ಒತ್ತಿ ಹಿಡಿದುಕೊಳ್ಳಿ"
+# en: Hold {keys} to talk.
+how_to_hold = "ಮಾತನಾಡಲು {keys} ಅನ್ನು ಒತ್ತಿ ಹಿಡಿದುಕೊಳ್ಳಿ."
+# en: Hold {drawn_keys} to talk
+to_hold = "ಮಾತನಾಡಲು {drawn_keys} ಅನ್ನು ಒತ್ತಿ ಹಿಡಿದುಕೊಳ್ಳಿ"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "ಅವುಗಳ ಜೊತೆಗೆ Space ಅಥವಾ ಒಂದು ಅಕ್ಷರದಂತಹ ಇನ್ನೊಂದು ಕೀಯನ್ನೂ ಒತ್ತಿ."

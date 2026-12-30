@@ -854,12 +854,10 @@ cancel = "Annulla"
 how_with_control = "Premi Controllo due volte per spegnere il microfono, e altre due per riaccenderlo. Per dire una cosa sola con il microfono spento, tieni premuto il tasto la seconda volta."
 # en: Press {keys} to mute, and once more to unmute. To say one thing while muted, hold them down.
 how = "Premi {keys} per spegnere il microfono, e di nuovo per riaccenderlo. Per dire una cosa sola con il microfono spento, tieni premuti questi tasti."
-# en: Press Control twice and hold to talk.
-how_to_hold_with_control = "Premi Controllo due volte e tienilo premuto per parlare."
-# en: Press {keys} and hold to talk.
-how_to_hold = "Premi {keys} e tieni premuto per parlare."
-# en: Press {drawn_keys} and hold to talk
-to_hold = "Premi {drawn_keys} e tieni premuto per parlare"
+# en: Hold {keys} to talk.
+how_to_hold = "Tieni premuto {keys} per parlare."
+# en: Hold {drawn_keys} to talk
+to_hold = "Tieni premuto {drawn_keys} per parlare"
 
 # en: Press another key with them, such as Space or a letter.
 one_alone = "Premi insieme anche un altro tasto, come Spazio o una lettera."

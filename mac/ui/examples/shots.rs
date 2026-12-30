@@ -277,6 +277,7 @@ fn main() {
     shoot("say-payments", Window::Say, &ready, opens(9));
     shoot("say-last", Window::Say, &ready, opens(12));
     shoot("say-holds", Window::Say, &samples::holds(), samples::own());
+    shoot("say-holds-open", Window::Say, &samples::holds(), opens(0));
     shoot("say-found", Window::Say, &ready, looks_for("tab"));
     shoot("say-none", Window::Say, &ready, looks_for("xyz"));
     // The day after the last version.

@@ -3,13 +3,13 @@
 use std::time::Duration;
 
 use dardo_data::Lack;
+use dardo_hands::Twice;
 use dardo_protocol::Label;
 use dardo_protocol::media::RATE;
 use dardo_stage::Touch;
 use dardo_voice::{Access, Permission};
 use tokio::time::Instant;
 
-use super::did::Did;
 use super::live::Live;
 use super::{App, missing};
 use crate::microphone::{Microphone, News};
@@ -18,6 +18,8 @@ use crate::show::now;
 
 /// Keys that go up so soon were not held.
 const TAP: Duration = Duration::from_millis(300);
+/// Who has held Control for less than this and said nothing may have thought about a shortcut.
+const A_THOUGHT: Duration = Duration::from_secs(2);
 /// As much sound as a microphone gives at once, in samples.
 const CHUNK: usize = RATE as usize / 50;
 /// So many of them without a voice, and whatever somebody was saying is over: three seconds.
@@ -31,10 +33,19 @@ impl App {
                 false => self.wants.talks = false,
             };
         }
+        self.they_begin();
         // Not another word of Dardo while they speak.
         self.listens_to_them();
+        self.hear_them();
+    }
+
+    /// They want something: nobody reads any more what it said, nor waits for what it left off.
+    fn they_begin(&mut self) {
         self.show.stage.user_begins();
         self.glance.is_over();
+    }
+
+    fn hear_them(&mut self) {
         if self.works_unheard() {
             // The keys can open the microphone only for something new, and that
             // would end what it does.
@@ -53,6 +64,68 @@ impl App {
         match self.is_tap() {
             true => self.forget_tap(false),
             false => self.wants.talks = false,
+        }
+    }
+
+    /// Control, once, for who is heard only while they hold it. Nobody taps it like that, so it says
+    /// nothing of how to talk. For everybody else it means nothing: they mute with Control twice.
+    pub(super) fn holds(&mut self, keys: Twice) {
+        let (since, unsure) = (self.wants.pressed.take(), self.wants.unsure.take());
+        match (keys, since) {
+            // It may still be a shortcut: what there is to read stays, and to hear goes on later.
+            (Twice::Down, _) if self.view.settings.holds_to_talk => {
+                self.ports.sound.pause(true);
+                match self.is_refused() {
+                    true => self.wants.pressed = Some(Instant::now()),
+                    false => self.hear_them(),
+                }
+                self.wants.unsure = (self.wants.talks && self.live != Live::Off).then(Vec::new);
+                return;
+            }
+            (Twice::Up, Some(since)) => {
+                self.they_begin();
+                self.listens_to_them();
+                // Whoever only thought about a shortcut has not asked why nobody can.
+                self.may_hear();
+                self.wants.talks = false;
+                if let Some(microphone) = &mut self.microphone {
+                    microphone.is_brief = since.elapsed() < A_THOUGHT;
+                }
+                if let Some(said) = unsure {
+                    self.they_meant(said);
+                }
+            }
+            (Twice::Lost, Some(_)) if self.live == Live::Off => self.forget_tap(false),
+            (Twice::Lost, Some(_)) => {
+                self.wants.talks = false;
+                self.microphone.take_if(|microphone| microphone.is_live());
+            }
+            // It meant nothing.
+            _ => {}
+        }
+        self.ports.sound.pause(false);
+    }
+
+    /// Only the listener of this session tells of these keys, and not that they let go after it is gone.
+    pub(super) fn forget_keys(&mut self) {
+        if self.view.settings.talk_key().need_the_guard() {
+            (self.wants.talks, self.wants.pressed, self.wants.unsure) = (false, None, None);
+            self.ports.sound.pause(false);
+        }
+    }
+
+    /// They said this while it was still at something. That may be over by now, and still it goes on until
+    /// the brain is through with this, too.
+    fn they_meant(&mut self, said: Vec<i16>) {
+        self.live.hears(false);
+        if !self.live_goes_on() {
+            self.end_live();
+        }
+        if let Some(open) = &self.open {
+            said.chunks(CHUNK).for_each(|sound| open.session.hear(sound));
+        }
+        if self.microphone.is_none() {
+            self.spoken(said, false);
         }
     }
 
@@ -113,9 +186,16 @@ impl App {
         !asks
     }
 
+    /// The microphone, by them or by whoever looks after this Mac.
+    fn is_refused(&self) -> bool {
+        matches!(
+            self.ports.mac.access(Permission::Microphone),
+            Access::Denied | Access::Restricted
+        )
+    }
+
     fn may_hear(&mut self) -> bool {
-        let access = self.ports.mac.access(Permission::Microphone);
-        self.deaf = matches!(access, Access::Denied | Access::Restricted);
+        self.deaf = self.is_refused();
         if self.deaf {
             self.notify(&missing(Lack::Microphone, self.shown()).notice);
         }
@@ -162,9 +242,9 @@ impl App {
 
     fn listen(&mut self, is_live: bool) {
         let Some(open) = &self.open else { return };
-        if self.microphone.is_some() {
+        if let Some(last) = &self.microphone {
             // They speak again before the last of it was heard.
-            open.session.end_of_speech();
+            open.session.end_of_speech(last.is_brief);
         }
         if !is_live {
             self.looks();
@@ -174,7 +254,9 @@ impl App {
     }
 
     pub(super) fn pass_on(&mut self, samples: &[i16], level: f64) {
-        if let Some(open) = &self.open {
+        if let Some(unsure) = &mut self.wants.unsure {
+            unsure.extend_from_slice(samples);
+        } else if let Some(open) = &self.open {
             open.session.hear(samples);
         }
         self.show.stage.level(level);
@@ -214,8 +296,8 @@ impl App {
                 self.is_not_heard(self.shown().notices.lid.short);
             }
             News::Said(said) => {
-                self.microphone = None;
-                self.spoken(said);
+                let is_brief = self.microphone.take().is_some_and(|last| last.is_brief);
+                self.spoken(said, is_brief);
             }
             News::Lost { why, .. } if is_live => self.lost_live_microphone(why),
             News::Lost { why, said } => {
@@ -225,7 +307,7 @@ impl App {
                 self.follow_voice();
                 match said.is_empty() {
                     true => self.misheard(),
-                    false => self.spoken(said),
+                    false => self.spoken(said, false),
                 }
                 let notices = &self.shown().notices;
                 self.notify(&Notice::unheard(&why, notices.microphone_stopped, notices));
@@ -293,12 +375,12 @@ impl App {
         self.show.stage.thinks(self.view.thinks, now());
     }
 
-    fn spoken(&mut self, said: Vec<i16>) {
+    /// `is_brief`: they may have held the key for something else.
+    fn spoken(&mut self, said: Vec<i16>, is_brief: bool) {
         self.said = said;
         if let Some(open) = &self.open {
-            open.session.end_of_speech();
+            open.session.end_of_speech(is_brief);
             self.is_unheard = true;
-            self.did(Did::Talked);
         }
     }
 
