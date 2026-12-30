@@ -88,7 +88,8 @@ impl Planner {
                 return Err(Cut::Done);
             }
             while let Some(step) = steps.recv().await {
-                runner.run(step, frame).await;
+                // On the heap: all that waits for a turn would be as large as the longest way of a line.
+                Box::pin(runner.run(step, frame)).await;
             }
             Ok(())
         };
