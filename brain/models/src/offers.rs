@@ -867,6 +867,22 @@ mod tests {
                     {"id": "gpt-6-luna", "owned_by": "remote"}]}"#,
                 &[("stays", None)],
             ),
+            // Of its own, for what people attach.
+            (
+                "jan",
+                r#"{"data": [{"id": "theirs", "owned_by": "llama.cpp"},
+                    {"id": "sentence-transformer-mini", "owned_by": "llama.cpp"}]}"#,
+                &[("theirs", None)],
+            ),
+            // It knows only of what it has loaded whether that sees.
+            (
+                "mlx-serve",
+                r#"{"data": [{"id": "sees", "loaded": true, "input_modalities": ["text", "image"]},
+                    {"id": "reads", "loaded": true, "input_modalities": ["text"]},
+                    {"id": "waits", "loaded": false, "input_modalities": ["text"]},
+                    {"id": "waits and sees", "loaded": false, "input_modalities": ["text", "image"]}]}"#,
+                &[("sees", yes), ("reads", no), ("waits", None), ("waits and sees", yes)],
+            ),
             // Without a model.
             (
                 "koboldcpp",

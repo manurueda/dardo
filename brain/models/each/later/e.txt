@@ -1,10 +1,7 @@
 vllm
-jan
-docker
 unsloth
 mlx-vlm
 lemonade
 magnitude
-mlx-serve
 xinference
 textgen

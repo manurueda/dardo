@@ -1,0 +1,93 @@
+{
+  "seen": "2026-12-30",
+  "pages": [
+    "live 30 December: Jan 0.8.8 on Linux, with Qwen3-VL-4B-Instruct",
+    "https://docs.jan.ai/desktop/api-server",
+    "https://github.com/janhq/jan/blob/v0.8.8/src-tauri/src/core/server/proxy.rs",
+    "https://github.com/ggml-org/llama.cpp/blob/b11669/tools/server/README.md"
+  ],
+  "address": "http://127.0.0.1:1337/v1",
+  "model": "qwen3-vl-4b",
+  "points": "grid",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "qwen3-vl-4b",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "reasoning_effort": "none",
+      "stream_options": { "include_usage": true }
+    },
+    "never": [],
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "chatcmpl-iD5bnyMYq82GZdAqTJG7uygDkVRY4XzW", "object": "chat.completion.chunk", "created": 1798617600, "model": "/home/ada/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf", "system_fingerprint": "b11669-620d2225cc436ab0b001e3200e590e3b286ef9ab", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": null }, "finish_reason": null }] },
+    ":",
+    { "id": "chatcmpl-iD5bnyMYq82GZdAqTJG7uygDkVRY4XzW", "object": "chat.completion.chunk", "created": 1798617600, "model": "/home/ada/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf", "system_fingerprint": "b11669-620d2225cc436ab0b001e3200e590e3b286ef9ab", "choices": [{ "index": 0, "delta": { "content": "click 412" }, "finish_reason": null }] },
+    { "id": "chatcmpl-iD5bnyMYq82GZdAqTJG7uygDkVRY4XzW", "object": "chat.completion.chunk", "created": 1798617600, "model": "/home/ada/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf", "system_fingerprint": "b11669-620d2225cc436ab0b001e3200e590e3b286ef9ab", "choices": [{ "index": 0, "delta": { "content": " 233" }, "finish_reason": null }] },
+    { "id": "chatcmpl-iD5bnyMYq82GZdAqTJG7uygDkVRY4XzW", "object": "chat.completion.chunk", "created": 1798617600, "model": "/home/ada/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf", "system_fingerprint": "b11669-620d2225cc436ab0b001e3200e590e3b286ef9ab", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    { "id": "chatcmpl-iD5bnyMYq82GZdAqTJG7uygDkVRY4XzW", "object": "chat.completion.chunk", "created": 1798617600, "model": "/home/ada/models/Qwen3VL-4B-Instruct-Q4_K_M.gguf", "system_fingerprint": "b11669-620d2225cc436ab0b001e3200e590e3b286ef9ab", "choices": [], "timings": { "cache_n": 4484, "prompt_n": 1077 }, "usage": { "completion_tokens": 40, "prompt_tokens": 5561, "total_tokens": 5601, "prompt_tokens_details": { "cached_tokens": 4484 } } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 5561, "kept": 4484, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list", "data": [
+        { "id": "qwen3-vl-4b", "object": "model", "created": 1, "owned_by": "llama.cpp" },
+        { "id": "sentence-transformer-mini", "object": "model", "created": 1, "owned_by": "llama.cpp" },
+        { "id": "gpt-6-luna", "object": "model", "created": 1, "owned_by": "remote" }
+      ]
+    },
+    "offers": ["qwen3-vl-4b"]
+  },
+  "refuses": [
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": "Invalid or missing authorization token",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 401,
+      "body": "Invalid or missing authorization token",
+      "asked": "list without a key",
+      "trouble": "NoKey"
+    },
+    {
+      "of": "live 30 December",
+      "status": 400,
+      "body": { "error": { "code": 400, "message": "unknown engine route: qwen3-vl-4b" } },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "live 30 December",
+      "status": 500,
+      "body": { "error": { "code": 500, "message": "image input is not supported - hint: if this is unexpected, you may need to provide the mmproj", "type": "server_error" } },
+      "trouble": "Blind"
+    },
+    {
+      "of": "https://github.com/janhq/jan/blob/v0.8.8/src-tauri/src/core/server/proxy.rs",
+      "status": 404,
+      "body": "No running session found for model 'qwen3-vl-4b'",
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://github.com/janhq/jan/blob/v0.8.8/src-tauri/src/core/server/proxy.rs",
+      "status": 503,
+      "body": "No running model sessions available",
+      "trouble": "NoModel"
+    }
+  ],
+  "not_found": [
+    "its list says of no model whether it sees"
+  ]
+}
