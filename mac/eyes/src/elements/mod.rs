@@ -513,6 +513,31 @@ mod tests {
         assert_eq!(told, expected, "never by the title of the window");
     }
 
+    /// As the tools of JS Paint are made: `<div class="tool" title="Brush">`.
+    #[test]
+    fn a_small_box_that_says_what_it_is_when_the_pointer_rests_on_it_is_a_button() {
+        let says = |element, help| with(element, "AXHelp", help);
+        let tool = |help, x| says(at(FakeElement::new("AXGroup"), x, 0.0), help);
+        let wide = FakeElement::new("AXGroup").placed(Rect::new(100.0, 90.0, 400.0, 20.0));
+        let unsaid = at(FakeElement::new("AXGroup"), 80.0, 0.0);
+        let page = window(&[
+            tool("Brush", 0.0),
+            tool("Fill With Color", 40.0),
+            unsaid,
+            says(wide, "Updated today"),
+        ]);
+        let table = read(&app(&[page]));
+        let told: Vec<_> = table
+            .rows
+            .iter()
+            .map(|row| (&*row.info.role, row.info.title.as_deref()))
+            .collect();
+        assert_eq!(
+            told,
+            [("AXButton", Some("Brush")), ("AXButton", Some("Fill With Color"))]
+        );
+    }
+
     #[test]
     fn a_control_tells_the_first_of_its_texts_by_itself() {
         let says = |inside: Arc<FakeElement>| {
