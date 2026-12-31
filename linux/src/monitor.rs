@@ -201,6 +201,8 @@ impl TalkKeys {
         };
         let (down, t) = match (was, self.are) {
             (Are::Up | Are::Rising, Are::Down(t)) => (true, t),
+            // No repeat comes that late. They press them again, and it kept to itself that they had gone up.
+            (Are::Down(last), Are::Down(t)) if t - last > REPEATS_WITHIN.as_secs_f64() => (true, t),
             (Are::Down(_), Are::Rising) => (false, t),
             (Are::Down(last), Are::Up) => (false, last),
             _ => return None,
@@ -531,6 +533,16 @@ mod tests {
         // The next time is a new one.
         let (told, _) = talks("GNOME", &[(1.0, true), (4.0, true), (4.1, false)]);
         assert_eq!(told, [(1.0, true), (1.0, false), (4.0, true), (4.1, false)]);
+    }
+
+    /// The voice has given up the first press by then, and this one would be for nobody.
+    #[test]
+    fn whoever_presses_them_again_is_told_also_when_nobody_said_that_they_went_up() {
+        let pressed = [(1.0, true), (200.0, true), (201.0, false)];
+        assert_eq!(talks("KDE", &pressed).0, pressed);
+        // A desktop that repeats them says nothing new with that.
+        let repeats = [(1.0, true), (1.6, true), (1.63, true), (1.66, true), (1.7, false)];
+        assert_eq!(talks("KDE", &repeats).0, [(1.0, true), (1.7, false)]);
     }
 
     #[test]
