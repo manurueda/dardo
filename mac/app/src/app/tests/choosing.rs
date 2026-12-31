@@ -529,6 +529,25 @@ async fn whoever_changes_what_takes_another_session_reads_what_that_stopped() {
     assert_eq!(bubble.as_deref(), Some("Stopped: find a train"));
 }
 
+/// It had a moment left to stop it, and nothing had been paid.
+#[tokio::test(flavor = "local")]
+async fn a_payment_that_counts_down_does_not_go_to_whom_they_take() {
+    let world = World::ready().await;
+    world.change(|settings| settings.pays = true).await;
+    world.say("order.began", json!({"at": 10.0, "said": "book it"})).await;
+    let about = json!({"confirm_id": "q1", "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
+    world.say("confirm.request", about).await;
+    after(1.0).await;
+    assert_eq!(world.scene().payment, Some("counts"));
+    world.takes("openai", "gpt-6-luna").await;
+    world.until(|view| view.doing.is_some()).await;
+    let scene = world.scene();
+    assert_eq!((scene.payment, scene.notice), (Some("cancelled"), None));
+    assert_eq!(scene.bubble.as_deref(), Some("Stopped: book it"));
+    after(20.0).await;
+    assert_eq!(answers(&world), []);
+}
+
 #[tokio::test(flavor = "local")]
 async fn whoever_takes_another_while_it_pays_reads_of_their_money() {
     let world = World::ready().await;
