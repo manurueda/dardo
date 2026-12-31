@@ -100,10 +100,11 @@ impl Ollama {
 
     /// Before whom they took is asked for a word, or for what they want done: a closed Ollama is
     /// opened. An error: it is open, and does not answer.
-    pub async fn opens(&self, pick: &Pick, config: &Config, http: &Http) -> Result<(), Trouble> {
+    /// Otherwise whether it was closed until then.
+    pub async fn opens(&self, pick: &Pick, config: &Config, http: &Http) -> Result<bool, Trouble> {
         let provider = pick.provider;
         if provider.id != "ollama" {
-            return Ok(());
+            return Ok(false);
         }
         let settings = with_typed(pick, config)?;
         let closed = async || {
@@ -112,7 +113,7 @@ impl Ollama {
             is_app.then(|| found.trouble(provider, Where::Here)).flatten()
         };
         if closed().await.is_none() {
-            return Ok(());
+            return Ok(false);
         }
         // Two may want it at the same moment, and opened twice within a second it comes to the front.
         if !self.opened.get().is_some_and(|at| at.elapsed() < STARTS) {
@@ -128,7 +129,7 @@ impl Ollama {
                     return Err(trouble);
                 }
                 Some(_) => {}
-                None => return Ok(()),
+                None => return Ok(true),
             }
         }
     }

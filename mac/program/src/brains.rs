@@ -104,6 +104,12 @@ impl dardo_app::Brains for Brains {
     fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {
         let (http, ollama) = (self.http.clone(), self.ollama.clone());
         let take = async move {
+            let was_closed = ollama.opens(&pick, &config, &http).await?;
+            let end = take(&pick, &config, &http).await;
+            // The first time ever its app starts once more by itself, and cuts off whoever asks it something by then.
+            if !was_closed || !matches!(end, Err(Trouble::Odd { .. } | Trouble::Away { .. } | Trouble::BrokeOff { .. })) {
+                return end;
+            }
             ollama.opens(&pick, &config, &http).await?;
             take(&pick, &config, &http).await
         };
@@ -433,6 +439,21 @@ mod tests {
         let word = json!({"message": {"content": "yellow"}, "done": true, "done_reason": "stop"});
         let word = Answer::ok(format!("{word}\n")).header("content-type", "application/x-ndjson");
         let theirs = theirs(true, [nobody(), nobody(), list(), list(), word]);
+        assert_eq!(theirs.press().await, (Ok(()), 1));
+        assert_eq!(settings(&theirs.brains).provider, "ollama:qwen3-vl:4b");
+    }
+
+    /// Its app started once more in the middle of that.
+    #[tokio::test]
+    async fn an_ollama_that_cuts_them_off_is_asked_again() {
+        let nobody = || Answer::status(403, "");
+        let model = json!({"name": "qwen3-vl:4b", "model": "qwen3-vl:4b", "capabilities": ["completion", "vision"]});
+        let list = || Answer::ok(json!({"models": [model]}).to_string());
+        let word = json!({"message": {"content": "yellow"}, "done": true, "done_reason": "stop"});
+        let word = Answer::ok(format!("{word}\n")).header("content-type", "application/x-ndjson");
+        let cut = word.clone().breaks_off();
+        let answers = [nobody(), list(), list(), cut, nobody(), list(), list(), word];
+        let theirs = theirs(true, answers);
         assert_eq!(theirs.press().await, (Ok(()), 1));
         assert_eq!(settings(&theirs.brains).provider, "ollama:qwen3-vl:4b");
     }
