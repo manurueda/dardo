@@ -42,6 +42,11 @@ struct Program {
     fills: Cell<bool>,
     color: Cell<Color>,
     has_palette: bool,
+    /// Whoever presses this color still has the one before.
+    dead: Option<&'static str>,
+    /// The places the bucket is poured on that it does not hear of, by their number.
+    misses: &'static [usize],
+    poured: Cell<usize>,
     /// Its brush leaves this out: x, y, w and h.
     gap: [usize; 4],
     /// Where the last line has left the pointer. It is in the pictures, too.
@@ -68,6 +73,9 @@ impl Program {
             fills: Cell::default(),
             color: Cell::new([0; 3]),
             has_palette,
+            dead: None,
+            misses: &[],
+            poured: Cell::default(),
             gap,
             pointer: Cell::default(),
             scrolls_after: None,
@@ -128,7 +136,14 @@ impl Program {
                 (x..x + 10).contains(&from.0) && (y..y + 10).contains(&from.1)
             };
             let taken = (0..COLORS.len()).find(is_on).filter(|_| self.has_palette);
-            return self.color.set(named(COLORS[taken.expect("a color is there")]).unwrap());
+            let name = COLORS[taken.expect("a color is there")];
+            if self.dead != Some(name) {
+                self.color.set(named(name).unwrap());
+            }
+            return;
+        }
+        if self.fills.get() && self.misses.contains(&self.poured.replace(self.poured.get() + 1)) {
+            return;
         }
         self.before.borrow_mut().push(self.screen.borrow().clone());
         match self.fills.get() {
@@ -299,11 +314,11 @@ async fn no_color_is_pressed_twice() {
         // Black is what the program has, so what is black comes first.
         (
             &[BODY, "draw \"M120 60L140 60L140 80L120 80Z\" fill=black"][..],
-            &["drag \"M134 70ZM147 229Z\"", "drag \"M170 75ZM105 215Z\""][..],
+            &["drag \"M135 70ZM147 229Z\"", "drag \"M170 75ZM105 215Z\""][..],
         ),
         (
             &["draw \"M120 60L140 60L140 80L120 80Z\" fill=#222"],
-            &["drag \"M134 70ZM105 215Z\""],
+            &["drag \"M135 70ZM105 215Z\""],
         ),
     ] {
         let world = World::new();
@@ -311,6 +326,73 @@ async fn no_color_is_pressed_twice() {
         let (_, came) = paints(&world, Program::new(), &lines).await;
         assert!(came.iter().all(|outcome| outcome.went_well), "{came:?}");
         assert_eq!(world.desk.lines.borrow()[shapes.len() + 4..], *poured);
+    }
+}
+
+/// An eye is too small to see what became of it, and what has another color than it should is left without one.
+#[tokio::test(start_paused = true)]
+async fn a_color_that_does_not_fill_ends_none_of_the_others() {
+    let eye = "draw \"M160 60L170 60L170 70L160 70Z\" fill=red";
+    let arm = "draw \"M220 60L260 60L260 120L220 120Z\" fill=red";
+    for (red, how) in [
+        (eye, "pour (3 places in 3 colors)"),
+        (arm, "pour (3 places, and 1 left without a color)"),
+    ] {
+        let program = Program {
+            dead: Some("red"),
+            ..Program::new()
+        };
+        let lines = [BRUSH, red, BODY, LEG, FILL, POUR];
+        let (program, came) = paints(&World::new(), program, &lines).await;
+        assert_eq!(told(&came)[5], (true, how));
+        let [yellow, brown] = ["yellow", "#804000"].map(|name| named(name).unwrap());
+        let colors = [(110, 60), (130, 140), (240, 90)].map(|at| program.at(at));
+        assert_eq!(colors, [yellow, brown, WHITE], "{red}");
+    }
+}
+
+/// The line between the two has a gap. A second color would run back into the first one.
+#[tokio::test(start_paused = true)]
+async fn two_shapes_that_are_open_to_each_other_get_one_color() {
+    let world = World::new();
+    let program = Program::with(true, [126, 96, 8, 9]);
+    let (program, came) = paints(&world, program, &[BRUSH, BODY, LEG, FILL, POUR]).await;
+    assert_eq!(told(&came)[4], (true, "pour (1 places in 1 colors)"));
+    let yellow = named("yellow").unwrap();
+    assert_eq!([(110, 60), (130, 140)].map(|at| program.at(at)), [yellow; 2]);
+}
+
+/// So does what a line of the program cuts off from the rest of its shape.
+#[tokio::test(start_paused = true)]
+async fn what_has_no_color_in_the_end_is_poured_once_more() {
+    let program = Program {
+        misses: &[0],
+        ..Program::new()
+    };
+    let (program, came) = paints(&World::new(), program, &[BRUSH, BODY, LEG, FILL, POUR]).await;
+    assert_eq!(told(&came)[4], (true, "pour (2 places in 2 colors)"));
+    let [yellow, brown] = ["yellow", "#804000"].map(|name| named(name).unwrap());
+    assert_eq!([(110, 60), (130, 140)].map(|at| program.at(at)), [yellow, brown]);
+}
+
+/// Then nobody can tell any more what has a color, nor what went wrong.
+#[tokio::test(start_paused = true)]
+async fn what_moves_in_the_end_is_not_poured_once_more() {
+    let arm = "draw \"M220 60L260 60L260 120L220 120Z\" fill=red";
+    let missed = "pour (3 places, and 2 left without a color)";
+    for (misses, scrolls, how, lines) in [
+        (&[][..], 10, "pour (3 places in 3 colors)", 10),
+        (&[1, 2], 11, missed, 12),
+    ] {
+        let world = World::new();
+        let program = Program {
+            misses,
+            scrolls_after: Some(scrolls),
+            ..Program::new()
+        };
+        let (_, came) = paints(&world, program, &[BRUSH, BODY, LEG, arm, FILL, POUR]).await;
+        assert_eq!(told(&came)[5], (true, how));
+        assert_eq!(world.desk.lines.borrow().len(), lines, "{misses:?}");
     }
 }
 
@@ -337,13 +419,13 @@ async fn what_runs_over_the_ground_is_taken_back_and_tried_once_more_alone() {
     assert_eq!(
         poured,
         [
-            "drag \"M147 229ZM151 75ZM250 110ZM189 215Z\"",
+            "drag \"M147 229ZM155 75ZM249 110ZM189 215Z\"",
             "press cmd+z",
             "press cmd+z",
-            "drag \"M147 229ZM151 75ZM189 215Z\"",
-            "drag \"M147 229ZM250 110ZM189 215Z\"",
+            "drag \"M147 229ZM155 75ZM189 215Z\"",
+            "drag \"M147 229ZM249 110ZM189 215Z\"",
             "press cmd+z",
-            "drag \"M130 130ZM105 215Z\"",
+            "drag \"M130 131ZM105 215Z\"",
         ]
     );
     let left_out = "pour (3 places, and 1 left without a color: it ran out of there)";

@@ -180,7 +180,7 @@ fn every_shape_gets_its_color_and_the_ground_none() {
         let (painting, mut program) = paint(giraffe, None);
         let before = program.shown();
         assert!(painting.is_on(&before), "giraffe {n}");
-        let pours = painting.pours(&before);
+        let pours = painting.pours(&before, |color| color);
         for pour in &pours {
             for at in &pour.at {
                 program.bucket(*at, pour.color);
@@ -215,7 +215,7 @@ fn a_bucket_that_finds_a_gap_is_noticed() {
     // The outline of the body.
     let (painting, mut program) = paint(GIRAFFES[0], Some(0));
     let before = program.shown();
-    let pours = painting.pours(&before);
+    let pours = painting.pours(&before, |color| color);
     program.bucket(pours[0].at[0], pours[0].color);
     assert!(painting.ran_over(&before, &program.shown()));
 }
@@ -256,7 +256,7 @@ fn it_looks_like_a_giraffe() {
         "",
     ];
     let (painting, mut program) = paint(GIRAFFES[2], None);
-    for pour in painting.pours(&program.shown()) {
+    for pour in painting.pours(&program.shown(), |color| color) {
         for at in &pour.at {
             program.bucket(*at, pour.color);
         }
