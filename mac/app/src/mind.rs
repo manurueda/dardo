@@ -191,7 +191,8 @@ impl Mind {
         config.aloud = self.aloud.clone();
         self.models.begins();
         config.chosen = self.models.clone();
-        let config = Rc::new(config);
+        // A model that was refused does not begin again.
+        let config = Rc::new(config.now());
         Ok(Thinker {
             brain: self.brains.start(config.clone()),
             config,

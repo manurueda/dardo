@@ -11,10 +11,13 @@ use dardo_providers::{Choice, Kept, Provider, find};
 use tokio::sync::watch::{Receiver, Sender};
 
 use super::{Config, split_spec};
-use crate::egress::gets_words;
+use crate::egress::{gets_words, is_of_the_same};
 
 /// What Dardo asks ChatGPT for by itself.
 const USUAL_OF_CODEX: &str = "low";
+/// Stands in Live's line where nobody has chosen a model and the name alone would say another
+/// thing: `openai` is a model of OpenAI's that hears, and `openai:default` whichever one thinks.
+pub const UNCHOSEN: &str = "default";
 
 /// One for all who think in a program. It knows what was refused for as long as that runs.
 #[derive(Debug, Clone)]
@@ -67,25 +70,21 @@ impl Chosen {
         self.0.send_if_modified(|now| now.since.take().is_some());
     }
 
-    /// `model` was refused, and `instead` thinks from now on. Only the first time is news.
+    /// `model` was refused, and `instead` thinks from now on.
     pub fn refuse(&self, of: &str, model: &str, instead: &Choice) {
-        self.goes_on(of, model, instead, false);
+        self.gives_way(refused(of, model, instead, false));
     }
 
     /// The same of one that nobody has any more: their settings need not name it again.
     pub fn gone(&self, of: &str, model: &str, instead: &Choice) {
-        self.goes_on(of, model, instead, true);
+        self.gives_way(refused(of, model, instead, true));
     }
 
-    fn goes_on(&self, of: &str, model: &str, instead: &Choice, is_gone: bool) {
-        let refused = Refused {
-            of: of.into(),
-            model: model.into(),
-            instead: instead.clone(),
-            is_gone,
-        };
+    /// Only the first time is news.
+    pub fn gives_way(&self, refused: Refused) {
         self.0.send_if_modified(|now| {
-            let is_new = now.instead_of(of, model).is_none() && instead.id != model;
+            let is_known = now.refused(&refused.of, &refused.model).is_some();
+            let is_new = !is_known && refused.instead.id != refused.model;
             if is_new {
                 now.refused.push(refused);
             }
@@ -93,16 +92,41 @@ impl Chosen {
         });
     }
 
+    /// This one has said a word: they have another plan now, or another key. The next brain begins with it, and
+    /// nobody who runs has to hear that.
+    pub fn answers(&self, of: &str, model: &str) {
+        self.0.send_if_modified(|now| {
+            now.refused.retain(|one| one.of != of || one.model != model);
+            false
+        });
+    }
+
     /// Who thinks in place of a model that was refused. `None`: it was not.
     pub fn instead_of(&self, of: &str, model: &str) -> Option<Choice> {
-        self.0.borrow().instead_of(of, model).cloned()
+        self.0.borrow().refused(of, model).map(|one| one.instead.clone())
+    }
+
+    /// The refusal of the model that `spec` thinks in place of. `theirs`: the one that they chose of `of`.
+    pub fn in_place_of(&self, spec: &str, of: &str, theirs: &str) -> Option<Refused> {
+        let now = self.0.borrow();
+        let is_that = now.goes_on(&format!("{of}:{theirs}")) == spec;
+        now.refused(of, theirs).filter(|_| is_that).cloned()
+    }
+}
+
+fn refused(of: &str, model: &str, instead: &Choice, is_gone: bool) -> Refused {
+    Refused {
+        of: of.into(),
+        model: model.into(),
+        instead: instead.clone(),
+        is_gone,
     }
 }
 
 impl Now {
-    fn instead_of(&self, of: &str, model: &str) -> Option<&Choice> {
+    fn refused(&self, of: &str, model: &str) -> Option<&Refused> {
         let is_it = |one: &&Refused| one.of == of && one.model == model;
-        self.refused.iter().find(is_it).map(|one| &one.instead)
+        self.refused.iter().find(is_it)
     }
 
     /// `spec`, or who goes on for it: that one can have been refused, too.
@@ -110,8 +134,8 @@ impl Now {
         let (of, named) = split_spec(spec);
         let mut model = named;
         for _ in &self.refused {
-            match self.instead_of(&of, model) {
-                Some(instead) => model = &instead.id,
+            match self.refused(&of, model) {
+                Some(refused) => model = &refused.instead.id,
                 None => break,
             }
         }
@@ -147,13 +171,13 @@ impl Config {
         self.models.insert(provider.id.into(), kept.model.clone());
         self.efforts.insert(provider.id.into(), kept.effort.clone());
         self.asks_codex();
-        let is_theirs = |spec: &str| find(&split_spec(spec).0).is_some_and(|other| other.id == provider.id);
-        if is_theirs(&self.provider) {
+        if find(&split_spec(&self.provider).0).is_some_and(|thinks| thinks.id == provider.id) {
+            // Whoever is there for Live alone stays.
+            let talks = goes_along(&self.live_provider, &self.provider);
             self.provider = self.whole(provider.id);
-        }
-        // A service of theirs that hears by itself is another one.
-        if is_theirs(&self.live_provider) && gets_words(&self.live_provider) {
-            self.live_provider = self.whole(provider.id);
+            if talks {
+                self.live_provider.clone_from(&self.provider);
+            }
         }
     }
 
@@ -175,8 +199,8 @@ impl Config {
     /// `spec` with a model: the one that they chose of that AI, or the one to start with. One that names a model
     /// stays as it is.
     pub(super) fn whole(&self, spec: &str) -> String {
-        let (vendor, model) = split_spec(spec);
-        let provider = find(&vendor).filter(|_| model.is_empty());
+        let vendor = split_spec(spec).0;
+        let provider = find(&vendor).filter(|_| names_none(spec));
         let model = provider.and_then(|provider| self.model_of(provider));
         match provider.zip(model) {
             Some((provider, model)) => format!("{}:{model}", provider.id),
@@ -223,6 +247,22 @@ impl Config {
             self.codex_effort = if effort.is_empty() { USUAL_OF_CODEX } else { effort }.into();
         }
     }
+}
+
+/// Whether this line of the settings names nobody's model.
+fn names_none(spec: &str) -> bool {
+    let (vendor, model) = split_spec(spec);
+    model.is_empty() || (model == UNCHOSEN && !gets_words(&vendor))
+}
+
+/// Whether the line of Live names the same as the line of who thinks: that model, or whichever they choose.
+pub(super) fn goes_along(talks: &str, plans: &str) -> bool {
+    let is_that = match names_none(talks) {
+        // The name alone may be one that hears.
+        true => gets_words(talks),
+        false => split_spec(talks).1 == split_spec(plans).1,
+    };
+    is_that && is_of_the_same(talks, plans)
 }
 
 #[cfg(test)]
@@ -300,6 +340,7 @@ mod tests {
             "gemini-live:gemini-live-1",
             "claude-code:claude-haiku-5-5",
             "openai:gpt-realtime",
+            "openai:another",
         ] {
             let mut config = Config {
                 live_provider: talks.into(),
@@ -378,6 +419,20 @@ mod tests {
         config.choose(of("chatgpt"), &kept("large", ""));
         config.tell();
         assert_eq!(specs(&config.now()), ["chatgpt:large"; 2]);
+    }
+
+    /// They press the key of whoever thinks for it, or have another plan.
+    #[test]
+    fn of_whoever_goes_on_one_knows_for_whom_until_that_one_says_a_word() {
+        let config = both("chatgpt:large");
+        config.chosen.refuse("chatgpt", "large", &choice("small"));
+        config.chosen.refuse("chatgpt", "small", &choice("least"));
+        let is_for_theirs = |spec| config.chosen.in_place_of(spec, "chatgpt", "large").is_some();
+        let all = ["chatgpt:least", "chatgpt:small", "chatgpt:large"];
+        assert_eq!(all.map(is_for_theirs), [true, false, false]);
+        config.chosen.answers("chatgpt", "large");
+        assert_eq!(specs(&config.now()), ["chatgpt:large"; 2]);
+        assert_eq!(all.map(is_for_theirs), [false; 3]);
     }
 
     #[test]

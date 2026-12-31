@@ -559,8 +559,10 @@ them: a saved one goes only to the address that your settings had for it then.
 What the app does not show can be set in `~/.config/dardo/config.toml`: every setting is in
 [config](../brain/kernel/src/config/mod.rs). There `live_provider` names somebody else to talk with, or
 nobody: `off`. `dardo use` writes `provider` and `live_provider`, while a `provider` that you write there by
-hand only does things and talks with nobody, unless it is Claude Code. `models.claude-code` and
-`efforts.claude-code` are the model and the effort that you chose of that one, and each of the others has its own.
+hand only does things and talks with nobody, unless it is Claude Code. `openai:default` in `live_provider` is
+the model of OpenAI that Dardo recommends, because `openai` alone is its voice service there.
+`models.claude-code` and `efforts.claude-code` are the model and the effort that you chose of that one, and
+each of the others has its own.
 A voice service of Google, OpenAI or Qwen can be your `live_provider` for `dardo serve`, and then your voice goes
 there.
 `stt = "parakeet:ultra"` has another model write down what you say, in 25 languages of Europe.

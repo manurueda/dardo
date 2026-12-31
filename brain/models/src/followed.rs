@@ -6,16 +6,17 @@ use std::rc::Rc;
 
 use async_stream::try_stream;
 use dardo_http::Http;
-use dardo_kernel::config::Now;
-use dardo_kernel::model::Space;
+use dardo_kernel::config::{Now, Refused};
+use dardo_kernel::model::{Cause, Space};
 use dardo_kernel::{Config, Conversation, Frame, Message, Model, ModelError, Role, StreamTiming, Turn, split_spec};
-use dardo_providers::{Choice, Speaks, Trouble, find};
+use dardo_providers::{Choice, Provider, Speaks, Trouble, find};
 use futures_util::StreamExt;
 use futures_util::future::{LocalBoxFuture, pending};
 use futures_util::stream::LocalBoxStream;
 use tokio::sync::watch::Receiver;
 
 use crate::choices::usual;
+use crate::endpoint::without_server;
 use crate::prompt::transcript;
 
 /// What the settings name it for.
@@ -63,32 +64,38 @@ impl Job {
     }
 }
 
-/// Who thinks from now on, when that is why the model of `spec` said nothing. `None`: it is not, or there is nobody.
+/// Who thinks from now on, when that is why the model of `spec` said nothing. `None`: it is not, or there
+/// is nobody.
 fn gives_way(spec: &str, config: &Config, why: &ModelError) -> Option<Choice> {
+    // Codex knows itself which models a plan has.
+    find(&split_spec(spec).0).filter(|of| of.speaks != Speaks::Codex)?;
+    let refused = refused(spec, config, why)?;
+    let instead = refused.instead.clone();
+    config.chosen.gives_way(refused);
+    Some(instead)
+}
+
+/// The same, and nobody goes by it yet.
+pub(crate) fn refused(spec: &str, config: &Config, why: &ModelError) -> Option<Refused> {
     let Some(Trouble::NoModel { .. }) = why.trouble() else {
         return None;
     };
     let (vendor, model) = split_spec(spec);
-    // Codex knows itself which models a plan has.
-    let provider = find(&vendor).filter(|of| of.speaks != Speaks::Codex)?;
+    let provider = find(&vendor)?;
     let instead = usual(provider).filter(|usual| usual.id != model)?;
-    match is_gone(&why.to_string(), model) {
-        true => config.chosen.gone(provider.id, model, &instead),
-        false => config.chosen.refuse(provider.id, model, &instead),
-    }
-    Some(instead)
+    Some(Refused {
+        of: provider.id.into(),
+        model: model.into(),
+        instead,
+        is_gone: is_gone(provider, model, config, why),
+    })
 }
 
-/// Whether these words say that nobody has this very model. Most say that it does not exist or that the user has no
-/// access to it, and then nobody knows which.
-fn is_gone(said: &str, model: &str) -> bool {
-    const GONE: [&str; 5] = [
-        "not found",
-        "does not exist",
-        "no such model",
-        "retired",
-        "decommissioned",
-    ];
+/// Whether whoever has the models of `provider` says that nobody has this very one. Most say in one sentence
+/// that it does not exist or that the user has no access to it, and then nobody knows which.
+fn is_gone(provider: &Provider, model: &str, config: &Config, why: &ModelError) -> bool {
+    // Right behind its name. Never "was not found": Anthropic says that also of one that this user lacks.
+    const GONE: [&str; 4] = ["not found", "is not found", "does not exist", "has been decommissioned"];
     const PERHAPS_NOT_THEIRS: [&str; 12] = [
         "access",
         "permission",
@@ -103,9 +110,28 @@ fn is_gone(said: &str, model: &str) -> bool {
         "enabled",
         "not available",
     ];
-    let said = said.to_lowercase();
-    let says = |words: &[&str]| words.iter().any(|words| said.contains(words));
-    said.contains(&model.to_lowercase()) && says(&GONE) && !says(&PERHAPS_NOT_THEIRS)
+    // A gateway and whatever is at an address of the user's know only what they have themselves.
+    let is_another = provider.passes_on || config.moved_to(provider.place()).is_some();
+    let is_said = matches!(
+        why.cause,
+        Cause::Status {
+            code: 400 | 404 | 410,
+            ..
+        }
+    );
+    let said = why.to_string();
+    let said = without_server(&said).to_lowercase();
+    // A page of the web comes from somebody in between.
+    let is_a_page = said.contains('<');
+    if is_another || !is_said || is_a_page || PERHAPS_NOT_THEIRS.iter().any(|words| said.contains(words)) {
+        return false;
+    }
+    let name = model.to_lowercase();
+    said.match_indices(&*name).any(|(at, _)| {
+        let is_of_another = |letter: char| letter.is_alphanumeric() || "-_.".contains(letter);
+        let behind = said[at + name.len()..].trim_start_matches([' ', '`', '\'', '"']);
+        !said[..at].ends_with(is_of_another) && GONE.iter().any(|words| behind.starts_with(words))
+    })
 }
 
 /// `begins`: one with the model of a spec, that knows its instructions.
@@ -313,12 +339,14 @@ mod tests {
     use std::time::Duration;
 
     use dardo_http::testing::{Answer, StubServer};
-    use dardo_providers::Kept;
+    use dardo_providers::{Kept, Where};
     use futures_util::TryStreamExt;
+    use serde_json::json;
     use tokio::time::timeout;
 
     use super::*;
-    use crate::testing::{Stub, settings, until};
+    use crate::meant::Meant;
+    use crate::testing::{Stub, made, reply_to, settings, until};
 
     const SONNET: &str = "claude-code:claude-sonnet-5-6";
     const OPUS: &str = "claude-code:claude-opus-5-6";
@@ -472,67 +500,119 @@ mod tests {
         }
     }
 
+    fn start(of: &str) -> String {
+        format!("{of}:{}", find(of).unwrap().start.unwrap())
+    }
+
     /// What becomes of the choice of a user whose service answers this: who thinks then, and whether the model that
     /// they had chosen is gone for good. `None`: it stays theirs.
     async fn after(spec: &str, key: &str, status: u16, said: &str) -> (String, Option<bool>) {
         let server = StubServer::start([Answer::status(status, said)]);
-        let mut config = settings(spec, server.url("/v1"), &[(key, "k")]);
-        config.provider = spec.into();
-        let mut talk = self::talk(&config, spec);
-        assert!(ask(&mut *talk, "open the notes").await.is_err(), "{said}");
+        let model = made(spec, server.url("/v1"), &[(key, "k")]);
+        // As if that server were the one of the service.
+        let config = Config {
+            provider: spec.into(),
+            ..Config::default()
+        };
+        if let Err(why) = reply_to(&*model, "open the notes", &[], &StreamTiming::start()).await {
+            gives_way(spec, &config, &why);
+        }
         let refused = config.chosen.follow().borrow().refused.first().map(|one| one.is_gone);
         (config.now().provider, refused)
     }
 
-    /// Only the first of these may change a line of their settings.
+    fn says(message: &str) -> String {
+        json!({"error": {"message": message}}).to_string()
+    }
+
+    const OF_GOOGLE: &str = "models/gemini-9 is not found for API version v1beta, or is not supported for \
+                             generateContent. Call ListModels to see the list of available models.";
+    const GEMINI: [&str; 3] = ["gemini", "gemini-9", "GEMINI_API_KEY"];
+    const OPENAI: [&str; 3] = ["openai", "gpt-9", "OPENAI_API_KEY"];
+
+    /// Only this may change a line of their settings.
     #[tokio::test]
     async fn only_a_model_that_nobody_has_is_gone() {
-        let google = r#"{"error": {"code": 404, "message": "models/gemini-9 is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models.", "status": "NOT_FOUND"}}"#;
-        let start = format!("gemini:{}", find("gemini").unwrap().start.unwrap());
-        assert_eq!(
-            after("gemini:gemini-9", "GEMINI_API_KEY", 404, google).await,
-            (start, Some(true))
-        );
-
-        let openai = r#"{"error": {"message": "The model `gpt-9` does not exist or you do not have access to it.", "code": "model_not_found"}}"#;
-        let (now, is_gone) = after("openai:gpt-9", "OPENAI_API_KEY", 404, openai).await;
-        assert_eq!(
-            (&*now, is_gone),
-            ("openai:gpt-6-luna", Some(false)),
-            "perhaps they have it tomorrow"
-        );
-
-        for (status, said) in [
-            (
-                429,
-                r#"{"error": {"message": "Rate limit reached for gpt-9", "code": "rate_limit_exceeded"}}"#,
-            ),
-            (
-                429,
-                r#"{"error": {"message": "You exceeded your current quota", "code": "insufficient_quota"}}"#,
-            ),
-            (500, r#"{"error": {"message": "The server had an error"}}"#),
-            (503, "gpt-9 is overloaded"),
-            (
-                529,
-                r#"{"error": {"type": "overloaded_error", "message": "Overloaded"}}"#,
-            ),
-            (
-                401,
-                r#"{"error": {"message": "Incorrect API key provided", "code": "invalid_api_key"}}"#,
-            ),
-            (200, "<html>gpt-9 not found</html>"),
-            (200, ""),
+        let groq = ["groq", "ada/m-9", "GROQ_API_KEY"];
+        let of_groq = "The model `ada/m-9` has been decommissioned and is no longer supported.";
+        for ([of, model, key], status, said) in [
+            (GEMINI, 404, OF_GOOGLE),
+            (groq, 400, of_groq),
+            (OPENAI, 404, "The model `gpt-9` does not exist."),
         ] {
-            let found = after("openai:gpt-9", "OPENAI_API_KEY", status, said).await;
+            let found = after(&format!("{of}:{model}"), key, status, &says(said)).await;
+            assert_eq!(found, (start(of), Some(true)), "{said}");
+        }
+    }
+
+    /// Another one thinks for now, and theirs is tried again at the next start.
+    #[tokio::test]
+    async fn a_model_that_they_may_have_tomorrow_is_not_gone() {
+        let anthropic = ["anthropic", "claude-9", "ANTHROPIC_API_KEY"];
+        let vercel = ["vercel", "ada/m-9", "AI_GATEWAY_API_KEY"];
+        let of_gpt_9 = |said: &str| says(&said.replace("ONE", "the model `gpt-9`"));
+        for ([of, model, key], status, said) in [
+            // They may lack it, or a right.
+            (
+                OPENAI,
+                404,
+                of_gpt_9("ONE does not exist or you do not have access to it."),
+            ),
+            (OPENAI, 403, of_gpt_9("Project `p` does not have access to ONE")),
+            (OPENAI, 404, of_gpt_9("Your organization must be verified to use ONE.")),
+            (anthropic, 404, says("model: claude-9 was not found.")),
+            // Something is broken there.
+            (OPENAI, 500, of_gpt_9("ONE does not exist")),
+            (OPENAI, 503, of_gpt_9("ONE does not exist")),
+            // Somebody in between, who only has the address before them.
+            (GEMINI, 404, "<p>/v1beta/models/gemini-9 not found</p>".into()),
+            (
+                GEMINI,
+                404,
+                "/v1beta/models/gemini-9:streamGenerateContent not found".into(),
+            ),
+            // Another one, and one that somebody else has.
+            (OPENAI, 404, says("The model `gpt-9-mini` does not exist")),
+            (OPENAI, 404, says("The model `my-gpt-9` does not exist")),
+            (vercel, 404, says("Model ada/m-9 not found")),
+        ] {
+            let found = after(&format!("{of}:{model}"), key, status, &said).await;
+            assert_eq!(found, (start(of), Some(false)), "{status} {said}");
+        }
+    }
+
+    #[tokio::test]
+    async fn whoever_says_something_else_leaves_them_their_model() {
+        for (status, said) in [
+            (429, says("Rate limit reached for gpt-9")),
+            (429, says("You exceeded your current quota for the model gpt-9")),
+            (500, says("The server had an error")),
+            (503, "gpt-9 is overloaded".into()),
+            (529, says("Overloaded")),
+            (401, says("Incorrect API key provided")),
+            (200, "<html>gpt-9 not found</html>".into()),
+            (200, String::new()),
+        ] {
+            let found = after("openai:gpt-9", "OPENAI_API_KEY", status, &said).await;
             assert_eq!(found, ("openai:gpt-9".into(), None), "{status} {said}");
         }
         // On a server of theirs they named it themselves, and nobody can say which other one they want.
-        let theirs = r#"{"error": {"message": "The model `m` does not exist.", "code": 404}}"#;
-        assert_eq!(
-            after("vllm:m", "VLLM_API_KEY", 404, theirs).await,
-            ("vllm:m".into(), None)
-        );
+        let said = says("The model `m` does not exist.");
+        let found = after("vllm:m", "VLLM_API_KEY", 404, &said).await;
+        assert_eq!(found, ("vllm:m".into(), None));
+    }
+
+    /// What is at an address of theirs knows only what it has itself, whatever its name.
+    #[tokio::test]
+    async fn a_gateway_of_theirs_does_not_say_what_nobody_has() {
+        let server = StubServer::start([Answer::status(404, says(OF_GOOGLE))]);
+        let mut config = settings("gemini:gemini-9", server.url("/v1"), &[("GEMINI_API_KEY", "k")]);
+        config.provider = "gemini:gemini-9".into();
+        let mut talk = talk(&config, "gemini:gemini-9");
+        assert!(ask(&mut *talk, "open the notes").await.is_err(), "it has no other");
+        let refused = config.chosen.follow().borrow().refused.clone();
+        assert!(matches!(&refused[..], [one] if one.model == "gemini-9" && !one.is_gone));
+        assert_eq!(config.now().provider, start("gemini"));
     }
 
     #[tokio::test]
@@ -545,19 +625,18 @@ mod tests {
         assert_eq!(config.now().provider, "openai:gpt-9");
     }
 
+    /// It says the same of one that nobody has and of one that this plan lacks.
     #[test]
     fn claude_code_says_of_no_model_that_nobody_has_it() {
-        for (said, expected) in [
-            (
-                "There's an issue with the selected model (claude-opus-5-6). It may not exist or you may not have access to it.",
-                false,
-            ),
-            ("Claude Opus is not available with the Claude Pro plan", false),
-            ("Model claude-opus-5-6 not found", true),
-            // Another one.
-            ("Model claude-x not found", false),
+        let trouble = Meant::Model.trouble(find("claude-code").unwrap(), "claude-opus-5-6", Where::Here);
+        for said in [
+            "There's an issue with the selected model (claude-opus-5-6). It may not exist or you may not have access to it.",
+            "Claude Opus is not available with the Claude Pro plan",
+            "Model claude-opus-5-6 not found",
         ] {
-            assert_eq!(is_gone(said, "claude-opus-5-6"), expected, "{said}");
+            let why = ModelError::other(said).means(trouble.clone());
+            let refused = refused(OPUS, &Config::default(), &why).expect(said);
+            assert!(!refused.is_gone, "{said}");
         }
     }
 

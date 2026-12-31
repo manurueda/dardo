@@ -12,7 +12,7 @@ use dardo_eyes::{Seen, Sight};
 use dardo_hands::testing::{FakePoster, FakeWorkspace};
 use dardo_hands::{Hands, Runner, Scope, Stops, Stroke, Takeover, Tolerance, names_open_now};
 use dardo_kernel::Config;
-use dardo_kernel::config::Env;
+use dardo_kernel::config::{Env, Refused};
 use dardo_kernel::connection::{Connection, Message};
 use dardo_kernel::job::{Job, unless};
 use dardo_language::Texts;
@@ -564,6 +564,8 @@ pub struct FakeBrains {
 #[derive(Default)]
 pub struct FakeTakes {
     pub wanted: RefCell<Vec<Pick>>,
+    /// The model that they had of that one, and who goes on in its place.
+    pub refused: RefCell<Option<Refused>>,
     end: RefCell<Option<oneshot::Sender<Result<(), Trouble>>>>,
 }
 
@@ -690,11 +692,16 @@ impl Brains for FakeBrains {
         Ok(())
     }
 
-    fn take(&self, pick: Pick, _config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {
+    fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {
         let (end, ended) = oneshot::channel();
         self.takes.wanted.borrow_mut().push(pick);
         self.takes.end.replace(Some(end));
-        Box::pin(async move { ended.await.unwrap() })
+        let refused = self.takes.refused.take();
+        Box::pin(async move {
+            let end = ended.await.unwrap();
+            refused.into_iter().for_each(|refused| config.chosen.gives_way(refused));
+            end
+        })
     }
 
     fn forget_key(&self, provider: &'static dardo_providers::Provider) -> LocalBoxFuture<'static, Result<(), String>> {

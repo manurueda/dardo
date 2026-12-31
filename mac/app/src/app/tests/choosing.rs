@@ -1,5 +1,6 @@
 //! They look at who could think for them, and take one.
 
+use dardo_kernel::config::Refused;
 use dardo_providers::{Choice, Is, Kept, Offer, Pick, SignIn, Wanted, find};
 
 use super::*;
@@ -204,6 +205,54 @@ async fn a_model_that_they_only_lack_stays_in_their_settings() {
         [thinks(SONNET, Some("high")), thinks(SONNET, Some("high"))]
     );
     assert_eq!(*world.brains.kept.borrow(), [kept(OPUS, "high")]);
+}
+
+/// An older version of the app wrote another line, and that would count before their file.
+#[tokio::test(flavor = "local")]
+async fn a_model_that_is_gone_is_in_no_settings_of_theirs() {
+    let world = World::choosing().await;
+    assert_eq!(world.view().settings.model.as_deref(), Some(CLAUDE));
+    let config = world.brains.started().pop().unwrap();
+    config.chosen.gone("claude-code", OPUS, &choice(SONNET));
+    settle().await;
+    assert_eq!(*world.brains.kept.borrow(), [kept("", "")]);
+    assert_eq!(world.view().settings.model, None);
+    assert!(world.nothing_ended());
+}
+
+/// They want another language, and with it another brain begins.
+#[tokio::test(flavor = "local")]
+async fn a_refused_model_does_not_come_back_with_the_next_brain() {
+    let world = World::choosing().await;
+    world.set("provider = 'claude-code:claude-opus-5-6'");
+    world.wish(wanted(OPUS, "high")).await;
+    let config = world.brains.started().pop().unwrap();
+    config.chosen.refuse("claude-code", OPUS, &choice(SONNET));
+    settle().await;
+    world.change(|settings| settings.language = "es".into()).await;
+    assert_eq!(world.brains.started().len(), 2);
+    assert_eq!(
+        [world.goes_by(), world.page_says()],
+        [thinks(SONNET, None), thinks(SONNET, None)]
+    );
+}
+
+/// They come back to an AI, and the model that they had there is refused.
+#[tokio::test(flavor = "local")]
+async fn whoever_comes_back_hears_who_goes_on_for_their_model() {
+    let world = World::ready().await;
+    world.brains.takes.refused.replace(Some(Refused {
+        of: "groq".into(),
+        model: "ada-m".into(),
+        instead: choice("ada-n"),
+        is_gone: false,
+    }));
+    world.wish(Wish::Take(pick("groq"))).await;
+    world.set("provider = 'groq:ada-m'");
+    world.answers(Ok(())).await;
+    assert_eq!(world.page_says().0, "groq:ada-n");
+    let said = world.scene().bubble.unwrap_or_default();
+    assert!(said.contains("ADA-N"), "{said}");
 }
 
 #[tokio::test(flavor = "local")]

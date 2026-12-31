@@ -6,9 +6,9 @@ use std::path::Path;
 use dardo_http::Http;
 use dardo_kernel::Config;
 use dardo_kernel::config::{
-    ConfigError, Setting, base_of, has_its_own_talker, is_in, split_spec, word_in, write_settings,
+    ConfigError, Setting, UNCHOSEN, base_of, has_its_own_talker, is_in, split_spec, word_in, write_settings,
 };
-use dardo_kernel::egress::{gets_words, is_of_the_same};
+use dardo_kernel::egress::{gets_words, is_of_the_same, is_the_same_model};
 use dardo_kernel::redact::looks_like_a_key;
 use dardo_providers::{Kept, Provider, Trouble, find};
 
@@ -27,7 +27,7 @@ impl Chosen {
     /// Into a file of settings, with every other line as it was. They are Dardo from then
     /// on, so they run Live as well, if they can and the user chose nobody for that alone.
     pub fn write(&self, file: &Path) -> Result<(), ConfigError> {
-        let talks = gets_words(&self.spec) && !has_its_own_talker(file);
+        let (talks, talker) = (gets_words(&self.spec) && !has_its_own_talker(file), talker(&self.spec));
         // For when they come back to whom they leave now, and to this one from another.
         let left = word_in(file, "provider").filter(|left| !is_of_the_same(left, &self.spec));
         let both = [left.as_deref(), Some(&*self.spec)];
@@ -42,7 +42,7 @@ impl Chosen {
             value,
         });
         // Each new line goes above the ones before it.
-        let live = talks.then(|| does("live_provider", talker(&self.spec)));
+        let live = talks.then(|| does("live_provider", &talker));
         let thinks = [does("provider", written(&self.spec))];
         let settings: Vec<_> = models.chain(live).chain(thinks).chain(address).collect();
         write_settings(file, &settings)
@@ -74,11 +74,13 @@ pub fn keep(kept: &Kept, provider: &Provider, config: &Config, file: &Path) -> R
         of: Some(provider.id),
         value,
     };
-    let live = does("live_provider", talker(&config.live_provider));
-    // Claude Code runs Live without such a line.
-    let talks = is_theirs(live.value) && gets_words(live.value) && is_in(file, &live);
-    let live = talks.then_some(live);
-    let thinks = is_theirs(&config.provider).then(|| does("provider", written(&config.provider)));
+    let thinks = is_theirs(&config.provider);
+    let talker = talker(&config.live_provider);
+    let live = does("live_provider", &talker);
+    // Claude Code runs Live without such a line, and whoever is there for Live alone stays.
+    let talks = thinks && is_the_same_model(&config.live_provider, &config.provider);
+    let live = (talks && is_in(file, &live)).then_some(live);
+    let thinks = thinks.then(|| does("provider", written(&config.provider)));
     // The names that an effort had before there was one for each AI.
     let has_older = ["codex_effort", "reasoning_effort"]
         .iter()
@@ -110,10 +112,12 @@ fn written(spec: &str) -> &str {
     of.map_or(spec, |of| of.id)
 }
 
-/// The same for Live. The name of a company with models that hear stands for one of those there.
-fn talker(spec: &str) -> &str {
-    let name = written(spec);
-    if gets_words(name) { name } else { spec }
+/// The same for Live. The name of a company with models that hear is one of those there.
+fn talker(spec: &str) -> String {
+    match written(spec) {
+        name if name == spec || gets_words(name) => name.into(),
+        name => format!("{name}:{UNCHOSEN}"),
+    }
 }
 
 /// Why nobody can be chosen by that.
@@ -305,19 +309,14 @@ mod tests {
         let two = |thinks: &str, talks: &str| format!("provider = \"{thinks}\"\nlive_provider = \"{talks}\"\n");
         let (openai, claude) = ("openai:gpt-6-luna", "claude-code:claude-sonnet-5-6");
         // Alone that name would be the one of OpenAI's that hears.
-        assert_eq!(after("", openai), two("openai", openai));
-        assert_eq!(
-            after(&two("openai", openai), claude),
-            two("claude-code", "claude-code"),
-            "and back"
-        );
-        assert_eq!(after(&two("claude-code", "claude-code"), openai), two("openai", openai));
+        let of_openai = two("openai", "openai:default");
+        assert_eq!(after("", openai), of_openai);
+        let of_claude = two("claude-code", "claude-code");
+        assert_eq!(after(&of_openai, claude), of_claude, "and back");
+        assert_eq!(after(&of_claude, openai), of_openai);
         // The usual one does the rest, so that was nobody for Live alone.
         for usual in [claude, "claude-code"] {
-            assert_eq!(
-                after(&format!("live_provider = '{usual}'\n"), openai),
-                two("openai", openai)
-            );
+            assert_eq!(after(&format!("live_provider = '{usual}'\n"), openai), of_openai);
         }
         // It answers with clicks, and nobody can talk with it.
         let clicks = "gemini-computer-use:x";
@@ -382,6 +381,16 @@ mod tests {
         fs::read_to_string(&place).unwrap()
     }
 
+    /// In Live the name of OpenAI alone would be one of its models that hears.
+    #[test]
+    fn whoever_talks_goes_with_who_thinks() {
+        let nobody = "provider = \"openai\"\nlive_provider = \"openai:default\"\n";
+        let terra = once_kept(nobody, "openai", "gpt-6.1-terra", "");
+        assert!(terra.contains("live_provider = \"openai:gpt-6.1-terra\"\n"), "{terra}");
+        let back = once_kept(&terra, "openai", "", "");
+        assert!(back.contains("live_provider = \"openai:default\"\n"), "{back}");
+    }
+
     #[test]
     fn a_model_and_an_effort_are_kept_with_the_ai_that_has_them() {
         let opus = "claude-opus-5-6";
@@ -414,10 +423,12 @@ mod tests {
         for line in [format!("provider = \"{opus}\""), format!("live_provider = \"{opus}\"")] {
             assert!(kept.lines().any(|one| one == line), "{kept}");
         }
-        // And whoever talks alone does.
+        // And whoever talks alone does, also one of the AI that thinks.
         let live = "live_provider = 'claude-code:claude-haiku-5-5'\n";
-        let alone = format!("provider = 'chatgpt'\n{live}");
-        assert!(once_kept(&alone, "chatgpt", "gpt-6.1-terra", "").ends_with(live));
+        for (of, model) in [("chatgpt", "gpt-6.1-terra"), ("claude-code", "claude-opus-5-6")] {
+            let alone = format!("provider = '{of}'\n{live}");
+            assert!(once_kept(&alone, of, model, "").ends_with(live), "{of}");
+        }
         // An effort of the older name gives way to what is recommended, too.
         let kept = once_kept("provider = 'chatgpt'\ncodex_effort = 'high'\n", "chatgpt", "", "");
         assert!(kept.contains("efforts.chatgpt = \"\"\n"), "{kept}");

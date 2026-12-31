@@ -538,7 +538,8 @@ mod tests {
             ]
         );
         // Nobody named a model, so they get whichever is recommended, also when that is another one some day.
-        assert_eq!(file, both("openai"));
+        let lines = "provider = \"openai\"\nlive_provider = \"openai:default\"\n";
+        assert_eq!(file, lines);
         // There is no variable that says whose key it has.
         let (said, _) = used("llmgateway", None, &[]).await;
         assert_eq!(said.unwrap()[2], "It needs a key. Type dardo key llmgateway.");

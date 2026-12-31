@@ -78,17 +78,23 @@ impl App {
         let kept = wanted.kept(self.view.choices.as_deref().unwrap_or_default());
         let mut config = Config::clone(&thinker.config);
         config.choose(wanted.provider, &kept);
-        if let Err(why) = self.ports.brains.keep(wanted.provider, &kept, &config) {
+        if let Err(why) = self.keeps(wanted.provider, &kept, &config) {
             return self.notify(&Notice::failed(self.shown().notices.settings_not_saved, &why));
         }
         config.tell();
         self.thinks_with(config);
-        // An older version of the app wrote down whom they chose, and that would count before their settings file.
-        self.mind.leaves_model();
-        self.change(|settings| settings.model = None);
         // Whoever hands on what they get hands it to another company with another model.
         self.took = Some(wanted.provider);
         self.agree_to_whom_they_took();
+    }
+
+    /// Into their settings file. An older version of the app wrote down whom they chose, and that would count
+    /// before it.
+    fn keeps(&mut self, provider: &Provider, kept: &Kept, config: &Config) -> Result<(), String> {
+        self.ports.brains.keep(provider, kept, config)?;
+        self.mind.leaves_model();
+        self.change(|settings| settings.model = None);
+        Ok(())
     }
 
     /// The same brain, with these settings from now on.
@@ -100,6 +106,10 @@ impl App {
 
     /// The model that they chose may not be theirs, or be gone. Whoever thinks finds that out, and says who goes on.
     pub(super) fn follow_refused(&mut self) {
+        // It is one for every brain that begins, and its last news may still have to be told.
+        if self.errands.is_under_way(&Errand::Refused) {
+            return;
+        }
         let Some(thinker) = &self.thinker else { return };
         let news = unfold(thinker.config.chosen.follow(), async |mut news| {
             news.changed().await.ok()?;
@@ -135,7 +145,7 @@ impl App {
             };
             config.choose(provider, &kept);
             // Whoever reads that sentence can do nothing about their file.
-            let _ = self.ports.brains.keep(provider, &kept, &config);
+            let _ = self.keeps(provider, &kept, &config);
         }
         // Who goes on is who thinks, on the page as well.
         self.thinks_with(config.now());
