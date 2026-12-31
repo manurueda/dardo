@@ -274,7 +274,18 @@ impl Source for DbusSource {
     }
 
     fn text(&mut self, o: &ObjRef, max: i32) -> Option<String> {
-        self.call(&o.bus, &o.path, TEXT, "GetText", &(0i32, max)).ok()
+        let read = |end: i32| self.call(&o.bus, &o.path, TEXT, "GetText", &(0i32, end)).ok();
+        let text: String = read(max)?;
+        if !text.is_empty() {
+            return Some(text);
+        }
+        // Firefox says nothing when it is asked for more than there is.
+        let count: i32 = self.prop(&o.bus, &o.path, TEXT, "CharacterCount").unwrap_or(0);
+        if (1..max).contains(&count) {
+            read(count)
+        } else {
+            Some(text)
+        }
     }
 
     fn can_press(&mut self, o: &ObjRef) -> bool {
