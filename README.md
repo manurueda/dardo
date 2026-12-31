@@ -253,7 +253,7 @@ The second line asks for your key and saves it in the Keychain, without showing 
 | You have | `dardo use` | Needs |
 |---|---|---|
 | A Claude plan | `claude-code` | [Claude Code](https://code.claude.com), which the app gets for you |
-| A ChatGPT plan | `chatgpt` | the [ChatGPT app](https://chatgpt.com/download) or [Codex CLI](https://github.com/openai/codex), signed in |
+| A ChatGPT plan | `chatgpt` | The [ChatGPT app](https://chatgpt.com/download) or [Codex CLI](https://github.com/openai/codex), signed in |
 | A model of your own | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | A model that sees pictures, with a context length of 20,000 or more. With Ollama, Dardo sees to that |
 | An API key | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | The key, which Dardo asks you for |
 

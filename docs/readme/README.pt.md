@@ -253,7 +253,7 @@ A segunda linha pede a sua chave e a guarda nas Chaves do Mac, sem mostrá-la. A
 | Você tem | `dardo use` | Você precisa de |
 |---|---|---|
 | Um plano do Claude | `claude-code` | [Claude Code](https://code.claude.com), que o app baixa para você |
-| Um plano do ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), com a sua conta conectada |
+| Um plano do ChatGPT | `chatgpt` | O [app do ChatGPT](https://chatgpt.com/download) ou [Codex CLI](https://github.com/openai/codex), com a sua conta conectada |
 | Um modelo seu | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Um modelo que veja imagens, com um tamanho de contexto de 20.000 ou mais. Com o Ollama, o Dardo cuida disso |
 | Uma chave de API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | A chave, que o Dardo pede a você |
 

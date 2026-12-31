@@ -170,7 +170,7 @@ fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
 fn unknown(said: &str) -> Trouble {
     Trouble::Odd {
         of: CHATGPT.name,
-        said: redact(said).into(),
+        said: redact(said),
     }
 }
 
