@@ -7,6 +7,7 @@
 //! prompt and context every time, each turn is a thread of its own. Codex saves
 //! none of them.
 
+mod choices;
 mod kept;
 mod launch;
 mod problem;
@@ -27,6 +28,7 @@ use futures_util::stream::LocalBoxStream;
 use serde_json::{Value, json};
 use tokio::sync::OnceCell;
 
+pub use self::choices::choices;
 pub use self::kept::KeptChatGpt;
 use self::launch::Launch;
 use self::problem::{Asked, not_ready};
