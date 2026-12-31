@@ -187,7 +187,12 @@ fn tell(around: &dyn Outwards, nth: usize, start_time: &dyn Fn(u32) -> Option<u6
     }
     node.takes_text = is_open(&kinds[nth]).then_some(true);
     // The brain goes by every name that it is told: the bin on the row of a mail does something else than the row.
-    let is_told = |name: &String| [&node.title, &node.label].into_iter().flatten().any(|told| told == name);
+    let is_told = |name: &String| {
+        [&node.title, &node.label]
+            .into_iter()
+            .flatten()
+            .any(|told| told == name)
+    };
     let inside = name_inside(around, nth).filter(|name| !is_told(name));
     match node.label {
         None => node.label = inside,
@@ -202,11 +207,7 @@ fn tell(around: &dyn Outwards, nth: usize, start_time: &dyn Fn(u32) -> Option<u6
 
 /// An "OK" means what the dialog around it asks. `None`: one that does not answer is no reason to tell of the "OK"
 /// alone.
-fn dialog_around(
-    around: &dyn Outwards,
-    nth: usize,
-    start_time: &dyn Fn(u32) -> Option<u64>,
-) -> Option<Option<String>> {
+fn dialog_around(around: &dyn Outwards, nth: usize, start_time: &dyn Fn(u32) -> Option<u64>) -> Option<Option<String>> {
     let kinds = around.kinds();
     for outer in (nth..kinds.len()).filter(|outer| is_dialog(&kinds[*outer])) {
         let dialog = to_ax(&around.whole(outer)?, start_time);
@@ -514,7 +515,10 @@ mod tests {
         // The bin on the row of a mail, which is a link.
         let bin = "Image 20x20 < Group+?Delete 20x20 < Link+=Report 12 81x20 < Group 124x92";
         let node = recorded(bin).clicked().unwrap();
-        assert_eq!([node.title.as_deref(), node.label.as_deref()], [Some("Report 12"), Some("Delete")]);
+        assert_eq!(
+            [node.title.as_deref(), node.label.as_deref()],
+            [Some("Report 12"), Some("Delete")]
+        );
     }
 
     /// The same in Firefox 161, where all that is in what listens for the click says it, too.
@@ -542,7 +546,10 @@ mod tests {
         ] {
             assert_eq!(recorded(nothing).clicked(), None, "{nothing}");
         }
-        assert_eq!(is(recorded("Item=Ana 124x16 < Group 124x32 [Theo]").clicked()), told("row", "Ana"));
+        assert_eq!(
+            is(recorded("Item=Ana 124x16 < Group 124x32 [Theo]").clicked()),
+            told("row", "Ana")
+        );
     }
 
     /// The picture "Send" in a box "Delete": the brain hears of both.
