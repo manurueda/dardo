@@ -1,5 +1,5 @@
-//! How long the orders of `orders/speed.jsonl` take of Dardo itself, stage by stage (`Stages`). How long they may take
-//! stands in `speed.txt`. Nothing writes that file by itself.
+//! How long the orders of `orders/speed.jsonl` take of Dardo itself, stage by stage (`Stages`). How long they took
+//! before stands in `speed.txt`. Nothing writes that file by itself.
 
 use std::fs;
 use std::hint::black_box;
@@ -7,8 +7,8 @@ use std::time::{Duration, Instant};
 
 use dardo_score::{Order, Player, Stages, read};
 
-/// So many ms more are still the same: a moment of the microphone.
-const MORE: u64 = 20;
+/// So many ms more or less are still the same: a moment of the microphone.
+const SAME: u64 = 20;
 /// No order computes for longer than this computer needs for so many of [`sum`], in a build that nobody has made fast.
 /// On the machines of GitHub the longest one takes half of that.
 const SUMS: u32 = 10;
@@ -16,8 +16,11 @@ const SUMS: u32 = 10;
 const TRIES: usize = 5;
 /// So many orders are a long conversation.
 const BEFORE: usize = 50;
-const SLOWER: &str = "Dardo takes longer than before. If that is on purpose, put the text below into \
-                      brain/score/speed.txt and say so in the commit.";
+const OTHER: &str = "Dardo does not take as long as before. If it is slower and that is not on purpose, it is a \
+                     mistake. If all of it is on purpose, put the text below into brain/score/speed.txt and say so in \
+                     the commit.";
+const HOW: &str = "In ms after their last sound, and `on` is with works_while_talking. What each name stands for is \
+                   in brain/score/src/stages.rs:";
 const COMPUTES: &str = "Dardo computes for too long until such an order is over. Claude, the Mac and every wait are \
                         played, and take no time here:";
 
@@ -48,41 +51,46 @@ fn numbers(table: &str, order: &str, switch: &str) -> Option<Vec<Option<u64>>> {
     Some(row[2..].iter().map(|number| number.parse().ok()).collect())
 }
 
-/// What takes longer now, and what no longer comes. A question more is always too much.
-fn slower(before: &[Option<u64>], now: &Stages) -> Vec<String> {
-    let all = Stages::NAMES.iter().zip(before).zip(now.numbers());
-    let worse = all.filter_map(|((name, before), now)| {
-        let more = if *name == "asks" { 0 } else { MORE };
-        let is_worse = before.is_some_and(|before| now.is_none_or(|now| now > before + more));
-        let number = |number: Option<u64>| number.map_or("nothing".into(), |number| number.to_string());
-        is_worse.then(|| format!("{name} {} and not {}", number(now), number(*before)))
-    });
-    worse.collect()
+/// Each number that is another one now, also when Dardo is faster: else the next version could lose that again, and
+/// nobody would see it. What is as much later as the one before it is later because of that, and is not told: the first
+/// name is where the time comes in. A question more or less is never the same.
+fn changes(before: &[Option<u64>], now: &Stages) -> Vec<String> {
+    let number = |number: Option<u64>| number.map_or("nothing".into(), |number| number.to_string());
+    let (mut changes, mut last) = (vec![], 0);
+    for ((name, before), now) in Stages::NAMES.iter().zip(before).zip(now.numbers()) {
+        let same = if *name == "asks" { 0 } else { SAME };
+        let later = now.zip(*before).map(|(now, before)| now as i64 - before as i64);
+        if later.map_or(now != *before, |later| later != last && later.unsigned_abs() > same) {
+            changes.push(format!("{name} {} and not {}", number(now), number(*before)));
+        }
+        last = later.unwrap_or(last);
+    }
+    changes
 }
 
 /// By a clock that stands still while somebody computes: every wait that Dardo has on purpose is in it to the
 /// millisecond, and on each computer the same comes out.
 #[tokio::test(flavor = "local", start_paused = true)]
-async fn no_order_waits_longer_than_before() {
+async fn each_order_waits_as_long_as_before() {
     let before = before();
     let head: String = Stages::NAMES.iter().map(|name| format!("{name:>11}")).collect();
-    let (mut table, mut worse) = (row("ms after their last sound", "", &head), String::new());
+    let (mut table, mut all) = (row("ms after their last sound", "", &head), String::new());
     for order in &orders() {
         for (switch, is_on) in [("off", false), ("on", true)] {
             let now = plays(order, is_on).await;
             table += &row(&order.id, switch, &now.to_string());
             let told = match numbers(&before, &order.id, switch) {
-                Some(before) => slower(&before, &now),
-                None => vec!["nobody has written down how long it may take".into()],
+                Some(before) => changes(&before, &now),
+                None => vec!["nobody has written down how long it takes".into()],
             };
             if !told.is_empty() {
-                worse += &format!("{} {switch}: {}\n", order.id, told.join(", "));
+                all += &format!("{} {switch}: {}\n", order.id, told.join(", "));
             }
         }
     }
     println!("{table}");
-    if !worse.is_empty() {
-        panic!("{SLOWER}\n\n{worse}\n===== speed.txt begins =====\n{table}===== speed.txt ends =====");
+    if !all.is_empty() {
+        panic!("{OTHER}\n\n{HOW}\n{all}\n===== speed.txt begins =====\n{table}===== speed.txt ends =====");
     }
 }
 
@@ -144,33 +152,54 @@ async fn no_order_computes_for_long() {
 }
 
 #[test]
-fn what_no_longer_comes_and_one_question_more_are_worse() {
-    let before = [
-        Some(100),
-        None,
-        None,
-        Some(120),
-        Some(900),
-        Some(910),
-        Some(910),
-        Some(1200),
-        Some(300),
-        Some(1),
-    ];
-    let now = Stages {
-        words: Some(120),
-        asked: Some(141),
-        letters: Some(700),
+fn what_is_told_is_where_the_time_comes_in() {
+    let before = Stages {
+        words: Some(100),
+        asked: Some(120),
+        letters: Some(900),
         press: Some(910),
-        over: 1220,
-        own: 100,
-        asks: 2,
+        last_press: Some(910),
+        over: 1200,
+        own: 300,
+        asks: 1,
         ..Stages::default()
     };
+    let told = |now: Stages| changes(&before.numbers(), &now);
+    let a_moment = Stages {
+        asked: Some(140),
+        over: 1180,
+        ..before.clone()
+    };
+    assert!(told(a_moment).is_empty());
+    let asks_later = Stages {
+        asked: Some(220),
+        letters: Some(1000),
+        press: Some(1010),
+        last_press: Some(1310),
+        over: 1600,
+        own: 700,
+        ..before.clone()
+    };
+    assert_eq!(
+        told(asks_later),
+        ["asked 220 and not 120", "last_press 1310 and not 910"]
+    );
+    let is_faster = Stages {
+        over: 1100,
+        own: 200,
+        ..before.clone()
+    };
+    assert_eq!(told(is_faster), ["over 1100 and not 1200"]);
+    let is_another = Stages {
+        director: Some(50),
+        last_press: None,
+        asks: 2,
+        ..before.clone()
+    };
     let expected = [
-        "asked 141 and not 120",
+        "director 50 and not nothing",
         "last_press nothing and not 910",
         "asks 2 and not 1",
     ];
-    assert_eq!(slower(&before, &now), expected);
+    assert_eq!(told(is_another), expected);
 }
