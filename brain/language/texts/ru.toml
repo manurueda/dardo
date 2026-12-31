@@ -418,8 +418,31 @@ make_key = "Создать"
 address = "Адрес вашего сервера"
 # en: No answer. Check the address
 no_answer = "Нет ответа. Проверьте адрес"
-# en: Which model?
-which_model = "Какая модель?"
+
+# en: Model and effort
+model_and_effort = "Модель и усилие"
+# en: Model
+model = "Модель"
+# en: Effort
+effort = "Усилие"
+# en: None
+not_at_all = "Нет"
+# en: Minimal
+minimal = "Минимальное"
+# en: Low
+low = "Низкое"
+# en: Medium
+medium = "Среднее"
+# en: High
+high = "Высокое"
+# en: Very high
+very_high = "Очень высокое"
+# en: Highest
+highest = "Максимальное"
+# en: {name} (recommended)
+recommended = "{name} (рекомендуется)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "Модель {model} вам недоступна, поэтому продолжает {other}, пока вы не выберете другую модель."
 
 # en: Find another
 find_another = "Найти другой"

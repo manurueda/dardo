@@ -406,8 +406,31 @@ make_key = "キーを作成"
 address = "サーバーのアドレス"
 # en: No answer. Check the address
 no_answer = "応答がありません。アドレスを確認してください"
-# en: Which model?
-which_model = "どのモデルを使いますか？"
+
+# en: Model and effort
+model_and_effort = "モデルと思考レベル"
+# en: Model
+model = "モデル"
+# en: Effort
+effort = "思考レベル"
+# en: None
+not_at_all = "なし"
+# en: Minimal
+minimal = "最小"
+# en: Low
+low = "低"
+# en: Medium
+medium = "中"
+# en: High
+high = "高"
+# en: Very high
+very_high = "非常に高い"
+# en: Highest
+highest = "最高"
+# en: {name} (recommended)
+recommended = "{name}（おすすめ）"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} は利用できないため、別のモデルを選ぶまで {other} が続けます。"
 
 # en: Find another
 find_another = "ほかのAIを検索"

@@ -406,8 +406,31 @@ make_key = "สร้างคีย์"
 address = "ที่อยู่เซิร์ฟเวอร์ของคุณ"
 # en: No answer. Check the address
 no_answer = "ไม่มีคำตอบ ตรวจสอบที่อยู่อีกครั้ง"
-# en: Which model?
-which_model = "โมเดลไหน"
+
+# en: Model and effort
+model_and_effort = "โมเดลและความพยายาม"
+# en: Model
+model = "โมเดล"
+# en: Effort
+effort = "ความพยายาม"
+# en: None
+not_at_all = "ไม่มี"
+# en: Minimal
+minimal = "น้อยที่สุด"
+# en: Low
+low = "ต่ำ"
+# en: Medium
+medium = "ปานกลาง"
+# en: High
+high = "สูง"
+# en: Very high
+very_high = "สูงมาก"
+# en: Highest
+highest = "สูงสุด"
+# en: {name} (recommended)
+recommended = "{name} (แนะนำ)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "คุณใช้ {model} ไม่ได้ {other} จึงทำต่อจนกว่าคุณจะเลือกโมเดลอื่น"
 
 # en: Find another
 find_another = "ค้นหาบริการอื่น"

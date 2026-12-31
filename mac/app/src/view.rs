@@ -11,7 +11,7 @@ use dardo_knows::Last;
 use dardo_language::Written;
 use dardo_protocol::Label;
 use dardo_protocol::brain::{Order, OrderBegan, Repeat, Tokens};
-use dardo_providers::{Offer, Trouble};
+use dardo_providers::{Choice, Offer, Trouble};
 use dardo_text::tongue::Tongue;
 use dardo_update::Update;
 use dardo_usage::Sent;
@@ -78,9 +78,9 @@ pub struct View {
     /// Everybody who could think for them, in the order to show them in. Empty until
     /// they look at them.
     pub offers: Vec<Offer>,
-    /// The models of the one that they looked at last. `None`: they are on their way, or
-    /// nobody has looked. None in it: the user writes the name of one.
-    pub models: Option<Result<Vec<String>, Trouble>>,
+    /// What there is to choose of whoever thinks for them, the one first that does while they have chosen
+    /// none. `None`: nobody has said it yet.
+    pub choices: Option<Vec<Choice>>,
     /// Whom they took last.
     pub taken: Option<Taken>,
     /// Who thinks for them now. `None`: nobody of the table, or it is not known yet.
@@ -259,6 +259,8 @@ pub enum Rehearsal {
 pub struct Thinks {
     pub provider: &'static dardo_providers::Provider,
     pub model: String,
+    /// How much it is to, as they chose it. `None`: as Dardo asks for by itself.
+    pub effort: Option<String>,
     /// Where it is, if the user said that. Empty: where the table has it.
     pub address: String,
     /// On this Mac: nothing goes anywhere for it.

@@ -9,7 +9,7 @@ use dardo_ui::testing::{Shown, Window, Windows, samples};
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSAccessibility, NSButton, NSPopUpButton, NSTextField, NSView, NSWorkspace};
-use objc2_foundation::{NSNumber, NSSize};
+use objc2_foundation::{NSNumber, NSSize, NSString};
 
 use super::look;
 use super::pages::{LEFT, RETURN, RIGHT, has_the_keyboard, open, press};
@@ -159,21 +159,31 @@ pub fn a_page_that_no_browser_opens_is_named_there(mtm: MainThreadMarker) {
     assert!(!words(&stage));
 }
 
-pub fn a_model_is_taken_from_a_menu(mtm: MainThreadMarker) {
-    let (_, view, own) = states()
-        .into_iter()
-        .find(|(name, ..)| *name == "model")
-        .expect("that one");
-    let windows = Windows::new(Rc::new(|_| {}), Rc::new(|| {}), mtm);
-    windows.show(Shown::Window(Window::General).content(&view, &own), true);
-    let content = windows
-        .frame(Window::General)
-        .window
-        .contentView()
-        .expect("a window has one");
-    let menu = look::named::<NSPopUpButton>(&content, "Which model?");
+pub fn a_model_and_an_effort_are_chosen_from_menus(mtm: MainThreadMarker) {
+    let mut stage = open(samples::ready(), mtm);
+    stage.wishes();
+    let menu = stage.named::<NSPopUpButton>("Model");
     let models: Vec<_> = menu.itemTitles().iter().map(|title| title.to_string()).collect();
-    assert_eq!(models, ["Choose", "gemma4:e4b", "llama-4-scout", "qwen3-vl"]);
+    assert_eq!(models, ["Sonnet 5.6", "Opus 5.6", "Haiku 5.5"]);
+    // Only once it is open does it say which one is recommended, to whoever listens as well.
+    let first = menu.itemAtIndex(0).expect("it has some");
+    let reads = first.attributedTitle().map(|title| title.string().to_string());
+    let hears = first.accessibilityLabel().map(|label| label.to_string());
+    let says = Some("Sonnet 5.6 (recommended)");
+    assert_eq!((reads.as_deref(), hears.as_deref()), (says, says));
+    // VoiceOver stops at the cell of a menu: "Model, Sonnet 5.6".
+    let value = || {
+        let value = menu.cell().and_then(|cell| cell.accessibilityValue());
+        value
+            .and_then(|value| value.downcast::<NSString>().ok())
+            .map(|value| value.to_string())
+    };
+    assert_eq!(value().as_deref(), Some("Sonnet 5.6"));
+    stage.choose("Model", "Opus 5.6");
+    assert_eq!(value().as_deref(), Some("Opus 5.6"));
+    assert!(matches!(&stage.wishes()[..], [Wish::Choose(wanted)] if wanted.model == "claude-opus-5-6"));
+    stage.choose("Effort", "High");
+    assert!(matches!(&stage.wishes()[..], [Wish::Choose(wanted)] if wanted.effort.as_deref() == Some("high")));
 }
 
 /// In General and in the first window, whatever is asked under the keys.

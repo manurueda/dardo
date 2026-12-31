@@ -413,8 +413,31 @@ make_key = "नवी तयार करा"
 address = "तुमच्या सर्व्हरचा पत्ता"
 # en: No answer. Check the address
 no_answer = "उत्तर नाही. पत्ता तपासा"
-# en: Which model?
-which_model = "कोणते मॉडेल?"
+
+# en: Model and effort
+model_and_effort = "मॉडेल आणि प्रयत्न"
+# en: Model
+model = "मॉडेल"
+# en: Effort
+effort = "प्रयत्न"
+# en: None
+not_at_all = "अजिबात नाही"
+# en: Minimal
+minimal = "किमान"
+# en: Low
+low = "कमी"
+# en: Medium
+medium = "मध्यम"
+# en: High
+high = "जास्त"
+# en: Very high
+very_high = "खूप जास्त"
+# en: Highest
+highest = "सर्वाधिक"
+# en: {name} (recommended)
+recommended = "{name} (शिफारस केलेले)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} तुमच्यासाठी उपलब्ध नाही, म्हणून तुम्ही दुसरे मॉडेल निवडेपर्यंत {other} पुढे काम करेल."
 
 # en: Find another
 find_another = "दुसरे काही शोधा"

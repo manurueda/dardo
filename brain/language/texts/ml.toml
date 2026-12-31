@@ -413,8 +413,31 @@ make_key = "കീ ഉണ്ടാക്കുക"
 address = "നിങ്ങളുടെ സെർവറിന്റെ വിലാസം"
 # en: No answer. Check the address
 no_answer = "മറുപടിയില്ല. വിലാസം പരിശോധിക്കൂ"
-# en: Which model?
-which_model = "ഏത് AI മോഡൽ?"
+
+# en: Model and effort
+model_and_effort = "മോഡലും പ്രയത്നവും"
+# en: Model
+model = "മോഡൽ"
+# en: Effort
+effort = "പ്രയത്നം"
+# en: None
+not_at_all = "ഒട്ടുമില്ല"
+# en: Minimal
+minimal = "ഏറ്റവും കുറവ്"
+# en: Low
+low = "കുറവ്"
+# en: Medium
+medium = "ഇടത്തരം"
+# en: High
+high = "കൂടുതൽ"
+# en: Very high
+very_high = "വളരെ കൂടുതൽ"
+# en: Highest
+highest = "പരമാവധി"
+# en: {name} (recommended)
+recommended = "{name} (ശുപാർശ ചെയ്യുന്നത്)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} നിങ്ങൾക്ക് ലഭ്യമല്ല, അതിനാൽ നിങ്ങൾ മറ്റൊരു AI മോഡൽ തിരഞ്ഞെടുക്കുംവരെ {other} തുടരും."
 
 # en: Find another
 find_another = "മറ്റൊന്ന് തിരയുക"

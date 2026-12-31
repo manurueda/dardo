@@ -413,8 +413,31 @@ make_key = "નવી બનાવો"
 address = "તમારા સર્વરનું સરનામું"
 # en: No answer. Check the address
 no_answer = "જવાબ નથી. સરનામું તપાસો"
-# en: Which model?
-which_model = "કયું મૉડલ?"
+
+# en: Model and effort
+model_and_effort = "મૉડલ અને પ્રયાસ"
+# en: Model
+model = "મૉડલ"
+# en: Effort
+effort = "પ્રયાસ"
+# en: None
+not_at_all = "બિલકુલ નહીં"
+# en: Minimal
+minimal = "ન્યૂનતમ"
+# en: Low
+low = "ઓછો"
+# en: Medium
+medium = "મધ્યમ"
+# en: High
+high = "વધુ"
+# en: Very high
+very_high = "ઘણો વધુ"
+# en: Highest
+highest = "સૌથી વધુ"
+# en: {name} (recommended)
+recommended = "{name} (ભલામણ કરેલ)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} તમારા માટે ઉપલબ્ધ નથી, તેથી તમે બીજું મૉડલ પસંદ ન કરો ત્યાં સુધી {other} આગળ કામ કરશે."
 
 # en: Find another
 find_another = "બીજું કંઈ શોધો"

@@ -435,8 +435,31 @@ make_key = "إنشاء مفتاح"
 address = "عنوان خادمك"
 # en: No answer. Check the address
 no_answer = "لا رد. تحقّق من العنوان"
-# en: Which model?
-which_model = "أي نموذج؟"
+
+# en: Model and effort
+model_and_effort = "النموذج والجهد"
+# en: Model
+model = "النموذج"
+# en: Effort
+effort = "الجهد"
+# en: None
+not_at_all = "بدون"
+# en: Minimal
+minimal = "أدنى حد"
+# en: Low
+low = "منخفض"
+# en: Medium
+medium = "متوسط"
+# en: High
+high = "مرتفع"
+# en: Very high
+very_high = "مرتفع جدًا"
+# en: Highest
+highest = "الأقصى"
+# en: {name} (recommended)
+recommended = "{name} (موصى به)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "النموذج {model} غير متاح لك، لذلك يتابع {other} إلى أن تختار نموذجًا آخر."
 
 # en: Find another
 find_another = "البحث عن خدمة أخرى"

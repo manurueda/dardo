@@ -413,8 +413,31 @@ make_key = "Maak er een"
 address = "Adres van je server"
 # en: No answer. Check the address
 no_answer = "Geen antwoord. Controleer het adres"
-# en: Which model?
-which_model = "Welk model?"
+
+# en: Model and effort
+model_and_effort = "Model en inspanning"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Inspanning"
+# en: None
+not_at_all = "Geen"
+# en: Minimal
+minimal = "Minimaal"
+# en: Low
+low = "Laag"
+# en: Medium
+medium = "Gemiddeld"
+# en: High
+high = "Hoog"
+# en: Very high
+very_high = "Zeer hoog"
+# en: Highest
+highest = "Maximaal"
+# en: {name} (recommended)
+recommended = "{name} (aanbevolen)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} is niet beschikbaar voor je, dus {other} gaat verder tot je een ander model kiest."
 
 # en: Find another
 find_another = "Zoek een andere"

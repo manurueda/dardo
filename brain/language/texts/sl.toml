@@ -423,8 +423,31 @@ make_key = "Ustvari"
 address = "Naslov vašega strežnika"
 # en: No answer. Check the address
 no_answer = "Ni odgovora. Preverite naslov"
-# en: Which model?
-which_model = "Kateri model?"
+
+# en: Model and effort
+model_and_effort = "Model in napor"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Napor"
+# en: None
+not_at_all = "Brez"
+# en: Minimal
+minimal = "Minimalen"
+# en: Low
+low = "Nizek"
+# en: Medium
+medium = "Srednji"
+# en: High
+high = "Visok"
+# en: Very high
+very_high = "Zelo visok"
+# en: Highest
+highest = "Najvišji"
+# en: {name} (recommended)
+recommended = "{name} (priporočeno)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "Model {model} vam ni na voljo, zato nadaljuje {other}, dokler ne izberete drugega modela."
 
 # en: Find another
 find_another = "Poišči drugega"

@@ -157,7 +157,7 @@ impl Session {
         let created = SessionCreated {
             session: wire.session().into(),
             brain: format!("dardo/{}", shared.version),
-            provider: Some(config.provider.clone()),
+            provider: Some(config.now().provider),
             decider: Some(config.decider.clone()),
             stt: Some(config.stt.clone()),
             voice_local: Some(hears_here(config)),
@@ -214,7 +214,7 @@ impl Session {
                 tokens::tell(place.services.tokens(), &place.client.wire).await;
             }
         };
-        let ready = self.planning.get_ready();
+        let ready = self.planning.stays_ready();
         let limits = limits::tell(place, || self.is_at_work());
         let tells = join3(count, limits, place.tells_what_was_read());
         let repeats = repeating::follow(place, &self.planning, || self.is_at_work());

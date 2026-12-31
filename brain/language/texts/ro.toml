@@ -418,8 +418,31 @@ make_key = "Creați una"
 address = "Adresa serverului dvs."
 # en: No answer. Check the address
 no_answer = "Niciun răspuns. Verificați adresa"
-# en: Which model?
-which_model = "Ce model?"
+
+# en: Model and effort
+model_and_effort = "Model și efort"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Efort"
+# en: None
+not_at_all = "Deloc"
+# en: Minimal
+minimal = "Minim"
+# en: Low
+low = "Scăzut"
+# en: Medium
+medium = "Mediu"
+# en: High
+high = "Ridicat"
+# en: Very high
+very_high = "Foarte ridicat"
+# en: Highest
+highest = "Maxim"
+# en: {name} (recommended)
+recommended = "{name} (recomandat)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} nu este disponibil pentru dvs., așa că {other} continuă până alegeți alt model."
 
 # en: Find another
 find_another = "Căutați altul"

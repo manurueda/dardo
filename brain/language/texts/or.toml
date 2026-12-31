@@ -414,8 +414,31 @@ make_key = "ନୂଆ ତିଆରି କରନ୍ତୁ"
 address = "ଆପଣଙ୍କ ସର୍ଭରର ଠିକଣା"
 # en: No answer. Check the address
 no_answer = "ଉତ୍ତର ନାହିଁ। ଠିକଣା ଯାଞ୍ଚ କରନ୍ତୁ"
-# en: Which model?
-which_model = "କେଉଁ ମଡେଲ୍?"
+
+# en: Model and effort
+model_and_effort = "ମଡେଲ ଓ ପ୍ରୟାସ"
+# en: Model
+model = "ମଡେଲ"
+# en: Effort
+effort = "ପ୍ରୟାସ"
+# en: None
+not_at_all = "ଆଦୌ ନାହିଁ"
+# en: Minimal
+minimal = "ସର୍ବନିମ୍ନ"
+# en: Low
+low = "କମ୍"
+# en: Medium
+medium = "ମଧ୍ୟମ"
+# en: High
+high = "ଅଧିକ"
+# en: Very high
+very_high = "ବହୁତ ଅଧିକ"
+# en: Highest
+highest = "ସର୍ବାଧିକ"
+# en: {name} (recommended)
+recommended = "{name} (ସୁପାରିଶ କରାଯାଇଛି)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} ଆପଣଙ୍କ ପାଇଁ ଉପଲବ୍ଧ ନାହିଁ, ତେଣୁ ଆପଣ ଅନ୍ୟ ମଡେଲ୍ ବାଛିବା ପର୍ଯ୍ୟନ୍ତ {other} କାମ ଜାରି ରଖିବ।"
 
 # en: Find another
 find_another = "ଅନ୍ୟ କିଛି ଖୋଜନ୍ତୁ"

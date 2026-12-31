@@ -413,8 +413,31 @@ make_key = "Opret en"
 address = "Adressen på din server"
 # en: No answer. Check the address
 no_answer = "Intet svar. Tjek adressen"
-# en: Which model?
-which_model = "Hvilken model?"
+
+# en: Model and effort
+model_and_effort = "Model og indsats"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Indsats"
+# en: None
+not_at_all = "Ingen"
+# en: Minimal
+minimal = "Minimal"
+# en: Low
+low = "Lav"
+# en: Medium
+medium = "Mellem"
+# en: High
+high = "Høj"
+# en: Very high
+very_high = "Meget høj"
+# en: Highest
+highest = "Højest"
+# en: {name} (recommended)
+recommended = "{name} (anbefales)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} er ikke tilgængelig for dig, så {other} fortsætter, til du vælger en anden model."
 
 # en: Find another
 find_another = "Søg efter en anden"

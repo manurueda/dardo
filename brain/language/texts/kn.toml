@@ -414,8 +414,31 @@ make_key = "ಕೀ ರಚಿಸಿ"
 address = "ನಿಮ್ಮ ಸರ್ವರ್‌ನ ವಿಳಾಸ"
 # en: No answer. Check the address
 no_answer = "ಉತ್ತರವಿಲ್ಲ. ವಿಳಾಸ ಪರಿಶೀಲಿಸಿ"
-# en: Which model?
-which_model = "ಯಾವ AI ಮಾಡೆಲ್?"
+
+# en: Model and effort
+model_and_effort = "ಮಾಡೆಲ್ ಮತ್ತು ಪ್ರಯತ್ನ"
+# en: Model
+model = "ಮಾಡೆಲ್"
+# en: Effort
+effort = "ಪ್ರಯತ್ನ"
+# en: None
+not_at_all = "ಇಲ್ಲವೇ ಇಲ್ಲ"
+# en: Minimal
+minimal = "ಕನಿಷ್ಠ"
+# en: Low
+low = "ಕಡಿಮೆ"
+# en: Medium
+medium = "ಮಧ್ಯಮ"
+# en: High
+high = "ಹೆಚ್ಚು"
+# en: Very high
+very_high = "ತುಂಬಾ ಹೆಚ್ಚು"
+# en: Highest
+highest = "ಗರಿಷ್ಠ"
+# en: {name} (recommended)
+recommended = "{name} (ಶಿಫಾರಸು)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} ನಿಮಗೆ ಲಭ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ ನೀವು ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸುವವರೆಗೆ {other} ಮುಂದುವರಿಸುತ್ತದೆ."
 
 # en: Find another
 find_another = "ಬೇರೆಯದನ್ನು ಹುಡುಕಿ"

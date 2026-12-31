@@ -14,10 +14,12 @@ use dardo_text::text::quoted;
 
 use crate::anthropic::Anthropic;
 use crate::claude_code::ClaudeCodeModel;
-use crate::claude_process::{ClaudeCode, KeptClaude};
+use crate::claude_process::{ClaudeCode, EFFORT, KeptClaude};
 use crate::codex::{ChatGpt, KeptChatGpt};
 use crate::computer_use::ComputerUse;
+use crate::efforts::needs_minutes;
 use crate::fake::Fake;
+use crate::followed;
 use crate::gemini::Gemini;
 use crate::manners::Manners;
 use crate::ollama::{self, Ollama};
@@ -31,9 +33,6 @@ const FAKE: &str = "fake";
 /// Turns of one Claude Code process, or of one thread of Codex: it keeps every
 /// screenshot it was sent.
 const TURNS: u32 = 24;
-/// It does as many goals as with more thought, and begins sooner
-/// (BENCHMARKS.md).
-const EFFORT: &str = "low";
 
 /// A service without its key is made all the same: its first request says
 /// which key is missing, and nothing is sent.
@@ -68,8 +67,13 @@ pub(crate) fn made(
 ) -> Result<Rc<dyn Model>, ConfigError> {
     let access = || config.access(provider);
     let manners = || Manners::new(provider, model, ways(provider, config));
+    let is_slow = !provider.is_a_plan() && config.effort_of(provider).is_some_and(needs_minutes);
+    let http = if is_slow { &http.patient() } else { http };
     Ok(match provider.speaks {
-        Speaks::ClaudeCode => Rc::new(ClaudeCodeModel::new(model, ClaudeCode::of(config))),
+        Speaks::ClaudeCode => {
+            let effort = config.effort_of(provider);
+            Rc::new(ClaudeCodeModel::new(model, effort, ClaudeCode::of(config)))
+        }
         Speaks::Codex => Rc::new(ChatGpt::new(model, config)),
         Speaks::Chat(chat) => {
             let access = access()?;
@@ -81,7 +85,10 @@ pub(crate) fn made(
         }
         Speaks::Responses => Rc::new(OpenAiResponses::new(http, provider, manners(), model, access()?)),
         Speaks::Messages => Rc::new(Anthropic::new(http, provider, manners(), model, access()?)),
-        Speaks::Gemini => Rc::new(Gemini::new(http, provider, model, access()?)),
+        Speaks::Gemini => {
+            let effort = config.effort_of(provider);
+            Rc::new(Gemini::new(http, provider, model, access()?, effort))
+        }
         Speaks::GeminiComputer => Rc::new(ComputerUse::new(http, provider, model, access()?)),
         Speaks::Ollama => Rc::new(Ollama::new(http, provider, model, access()?, config)),
     })
@@ -89,9 +96,14 @@ pub(crate) fn made(
 
 /// A conversation with the model of a spec. `None`: this one is asked anew each time,
 /// or nobody can make it, and then [`make`] says why.
+/// It goes on with whatever the user chooses for that meanwhile.
 pub fn conversation(spec: &str, config: &Config, http: &Http, system: System) -> Option<Box<dyn Conversation>> {
-    let (provider, model) = row(spec).ok()?;
-    talk_with(provider, model, config, http, system)
+    let (http, system) = (http.clone(), Rc::new(system));
+    followed::conversation(spec, config, move |spec, config| {
+        let (provider, model) = row(spec).ok()?;
+        let system = system.clone();
+        talk_with(provider, model, config, &http, Box::new(move |space| system(space)))
+    })
 }
 
 /// [`conversation`] for a row of the table, or for one that a test changed.
@@ -108,8 +120,9 @@ pub(crate) fn talk_with(
     Some(match provider.speaks {
         Speaks::ClaudeCode => {
             let claude = ClaudeCode::of(config);
+            let effort = config.effort_of(provider).unwrap_or(EFFORT);
             let system = move || system(Space::Pixels);
-            Box::new(KeptClaude::new(claude, model, Some(EFFORT), system, TURNS))
+            Box::new(KeptClaude::new(claude, model, Some(effort), system, TURNS))
         }
         Speaks::Codex => {
             let codex = ChatGpt::new(model, config);

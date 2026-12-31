@@ -3,6 +3,7 @@
 pub mod accounts;
 mod anthropic;
 pub mod catalog;
+pub mod choices;
 pub mod choose;
 mod claude_code;
 pub mod claude_process;
@@ -11,9 +12,11 @@ mod computer_use;
 pub mod counted;
 #[cfg(test)]
 mod each;
+mod efforts;
 mod endpoint;
 mod fake;
 pub mod first_model;
+pub mod followed;
 mod gemini;
 mod json;
 mod make;

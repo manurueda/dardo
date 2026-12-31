@@ -407,8 +407,31 @@ make_key = "Buat kunci"
 address = "Alamat server Anda"
 # en: No answer. Check the address
 no_answer = "Tidak ada jawaban. Periksa alamatnya"
-# en: Which model?
-which_model = "Model yang mana?"
+
+# en: Model and effort
+model_and_effort = "Model dan upaya"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Upaya"
+# en: None
+not_at_all = "Tidak ada"
+# en: Minimal
+minimal = "Minimal"
+# en: Low
+low = "Rendah"
+# en: Medium
+medium = "Sedang"
+# en: High
+high = "Tinggi"
+# en: Very high
+very_high = "Sangat tinggi"
+# en: Highest
+highest = "Tertinggi"
+# en: {name} (recommended)
+recommended = "{name} (disarankan)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} tidak tersedia untuk Anda, jadi {other} yang melanjutkan sampai Anda memilih model lain."
 
 # en: Find another
 find_another = "Cari yang lain"

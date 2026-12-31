@@ -9,8 +9,7 @@ use dardo_providers::{Is, Offer, Pick, Provider, Trouble, all, find, near};
 use crate::choosing::{Choosing, Seat, Stage, Whom, brings, lacks, taken};
 use crate::own::{Own, Todo};
 use crate::page::{
-    Badge, Control, How, Logo, Mark, Mind, Row, Service, Sign, bare, button, choice, field, line, minds, pale, primary,
-    search,
+    Badge, Control, How, Logo, Mark, Mind, Row, Service, Sign, bare, button, field, line, minds, pale, primary, search,
 };
 
 /// Its own sign, which only says which service that is. The other way to say it: `Badge::Letters("GPT")`.
@@ -66,7 +65,7 @@ pub fn rows(view: &View, own: &Own) -> Vec<Row> {
 }
 
 /// For the key that they pressed. Or whoever thought for them cannot any more: then it is as if they had pressed that one.
-fn asked(view: &View, own: &Own) -> Option<Choosing> {
+pub fn asked(view: &View, own: &Own) -> Option<Choosing> {
     if own.choosing.is_some() {
         return own.choosing.clone();
     }
@@ -259,16 +258,6 @@ fn under(view: &View, own: &Own, choosing: &Choosing) -> Vec<Row> {
         Trouble::NoAddress { .. } | Trouble::BadAddress { .. } => on.address(pick, Some(&trouble), all),
         // Whatever it is called, it may be somewhere else.
         Trouble::Away { .. } if choosing.seat == Seat::Server => on.address(pick, Some(&trouble), all),
-        Trouble::WhichModel { models, .. } => {
-            let first = (String::new(), says.choose_one.to_owned());
-            let models = models.iter().map(|model| (model.clone(), model.clone()));
-            let menu = choice(
-                [first].into_iter().chain(models).collect(),
-                &String::new(),
-                on.does(Own::give_model),
-            );
-            vec![asks(says.which_model).with(menu.named(says.which_model))]
-        }
         // Nothing to give: it says itself what can be done.
         _ => {
             let again = on.button(false, all.menu_box.try_again, Own::try_it);
@@ -709,7 +698,7 @@ mod tests {
     }
 
     #[test]
-    fn a_server_of_theirs_needs_its_address_and_then_perhaps_a_model() {
+    fn a_server_of_theirs_needs_its_address() {
         let mut they = They::see(ready());
         let (field, there) = ("Address of your server", "http://ada.example:8080/v1");
         they.press("Your server").page().write(field, there, &mut they.own);
@@ -720,18 +709,7 @@ mod tests {
         they.page().write(field, "http://ada.example:8081/v1", &mut they.own);
         assert_eq!((they.words(), they.does()), (String::new(), vec![]));
         they.page().enter(field, &mut they.own);
-        let models = ["one", "two"].map(String::from).into();
-        they.hears(2, Some(Err(Trouble::WhichModel { of: "x", models })));
-        assert_eq!(they.words(), "Which model?");
-        assert_eq!(
-            they.page().options("Which model?"),
-            (vec!["Choose", "one", "two"], Some("Choose"))
-        );
-        they.does();
-        they.page().choose("Which model?", "Choose", &mut they.own);
-        assert!(they.does().is_empty(), "that is none");
-        they.page().choose("Which model?", "two", &mut they.own);
-        assert_eq!(they.does(), ["takes openai-compatible two http://ada.example:8081/v1"]);
+        assert_eq!(they.does(), ["takes openai-compatible  http://ada.example:8081/v1"]);
         // The one that thinks is away, and they see at once which one that is.
         let mut they = They::see(with_thinker("vllm", "one", ready()));
         let now = they.view.thinker.as_mut().unwrap();

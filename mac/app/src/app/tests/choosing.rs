@@ -1,6 +1,7 @@
 //! They look at who could think for them, and take one.
 
-use dardo_providers::{Is, Offer, Pick, SignIn, find};
+use dardo_kernel::config::Refused;
+use dardo_providers::{Choice, Is, Kept, Offer, Pick, SignIn, Wanted, find};
 
 use super::*;
 use crate::claude::Missing;
@@ -33,12 +34,279 @@ async fn how_each_stands_with_them_is_known_once_they_look() {
         is: Is::Plan(SignIn::No),
     };
     world.brains.offers.replace(vec![chatgpt.clone()]);
-    world.brains.models.replace(vec!["a", "b"]);
-    assert_eq!((world.view().offers, world.view().models), (vec![], None));
+    world.brains.choices.replace(claude());
+    assert_eq!((world.view().offers, world.view().choices), (vec![], None));
     world.wish(Wish::SeeOffers).await;
-    assert_eq!(world.view().offers, [chatgpt]);
-    world.wish(Wish::SeeModels(pick("vllm"))).await;
-    assert_eq!(world.view().models, Some(Ok(["a", "b"].map(String::from).into())));
+    assert_eq!(
+        (world.view().offers, world.view().choices),
+        (vec![chatgpt], Some(claude()))
+    );
+    // Of whoever thinks next there is something else to choose.
+    world.brains.choices.replace(vec![choice("gemini-helium")]);
+    world.set("provider = 'gemini'");
+    world.change(|settings| settings.model = None).await;
+    assert_eq!(world.view().choices, Some(vec![choice("gemini-helium")]));
+}
+
+const SONNET: &str = "claude-sonnet-5-6";
+const OPUS: &str = "claude-opus-5-6";
+
+fn choice(id: &str) -> Choice {
+    Choice {
+        id: id.into(),
+        name: id.to_uppercase(),
+        efforts: ["low", "high"].map(String::from).into(),
+        effort: Some("low".into()),
+        recommended: false,
+    }
+}
+
+/// The first one thinks while they have chosen none.
+fn claude() -> Vec<Choice> {
+    [SONNET, OPUS].map(choice).into()
+}
+
+fn wanted(model: &str, effort: &str) -> Wish {
+    Wish::Choose(Wanted {
+        provider: find("claude-code").unwrap(),
+        model: model.into(),
+        effort: Some(effort.into()),
+        is_effort_alone: false,
+    })
+}
+
+/// So it was written into their settings.
+fn kept(model: &str, effort: &str) -> (&'static str, Kept) {
+    let (model, effort) = (Some(model.into()), effort.into());
+    ("claude-code", Kept { model, effort })
+}
+
+impl World {
+    /// The page is open, with the menus of Claude.
+    async fn choosing() -> World {
+        let world = World::ready().await;
+        world.brains.choices.replace(claude());
+        world.wish(Wish::SeeOffers).await;
+        world
+    }
+
+    /// What the brain that runs goes by from its next order on.
+    fn goes_by(&self) -> (String, Option<String>) {
+        let started = self.brains.started();
+        let now = started.last().expect("one began").now();
+        let effort = now.effort_of(find("claude-code").unwrap());
+        (now.provider.clone(), effort.map(String::from))
+    }
+
+    /// What the page says who thinks.
+    fn page_says(&self) -> (String, Option<String>) {
+        let now = self.view().thinker.expect("somebody thinks");
+        (format!("{}:{}", now.provider.id, now.model), now.effort)
+    }
+
+    /// Nothing ends for a choice, and no brain begins.
+    fn nothing_ended(&self) -> bool {
+        (self.brains.started().len(), self.brain().sessions()) == (1, 1)
+    }
+}
+
+fn thinks(model: &str, effort: Option<&str>) -> (String, Option<String>) {
+    (format!("claude-code:{model}"), effort.map(String::from))
+}
+
+#[tokio::test(flavor = "local")]
+async fn another_model_thinks_from_the_next_order_on() {
+    let world = World::choosing().await;
+    assert_eq!(world.page_says(), thinks(OPUS, None));
+    world.wish(wanted(OPUS, "high")).await;
+    assert_eq!(
+        [world.goes_by(), world.page_says()],
+        [thinks(OPUS, Some("high")), thinks(OPUS, Some("high"))]
+    );
+    world.wish(wanted(SONNET, "low")).await;
+    assert_eq!(
+        [world.goes_by(), world.page_says()],
+        [thinks(SONNET, None), thinks(SONNET, None)]
+    );
+    // What is recommended is nothing chosen.
+    assert_eq!(*world.brains.kept.borrow(), [kept(OPUS, "high"), kept("", "")]);
+    assert_eq!(world.view().settings.model, None, "it would count before the file");
+    assert!(world.nothing_ended());
+}
+
+/// Each is kept at once, so whoever closes Dardo right after has the last one, too.
+#[tokio::test(flavor = "local")]
+async fn of_twenty_choices_the_last_one_counts() {
+    let world = World::choosing().await;
+    for nth in 0..20 {
+        let (model, effort) = ([OPUS, SONNET][nth % 2], ["low", "high"][nth / 2 % 2]);
+        world.running().wishes.send(wanted(model, effort)).unwrap();
+    }
+    settle().await;
+    assert_eq!(world.brains.kept.borrow().len(), 20);
+    assert_eq!(world.brains.kept.borrow().last(), Some(&kept("", "high")));
+    assert_eq!(
+        [world.goes_by(), world.page_says()],
+        [thinks(SONNET, Some("high")), thinks(SONNET, Some("high"))]
+    );
+    assert!(world.nothing_ended());
+}
+
+#[tokio::test(flavor = "local")]
+async fn a_choice_that_cannot_be_kept_changes_nothing() {
+    let world = World::choosing().await;
+    world.brains.is_shut.replace(Some("the disk is full".into()));
+    world.wish(wanted(SONNET, "high")).await;
+    let said = world.scene();
+    assert_eq!(said.pill, "Could not save your settings");
+    assert!(said.bubble.is_some_and(|why| why.contains("the disk is full")));
+    assert_eq!(
+        [world.goes_by(), world.page_says()],
+        [thinks(OPUS, None), thinks(OPUS, None)]
+    );
+}
+
+/// Their plan has no Opus, or there is none any more. Whoever thinks finds that out.
+#[tokio::test(flavor = "local")]
+async fn of_a_refused_model_they_hear_who_goes_on() {
+    let world = World::choosing().await;
+    world.wish(wanted(OPUS, "high")).await;
+    let config = world.brains.started().pop().unwrap();
+    config.chosen.gone("claude-code", OPUS, &choice(SONNET));
+    settle().await;
+    let said = world.scene().bubble.unwrap_or_default();
+    assert!(
+        said.contains("CLAUDE-OPUS-5-6") && said.contains("CLAUDE-SONNET-5-6"),
+        "{said}"
+    );
+    assert_eq!(
+        [world.goes_by(), world.page_says()],
+        [thinks(SONNET, Some("high")), thinks(SONNET, Some("high"))]
+    );
+    // The next start does not try it again.
+    assert_eq!(world.brains.kept.borrow().last(), Some(&kept("", "high")));
+    assert!(world.nothing_ended());
+    // They have another plan now, and want it once more.
+    world.wish(wanted(OPUS, "high")).await;
+    assert_eq!(world.goes_by(), thinks(OPUS, Some("high")));
+}
+
+/// Their plan may have it tomorrow. Whoever wrote that line finds it as it was.
+#[tokio::test(flavor = "local")]
+async fn a_model_that_they_only_lack_stays_in_their_settings() {
+    let world = World::choosing().await;
+    world.wish(wanted(OPUS, "high")).await;
+    let config = world.brains.started().pop().unwrap();
+    config.chosen.refuse("claude-code", OPUS, &choice(SONNET));
+    settle().await;
+    let said = world.scene().bubble.unwrap_or_default();
+    assert!(said.contains("CLAUDE-SONNET-5-6"), "{said}");
+    assert_eq!(
+        [world.goes_by(), world.page_says()],
+        [thinks(SONNET, Some("high")), thinks(SONNET, Some("high"))]
+    );
+    assert_eq!(*world.brains.kept.borrow(), [kept(OPUS, "high")]);
+}
+
+/// Another one thinks in place of theirs, and they change only how much.
+#[tokio::test(flavor = "local")]
+async fn an_effort_for_whoever_goes_on_leaves_them_their_model() {
+    let world = World::choosing().await;
+    let config = world.brains.started().pop().unwrap();
+    config.chosen.refuse("claude-code", OPUS, &choice(SONNET));
+    settle().await;
+    let spanish = |settings: &mut Settings| settings.shown_in = Some("es".into());
+    world.change(spanish).await;
+    let alone = Wanted {
+        provider: find("claude-code").unwrap(),
+        model: SONNET.into(),
+        effort: Some("high".into()),
+        is_effort_alone: true,
+    };
+    world.wish(Wish::Choose(alone)).await;
+    let high = Kept {
+        model: None,
+        effort: "high".into(),
+    };
+    assert_eq!(*world.brains.kept.borrow(), [("claude-code", high)]);
+    // An older version of the app wrote theirs there.
+    assert_eq!(world.view().settings.model.as_deref(), Some(CLAUDE));
+    assert_eq!(
+        [world.goes_by(), world.page_says()],
+        [thinks(SONNET, Some("high")), thinks(SONNET, Some("high"))]
+    );
+    let said = world.scene().bubble.unwrap_or_default();
+    assert!(!said.contains("no está disponible"), "they were told: {said}");
+    assert!(world.nothing_ended());
+}
+
+/// An older version of the app wrote another line, and that would count before their file.
+#[tokio::test(flavor = "local")]
+async fn a_model_that_is_gone_is_in_no_settings_of_theirs() {
+    let world = World::choosing().await;
+    assert_eq!(world.view().settings.model.as_deref(), Some(CLAUDE));
+    let config = world.brains.started().pop().unwrap();
+    config.chosen.gone("claude-code", OPUS, &choice(SONNET));
+    settle().await;
+    assert_eq!(*world.brains.kept.borrow(), [kept("", "")]);
+    assert_eq!(world.view().settings.model, None);
+    assert!(world.nothing_ended());
+}
+
+/// They want another language, and with it another brain begins.
+#[tokio::test(flavor = "local")]
+async fn a_refused_model_does_not_come_back_with_the_next_brain() {
+    let world = World::choosing().await;
+    world.set("provider = 'claude-code:claude-opus-5-6'");
+    world.wish(wanted(OPUS, "high")).await;
+    let config = world.brains.started().pop().unwrap();
+    config.chosen.refuse("claude-code", OPUS, &choice(SONNET));
+    settle().await;
+    let spanish = |settings: &mut Settings| {
+        (settings.language, settings.shown_in) = ("es".into(), Some("es".into()));
+    };
+    world.change(spanish).await;
+    assert_eq!(world.brains.started().len(), 2);
+    assert_eq!(
+        [world.goes_by(), world.page_says()],
+        [thinks(SONNET, None), thinks(SONNET, None)]
+    );
+    let said = world.scene().bubble.unwrap_or_default();
+    assert!(!said.contains("no está disponible"), "they were told: {said}");
+}
+
+/// Nobody has looked at the settings, so the app has no list yet.
+#[tokio::test(flavor = "local")]
+async fn both_have_the_name_that_their_list_has() {
+    let world = World::ready().await;
+    let config = world.brains.started().pop().unwrap();
+    let sonnet = Choice {
+        name: "Sonnet 5.6".into(),
+        ..choice(SONNET)
+    };
+    config.chosen.refuse("claude-code", OPUS, &sonnet);
+    settle().await;
+    let said = world.scene().bubble.unwrap_or_default();
+    let told = "Opus 5.6 is not available to you, so Sonnet 5.6 goes on until you choose another.";
+    assert_eq!(said, told);
+}
+
+/// They come back to an AI, and the model that they had there is refused.
+#[tokio::test(flavor = "local")]
+async fn whoever_comes_back_hears_who_goes_on_for_their_model() {
+    let world = World::ready().await;
+    world.brains.takes.refused.replace(Some(Refused {
+        of: "groq".into(),
+        model: "ada-m".into(),
+        instead: choice("ada-n"),
+        is_gone: false,
+    }));
+    world.wish(Wish::Take(pick("groq"))).await;
+    world.set("provider = 'groq:ada-m'");
+    world.answers(Ok(())).await;
+    assert_eq!(world.page_says().0, "groq:ada-n");
+    let said = world.scene().bubble.unwrap_or_default();
+    assert!(said.contains("ADA-N"), "{said}");
 }
 
 #[tokio::test(flavor = "local")]

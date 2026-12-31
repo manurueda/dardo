@@ -418,8 +418,31 @@ make_key = "Vytvoriť"
 address = "Adresa vášho servera"
 # en: No answer. Check the address
 no_answer = "Bez odpovede. Skontrolujte adresu"
-# en: Which model?
-which_model = "Ktorý model?"
+
+# en: Model and effort
+model_and_effort = "Model a úsilie"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Úsilie"
+# en: None
+not_at_all = "Žiadne"
+# en: Minimal
+minimal = "Minimálne"
+# en: Low
+low = "Nízke"
+# en: Medium
+medium = "Stredné"
+# en: High
+high = "Vysoké"
+# en: Very high
+very_high = "Veľmi vysoké"
+# en: Highest
+highest = "Najvyššie"
+# en: {name} (recommended)
+recommended = "{name} (odporúčané)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "Model {model} nemáte k dispozícii, takže pokračuje {other}, kým nevyberiete iný model."
 
 # en: Find another
 find_another = "Nájsť iný"

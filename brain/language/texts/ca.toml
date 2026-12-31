@@ -413,8 +413,31 @@ make_key = "Crea’n una"
 address = "Adreça del teu servidor"
 # en: No answer. Check the address
 no_answer = "No respon. Comprova l’adreça"
-# en: Which model?
-which_model = "Quin model?"
+
+# en: Model and effort
+model_and_effort = "Model i esforç"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Esforç"
+# en: None
+not_at_all = "Cap"
+# en: Minimal
+minimal = "Mínim"
+# en: Low
+low = "Baix"
+# en: Medium
+medium = "Mitjà"
+# en: High
+high = "Alt"
+# en: Very high
+very_high = "Molt alt"
+# en: Highest
+highest = "Màxim"
+# en: {name} (recommended)
+recommended = "{name} (recomanat)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} no està disponible per a tu, així que continua {other} fins que triïs un altre model."
 
 # en: Find another
 find_another = "Cerca’n un altre"

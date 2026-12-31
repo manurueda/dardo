@@ -414,8 +414,31 @@ make_key = "Criar uma"
 address = "Endereço do seu servidor"
 # en: No answer. Check the address
 no_answer = "Sem resposta. Confira o endereço"
-# en: Which model?
-which_model = "Qual modelo?"
+
+# en: Model and effort
+model_and_effort = "Modelo e esforço"
+# en: Model
+model = "Modelo"
+# en: Effort
+effort = "Esforço"
+# en: None
+not_at_all = "Nenhum"
+# en: Minimal
+minimal = "Mínimo"
+# en: Low
+low = "Baixo"
+# en: Medium
+medium = "Médio"
+# en: High
+high = "Alto"
+# en: Very high
+very_high = "Muito alto"
+# en: Highest
+highest = "Máximo"
+# en: {name} (recommended)
+recommended = "{name} (recomendado)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} não está disponível para você, então {other} continua até você escolher outro modelo."
 
 # en: Find another
 find_another = "Procurar outro"

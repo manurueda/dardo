@@ -248,6 +248,33 @@ fn an_answer_is_told_once() {
     assert!(user.told.ends_with(&told.map(String::from)), "{:?}", user.told);
 }
 
+/// Another one goes on in its place, and may cost them more.
+#[test]
+fn of_a_refused_model_they_read_who_goes_on() {
+    let refused = r#"{"error": {"message": "The model `ada/m-9` does not exist."}}"#;
+    let done = (0..4).map(|_| Answer::words("DONE It is four."));
+    let server = StubServer::start([Answer::status(404, refused)].into_iter().chain(done));
+    let home = tempfile::tempdir().unwrap();
+    let env = env(
+        home.path(),
+        &[("DARDO_GROQ_BASE_URL", &server.url("/v1")), ("GROQ_API_KEY", "k")],
+    );
+    let args = [
+        "--yes",
+        "--decider",
+        "local",
+        "--provider",
+        "groq:ada/m-9",
+        "--text",
+        "one",
+    ];
+    let args = Args::read(&args.map(String::from)).unwrap();
+    let mut user = Script::new([]);
+    assert_eq!(run(&SYSTEM, args, &env, &mut user), Ok(()), "{:?}", user.told);
+    let says = |told: &&String| told.starts_with("ada/m-9 is not available to you, so ");
+    assert_eq!(user.told.iter().filter(says).count(), 1, "{:?}", user.told);
+}
+
 /// The agent would look for something on the screen to leave.
 #[test]
 fn whoever_types_exit_has_left() {

@@ -413,8 +413,31 @@ make_key = "Luo avain"
 address = "Palvelimesi osoite"
 # en: No answer. Check the address
 no_answer = "Ei vastausta. Tarkista osoite"
-# en: Which model?
-which_model = "Mikä malli?"
+
+# en: Model and effort
+model_and_effort = "Malli ja panostus"
+# en: Model
+model = "Malli"
+# en: Effort
+effort = "Panostus"
+# en: None
+not_at_all = "Ei mitään"
+# en: Minimal
+minimal = "Minimaalinen"
+# en: Low
+low = "Matala"
+# en: Medium
+medium = "Keskitaso"
+# en: High
+high = "Korkea"
+# en: Very high
+very_high = "Erittäin korkea"
+# en: Highest
+highest = "Korkein"
+# en: {name} (recommended)
+recommended = "{name} (suositus)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} ei ole käytettävissäsi, joten {other} jatkaa, kunnes valitset toisen mallin."
 
 # en: Find another
 find_another = "Etsi toinen"
