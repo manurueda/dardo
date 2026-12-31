@@ -8,7 +8,7 @@ use dardo_text::pattern::{IGNORE_CASE, Pattern, group};
 use dardo_text::text::{len, strip};
 use dardo_text::unicode::{casefold, lower_without_marks};
 
-use crate::called::{Fit, fit, plain};
+use crate::called::{Fit, fit, plain, words};
 use crate::kind::named;
 use crate::links::decoded;
 use crate::settings::SETTINGS;
@@ -97,10 +97,19 @@ pub fn part_of(name: &str) -> Option<Part> {
         .iter()
         .find(|(words, _)| is_called(words))
         .map(|(_, part)| part.clone());
-    let is_settings = || is_called(&["options", "opciones"]) || is_dardo(&lower_without_marks(strip(name)));
+    let are_options = || is_called(&["options", "opciones"]) && !is_spoken_to(name);
+    let is_settings = || are_options() || is_dardo(&lower_without_marks(strip(name)));
     part.or_else(|| is_settings().then_some(Part::Settings))
         .or_else(|| known(name))
         .or_else(|| by_its_title(name))
+}
+/// "The options, Dardo" are those of the app in front: it is only called by its name there.
+fn is_spoken_to(name: &str) -> bool {
+    let name = lower_without_marks(name);
+    let before = name
+        .trim_end_matches(|sign: char| !sign.is_alphanumeric())
+        .strip_suffix(NAME);
+    before.is_some_and(|before| before.contains([',', '،', '、', '，']))
 }
 
 /// "What Dardo knows", and "lo que sabe Dardo de Marta" with her name as it is written. What it
@@ -130,6 +139,8 @@ fn by_its_title(name: &str) -> Option<Part> {
     const OF: [char; 3] = ['の', '的', '의'];
     /// The letters of "τις" and "του" together. Whoever says more means something else.
     const BESIDE: usize = 6;
+    /// And no "the" or "of" has more than these.
+    const LITTLE: usize = 3;
     let name = lower_without_marks(name);
     let (before, after) = name.split_once(NAME)?;
     let is_part_of_a_word = |letter: Option<char>| letter.is_some_and(|letter| letter.is_ascii_alphanumeric());
@@ -156,8 +167,15 @@ fn by_its_title(name: &str) -> Option<Part> {
     let titled = titles.find(|(title, _)| fits(title, |_| true)).map(|(_, part)| part);
     // One letter from "alternativ" is "una alternativa a Dardo", and "alternativ till Dardo" is another app, too.
     let is_another = before.split_whitespace().any(|word| matches!(word, "til" | "till"));
-    let is_options = || !is_another && OPTIONS.iter().any(|title| fits(title, Fit::is_exact));
-    titled.or_else(|| is_options().then_some(Part::Settings))
+    // Nearly every app has some: "the options of Word" have a word too many, whoever is asked for them.
+    let is_whole = |title: &str| {
+        words(said)
+            .iter()
+            .all(|word| words(title).contains(word) || len(word) <= LITTLE)
+    };
+    let is_options = |title: &&str| fits(title, Fit::is_exact) && is_whole(title);
+    let are_options = || !is_another && !is_spoken_to(&name) && OPTIONS.iter().any(is_options);
+    titled.or_else(|| are_options().then_some(Part::Settings))
 }
 
 fn titles(texts: &Texts) -> [(&'static str, Part); 7] {
@@ -432,6 +450,23 @@ mod tests {
             "eine Alternative zu Dardo",
             "alternativ till Dardo",
             "alternativer til Dardo",
+            // It is only called by its name, and nearly every app, page and shop has some.
+            "the options, Dardo",
+            "print options, Dardo",
+            "System options, Dardo",
+            "las opciones de la página, Dardo",
+            "opciones de pago, Dardo",
+            "options de Word, Dardo",
+            "die Optionen, Dardo",
+            "τις επιλογές, Dardo",
+            "الخيارات، Dardo",
+            "选项，Dardo",
+            "options, please Dardo",
+            "opciones, oye Dardo",
+            // A speech model leaves out some of these commas.
+            "print options Dardo",
+            "opciones de Word Dardo",
+            "die Word-Optionen Dardo",
         ] {
             assert_eq!(part_of(name), None, "{name}");
         }

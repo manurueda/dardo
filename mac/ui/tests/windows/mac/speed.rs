@@ -4,6 +4,7 @@
 use std::time::Instant;
 
 use dardo_app::View;
+use dardo_lines::itself::Part;
 use dardo_stage::testing::texts_laid;
 use dardo_ui::testing::host::Key;
 use dardo_ui::testing::samples;
@@ -60,6 +61,21 @@ pub fn what_the_box_says_is_laid_out_once(mtm: MainThreadMarker) {
     };
     assert!(laid() > 0, "no test before this one wrote that address");
     assert_eq!(laid(), 0, "it opens again");
+}
+
+/// They may have deleted it all there.
+pub fn what_a_window_says_is_kept_while_it_is_open(mtm: MainThreadMarker) {
+    let stage = Stage::new(samples::ready(), mtm);
+    let laid = || {
+        let before = texts_laid();
+        paint(&stage);
+        texts_laid() - before
+    };
+    stage.ask(Part::History, true);
+    laid();
+    let again = laid();
+    stage.close();
+    assert!(laid() > again, "nothing was left of it");
 }
 
 pub fn how_long_the_box_takes_to_open(mtm: MainThreadMarker) {

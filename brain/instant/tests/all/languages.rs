@@ -1,7 +1,7 @@
 //! The orders that need no model, in the twelve languages beside English and Spanish, as a speech model writes them.
 
 use dardo_gate::{is_yes_or_no, says_to_pay};
-use dardo_instant::{Intent, Last, Situation, by_name, is_taken, meaning, recognize, tab_alone};
+use dardo_instant::{Intent, Last, Situation, by_name, first_step, is_taken, meaning, recognize, tab_alone};
 use dardo_kernel::Platform;
 use dardo_kernel::config::SpokenShortcut;
 use dardo_lines::itself::{Part, part_of};
@@ -1540,6 +1540,40 @@ fn the_options_of_dardo_open_like_its_settings() {
         all.into_iter().filter(|said| !is_there(said)).collect::<Vec<_>>(),
         [""; 0]
     );
+}
+
+/// Those of the app in front, of a page, of the system or of a shop. "Dardo" behind a comma says who is asked.
+#[test]
+fn the_options_of_anything_else_are_for_the_model() {
+    let texts = [
+        "Open the options, Dardo.",
+        "Open the page options, Dardo.",
+        "Open System options, Dardo.",
+        "Open the print options, Dardo.",
+        "Go back to the options, Dardo.",
+        "Abre las opciones, Dardo.",
+        "Abre más opciones, Dardo, por favor.",
+        "Abre las opciones de Word, Dardo.",
+        "Abre las opciones de pago, Dardo.",
+        "Vuelve a las opciones, Dardo.",
+        "Ouvre les options de Word, Dardo.",
+        "Öffne die Optionen, Dardo.",
+        "Geh zu den Optionen, Dardo.",
+        "Apri le opzioni, Dardo.",
+        "Abre as opções, Dardo.",
+        "Open de opties, Dardo.",
+        "Otwórz opcje, Dardo.",
+        "Άνοιξε τις επιλογές, Dardo.",
+        "افتح الخيارات، Dardo.",
+        "Mở tùy chọn, Dardo.",
+        "打开选项，Dardo。",
+        "Open the options, hey Dardo.",
+        "Abre las opciones, oye Dardo.",
+    ];
+    assert_for_the_model(LIVE, &texts);
+    assert_for_the_model(ASKED, &texts);
+    let more = "Open the print options, Dardo, and choose two copies.";
+    assert_eq!(first_step(more, &LIVE), None);
 }
 
 /// The computer knows Safari by no other name, and the ears write it in the letters of the language.
