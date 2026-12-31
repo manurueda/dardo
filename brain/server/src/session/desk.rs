@@ -326,6 +326,7 @@ impl Desk for LiveDesk {
         }
         match note {
             Note::Asks(shown) => {
+                self.asked.rows.begin(shown);
                 let client = &self.place.client;
                 if shown.is_some() {
                     client.app_questions.shown();

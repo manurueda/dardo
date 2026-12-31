@@ -26,6 +26,7 @@ mod paid;
 mod pays;
 mod record;
 mod remembered;
+mod rows;
 mod signed_out;
 mod told;
 mod ways;

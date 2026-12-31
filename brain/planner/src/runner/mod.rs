@@ -36,6 +36,7 @@ use crate::journal::Journal;
 use crate::reaction::Reaction;
 use crate::refusal::BAD_LINE;
 use crate::repeats::RepeatGuard;
+use crate::rows::Rows;
 use crate::settings::Settings;
 use crate::story::{Ended, How, Story};
 use crate::tasks::Tasks;
@@ -54,6 +55,7 @@ pub struct Parts {
     /// Kept from run to run: the field that one clicked is where the next
     /// one types.
     pub forecast: Rc<RefCell<Forecast>>,
+    pub rows: Rc<Rows>,
     pub clock: SessionClock,
 }
 
@@ -198,7 +200,8 @@ impl Runner {
 
     /// The lines planned so far have run: start afresh on `frame`. Returns
     /// what the last turn did.
-    pub(crate) async fn new_turn(&self, frame: &Frame) -> Turned {
+    pub(crate) async fn new_turn(&self, frame: &Rc<Frame>) -> Turned {
+        self.parts.rows.begin(Some(frame));
         self.look(frame).await;
         self.start_turn()
     }

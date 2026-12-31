@@ -334,6 +334,7 @@ impl Workplace {
         let (client, terms) = (self.client.clone(), self.terms.clone());
         let safety = self.safety(mode, &asked);
         let ring = self.screen.ring.clone();
+        let rows = asked.rows.clone();
         let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone(), ring));
         let gate = Gate::new(decider, hands.clone(), safety, self.client.keyboard.clone());
         let parts = Parts {
@@ -350,6 +351,7 @@ impl Workplace {
             tasks: self.board.tasks.clone(),
             journal: Rc::new(Traced::new(self.journal.clone(), trace, !mode.posts_nothing())),
             forecast: self.forecast.clone(),
+            rows,
             clock: self.clock,
         };
         Ok(Run {
