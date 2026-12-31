@@ -1,7 +1,7 @@
 //! What came of a payment, for an app that shows it: once for each, and never that it is
 //! paid because a click went well.
 
-use super::pays::shows;
+use super::pays::{NOT_IN_FRONT, shows};
 use super::*;
 
 const PRESSES: &str = "click 10 10";
@@ -153,12 +153,18 @@ async fn what_ends_before_it_is_let_go_pays_nothing() {
 /// The app looks once more, too, and something else is there.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_the_app_did_not_press_is_not_paid() {
-    let (world, model) = at_the_shop(json!({}), [PRESSES, "DONE No está."]).await;
-    world.app.fails.borrow_mut().push_back("stale_target");
-    world.types("sí, paga", false).await;
-    sleep(Duration::from_secs(20)).await;
-    assert_eq!(payments(&world), ["let go", "not paid: No he pulsado el botón."]);
-    assert!(!model.prompt(1).contains(TELLS), "{}", model.prompt(1));
+    for (why, line) in [("stale_target", PRESSES), (NOT_IN_FRONT, "press return")] {
+        let can = json!({"capabilities": ["payments", "countdown", "cancel", "ax.at", "ax.focus", "ax.kept"]});
+        let (world, model) = with_claude(can, [line, "DONE No está."]);
+        world.app.focused.replace(Some(named("AXButton", "Pagar 41,20 €")));
+        shows(&world, "Pagar 41,20 €");
+        world.types("paga la factura", false).await;
+        world.app.fails.borrow_mut().push_back(why);
+        world.types("sí, paga", false).await;
+        sleep(Duration::from_secs(20)).await;
+        assert_eq!(payments(&world), ["let go", "not paid: No he pulsado el botón."], "{why}");
+        assert!(!model.prompt(1).contains(TELLS), "{}", model.prompt(1));
+    }
 }
 
 /// Whether it was pressed is not known then, and the page can still say so.

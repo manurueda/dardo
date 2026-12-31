@@ -357,10 +357,12 @@ impl Hands for RunHands {
                 self.asked.stays();
             }
             // After anything else that the app can say, it may be paid.
-            let was_not_pressed = matches!(
-                not_done,
-                Some(NotDone::StaleTarget | NotDone::ElementDisabled | NotDone::OnlyAfterTheEnd)
-            );
+            let was_not_pressed = match not_done {
+                Some(NotDone::StaleTarget | NotDone::ElementDisabled | NotDone::OnlyAfterTheEnd) => true,
+                // Another app would have got the key. What `open` opens may still come.
+                Some(NotDone::OpenTimeout) => !matches!(cmd.verb, Verb::Open { .. }),
+                _ => false,
+            };
             if was_not_pressed {
                 self.asked.did_not(&for_good);
             }
