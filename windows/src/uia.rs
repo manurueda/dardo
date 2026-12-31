@@ -79,6 +79,8 @@ pub mod property {
     pub const IS_DIALOG: i32 = 30174;
     /// As old as that.
     pub const HEADING_LEVEL: i32 = 30173;
+    /// "heading". Firefox says so here, and gives it no level.
+    pub const ARIA_ROLE: i32 = 30101;
 
     /// What an element is.
     pub const KIND: [i32; 5] = [BOUNDING_RECTANGLE, PROCESS_ID, CONTROL_TYPE, IS_ENABLED, IS_PASSWORD];
@@ -95,7 +97,7 @@ pub mod property {
 
     /// Cached too, each only when the system accepts it: they tell a dialog
     /// (`uia::is_dialog`) or a heading, and an unknown one reads as neither.
-    pub const SOMETIMES: [i32; 4] = [CLASS_NAME, WINDOW_IS_MODAL, IS_DIALOG, HEADING_LEVEL];
+    pub const SOMETIMES: [i32; 5] = [CLASS_NAME, WINDOW_IS_MODAL, IS_DIALOG, HEADING_LEVEL, ARIA_ROLE];
 }
 
 /// The window class of a classic Win32 dialog box (MessageBox, the common

@@ -27,7 +27,7 @@ use windows::Win32::UI::Accessibility::{
     CUIAutomation, HeadingLevel_None, IUIAutomation, IUIAutomationCacheRequest, IUIAutomationCondition,
     IUIAutomationElement, IUIAutomationElementArray, IUIAutomationExpandCollapsePattern, IUIAutomationInvokePattern,
     IUIAutomationLegacyIAccessiblePattern, IUIAutomationSelectionItemPattern, IUIAutomationTogglePattern,
-    IUIAutomationValuePattern, TreeScope, TreeScope_Subtree, UIA_AutomationIdPropertyId,
+    IUIAutomationValuePattern, TreeScope, TreeScope_Subtree, UIA_AriaRolePropertyId, UIA_AutomationIdPropertyId,
     UIA_BoundingRectanglePropertyId, UIA_ClassNamePropertyId, UIA_ControlTypePropertyId, UIA_ExpandCollapsePatternId,
     UIA_HeadingLevelPropertyId, UIA_HelpTextPropertyId, UIA_InvokePatternId, UIA_IsDialogPropertyId,
     UIA_IsEnabledPropertyId, UIA_IsInvokePatternAvailablePropertyId, UIA_IsPasswordPropertyId,
@@ -62,6 +62,7 @@ const _: () = {
     assert!(UIA_WindowIsModalPropertyId.0 == property::WINDOW_IS_MODAL);
     assert!(UIA_IsDialogPropertyId.0 == property::IS_DIALOG);
     assert!(UIA_HeadingLevelPropertyId.0 == property::HEADING_LEVEL);
+    assert!(UIA_AriaRolePropertyId.0 == property::ARIA_ROLE);
 };
 
 /// Bounds of one read, so a huge app cannot stall the session.
@@ -79,11 +80,14 @@ fn flag(e: &IUIAutomationElement, id: i32) -> Option<bool> {
     bool::try_from(&value).ok()
 }
 
-/// "Not a heading" is a level, too.
+/// "Not a heading" is a level, too. Firefox gives a heading none, and only its role.
 fn is_heading(e: &IUIAutomationElement) -> bool {
     // SAFETY: a cached read on an element from this thread's UIA client.
     let level = unsafe { e.GetCachedPropertyValue(UIA_HeadingLevelPropertyId) };
+    // SAFETY: the same.
+    let role = unsafe { e.CachedAriaRole() };
     level.is_ok_and(|level| i32::try_from(&level).is_ok_and(|level| level > HeadingLevel_None.0))
+        || role.is_ok_and(|role| role == "heading")
 }
 
 /// What is read of an element, and of which ones around it, in one call.
