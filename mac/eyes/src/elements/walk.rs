@@ -128,7 +128,10 @@ pub(super) fn walk_through(
             _ => around,
         };
         let written = || Some(element.value().unwrap_or_default());
-        let info = describe(&facts, written, &around, picture);
+        let info = match is_tool(&facts) && of.is_some_and(|row| is_a_button(&rows[row].facts)) {
+            true => None,
+            false => describe(&facts, written, &around, picture),
+        };
         if let Some((control, text)) = of.zip(info.as_ref().and_then(text_of)) {
             rows[control].info.first_text.get_or_insert(text);
         }
@@ -325,6 +328,11 @@ fn is_tool(facts: &Facts) -> bool {
     let is_small = |area: Rect| area.w <= TOOL && area.h <= TOOL;
     let has_a_name = [&facts.title, &facts.label].iter().any(|name| !name.is_empty());
     facts.role == "AXGroup" && !has_a_name && !facts.help.trim().is_empty() && facts.area.is_some_and(is_small)
+}
+
+/// What it does is said by itself, and not by an icon in it.
+fn is_a_button(facts: &Facts) -> bool {
+    facts.is_control() && !own_name(facts).is_empty()
 }
 
 /// In pixels of the picture, cut off where it ends. Not of what starts

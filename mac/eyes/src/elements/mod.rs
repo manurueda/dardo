@@ -538,6 +538,22 @@ mod tests {
         );
     }
 
+    /// Else a click there passes for one on "Secure", and nobody asks before "Pay".
+    #[test]
+    fn a_small_box_in_a_button_is_none_beside_it() {
+        let icon = |help| with(at(FakeElement::new("AXGroup"), 0.0, 0.0), "AXHelp", help);
+        let link = |title| at(FakeElement::new("AXLink").titled(title), 0.0, 0.0);
+        let told = |on: Arc<FakeElement>| names(&read(&app(&[window(&[on])])));
+        let within = FakeElement::new("AXGroup").around(&[icon("Secure")]);
+        for inside in [icon("Secure"), within] {
+            assert_eq!(told(link("Pay 40 €").around(&[inside])), ["Pay 40 €"]);
+        }
+        // Nothing else says what this one is, nor what is in a row.
+        assert_eq!(told(link("").around(&[icon("Delete")])), ["Delete"]);
+        let row = at(FakeElement::new("AXRow").titled("Report 12"), 0.0, 0.0);
+        assert_eq!(told(row.around(&[icon("Delete")])), ["Report 12", "Delete"]);
+    }
+
     #[test]
     fn a_control_tells_the_first_of_its_texts_by_itself() {
         let says = |inside: Arc<FakeElement>| {
