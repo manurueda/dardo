@@ -226,9 +226,6 @@ impl Config {
 
     /// How much whoever this is is to think, as the user chose it. `None`: as Dardo asks for by itself.
     pub fn effort_of(&self, provider: &Provider) -> Option<&str> {
-        if self.is_quick {
-            return None;
-        }
         let older = match provider.id {
             "chatgpt" if self.codex_effort != USUAL_OF_CODEX => &self.codex_effort,
             // That one was told to think by another setting.
@@ -236,7 +233,9 @@ impl Config {
             _ if provider.is_their_own() => &self.reasoning_effort,
             _ => "",
         };
-        let effort = self.efforts.get(provider.id).map_or(older, String::as_str).trim();
+        // A small job beside whoever thinks has little time, whatever they chose for that one.
+        let chosen = self.efforts.get(provider.id).filter(|_| !self.is_quick);
+        let effort = chosen.map_or(older, String::as_str).trim();
         (!effort.is_empty()).then_some(effort)
     }
 
