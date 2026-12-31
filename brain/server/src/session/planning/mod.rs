@@ -128,8 +128,8 @@ pub struct Planning {
     aside: RefCell<BTreeMap<u64, Open>>,
     /// Started ahead for the next errand.
     next: RefCell<Option<Box<dyn Conversation>>>,
-    /// Whoever thinks went away while a task was at work: they may have closed it.
-    went_away: Cell<bool>,
+    /// Whoever thinks was opened, if it was closed, since they last asked for something: see [`Planning::opens`].
+    was_opened: Cell<bool>,
 }
 
 impl Planning {
@@ -148,7 +148,7 @@ impl Planning {
             unbegun: RefCell::default(),
             aside: RefCell::default(),
             next: RefCell::default(),
-            went_away: Cell::default(),
+            was_opened: Cell::default(),
         }
     }
 
@@ -235,7 +235,7 @@ impl Planning {
         };
         // A line of theirs that needs no model says nothing about whoever thinks.
         if !wanted.by_itself && !matches!(way, Way::Instant(..)) {
-            self.went_away.set(false);
+            self.was_opened.set(false);
         }
         let task = match wanted.what {
             What::New { title, origin } => {
@@ -374,10 +374,10 @@ impl Planning {
         Ok(Way::Planned(spec, minds))
     }
 
-    /// Before a task asks a model for the first time. What they closed in the middle of one stays
-    /// closed for all that goes on by itself after that: it is opened for what they ask.
+    /// Before a task asks a model for the first time. Once for each thing that they ask: what they close after that stays
+    /// closed for all that goes on by itself.
     pub(super) async fn opens(&self, model: &str) {
-        if !self.went_away.get() {
+        if !self.was_opened.replace(true) {
             self.place.services.opens(model).await;
         }
     }

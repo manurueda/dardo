@@ -7,7 +7,6 @@ use dardo_kernel::{Platform, egress};
 use dardo_language::Texts;
 use dardo_live::{Failure, SignsIn, Way};
 use dardo_planner::Outcome;
-use dardo_providers::Trouble;
 use dardo_text::text::{len, prefix, squash};
 
 use super::{AtWork, Planning};
@@ -30,7 +29,6 @@ impl Planning {
     /// was broken off with it.
     pub(super) fn report(&self, at_work: &AtWork, outcome: &Outcome, model: &str, left: Option<String>) -> Ending {
         let (task, texts) = (at_work.task, self.place.texts());
-        self.went_away.set(is_gone(outcome));
         let Some(problem) = outcome.problem(texts) else {
             let words = outcome.words().unwrap_or(outcome.as_str());
             self.place.board.note(task, words);
@@ -125,12 +123,6 @@ impl Planning {
         };
         egress::is_local(egress::Job::Planner, model, &place.config).then_some(hint)
     }
-}
-
-/// Whoever thinks is not there any more, or was not to begin with.
-fn is_gone(outcome: &Outcome) -> bool {
-    let Outcome::Failed(error) = outcome else { return false };
-    matches!(error.trouble(), Some(Trouble::Away { .. } | Trouble::BrokeOff { .. }))
 }
 
 /// How they can go on, where whoever thinks has said nothing of that.

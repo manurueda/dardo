@@ -1698,21 +1698,24 @@ async fn it_outlives_a_model_that_is_away_for_a_while() {
     assert!(ended.iter().all(|one| one.2.is_empty()), "{ended:?}");
 }
 
-/// They closed their Ollama while it did one of these: it does not come back a minute later.
+/// They closed their Ollama while it did one of these, or between two: it does not come back a minute later.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_closed_does_not_come_back_each_time() {
     let ollama = dardo_providers::find("ollama").unwrap();
     let away = ModelError::network("refused").means(ollama.away("http://localhost:11434/v1"));
-    let replies = (0..90).map(|_| Reply::from(away.clone()));
-    let world = World::new(json!({"capabilities": ["repeats"]}), ScriptedModel::new(replies));
-    world.services.record.keep(true);
-    wish(&world, "every 60 do \"Reload the page\"").unwrap();
-    pass(900).await;
-    let (ran, opened) = (world.orders().len(), world.services.opened.borrow().len());
-    assert!(
-        ran > 1 && opened == 1,
-        "it ran {ran} times and was opened {opened} times"
-    );
+    let replies: [&dyn Fn() -> Reply; 2] = [&|| Reply::from(away.clone()), &|| Reply::from("DONE Reloaded.")];
+    for reply in replies {
+        let model = ScriptedModel::new((0..90).map(|_| reply()));
+        let world = World::new(json!({"capabilities": ["repeats"]}), model);
+        world.services.record.keep(true);
+        wish(&world, "every 60 do \"Reload the page\"").unwrap();
+        pass(900).await;
+        let (ran, opened) = (world.orders().len(), world.services.opened.borrow().len());
+        assert!(
+            ran > 1 && opened == 1,
+            "it ran {ran} times and was opened {opened} times"
+        );
+    }
 }
 
 /// A model writes behind it what they had forbidden, and nobody is there when it would run.

@@ -926,7 +926,7 @@ mod tests {
         }
     }
 
-    /// They have closed it while it was at work, as far as anybody knows.
+    /// Nobody knows when they closed it: in the middle of a task, or between two.
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn what_was_closed_is_opened_for_what_they_ask_alone() {
         let gone = world::<Reply>("drive", (0..80).map(|_| away()));
@@ -938,8 +938,8 @@ mod tests {
             ("check the box", true),
             ("check the box", false),
         ];
-        for ((world, _), expected) in [(gone, [1, 1, 1, 1, 2]), (there, [1, 2, 2, 3, 4])] {
-            for ((words, by_itself), opened) in asked.into_iter().zip(expected) {
+        for (world, _) in [gone, there] {
+            for ((words, by_itself), opened) in asked.into_iter().zip([1, 1, 1, 1, 2]) {
                 let wanted = Wanted {
                     by_itself,
                     ..typed(words)
