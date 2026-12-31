@@ -1312,11 +1312,26 @@ fn an_app_that_never_answers_is_waited_for_in_one_stroke_of_an_order() {
     let (took, asked) = (start.elapsed(), app.reads());
     assert!(took < Duration::from_secs(4), "2 s, and not for each: {took:?}");
     assert!(world.act(dots.clone(), &everywhere(Mode::Drive)).is_ok());
-    assert_eq!(app.reads(), asked, "nor in the next line");
+    assert_eq!(app.reads(), asked + 3, "in the next line it is asked once for each");
     world.runner.forget();
     let _ = stops_at(1, &app, world.brake.clone());
     assert_eq!(world.act(dots, &everywhere(Mode::Drive)), Err("interrupted"));
-    assert_eq!(app.reads(), asked + 1, "another order asks it again");
+    assert_eq!(app.reads(), asked + 4, "another order asks it again");
+}
+
+/// The Finder was just waking up when the first of two files was dragged.
+#[test]
+fn an_app_that_was_silent_in_one_drag_is_waited_for_in_the_next() {
+    let mut world = world();
+    let app = FakeElement::new("AXApplication").of(NOTES);
+    let app = app.silent_on("AXRole", Unanswered::NoReply);
+    world.desk.describe(NOTES, app.clone());
+    let (from, to) = (INSIDE, INSIDE.moved(9.0, 0.0));
+    let drag = Action::Drag { from, to };
+    assert!(world.act(drag.clone(), &everywhere(Mode::Drive)).is_ok());
+    let asked = app.clone().answering().reads();
+    assert!(world.act(drag, &everywhere(Mode::Drive)).is_ok());
+    assert!(app.reads() - asked > 10, "at each step: {}", app.reads() - asked);
 }
 
 #[test]

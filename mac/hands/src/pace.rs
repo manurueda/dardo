@@ -21,7 +21,7 @@ const LOOK: Duration = Duration::from_millis(10);
 const LATE: Duration = Duration::from_millis(30);
 
 /// The app that was waited for last in this order, and whether it has ever answered. One that never does, as a game
-/// may, is waited for in one stroke and in no other.
+/// may, is waited for in one stroke. In each later one it is asked once: it may only have been waking up.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Heard(Option<(i32, bool)>);
 
@@ -44,10 +44,11 @@ impl Pace {
             To::Process(app) => Some(app),
             To::Nowhere => None,
         };
+        let is_silent = app.is_some_and(|app| heard == Some((app, false)));
         Pace {
-            app: app.filter(|app| heard != Some((*app, false))),
+            app,
             parts: vec![],
-            patience: PATIENCE,
+            patience: if is_silent { Duration::ZERO } else { PATIENCE },
         }
     }
 
@@ -58,8 +59,8 @@ impl Pace {
         while let Some(app) = self.app {
             let asked = Instant::now();
             let has_time = self.has_time(desk, app);
-            if has_time {
-                *heard = Some((app, true));
+            if has_time && heard.replace((app, true)) == Some((app, false)) {
+                self.patience = PATIENCE;
             }
             if has_time && (was_late || asked.elapsed() < LATE) {
                 break;
@@ -197,13 +198,36 @@ mod tests {
     }
 
     #[test]
-    fn who_said_nothing_in_a_whole_stroke_is_asked_again_only_if_it_ever_answered() {
+    fn who_said_nothing_in_a_whole_stroke_is_waited_for_again_if_it_ever_answered() {
         for has_answered in [false, true] {
             let (desk, mut pace) = (deaf(), pace(3 * LOOK));
             let mut heard = Heard(has_answered.then_some((APP, true)));
             assert!(pace.wait(&desk, &Brake::default().ticket(), &mut heard));
-            let next = |app| Pace::of(To::Process(app), || None, heard).app;
-            assert_eq!((next(APP).is_some(), next(7)), (has_answered, Some(7)));
+            let next = |app| Pace::of(To::Process(app), || None, heard).patience;
+            let again = if has_answered { PATIENCE } else { Duration::ZERO };
+            assert_eq!((next(APP), next(7)), (again, PATIENCE));
+        }
+    }
+
+    /// A Finder that is just waking up, and slow to answer even then.
+    #[test]
+    fn who_was_silent_is_asked_once_in_the_next_stroke_and_waited_for_when_it_answers() {
+        let (desk, app, mut first) = slow(2 * LATE, 3 * LOOK);
+        let (ticket, mut heard) = (Brake::default().ticket(), Heard::default());
+        let _ = app.clone().silent_on("AXRole", Unanswered::NoReply);
+        assert!(first.wait(&desk, &ticket, &mut heard) && first.app.is_none());
+
+        let asked = app.reads();
+        let mut second = Pace::of(To::Process(APP), || None, heard);
+        for _ in 0..3 {
+            assert!(second.wait(&desk, &ticket, &mut heard) && second.app.is_none());
+        }
+        assert_eq!(app.reads() - asked, 1);
+
+        let _ = app.answering();
+        let mut third = Pace::of(To::Process(APP), || None, heard);
+        for step in 0..3 {
+            assert!(third.wait(&desk, &ticket, &mut heard) && third.app.is_some(), "{step}");
         }
     }
 
