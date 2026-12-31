@@ -1,6 +1,6 @@
 //! What is paid is not paid once more by itself, with "Payments" on, however they come back to it.
 
-use super::paid::with_claude;
+use super::paid::{LISTS, page, with_claude};
 use super::pays::{clicks_yes, shows};
 use super::*;
 
@@ -96,14 +96,68 @@ async fn what_they_buy_next_goes_by_itself_as_ever() {
     }
 }
 
+/// The first shop was sold out, or nobody knows, and the model finds it in another one, where it costs something else.
+/// Nearly the same words can be for another thing.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_same_order_waits_in_another_shop_too() {
+    for came in [
+        "paid\nDONE Comprado.",
+        "DONE No veo si ha ido.",
+        "not paid \"Agotado.\"\nDONE No ha ido.",
+    ] {
+        for (then, goes) in [
+            (TICKET, false),
+            ("compra el billete de tren a Vigo y guarda el justificante", true),
+        ] {
+            let can = json!({"pays": true, "capabilities": LISTS});
+            let (world, _) = with_claude(can, [CLICKS, came, CLICKS, "DONE Comprado."]);
+            for (says, shop, sum, goes) in [(TICKET, "Tostado", "62,50 €", true), (then, "Molido", "64,10 €", goes)]
+            {
+                world.app.shows.replace(page(shop, sum));
+                world.types(says, false).await;
+                sleep(Duration::from_secs(1)).await;
+                let (summary, is_by_itself) = world.waits().unwrap();
+                assert_eq!(is_by_itself, goes, "{came}, {says}: {summary}");
+                clicks_yes(&world).await;
+                sleep(Duration::from_secs(20)).await;
+            }
+        }
+    }
+}
+
+fn can(mode: &str) -> Value {
+    json!({
+        "mode": mode, "pays": true,
+        "capabilities": ["payments", "countdown", "cancel", "ax.at", "ax.kept"],
+    })
+}
+
+/// Nobody knows what came of it, so they start Dardo anew or choose another AI for it, and say it all once more. By then
+/// nobody knows either what it was, and the next bill waits, too.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_buy_waits_after_a_new_start() {
+    let before = has_paid(&["DONE Comprado."]).await;
+    for (says, button) in [(TICKET, "Pagar 62,50 €"), ("paga el recibo del gimnasio", "Pagar 18 €")] {
+        let world = World::after(&before, can("drive"), judged_by_words());
+        let model = ScriptedModel::new([CLICKS, "DONE Comprado."]);
+        world.services.kept.replace(Some(model));
+        shows(&world, button);
+        world.types(says, false).await;
+        let (summary, is_by_itself) = world.waits().unwrap();
+        let unsure = "Ya he pulsado algo y no sé si se ha pagado.";
+        assert!(!is_by_itself && summary.starts_with(unsure), "{says}: {summary}");
+        assert_eq!(world.app.lines(), [""; 0]);
+    }
+}
+
 /// A dry run only says what it would do, whatever its model says of it.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_dry_run_has_paid_nothing() {
-    let can = json!({
-        "mode": "dry-run", "pays": true,
-        "capabilities": ["payments", "countdown", "cancel", "ax.at", "ax.kept"],
-    });
-    let world = World::with(can, ScriptedModel::new([super::pays::PAYS]), judged_by_words());
+    let world = World::with(
+        can("dry-run"),
+        ScriptedModel::new([super::pays::PAYS]),
+        judged_by_words(),
+    );
     world
         .services
         .kept
@@ -117,6 +171,7 @@ async fn a_dry_run_has_paid_nothing() {
         "{:?}",
         world.app.lines()
     );
+    assert_eq!(world.services.last_payment().age(), None);
     world.say("session.update", json!({"mode": "drive"})).await;
     world.types(TICKET, false).await;
     let (summary, is_by_itself) = world.waits().unwrap();

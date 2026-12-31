@@ -43,7 +43,7 @@ const UNSURE: &str = "and I can't tell whether it was paid.";
 #[tokio::test]
 async fn what_can_be_paid_already_waits_and_says_so() {
     use Came::{Nothing, Paid, Unknown};
-    use Wanted::{Again, Else, More};
+    use Wanted::{Again, Else, More, Same};
     for (then, came, wanted, now, says) in [
         // The model presses twice, or the shop has the pay button on its next page.
         ("Pay €62.50", Paid, More, "Pay €62.50", Some(SEEMS)),
@@ -67,6 +67,8 @@ async fn what_can_be_paid_already_waits_and_says_so() {
         // Each says itself who gets it.
         ("Pay €20 to Ana", Paid, Again, "Pay €20 to Theo", None),
         ("Pay €20 to Ana", Unknown, More, "Pay €20 to Theo", None),
+        // Not in their very words: Nora can be the name that the bank has for Ana.
+        ("Pay €20 to Ana", Unknown, Same, "Pay €20 to Nora", Some(UNSURE)),
     ] {
         let case = format!("{then} {came:?}, {wanted:?}, then {now}");
         let heard = goes(true, Some(pressed(then, came, wanted)), "click 5 5", now).await;

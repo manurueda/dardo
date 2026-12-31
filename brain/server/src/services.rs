@@ -3,7 +3,7 @@
 use std::future::{pending, ready};
 use std::rc::Rc;
 
-use dardo_data::{KeptRepeats, Record};
+use dardo_data::{KeptRepeats, LastPayment, Record};
 use dardo_kernel::model::System;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Conversation, Decider, Model, Platform, Recognizer, Tokens};
@@ -45,6 +45,9 @@ pub trait Services {
 
     /// What is done again and again for the user, whichever app they had when they asked for it.
     fn repeats(&self) -> Rc<KeptRepeats>;
+
+    /// When something was pressed to pay, also before this program began.
+    fn last_payment(&self) -> Rc<LastPayment>;
 
     /// What all of them have read and written today.
     fn tokens(&self) -> watch::Receiver<Tokens>;

@@ -40,8 +40,13 @@ pub enum Wanted {
     Else,
     /// More of it: "pay the two bills", and "pay the rest" after that.
     More,
+    /// Nearly the same words. "Pay the gas bill" after "pay the water bill" can be another one, and "get me the ticket" after
+    /// "buy the ticket" is none.
+    Alike,
     /// The same once more: "try again".
     Again,
+    /// Their very words once more. So it is the same also where the page has another name for who gets it.
+    Same,
 }
 
 impl Earlier {
@@ -53,8 +58,10 @@ impl Earlier {
         let is_as_much = sums.map(|(then, now)| is_worth(then, now));
         let costs_else = is_as_much == Some(false);
         match (self.wanted, self.came) {
-            _ if self.names_another(on, now) => false,
-            (Wanted::Again, _) => !costs_else || !self.is_for_another(on, now),
+            _ if self.wanted != Wanted::Same && self.names_another(on, now) => false,
+            // Whoever sells it, and whatever it costs there.
+            (Wanted::Again | Wanted::Same, _) => true,
+            (Wanted::Alike, _) => !costs_else || !self.is_for_another(on, now),
             (Wanted::More, _) | (_, Came::Unknown) => !costs_else,
             (Wanted::Else, _) => {
                 (is_as_much == Some(true) || self.is_called(on) && !costs_else) && !self.is_for_another(on, now)

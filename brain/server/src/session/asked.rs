@@ -186,6 +186,25 @@ struct Pressed {
 }
 
 impl Pressed {
+    /// In a session before this one. That is all that anybody knows of it.
+    fn so_long_ago(age: Duration) -> Pressed {
+        let now = Instant::now();
+        Pressed {
+            nth: 0,
+            request: 0,
+            words: String::new(),
+            at: now.checked_sub(age).unwrap_or(now),
+            button: None,
+            payment: Payment::default(),
+            is_a_text: false,
+            is_told: false,
+            is_behind: false,
+            refused: None,
+            is_paid: false,
+            tries_again: vec![],
+        }
+    }
+
     /// It is the last one, as far as anybody knows, and what came of it is not known.
     fn may_be_it(&self) -> bool {
         !self.is_behind && self.may_have_paid()

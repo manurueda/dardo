@@ -290,6 +290,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - What goes on by itself is in `~/.dardo/repeats.json`, which only you can read, so that it still does after
   a restart. Of something that you wait for to be over, its name and its place on your Mac are there until
   then.
+- `~/.dardo/last-payment.json` has the time of the last payment, and nothing else of it. So for an hour the
+  next one waits for your yes also when you have started Dardo anew or chosen another AI for it.
 - **Delete all**, at the bottom of the history, deletes the history, all that it remembers, your
   notes about apps, the diary, the record with its pictures, what is recorded of your voice, the list
   of what was sent to those who make Dardo, and the list of tasks that an older version kept.
