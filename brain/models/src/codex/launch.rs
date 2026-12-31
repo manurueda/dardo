@@ -7,9 +7,11 @@ use std::time::Duration;
 
 use dardo_kernel::ModelError;
 use dardo_text::text::squash;
+use futures_util::future::join;
 use regex::Regex;
 use serde_json::Value;
 
+use super::newest::{Version, version};
 use super::problem::{not_started, stopped};
 use crate::endpoint::shown;
 use crate::program::Program;
@@ -59,11 +61,14 @@ pub struct Launch {
     pub args: Vec<String>,
     /// The user's MCP servers, all turned off.
     pub servers_off: Vec<String>,
+    /// The app puts a newer one at the same path while Dardo runs.
+    pub version: Version,
 }
 
 impl Launch {
     pub async fn locked_down(codex: &Program) -> Result<Launch, ModelError> {
-        let known = features(codex).await?;
+        let (known, version) = join(features(codex), version(codex)).await;
+        let known = known?;
         if !known.contains(SHELL) {
             return Err(too_old());
         }
@@ -79,7 +84,11 @@ impl Launch {
         for name in &servers_off {
             args.extend(["-c".into(), turned_off(name)?]);
         }
-        Ok(Launch { args, servers_off })
+        Ok(Launch {
+            args,
+            servers_off,
+            version,
+        })
     }
 }
 
@@ -144,7 +153,7 @@ mod tests {
     async fn launch(settings: &str) -> (Result<Launch, String>, Stub) {
         let stub = Stub::codex("");
         stub.set(settings);
-        let codex = super::super::find(&stub.env(), "").unwrap();
+        let codex = super::super::find(&stub.env(), "").await.unwrap();
         (Launch::locked_down(&codex).await.map_err(|e| e.to_string()), stub)
     }
 
@@ -215,7 +224,7 @@ mod tests {
             (stub.env(), "timed out"),
             (homeless, "No such file or directory (os error 2)"),
         ] {
-            let codex = super::super::find(&env, "").unwrap();
+            let codex = super::super::find(&env, "").await.unwrap();
             let error = Launch::locked_down(&codex).await.unwrap_err();
             assert_eq!(error.to_string(), format!("could not start the Codex CLI ({why})"));
         }

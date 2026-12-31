@@ -344,18 +344,26 @@ async fn last_lines(errors: ChildStderr) -> String {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+    use crate::codex::newest::Version;
+    use crate::program::Programs;
     use crate::testing::{Stub, until};
 
     fn launch() -> Launch {
         Launch {
             args: vec!["app-server".into()],
             servers_off: vec![],
+            version: Version::default(),
         }
     }
 
+    fn codex(stub: &Stub) -> Program {
+        let env = stub.env();
+        let chosen = env.get("DARDO_CODEX_BIN");
+        Programs::new(&env).find("codex", chosen).unwrap()
+    }
+
     fn started(stub: &Stub) -> Server {
-        let codex = super::super::find(&stub.env(), "").unwrap();
-        Server::start(&codex, &launch(), &stub.env().home()).unwrap()
+        Server::start(&codex(stub), &launch(), &stub.env().home()).unwrap()
     }
 
     #[tokio::test(flavor = "local")]
@@ -367,8 +375,7 @@ mod tests {
         assert!(server.listen("thr_1").recv().await.is_none());
         let error = server.request("thread/start", &json!({})).await.unwrap_err();
         assert_eq!(error.to_string(), "the Codex CLI stopped");
-        let codex = super::super::find(&stub.env(), "").unwrap();
-        assert!(!server.is_running(&codex, &launch()));
+        assert!(!server.is_running(&codex(&stub), &launch()));
     }
 
     #[tokio::test(flavor = "local")]

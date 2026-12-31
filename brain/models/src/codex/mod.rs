@@ -9,6 +9,7 @@
 
 mod kept;
 mod launch;
+mod newest;
 mod problem;
 mod server;
 mod thread;
@@ -29,6 +30,7 @@ use tokio::sync::OnceCell;
 
 pub use self::kept::KeptChatGpt;
 use self::launch::Launch;
+use self::newest::newest;
 use self::problem::{Asked, not_ready};
 use self::server::Server;
 use self::thread::{Input, MAX_LINES, Said, TOOL, Thread};
@@ -40,13 +42,13 @@ pub const MISSING: &str = "Dardo could not find a trusted Codex CLI. Install it 
                            learn.chatgpt.com/docs/codex/cli), run `codex login`, or set codex_bin / DARDO_CODEX_BIN to \
                            its absolute path.";
 
-/// The user's Codex CLI: the path they chose in the settings or in
-/// `DARDO_CODEX_BIN`, otherwise where it is usually installed.
-pub fn find(env: &Env, codex_bin: &str) -> Option<Program> {
+/// The user's Codex: the path they chose in the settings or in `DARDO_CODEX_BIN`,
+/// otherwise the newest there is.
+pub async fn find(env: &Env, codex_bin: &str) -> Option<Program> {
     let chosen = Some(codex_bin)
         .filter(|c| !c.is_empty())
         .or_else(|| env.get("DARDO_CODEX_BIN"));
-    Programs::new(env).find("codex", chosen)
+    newest(&Programs::new(env), chosen).await
 }
 
 pub struct ChatGpt {
@@ -55,10 +57,12 @@ pub struct ChatGpt {
     model: String,
     effort: String,
     choose_in: Where,
-    codex: Option<Program>,
+    env: Env,
+    /// Their path to it, if they chose one.
+    codex_bin: String,
     /// Empty and private. Codex works here and not in a project of the user.
     folder: PathBuf,
-    launch: OnceCell<Launch>,
+    found: OnceCell<(Program, Launch)>,
     limits: LimitsNow,
 }
 
@@ -70,20 +74,26 @@ impl ChatGpt {
             model: model.into(),
             effort: config.codex_effort.clone(),
             choose_in: config.choose_in,
-            codex: find(&config.env, &config.codex_bin),
+            env: config.env.clone(),
+            codex_bin: config.codex_bin.clone(),
             folder: config.data_dir.join("chatgpt-workdir"),
-            launch: OnceCell::new(),
+            found: OnceCell::new(),
             limits: config.limits.clone(),
         }
     }
 
     async fn server(&self) -> Result<Rc<Server>, ModelError> {
-        let codex = self.codex.as_ref();
-        let codex = codex.ok_or_else(|| not_ready(MISSING, SignIn::NotInstalled))?;
-        let launch = self.launch.get_or_try_init(|| Launch::locked_down(codex)).await?;
+        let (codex, launch) = self.found.get_or_try_init(|| self.find()).await?;
         private_folder(&self.folder)
             .map_err(|e| ModelError::other(format!("could not create {}: {e}", self.folder.display())))?;
         Server::shared(codex, launch, &self.folder).await
+    }
+
+    async fn find(&self) -> Result<(Program, Launch), ModelError> {
+        let codex = find(&self.env, &self.codex_bin).await;
+        let codex = codex.ok_or_else(|| not_ready(MISSING, SignIn::NotInstalled))?;
+        let launch = Launch::locked_down(&codex).await?;
+        Ok((codex, launch))
     }
 
     /// What a thread is started with.
@@ -356,6 +366,20 @@ mod tests {
         assert_eq!(stub.seen("pids").len(), 2);
         // The first one gets the time to end by itself.
         stub.wait_seen("ended", 1).await;
+        stub.wait_gone(0).await;
+    }
+
+    /// The ChatGPT app has put a newer one in its place since. Its models are not those of
+    /// the one that runs, and neither are the files beside it.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn one_that_was_brought_up_to_date_runs_from_the_next_conversation_on() {
+        let _clock = stand_still();
+        let stub = Stub::codex(DONE);
+        for (version, processes) in [("0.180.0", 1), ("0.180.0", 1), ("0.181.0", 2)] {
+            stub.set(&format!("version='codex-cli {version}'"));
+            assert!(text_of(&model(&stub, ""), &[]).await.contains("done"));
+            assert_eq!(stub.seen("pids").len(), processes, "{version}");
+        }
         stub.wait_gone(0).await;
     }
 

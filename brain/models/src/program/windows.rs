@@ -1,7 +1,7 @@
 //! What Windows says of a file, and where programs lie there. Who else may
 //! change it is decided in `rights`.
 
-use std::fs::OpenOptions;
+use std::fs::{OpenOptions, read_dir};
 use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::io::AsRawHandle;
 use std::path::{Component, Path, PathBuf, Prefix};
@@ -48,13 +48,33 @@ pub fn set_apart(command: &mut Command) {
     command.creation_flags(CREATE_NO_WINDOW.0);
 }
 
-/// Where the installer of Claude Code puts it, and npm its scripts.
+/// Where the installers of Claude Code and of Codex put them, and npm its scripts.
 pub fn usual(env: &Env) -> Vec<PathBuf> {
-    let of_npm = env.get("APPDATA").map(|folder| Path::new(folder).join("npm"));
+    let in_a = |variable, inside| Some(Path::new(env.get(variable)?).join(inside));
+    let of_codex = in_a("LOCALAPPDATA", r"Programs\OpenAI\Codex\bin");
     [env.home().join(".local").join("bin")]
         .into_iter()
-        .chain(of_npm)
+        .chain(of_codex)
+        .chain(in_a("APPDATA", "npm"))
         .collect()
+}
+
+/// Where apps put what other programs may start: nobody else can start anything in the
+/// folder of an app that comes from the Store.
+pub fn apps(env: &Env) -> Vec<PathBuf> {
+    env.get("LOCALAPPDATA").map(PathBuf::from).into_iter().collect()
+}
+
+/// Where an app has put a program of its own that is called so: the ChatGPT app a Codex,
+/// one for each version of the app.
+pub fn in_an_app(name: &str, apps: &Path) -> Vec<PathBuf> {
+    if name != "codex" {
+        return vec![];
+    }
+    let bin = apps.join(r"OpenAI\Codex\bin");
+    let versions = read_dir(&bin).into_iter().flatten().flatten();
+    let folders = [bin].into_iter().chain(versions.map(|version| version.path()));
+    folders.map(|folder| folder.join("codex.exe")).collect()
 }
 
 /// The places in a folder where a program called so can be. Of Claude Code npm

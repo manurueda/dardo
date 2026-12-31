@@ -55,6 +55,8 @@ pub struct Programs {
     /// The usual install folders. They come before PATH, so an earlier PATH
     /// folder cannot stand in for a normal install.
     usual: Vec<PathBuf>,
+    /// Where apps are. Some have a program in them that is installed alone as well.
+    apps: Vec<PathBuf>,
 }
 
 impl Programs {
@@ -62,6 +64,7 @@ impl Programs {
         Programs {
             env: env.clone(),
             usual: system::usual(env),
+            apps: system::apps(env),
         }
     }
 
@@ -71,23 +74,36 @@ impl Programs {
         Programs {
             env: env.clone(),
             usual: folders,
+            apps: vec![],
         }
+    }
+
+    /// And the apps in these.
+    #[cfg(test)]
+    pub fn with_apps(self, apps: Vec<PathBuf>) -> Programs {
+        Programs { apps, ..self }
     }
 
     /// The program `name`, in the usual folders or on PATH. With a path the
     /// user `chose`, that one or none.
     pub fn find(&self, name: &str, chosen: Option<&str>) -> Option<Program> {
-        let path = match chosen.map(str::trim).filter(|c| !c.is_empty()) {
-            Some(chosen) => trusted(&self.in_home(chosen))?,
-            None => self
-                .usual
-                .iter()
-                .cloned()
-                .chain(self.on_path())
-                .flat_map(|folder| system::called(name, &folder))
-                .find_map(|path| trusted(&path))?,
+        self.all(name, chosen).next()
+    }
+
+    /// All that are called so, in the order in which they are looked for. What an app
+    /// brings comes last.
+    pub fn all(&self, name: &str, chosen: Option<&str>) -> impl Iterator<Item = Program> {
+        let places: Vec<PathBuf> = match chosen.map(str::trim).filter(|c| !c.is_empty()) {
+            Some(chosen) => vec![self.in_home(chosen)],
+            None => {
+                let folders = self.usual.iter().cloned().chain(self.on_path());
+                let alone = folders.flat_map(|folder| system::called(name, &folder));
+                let in_apps = self.apps.iter().flat_map(|apps| system::in_an_app(name, apps));
+                alone.chain(in_apps).collect()
+            }
         };
-        Some(Program {
+        let trusted = places.into_iter().filter_map(|path| trusted(&path));
+        trusted.map(|path| Program {
             env: self.environment(&path),
             home: self.env.home(),
             path,
@@ -154,6 +170,11 @@ pub struct Program {
 impl Program {
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    /// Where the links to it lead.
+    pub fn real_path(&self) -> PathBuf {
+        self.path.canonicalize().unwrap_or(self.path.clone())
     }
 
     /// Runs in the home folder, so it reads no project's settings, and stops

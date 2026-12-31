@@ -1,4 +1,4 @@
-printf '%s\n' "$*" >> "$seen/runs"
+version='codex-cli 0.180.0'
 features='shell_tool stable true
 plugins stable true
 web_search_request stable true
@@ -13,6 +13,8 @@ last_page='{"result":{"data":[{"name":"already_off","tools":{}}],"nextCursor":nu
 limits='{"result":{"rateLimits":{}}}'
 is_at=''
 [ -f "$seen/settings" ] && . "$seen/settings"
+[ "$*" = --version ] && { printf '%s\n' "$version"; exit; }
+printf '%s\n' "$*" >> "$seen/runs"
 case "$*" in
   *'features list') printf '%s\n' "$features"; exit ;;
   *'mcp list --json') printf '%s\n' "$servers"; exit "${servers_fail:-0}" ;;
