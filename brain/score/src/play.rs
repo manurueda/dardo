@@ -25,7 +25,7 @@ use tempfile::TempDir;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::process::{Child, Command};
 use tokio::sync::mpsc::UnboundedReceiver;
-use tokio::time::{Instant, interval, sleep, sleep_until};
+use tokio::time::{Instant, interval_at, sleep, sleep_until};
 use tokio_tungstenite::tungstenite::Message as Frame;
 use tokio_tungstenite::{WebSocketStream, client_async};
 
@@ -69,7 +69,8 @@ pub struct Player {
 }
 
 impl Player {
-    /// Only inside of a test with the flavor `local` and a paused clock. It fails when the brain does not begin.
+    /// Only inside of a test with the flavor `local`. With a paused clock an order takes a moment, and what is computed
+    /// takes no time. It fails when the brain does not begin.
     pub async fn new(works_while_talking: bool) -> Player {
         let on = works_while_talking.then_some(SWITCH);
         Player::with(on.as_slice()).await
@@ -180,10 +181,11 @@ impl Player {
         let app = App::open(mac, diary.clone(), brain.told);
         let mut work = behind.work;
         work.push(Job::spawn(app.clone().work(brain.heard)));
-        work.push(match behind.program {
-            None => Job::spawn(microphone(app.clone(), voice.clone())),
-            Some(_) => Job::spawn(microphone_by_the_clock(app.clone(), voice.clone())),
-        });
+        let (sounds, is_a_program) = (voice.clone(), behind.program.is_some());
+        work.push(Job::spawn(microphone(app.clone(), move || match is_a_program {
+            true => sounds.next_apart(),
+            false => sounds.next(),
+        })));
         app.turns_live_on();
         let player = Player {
             diary,
@@ -390,20 +392,12 @@ async fn passes_on(socket: WebSocketStream<TcpStream>, app: Connection) {
     let _ = unless(there, back).await;
 }
 
-/// As the one below, on a clock that nobody has paused: what a sleep takes too long is made up for.
-async fn microphone_by_the_clock(app: Rc<App>, voice: Rc<Voice>) {
-    let mut moments = interval(MOMENT);
+/// It hears the room, too. When somebody else has kept this computer busy, it makes up for that, as a real one does.
+async fn microphone(app: Rc<App>, next: impl Fn() -> Vec<i16>) {
+    let mut moments = interval_at(Instant::now() + MOMENT, MOMENT);
     loop {
         moments.tick().await;
-        app.sounds(&voice.next_apart());
-    }
-}
-
-/// It hears the room, too.
-async fn microphone(app: Rc<App>, voice: Rc<Voice>) {
-    loop {
-        sleep(MOMENT).await;
-        app.sounds(&voice.next());
+        app.sounds(&next());
     }
 }
 

@@ -170,7 +170,10 @@ fn measures() -> io::Result<()> {
                     order.id
                 );
                 let row = match plays(program, order)? {
-                    Ok(stages) => format!("{},", stages.values().join(",")),
+                    Ok(stages) => {
+                        let text = |number: Option<u64>| number.map(|number| number.to_string()).unwrap_or_default();
+                        format!("{},", stages.numbers().map(text).join(","))
+                    }
                     Err(why) => {
                         eprintln!("{} {switch}, {}: {why}", program.name, order.id);
                         let why = why.lines().next().unwrap_or_default().replace(',', ";");

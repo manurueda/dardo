@@ -99,20 +99,19 @@ impl Stages {
         }
     }
 
-    /// One for each of [`Stages::NAMES`], empty where nothing came.
-    pub fn values(&self) -> [String; 10] {
-        let text = |at: Option<u64>| at.map(|at| at.to_string()).unwrap_or_default();
+    /// One for each of [`Stages::NAMES`].
+    pub fn numbers(&self) -> [Option<u64>; 10] {
         [
-            text(self.words),
-            text(self.director),
-            text(self.directed),
-            text(self.asked),
-            text(self.letters),
-            text(self.press),
-            text(self.last_press),
-            self.over.to_string(),
-            self.own.to_string(),
-            self.asks.to_string(),
+            self.words,
+            self.director,
+            self.directed,
+            self.asked,
+            self.letters,
+            self.press,
+            self.last_press,
+            Some(self.over),
+            Some(self.own),
+            Some(self.asks as u64),
         ]
     }
 }
@@ -120,9 +119,9 @@ impl Stages {
 /// A row of a table that a person reads.
 impl Display for Stages {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        self.values().iter().try_for_each(|value| {
-            let value = if value.is_empty() { "-" } else { value };
-            write!(f, "{value:>11}")
+        self.numbers().iter().try_for_each(|number| match number {
+            Some(number) => write!(f, "{number:>11}"),
+            None => write!(f, "{:>11}", "-"),
         })
     }
 }
