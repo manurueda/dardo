@@ -429,7 +429,11 @@ impl Painting {
         let paper = self.known_under(self.middles.iter().copied()).or(self.sheet);
         let is_on_it = |at: &Point| paper.is_none_or(|paper| paper.contains(*at));
         let on_it: Vec<Point> = around.iter().copied().filter(is_on_it).collect();
-        if THERE * on_it.len() >= around.len() { on_it } else { around }
+        if THERE * on_it.len() >= around.len() {
+            on_it
+        } else {
+            around
+        }
     }
 
     /// Whether the ground has another color now than it had `before`: what was poured found a gap.
