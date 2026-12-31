@@ -12,6 +12,8 @@ pub struct Facts<'a> {
     pub config: &'a Config,
     pub accounts: &'a Report,
     pub ollama: &'a Found,
+    /// It is closed, and whatever they ask opens it.
+    pub is_opened_for_them: bool,
 }
 
 pub fn all(facts: &Facts) -> Vec<Provider> {
@@ -19,6 +21,7 @@ pub fn all(facts: &Facts) -> Vec<Provider> {
         config,
         accounts,
         ollama,
+        is_opened_for_them,
     } = facts;
     let plan = |vendor, plan: &Plan| Provider {
         account: plan.account.clone(),
@@ -33,9 +36,12 @@ pub fn all(facts: &Facts) -> Vec<Provider> {
     };
     let claude = plan("claude-code", &accounts.claude);
     let chatgpt = plan("chatgpt", &accounts.chatgpt);
-    let ollama = one("ollama", Is::Server((*ollama).clone()), config);
-    let mut all = vec![claude, chatgpt, ollama, called("fake", "Demo", Some(Trouble::Scripted))];
     let named = [&config.provider, &config.live_provider];
+    let mut ollama = one("ollama", Is::Server((*ollama).clone()), config);
+    // Whoever has nobody who thinks yet has to press it.
+    let thinks = named.iter().any(|model| split_spec(model).0 == "ollama");
+    ollama.problem.take_if(|_| *is_opened_for_them && thinks);
+    let mut all = vec![claude, chatgpt, ollama, called("fake", "Demo", Some(Trouble::Scripted))];
     all.extend(named.into_iter().filter_map(|model| without_a_key(model, config)));
     // Mostly one of them does both.
     all.dedup();
@@ -109,6 +115,7 @@ mod tests {
                 claude,
             },
             ollama: &found(ollama),
+            is_opened_for_them: false,
         })
     }
 

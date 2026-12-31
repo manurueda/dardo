@@ -1,15 +1,21 @@
-//! Ollama on this Mac when nobody answers for it: its app may only be closed. Whoever presses its key then has nothing more
-//! to do: Dardo opens the app behind what they look at, and waits for it.
+//! Ollama on this Mac when nobody answers for it: its app may only be closed. Whoever presses its key then, or asks for
+//! something that it is to think about, has nothing more to do: Dardo opens the app behind what they look at, and waits
+//! for it.
 
+use std::cell::Cell;
+use std::rc::Rc;
 use std::time::Duration;
 
+use dardo::Outside;
 use dardo_http::Http;
-use dardo_kernel::Config;
-use dardo_kernel::config::{Env, is_loopback_url};
+use dardo_kernel::config::{ConfigError, Env, is_loopback_url};
+use dardo_kernel::model::System;
+use dardo_kernel::{Config, Conversation, Model, Recognizer, split_spec};
 use dardo_models::offers::{has_ollama, look};
 use dardo_models::take::with_typed;
-use dardo_providers::{Found, NoList, Pick, Trouble, Where};
+use dardo_providers::{Found, NoList, Pick, Trouble, Where, find};
 use dardo_system::{has_app, open_out_of_sight};
+use futures_util::future::LocalBoxFuture;
 use tokio::time::{Instant, sleep};
 
 /// How macOS knows the app.
@@ -41,45 +47,109 @@ impl App for OnThisMac {
     }
 }
 
-/// `found` of Ollama, and when nobody answers there, whether it is only closed.
-pub fn seen(found: Found, app: &dyn App, env: &Env) -> Found {
-    if found.models != Err(NoList::Nobody) || !is_loopback_url(&found.address) {
-        return found;
+/// Ollama on this Mac.
+pub struct Ollama {
+    app: Rc<dyn App>,
+    /// It was opened, and has not answered since.
+    is_silent: Cell<bool>,
+}
+
+impl Ollama {
+    pub fn new(app: Rc<dyn App>) -> Ollama {
+        Ollama {
+            app,
+            is_silent: Cell::new(false),
+        }
     }
-    let is_app = app.is_here();
-    match is_app || has_ollama(env) {
-        true => Found {
-            models: Err(NoList::Closed { is_app }),
-            ..found
-        },
-        false => found,
+
+    /// `found` of Ollama, and when nobody answers there, whether it is only closed.
+    pub fn seen(&self, found: Found, env: &Env) -> Found {
+        if found.models != Err(NoList::Nobody) || !is_loopback_url(&found.address) {
+            self.is_silent.set(false);
+            return found;
+        }
+        let is_app = self.app.is_here();
+        match is_app || has_ollama(env) {
+            true => Found {
+                models: Err(NoList::Closed { is_app }),
+                ..found
+            },
+            false => found,
+        }
+    }
+
+    /// `found`: it is closed, and whatever they ask opens it. So they need not hear of it.
+    pub fn is_opened_for_them(&self, found: &Found) -> bool {
+        found.models == Err(NoList::Closed { is_app: true }) && !self.is_silent.get()
+    }
+
+    /// Before whom they took is asked for a word, or for what they want done: a closed Ollama is
+    /// opened. An error: it is open, and does not answer.
+    pub async fn opens(&self, pick: &Pick, config: &Config, http: &Http) -> Result<(), Trouble> {
+        let provider = pick.provider;
+        if provider.id != "ollama" {
+            return Ok(());
+        }
+        let settings = with_typed(pick, config)?;
+        let closed = async || {
+            let found = self.seen(look(provider, &settings, http).await, &settings.env);
+            let is_app = found.models == Err(NoList::Closed { is_app: true });
+            is_app.then(|| found.trouble(provider, Where::Here)).flatten()
+        };
+        if closed().await.is_none() {
+            return Ok(());
+        }
+        self.app.open();
+        let until = Instant::now() + PATIENCE;
+        loop {
+            sleep(BETWEEN).await;
+            match closed().await {
+                Some(trouble) if Instant::now() >= until => {
+                    self.is_silent.set(true);
+                    return Err(trouble);
+                }
+                Some(_) => {}
+                None => return Ok(()),
+            }
+        }
     }
 }
 
-/// Before whom they took is asked for a word: a closed Ollama is opened. An error: it is open, and does not answer.
-pub async fn opens(pick: &Pick, config: &Config, http: &Http, app: &dyn App) -> Result<(), Trouble> {
-    let provider = pick.provider;
-    if provider.id != "ollama" {
-        return Ok(());
+/// What the brain of this app has outside of it: the same as in a terminal, and a closed Ollama is
+/// opened for what they ask.
+pub struct Opening {
+    pub as_ever: Rc<dyn Outside>,
+    pub ollama: Rc<Ollama>,
+}
+
+impl Outside for Opening {
+    fn model(&self, spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, ConfigError> {
+        self.as_ever.model(spec, config, http)
     }
-    let settings = with_typed(pick, config)?;
-    let closed = async || {
-        let found = seen(look(provider, &settings, http).await, app, &settings.env);
-        let is_app = found.models == Err(NoList::Closed { is_app: true });
-        is_app.then(|| found.trouble(provider, Where::Here)).flatten()
-    };
-    if closed().await.is_none() {
-        return Ok(());
+
+    fn conversation(&self, spec: &str, config: &Config, http: &Http, system: System) -> Option<Box<dyn Conversation>> {
+        self.as_ever.conversation(spec, config, http, system)
     }
-    app.open();
-    let until = Instant::now() + PATIENCE;
-    loop {
-        sleep(BETWEEN).await;
-        match closed().await {
-            Some(trouble) if Instant::now() >= until => return Err(trouble),
-            Some(_) => {}
-            None => return Ok(()),
-        }
+
+    fn opens<'a>(&'a self, spec: &'a str, config: &'a Config, http: &'a Http) -> LocalBoxFuture<'a, ()> {
+        Box::pin(async move {
+            if let Some(provider) = find(&split_spec(spec).0) {
+                // Whoever asks it gets the problem.
+                let _ = self.ollama.opens(&Pick::of(provider), config, http).await;
+            }
+        })
+    }
+
+    fn ask_limits<'a>(&self, config: &'a Config) -> LocalBoxFuture<'a, ()> {
+        self.as_ever.ask_limits(config)
+    }
+
+    fn push_to_talk(&self, config: &Config, http: &Http) -> Rc<dyn Recognizer> {
+        self.as_ever.push_to_talk(config, http)
+    }
+
+    fn ear(&self, config: &Config) -> Result<Rc<dyn Recognizer>, String> {
+        self.as_ever.ear(config)
     }
 }
 
@@ -111,7 +181,8 @@ mod tests {
                 address: address.into(),
                 models,
             };
-            assert_eq!(seen(found, &Here, &Env::default()).models, expected, "{address}");
+            let ollama = Ollama::new(Rc::new(Here));
+            assert_eq!(ollama.seen(found, &Env::default()).models, expected, "{address}");
         }
     }
 }

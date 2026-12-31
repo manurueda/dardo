@@ -6,7 +6,7 @@ mod errand;
 mod report;
 mod wanted;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::convert::Infallible;
 use std::future::pending;
@@ -128,6 +128,8 @@ pub struct Planning {
     aside: RefCell<BTreeMap<u64, Open>>,
     /// Started ahead for the next errand.
     next: RefCell<Option<Box<dyn Conversation>>>,
+    /// Whoever thinks went away while a task was at work: they may have closed it.
+    went_away: Cell<bool>,
 }
 
 impl Planning {
@@ -146,6 +148,7 @@ impl Planning {
             unbegun: RefCell::default(),
             aside: RefCell::default(),
             next: RefCell::default(),
+            went_away: Cell::default(),
         }
     }
 
@@ -224,6 +227,9 @@ impl Planning {
             }
             _ => None,
         };
+        if !wanted.by_itself {
+            self.went_away.set(false);
+        }
         let way = match (instant, wanted.asks) {
             (Some(instant), _) => Way::Instant(instant, place.decider()?),
             (None, None) => self.by_a_model(is_of_a_program)?,
@@ -367,6 +373,14 @@ impl Planning {
         Ok(Way::Planned(spec, minds))
     }
 
+    /// Before a task asks a model for the first time. What they closed in the middle of one stays
+    /// closed for all that goes on by itself after that: it is opened for what they ask.
+    pub(super) async fn opens(&self, model: &str) {
+        if !self.went_away.get() {
+            self.place.services.opens(model).await;
+        }
+    }
+
     /// Where no decider can tell whether a task is done, its own model looks
     /// at the screen once more, which it sees anyway. One on this computer
     /// would take too long.
@@ -423,6 +437,7 @@ impl Planning {
             let again = Wanted {
                 asked: Some(asked),
                 open: Some(self.aside.borrow_mut().remove(&last).unwrap_or_default()),
+                by_itself: true,
                 ..self.once_more(last)
             };
             // It has ended, and says why.
@@ -559,6 +574,7 @@ impl Planning {
         // Whoever worked until now may have done so behind their windows. This is about what they see.
         let _ = unless(at_work.turn.stopped(), place.screen.turns_to_theirs()).await;
         let work = async {
+            self.opens(model).await;
             // It is large, and whoever waits for it would hold it twice.
             let Ok(outcome) = unless(says_so, Box::pin(planner.run())).await;
             outcome

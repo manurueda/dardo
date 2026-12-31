@@ -77,6 +77,10 @@ impl Services for Adapters {
         live::conversation(spec, system, &self.config, &self.http, &*self.outside, &self.count)
     }
 
+    fn opens<'a>(&'a self, spec: &'a str) -> LocalBoxFuture<'a, ()> {
+        self.outside.opens(spec, &self.config, &self.http)
+    }
+
     fn decider(&self, spec: &str) -> Judge {
         let model = |model: &str| self.model_for(spec, model);
         let judge = dardo_decide::make(spec, &self.config, &self.http, model).map_err(|e| e.to_string())?;
