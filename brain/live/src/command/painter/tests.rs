@@ -57,6 +57,8 @@ struct Program {
     gap: [usize; 4],
     /// Where the last line has left the pointer. It is in the pictures, too.
     pointer: Cell<(usize, usize)>,
+    /// So many steps go back with one press.
+    steps_back: usize,
     /// The page is scrolled when so many lines are done, right after a picture of that.
     scrolls_after: Option<usize>,
     /// It is no paint program: this is what a drag does in it.
@@ -87,6 +89,7 @@ impl Program {
             is_seen_early: false,
             gap,
             pointer: Cell::default(),
+            steps_back: 1,
             scrolls_after: None,
             drags: None,
         };
@@ -124,8 +127,10 @@ impl Program {
         match line.verb {
             Verb::Click { at, .. } => self.fills.set(at.1 > 60),
             Verb::Press(_) => {
-                let before = self.before.borrow_mut().pop();
-                before.into_iter().for_each(|before| drop(self.screen.replace(before)));
+                let mut before = self.before.borrow_mut();
+                let left = before.len().saturating_sub(self.steps_back);
+                let first = before.drain(left..).next();
+                first.into_iter().for_each(|before| drop(self.screen.replace(before)));
             }
             Verb::Trace(outline) => outline.0.iter().for_each(|stroke| match self.drags {
                 Some(drags) => drags(self, stroke),
@@ -514,6 +519,36 @@ async fn a_color_is_looked_at_when_the_last_place_is_poured_on() {
     let shapes = [(150, 75), (225, 75), (85, 75)].map(|at| program.at(at));
     let lines = [(150, 50), (250, 75), (70, 75)].map(|at| program.at(at));
     assert_eq!((shapes, lines), ([yellow, red, red], [black; 3]));
+}
+
+/// Some programs take back at once all that came in a few seconds. One press more
+/// is about what the user drew before.
+#[tokio::test(start_paused = true)]
+async fn what_they_drew_before_is_not_taken_back() {
+    let program = Program {
+        slips: &[1],
+        // The dot, three shapes and two places.
+        steps_back: 6,
+        ..Program::new()
+    };
+    let theirs = [(220, 160), (250, 160)];
+    for (x, y) in theirs {
+        let before = program.screen.borrow().clone();
+        program.before.borrow_mut().push(before);
+        program.square([x, y, 20, 3], [0; 3]);
+    }
+    let shapes = [
+        "draw \"M100 50L200 50L200 100L100 100Z\"",
+        "draw \"M200 60L250 60L250 90L200 90Z\" fill=red",
+        "draw \"M70 60L100 60L100 90L70 90Z\" fill=red",
+    ];
+    let world = World::new();
+    let lines = [&[BRUSH], &shapes[..], &[FILL, POUR]].concat();
+    let (program, came) = paints(&world, program, &lines).await;
+    assert_eq!(told(&came)[5], (false, &*format!("pour ({RAN_OUT})")));
+    let lines = world.desk.lines.borrow();
+    let undone = lines.iter().filter(|line| *line == UNDO).count();
+    assert_eq!((undone, theirs.map(|at| program.at(at))), (1, [[0; 3]; 2]));
 }
 
 /// They hear so, and nothing is pressed.

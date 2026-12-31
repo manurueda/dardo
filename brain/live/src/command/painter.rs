@@ -406,7 +406,7 @@ impl Doer<'_> {
             return Ok(self.judges(pouring, &poured, had, after).await?);
         }
         pouring.is_bucket = true;
-        self.takes_back(pouring, &poured.at, after).await?;
+        self.takes_back(pouring, swatch.color, &poured.at, after).await?;
         if let [at] = poured.at[..] {
             pouring.leaking.push(at);
             return Ok(());
@@ -418,7 +418,7 @@ impl Doer<'_> {
             let alone = Fill { swatch, at };
             let (went_wrong, after) = self.went_wrong(pouring, &alone, after).await.ok_or(None)?;
             if went_wrong {
-                self.takes_back(pouring, &alone.at, after).await?;
+                self.takes_back(pouring, swatch.color, &alone.at, after).await?;
                 pouring.leaking.push(*one);
             } else {
                 pouring.now = after;
@@ -466,7 +466,7 @@ impl Doer<'_> {
             pouring.unsure.extend(&fill.at);
         } else if pouring.is_bucket || came.contains(&Came::Wrong) {
             pouring.is_bucket = true;
-            self.takes_back(pouring, &fill.at, after).await?;
+            self.takes_back(pouring, fill.swatch.color, &fill.at, after).await?;
         } else {
             pouring.in_vain += 1;
             if came.contains(&Came::Dotted) || pouring.in_vain == TRIES {
@@ -479,7 +479,7 @@ impl Doer<'_> {
     /// All that was poured so far are the dots of a brush, or nothing.
     async fn has_no_bucket(&mut self, pouring: &Pouring<'_>, places: &[Spot], now: Colors) -> Outcome {
         let places = [&pouring.unsure, places].concat();
-        match self.takes_back(pouring, &places, now).await {
+        match self.takes_back(pouring, pouring.had, &places, now).await {
             Ok(()) => self.refused(pouring.line, NO_BUCKET),
             Err(outcome) => outcome,
         }
@@ -535,11 +535,23 @@ impl Doer<'_> {
     }
 
     /// Until these places and what is around the picture are as they were before. Each of them was one step, or none: then
-    /// the last step is a line of the picture, and `now` shows that they are.
-    async fn takes_back(&mut self, pouring: &Pouring<'_>, places: &[Spot], mut now: Colors) -> Result<(), Outcome> {
+    /// the last step is a line of the picture, and `now` shows that they are. A program can also take back several at
+    /// once: when the picture is gone, the next step is of whoever drew before.
+    async fn takes_back(
+        &mut self,
+        pouring: &Pouring<'_>,
+        color: Color,
+        places: &[Spot],
+        mut now: Colors,
+    ) -> Result<(), Outcome> {
         let mut steps = places.iter();
-        while !pouring.painting.is_back(&pouring.now.picture, &now.picture, places) {
-            if steps.next().is_none() {
+        loop {
+            let both = [&pouring.now.picture, &now.picture];
+            if pouring.painting.is_back(both[0], both[1], places) {
+                return Ok(());
+            }
+            let is_there = pouring.painting.went_wrong(both, color).is_some();
+            if !is_there || steps.next().is_none() {
                 return Err(self.refused(pouring.line, RAN_OUT));
             }
             let outcome = self.act_as(pouring.line, Some(UNDO)).await;
@@ -552,7 +564,6 @@ impl Doer<'_> {
             };
             now = after;
         }
-        Ok(())
     }
 }
 
