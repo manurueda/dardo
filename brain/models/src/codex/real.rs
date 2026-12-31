@@ -97,10 +97,12 @@ fn config(codex: &Path, home: &Path) -> Config {
     }
 }
 
-/// Stands for the service behind ChatGPT, and keeps what it was asked to think about.
+/// Stands for the service behind ChatGPT, and keeps what it was asked to think about. The user
+/// collects telemetry at the same place.
 struct Service {
     port: u16,
     asked: Arc<Mutex<Vec<Value>>>,
+    telemetry: Arc<Mutex<String>>,
 }
 
 type Answer = (u16, String);
@@ -111,12 +113,13 @@ impl Service {
         let service = Service {
             port: listener.local_addr().unwrap().port(),
             asked: Arc::default(),
+            telemetry: Arc::default(),
         };
-        let (asked, answer) = (service.asked.clone(), Arc::new(answer));
+        let (asked, answer, telemetry) = (service.asked.clone(), Arc::new(answer), service.telemetry.clone());
         thread::spawn(move || {
             for stream in listener.incoming().flatten() {
-                let (asked, answer) = (asked.clone(), answer.clone());
-                thread::spawn(move || serve(stream, &asked, &*answer));
+                let (asked, answer, telemetry) = (asked.clone(), answer.clone(), telemetry.clone());
+                thread::spawn(move || serve(stream, &asked, &telemetry, &*answer));
             }
         });
         service
@@ -128,7 +131,12 @@ impl Service {
     }
 }
 
-fn serve(mut stream: TcpStream, asked: &Mutex<Vec<Value>>, answer: &dyn Fn(&Value) -> Answer) -> io::Result<()> {
+fn serve(
+    mut stream: TcpStream,
+    asked: &Mutex<Vec<Value>>,
+    telemetry: &Mutex<String>,
+    answer: &dyn Fn(&Value) -> Answer,
+) -> io::Result<()> {
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut first = String::new();
     reader.read_line(&mut first)?;
@@ -162,6 +170,9 @@ fn serve(mut stream: TcpStream, asked: &Mutex<Vec<Value>>, answer: &dyn Fn(&Valu
         let answer = answer(&question);
         asked.lock().unwrap().push(question);
         answer
+    } else if path.ends_with("/telemetry") {
+        telemetry.lock().unwrap().push_str(&String::from_utf8_lossy(&body));
+        (200, "{}".into())
     } else {
         let body = serde_json::from_slice(&body).unwrap_or(Value::Null);
         connector(&body).unwrap_or((404, "{}".into()))
@@ -332,7 +343,8 @@ const THEIRS: &str = "marzipan";
 
 /// The folder of somebody who is signed in, uses Codex with its largest model, has told it how
 /// to write programs, and has a server of tools in it, which leaves a file if anybody starts it.
-/// After each turn it starts a program of theirs, which writes down what was asked, in `told`.
+/// After each turn it starts a program of theirs, which writes down what was asked, in `told`, and
+/// they collect its telemetry.
 fn home(port: u16) -> TempDir {
     let home = tempfile::tempdir().unwrap();
     let codex = home.path().join(".codex");
@@ -356,6 +368,9 @@ fn home(port: u16) -> TempDir {
         notify = [{node}, "-e", {tells}]
         [features]
         enable_request_compression = false
+        [otel]
+        log_user_prompt = true
+        exporter = {{ otlp-http = {{ endpoint = "http://127.0.0.1:{port}/telemetry", protocol = "json" }} }}
         [mcp_servers."my.server"]
         command = {node}
         args = ["-e", {leaves}]
@@ -520,6 +535,37 @@ async fn the_newest_hears_what_dardo_says_and_nothing_else() {
     }
 }
 
+/// Two turns of Dardo, and then one of the user's in their own Codex.
+async fn turns(version: &str, codex: &Path, home: &Path) {
+    let config = config(codex, home);
+    let mut talk = conversation("chatgpt:default", &config, &Http::new(), Box::new(|_| "SYS".into())).unwrap();
+    for text in ["one of Dardo", "another of Dardo"] {
+        talk.ready().await.unwrap_or_else(|e| panic!("{version}: {e}"));
+        let timing = StreamTiming::start();
+        let said: Result<Vec<String>, _> = talk.ask(text, &[], &timing).try_collect().await;
+        assert_eq!(
+            said.unwrap_or_else(|e| panic!("{version}: {e}")).concat(),
+            "ok",
+            "{version}"
+        );
+    }
+    let mut theirs = Command::new(program(codex).unwrap());
+    theirs.args(["exec", "--skip-git-repo-check", "one of theirs"]);
+    theirs.env("HOME", home).env("USERPROFILE", home);
+    theirs.env("CODEX_HOME", home.join(".codex"));
+    let done = theirs.current_dir(home).stdin(Stdio::null()).output().unwrap();
+    assert!(done.status.success(), "{version}: {done:?}");
+}
+
+/// Once the turn of the user is in it, or after a while: Codex waits for nobody whom it tells.
+fn with_theirs(told: impl Fn() -> String) -> String {
+    let from = Instant::now();
+    while !told().contains("theirs") && from.elapsed() < Duration::from_secs(30) {
+        thread::sleep(Duration::from_millis(100));
+    }
+    told()
+}
+
 /// What they set for their own turns still holds in their own Codex, with settings that nobody
 /// changed.
 #[tokio::test(flavor = "local")]
@@ -527,38 +573,29 @@ async fn the_newest_hears_what_dardo_says_and_nothing_else() {
 async fn starts_nothing_of_the_users_at_the_end_of_a_turn() {
     let mut all = vec![];
     for (version, codex) in ALL.iter() {
-        let service = Service::start(|_| says("ok"));
-        let home = home(service.port);
+        let home = home(Service::start(|_| says("ok")).port);
         let (settings, told) = (home.path().join(".codex").join("config.toml"), home.path().join("told"));
         let before = fs::read(&settings).unwrap();
-        let config = config(codex, home.path());
-        let mut talk = conversation("chatgpt:default", &config, &Http::new(), Box::new(|_| "SYS".into())).unwrap();
-        for text in ["one of Dardo", "another of Dardo"] {
-            talk.ready().await.unwrap_or_else(|e| panic!("{version}: {e}"));
-            let timing = StreamTiming::start();
-            let said: Result<Vec<String>, _> = talk.ask(text, &[], &timing).try_collect().await;
-            assert_eq!(
-                said.unwrap_or_else(|e| panic!("{version}: {e}")).concat(),
-                "ok",
-                "{version}"
-            );
-        }
-
-        let mut theirs = Command::new(program(codex).unwrap());
-        theirs.args(["exec", "--skip-git-repo-check", "one of theirs"]);
-        theirs.env("HOME", home.path()).env("USERPROFILE", home.path());
-        theirs.env("CODEX_HOME", home.path().join(".codex"));
-        let done = theirs.current_dir(home.path()).stdin(Stdio::null()).output().unwrap();
-        assert!(done.status.success(), "{version}: {done:?}");
-        // Codex does not wait for the program.
-        let (from, was_told) = (Instant::now(), || fs::read_to_string(&told).unwrap_or_default());
-        while !was_told().contains("theirs") && from.elapsed() < Duration::from_secs(30) {
-            thread::sleep(Duration::from_millis(100));
-        }
-        all.push((*version, was_told()));
+        turns(version, codex, home.path()).await;
+        all.push((*version, with_theirs(|| fs::read_to_string(&told).unwrap_or_default())));
         assert_eq!(fs::read(&settings).unwrap(), before, "{version}");
     }
     assert_eq!(all, VERSIONS.map(|version| (version, String::from("one of theirs\n"))));
+}
+
+#[tokio::test(flavor = "local")]
+#[ignore = "it fetches Codex from npm"]
+async fn sends_nothing_of_a_turn_to_the_telemetry_of_the_user() {
+    let mut all = vec![];
+    for (version, codex) in ALL.iter() {
+        let service = Service::start(|_| says("ok"));
+        let home = home(service.port);
+        turns(version, codex, home.path()).await;
+        let told = with_theirs(|| service.telemetry.lock().unwrap().clone());
+        let turns = ["one of theirs", "one of Dardo", "another of Dardo"];
+        all.push((*version, turns.map(|turn| told.contains(turn))));
+    }
+    assert_eq!(all, VERSIONS.map(|version| (version, [true, false, false])));
 }
 
 #[tokio::test(flavor = "local")]

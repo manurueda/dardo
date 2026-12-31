@@ -88,6 +88,8 @@ impl Launch {
         args.extend(["-c".into(), "web_search=\"disabled\"".into()]);
         // The program that the user has Codex start after a turn is for turns of their own.
         args.extend(["-c".into(), "notify=[]".into()]);
+        // So is the telemetry that they collect themselves: its events hold what was said and done.
+        args.extend(["-c".into(), "otel.exporter=\"none\"".into()]);
         if !servers_off.is_empty() {
             args.extend(["-c".into(), turned_off(&servers_off)]);
         }
@@ -175,7 +177,8 @@ mod tests {
         // "fast_mode" is no tool, and the plugin's server is gone with the plugins.
         let expected = "app-server -c agents.enabled=false --disable shell_tool --disable plugins \
                         --disable web_search_request --disable unbounded_connection_retries -c web_search=\"disabled\" \
-                        -c notify=[] -c mcp_servers={\"demo-server\"={enabled=false},\"already_off\"={enabled=false}}";
+                        -c notify=[] -c otel.exporter=\"none\" \
+                        -c mcp_servers={\"demo-server\"={enabled=false},\"already_off\"={enabled=false}}";
         assert_eq!(launch.args.join(" "), expected);
         assert_eq!(launch.servers_off, ["demo-server", "already_off"]);
         let list = "-c agents.enabled=false --disable shell_tool --disable plugins --disable web_search_request \
