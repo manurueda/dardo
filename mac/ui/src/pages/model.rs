@@ -235,7 +235,8 @@ mod tests {
     /// Codex says which one that is, and lists it first.
     #[test]
     fn the_one_that_a_plan_takes_by_itself_is_the_first() {
-        let [terra, luna] = ["gpt-6.1-terra", "gpt-6-luna"].map(|id| choice_of(id, &["low", "high"]));
+        let [terra, luna, older] =
+            ["gpt-6.1-terra", "gpt-6-luna", "gpt-5.6-luna"].map(|id| choice_of(id, &["low", "high"]));
         for (choices, name, id, recommended) in [
             (
                 vec![terra, luna.clone()],
@@ -243,8 +244,8 @@ mod tests {
                 "gpt-6.1-terra",
                 vec!["Low (recommended)"],
             ),
-            // The free plan. Nobody could tell the efforts of Luna apart.
-            (vec![luna], "GPT-6 Luna", "gpt-6-luna", vec![]),
+            // A plan without Terra. Nobody could tell the efforts of Luna apart.
+            (vec![luna, older], "GPT-6 Luna", "gpt-6-luna", vec![]),
         ] {
             let view = with_choices(choices, with_thinker("chatgpt", "default", ready()));
             let page = seen(&view);
