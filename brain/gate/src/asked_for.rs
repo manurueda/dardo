@@ -36,7 +36,7 @@ use crate::rows;
 use crate::several::says_not_elsewhere;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
 use crate::told::{does_it, does_it_elsewhere, tells_in_words, without_told, without_told_elsewhere};
-use crate::word_for_word::{is_near, may_be_turned, others};
+use crate::word_for_word::{is_a_piece, is_near, may_be_turned, others, pieces_with};
 use crate::word_tables as tables;
 use crate::words::{effects, is_for_a_message, names_cookies, pays_elsewhere, speaks_of_paying_elsewhere};
 use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no, says_to_send_it};
@@ -767,6 +767,18 @@ impl AskedFor {
     /// The sentences of this text that they did not say themselves, word for word. All of it when nobody knows.
     pub(crate) fn others<'a>(&self, text: &'a str) -> Vec<&'a str> {
         others(text, self.their_words(), self.tongue)
+    }
+
+    /// They said all of this and no more at once. "Buy the boat" stands in "I refuse to buy the boat", too.
+    pub(crate) fn said_whole(&self, text: &str) -> bool {
+        self.others(text).is_empty() || is_a_piece(text, self.their_words(), self.tongue)
+    }
+
+    /// They said it of something else than what costs, or than a card.
+    pub(crate) fn said_beside(&self, text: &str) -> bool {
+        let pieces = pieces_with(text, self.their_words(), self.tongue);
+        let mut pieces = pieces.iter().map(|piece| AskedFor::in_words(piece)).peekable();
+        pieces.peek().is_some() && !pieces.any(|piece| piece.speaks_of_paying() || piece.is_about_a_card())
     }
 
     fn their_words(&self) -> &str {

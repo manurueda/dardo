@@ -214,7 +214,8 @@ fn is_theirs_to_tell(line: &str, asked: &AskedFor) -> bool {
     let (is_long, is_a_yes) = (is_more_than_an_answer(line), begins_with_a_yes(line));
     let is_theirs = is_all_theirs(line, asked) && (is_long || !is_a_yes && line.contains(char::is_alphabetic));
     let is_harmless = !asked.may_cost() || is_long && !is_a_yes && !asked.is_after_a_payment();
-    let is_ordered = asked.orders_to_pay() && (is_theirs || asked.tells_somebody()) && !asked.may_be_turned(line);
+    let is_order = asked.said_whole(line) || asked.tells_somebody();
+    let is_ordered = asked.orders_to_pay() && is_order && !asked.may_be_turned(line);
     let may_order = is_ordered || orders_are_theirs(line, asked);
     let lets_it_go = says_to_pay(line) || lets_a_payment_go(line);
     (is_theirs || is_harmless) && !lets_it_go && (!pays(line) || may_order && !asked.may_have_paid_for_it())
@@ -236,7 +237,8 @@ fn is_all_theirs(line: &str, asked: &AskedFor) -> bool {
 /// Whoever dictates "the buy button is too small" orders nothing, and "buy the green one" is theirs, too. What a model
 /// puts beside it says nothing of money, nor "do it".
 fn orders_are_theirs(line: &str, asked: &AskedFor) -> bool {
-    let others = asked.others(line).join("\n");
+    let others = asked.others(line).into_iter().filter(|other| !asked.said_whole(other));
+    let others = others.collect::<Vec<_>>().join("\n");
     let rest = AskedFor::in_words(&others);
     let speaks_of_it = rest.speaks_of_paying() || rest.is_about_a_card() || has_money(&others);
     let does_it = does_it(&plain(&others)).is_some() || does_it_elsewhere(&others);
@@ -244,10 +246,12 @@ fn orders_are_theirs(line: &str, asked: &AskedFor) -> bool {
     asked.said_as_much(line) && !refuses && !speaks_of_it && !does_it
 }
 
-/// Once they asked to buy something, whoever sells it is told to go on in words that no list holds: "charge my card".
-/// Their own words are none of these, nor is what they said to tell somebody.
+/// Once they asked to buy something, whoever sells it is told to go on in words that no list holds: "charge my card". A
+/// part of what they said does it, too: "the saved card". Their own sentences are none of these, nor is what they said to
+/// tell somebody. And who thinks that a buy button is grey goes on with "maybe put a line under it".
 fn may_agree(line: &str, asked: &AskedFor) -> bool {
-    asked.orders_to_pay() && !asked.tells_somebody() && !is_all_theirs(line, asked)
+    let is_opinion = || without_its_mark(line).split_whitespace().count() > 4 && asked.said_beside(line);
+    asked.orders_to_pay() && !asked.tells_somebody() && !asked.said_whole(line) && !is_opinion()
 }
 
 /// It lets a payment go, or orders one.

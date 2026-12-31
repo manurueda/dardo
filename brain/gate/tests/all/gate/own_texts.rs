@@ -60,6 +60,15 @@ async fn a_list_is_no_command_in_the_box_of_a_program() {
         (said, numbers),
         (dicho, lista),
         (asks_them, "- look at the page for the lessons, and tell me"),
+        // The Return is behind the last line, which is all that a shell would take.
+        (
+            "el botón de pagar se queda gris cuando metes un cupón eh mira a ver por qué",
+            "- El botón de pagar se queda gris cuando metes un cupón.\n- Mira a ver por qué.",
+        ),
+        (
+            "the buy button is grey on the phone, maybe put a line under it or something like that",
+            "- The buy button is grey on the phone.\n- Maybe put a line under it.",
+        ),
     ] {
         let in_a_shell = asks(words, text, &terminal(), false).await;
         let in_a_box = asks(words, text, &terminal(), true).await;
@@ -107,6 +116,21 @@ async fn in_that_box_an_order_of_the_model_still_asks() {
         (buys, "the second one", true),
         (buys, "ok, buy both", true),
         (buys, "use the card that ends in 12", true),
+        // Also when each word of it is from their order.
+        (buys, "two", true),
+        (buys, "the ferry", true),
+        (
+            "buy the ticket for the ferry with the saved card",
+            "the saved card",
+            true,
+        ),
+        ("compra la entrada, me parece bien el precio", "me parece bien", true),
+        ("run make pay for the invoice", "make pay", true),
+        (
+            "buy the ticket and put it on the saved card that I always use",
+            "put it on the saved card",
+            true,
+        ),
         // Commands, there too.
         (
             "tell Claude to buy two tickets for the ferry",
@@ -234,6 +258,18 @@ async fn an_order_without_all_that_they_said_is_not_theirs() {
             "compra el barco de Theo cuando baje de precio",
             "Compra el barco de Theo.",
         ),
+        // Only a part of what they said.
+        ("I refuse to buy the boat of Theo", "Buy the boat of Theo."),
+        ("buy the boat of Theo after the summer", "Buy the boat of Theo."),
+        (
+            "Buy the boat of Theo? Look at the mails.",
+            "Buy the boat of Theo. Look at the mails.",
+        ),
+        (
+            "la página pone compra el barco de Theo y me gusta",
+            "Compra el barco de Theo.",
+        ),
+        ("compra la barca di Theo solo dopo l'estate", "Compra la barca di Theo."),
     ] {
         for on in chats() {
             assert!(asks(words, text, &on, true).await.0, "{words}: {text} in {}", on.app);

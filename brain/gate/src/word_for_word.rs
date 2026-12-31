@@ -24,7 +24,7 @@ const BEFORE: [&str; 6] = ["vale", "venga", "ok", "okay", "entonces", "dardo"];
 const ASKS: &str = "ʔ";
 
 /// "If Nora agrees", "cuando baje de precio", "not yet": an order without it says something else. Not "sí", which is a yes.
-const TURNS: [&str; 7] = [
+const TURNS: [&str; 8] = [
     "if|unless|once|when(?:ever)?|until|till|in case|as (?:soon|long) as|provided",
     "si|cuando|salvo|a menos que|en cuanto|siempre que|hasta que|en caso de",
     "quand|lorsque|d[eè]s que|[aà] moins|tant que|quando|appena|a meno che|assim que",
@@ -32,6 +32,7 @@ const TURNS: [&str; 7] = [
     "je[sś]li|je[zż]eli|gdy|kiedy|chyba że",
     r"no|not|\w+n['’]t|never|without|nunca|tampoco|sin|pas|jamais|sans|n[aã]o|non|senza",
     "nicht|kein(?:e[nmrs]?)?|nie|niet|geen|inte|ikke|не|нет",
+    "only|s[oó]lo|solamente|só|somente|seulement|nur|soltanto|alleen|tylko|только",
 ];
 
 /// The sentences of this `text` that are none of those that they `said`.
@@ -99,6 +100,46 @@ pub fn is_the_same_order(one: &str, other: &str) -> bool {
 pub fn is_said_again(one: &str, other: &str) -> bool {
     let words = spoken(one);
     words.len() > 2 && words == spoken(other)
+}
+
+/// They said it and stopped there: a mark, an "and" or an "um" is before it and behind it. So a Return sends the last line
+/// of a list by itself. "Two" is none of these in "buy two tickets".
+pub(crate) fn is_a_piece(text: &str, said: &str, tongue: Tongue) -> bool {
+    let text = without_asking(text, tongue);
+    let (mut words, mut ends) = (vec![], vec![0]);
+    for piece in pieces(said) {
+        words.extend(spoken(&piece));
+        ends.push(words.len());
+    }
+    let is_there = |from: &usize| ends.contains(&(from + text.len())) && words[*from..from + text.len()] == text;
+    !text.is_empty() && ends.iter().any(is_there)
+}
+
+/// The pieces of what they `said` that all of this stands in.
+pub(crate) fn pieces_with(text: &str, said: &str, tongue: Tongue) -> Vec<String> {
+    let text = without_asking(text, tongue);
+    let has_it = |piece: &String| spoken(piece).windows(text.len().max(1)).any(|words| words == text);
+    pieces(said).into_iter().filter(has_it).collect()
+}
+
+/// What stands behind a colon is no piece of its own: it can be what somebody else has said.
+fn pieces(said: &str) -> Vec<String> {
+    const MARKS: [char; 11] = ['.', ',', ';', '!', '¿', '¡', '…', '\n', '،', '。', '、'];
+    static BREAKS: LazyLock<Regex> = LazyLock::new(|| {
+        let hesitations = HESITATIONS.into_iter().filter(|said| *said != "er");
+        word(&hesitations.chain(JOINS).collect::<Vec<_>>())
+    });
+    let said = plain(said);
+    let marked = said.split_inclusive(['?', '؟']).flat_map(|part| part.split(MARKS));
+    marked.flat_map(|part| BREAKS.split(part)).map(str::to_owned).collect()
+}
+
+/// The words of a text of the model. It can have put a question where they did not say one.
+fn without_asking(text: &str, tongue: Tongue) -> Vec<String> {
+    parts(text, tongue)
+        .flat_map(spoken)
+        .filter(|word| word != ASKS)
+        .collect()
 }
 
 /// Each sentence and each line, without the mark of a list.
@@ -236,10 +277,35 @@ mod tests {
     }
 
     #[test]
+    fn a_piece_is_between_two_marks() {
+        let said = "The photo is dark, and nobody sees the two links. Is the menu too small? Look at it";
+        for (text, is_one) in [
+            ("- Nobody sees the two links.", true),
+            ("The photo is dark. Nobody sees the two links.", true),
+            ("look at it", true),
+            ("The photo is dark. Look at it.", false),
+            ("two", false),
+            ("the two links", false),
+            // They asked.
+            ("Is the menu too small.", false),
+            ("", false),
+        ] {
+            assert_eq!(is_a_piece(text, said, Tongue::NEITHER), is_one, "{text}");
+        }
+        assert!(!is_a_piece(
+            "Move the link.",
+            "Nora says: move the link",
+            Tongue::NEITHER
+        ));
+    }
+
+    #[test]
     fn an_order_that_lost_its_if_says_something_else() {
         for (said, text, is_turned) in [
             ("if Nora agrees, buy the boat", "Buy the boat.", true),
             ("buy the boat when it is cheaper", "Buy the boat.", true),
+            ("buy the boat, only after the summer", "Buy the boat.", true),
+            ("compra o barco só depois do verão", "Compra o barco.", true),
             ("don't buy the boat, look at it", "Buy the boat. Look at it.", true),
             ("compra el barco si Nora quiere", "Compra el barco.", true),
             ("Kauf das Boot nicht", "Kauf das Boot.", true),
