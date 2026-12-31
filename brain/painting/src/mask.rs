@@ -175,6 +175,29 @@ impl Mask {
         parts
     }
 
+    /// At each pixel, the number of what hangs together there, from 1 on. 0: it is off.
+    pub fn numbers(&self) -> Vec<usize> {
+        let mut numbers = vec![0; self.on.len()];
+        let mut number = 0;
+        for first in 0..self.on.len() {
+            if !self.on[first] || numbers[first] > 0 {
+                continue;
+            }
+            number += 1;
+            numbers[first] = number;
+            let mut next = vec![first];
+            while let Some(pixel) = next.pop() {
+                for beside in self.beside(pixel) {
+                    if self.on[beside] && numbers[beside] == 0 {
+                        numbers[beside] = number;
+                        next.push(beside);
+                    }
+                }
+            }
+        }
+        numbers
+    }
+
     fn beside(&self, pixel: usize) -> impl Iterator<Item = usize> + use<> {
         let (x, width, end) = (pixel % self.width, self.width, self.on.len());
         let sides = [

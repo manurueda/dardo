@@ -19,7 +19,7 @@ use dardo_lines::{Command, Effect, Grammar, Verb, quote};
 use dardo_live::{Failure, SignsIn, Works};
 use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings, need_a_look};
 use dardo_protocol::brain::Speaker;
-use dardo_protocol::{ErrorEvent, Label, Mode, WireCommand, ev};
+use dardo_protocol::{ErrorEvent, Label, Mode, Say, WireCommand, ev};
 use dardo_text::tongue::Tongue;
 use tokio::sync::{oneshot, watch};
 use tokio::task::spawn_local;
@@ -163,8 +163,8 @@ impl Workplace {
     }
 
     /// A few words for the user.
-    pub fn says(&self, text: String) {
-        self.client.says(text);
+    pub fn says(&self, said: impl Into<Say>) {
+        self.client.says(said);
         self.client.did(Last::said(self.clock.now()));
     }
 
@@ -173,7 +173,7 @@ impl Workplace {
     pub async fn tells_what_was_read(&self) {
         loop {
             self.client.is_read_at_last().await;
-            self.says(self.texts().meanwhile.gone.into());
+            self.says(self.texts().meanwhile.gone);
         }
     }
 

@@ -161,6 +161,9 @@ Olha sozinho e avisa você assim que ela escrever
 ## say.again.2.does
 Espera e conta para você como foi
 
+## say.draw
+“Desenha uma girafa pra mim”
+
 ## say.keep
 Guardar
 
@@ -549,6 +552,9 @@ Uma gravação real, em inglês. Uma voz de computador diz “Avisa a Ana que vo
 
 ## cart.shows
 Uma gravação real, em inglês. Uma voz de computador diz “Põe no carrinho o mais barato que chega amanhã”, e 1,7 segundo depois da última palavra a chaleira certa, entre seis, está no carrinho. O Dardo diz: Está no carrinho, é a mais barata que chega amanhã
+
+## giraffe.shows
+Uma gravação real, em inglês. Uma voz de computador diz “Desenha uma girafa pra mim”. O ponteiro pega o pincel do JS Paint, desenha a girafa linha por linha e despeja as cores. Os 7,6 segundos em que o Claude pensou antes foram cortados
 
 ## speed.clock
 Em velocidade real, sem cortes, em um MacBook com M3 Max. Da última palavra até o fim: 1,5 e 1,7 segundo. Quem fala é uma voz de computador, em inglês, e a conversa e a loja são inventadas.

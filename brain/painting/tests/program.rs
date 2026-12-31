@@ -12,6 +12,7 @@ const WHITE: Color = [255; 3];
 const BLACK: Color = [0; 3];
 
 /// A canvas, a round brush of four pixels, and a bucket that fills all that has the color it is poured on.
+#[derive(Clone)]
 struct Program {
     canvas: Picture,
 }
@@ -87,6 +88,16 @@ impl Program {
             next.extend((x + 1 < self.canvas.width).then(|| (x + 1, y)));
             next.extend((y + 1 < self.canvas.height).then(|| (x, y + 1)));
         }
+    }
+
+    /// The place at the left of this one that has a line.
+    fn line_beside(&self, (x, y): Spot) -> Spot {
+        let is_line = |x: &f64| {
+            let (x, y) = Self::on_canvas((*x, y));
+            self.at((x as usize, y as usize)) == BLACK
+        };
+        let beside = (0..x as usize).rev().map(|x| x as f64).find(is_line);
+        (beside.expect("a line is there"), y)
     }
 
     /// As the brain sees it.
@@ -167,11 +178,12 @@ fn paint(said_lines: &str, gap: Option<usize>) -> (Painting, Program) {
     (painting, program)
 }
 
-const GIRAFFES: [&str; 4] = [
+const GIRAFFES: [&str; 5] = [
     include_str!("said/giraffe-1.txt"),
     include_str!("said/giraffe-2.txt"),
     include_str!("said/giraffe-3.txt"),
     include_str!("said/giraffe-4.txt"),
+    include_str!("said/giraffe-5.txt"),
 ];
 
 #[test]
@@ -180,7 +192,7 @@ fn every_shape_gets_its_color_and_the_ground_none() {
         let (painting, mut program) = paint(giraffe, None);
         let before = program.shown();
         assert!(painting.is_on(&before), "giraffe {n}");
-        let pours = painting.pours(&before);
+        let pours = painting.pours(&before, |color| color);
         for pour in &pours {
             for at in &pour.at {
                 program.bucket(*at, pour.color);
@@ -196,6 +208,31 @@ fn every_shape_gets_its_color_and_the_ground_none() {
         }
         assert!(!painting.ran_over(&before, &now), "giraffe {n}");
         assert!((10..30).contains(&pours.iter().map(|pour| pour.at.len()).sum::<usize>()));
+    }
+}
+
+/// One drop turns all lines that hang together, and those of an eye or a spot stay as they were.
+#[test]
+fn a_drop_on_a_line_is_noticed_and_no_other() {
+    for (n, giraffe) in GIRAFFES.into_iter().enumerate() {
+        let (painting, mut program) = paint(giraffe, None);
+        for pour in painting.pours(&program.shown(), |color| color) {
+            let before = program.shown();
+            // One that has the color of the lines changes nothing on them.
+            for at in pour.at.iter().filter(|_| pour.color != BLACK) {
+                let mut slipped = program.clone();
+                slipped.bucket(program.line_beside(*at), pour.color);
+                let now = slipped.shown();
+                let went_wrong = painting.went_wrong([&before, &now], pour.color);
+                assert_eq!(went_wrong, Some(true), "giraffe {n}, {at:?} in {:?}", pour.color);
+                assert!(!painting.is_back(&before, &now, &[*at]), "giraffe {n}, {at:?}");
+            }
+            for at in &pour.at {
+                program.bucket(*at, pour.color);
+            }
+            let went_wrong = painting.went_wrong([&before, &program.shown()], pour.color);
+            assert_eq!(went_wrong, Some(false), "giraffe {n} in {:?}", pour.color);
+        }
     }
 }
 
@@ -215,7 +252,7 @@ fn a_bucket_that_finds_a_gap_is_noticed() {
     // The outline of the body.
     let (painting, mut program) = paint(GIRAFFES[0], Some(0));
     let before = program.shown();
-    let pours = painting.pours(&before);
+    let pours = painting.pours(&before, |color| color);
     program.bucket(pours[0].at[0], pours[0].color);
     assert!(painting.ran_over(&before, &program.shown()));
 }
@@ -230,7 +267,7 @@ fn it_looks_like_a_giraffe() {
         "..............................###yyy##yyy#",
         "..............................##yyyyyyyyyyyy",
         ".............................#byyyyyyyyyyyy#",
-        ".............................b#yyyy#",
+        ".............................##yyyy#",
         "............................#byyyyy#",
         "............................##yyyyy",
         "............................#y#bb##",
@@ -256,7 +293,7 @@ fn it_looks_like_a_giraffe() {
         "",
     ];
     let (painting, mut program) = paint(GIRAFFES[2], None);
-    for pour in painting.pours(&program.shown()) {
+    for pour in painting.pours(&program.shown(), |color| color) {
         for at in &pour.at {
             program.bucket(*at, pour.color);
         }

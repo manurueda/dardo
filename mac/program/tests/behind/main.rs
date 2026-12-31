@@ -44,6 +44,10 @@ mod diary;
 mod mac;
 #[cfg(target_os = "macos")]
 #[allow(dead_code, unused_imports, reason = "for its own tests")]
+#[path = "../../src/ollama.rs"]
+mod ollama;
+#[cfg(target_os = "macos")]
+#[allow(dead_code, unused_imports, reason = "for its own tests")]
 #[path = "../../src/providers.rs"]
 mod providers;
 

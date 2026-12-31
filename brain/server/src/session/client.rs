@@ -23,7 +23,7 @@ use dardo_protocol::brain::{
     AxResult, CommandResult, CommandResults, ConfirmReply, DrawEvent, DrawKind, Speaker, Unread,
 };
 use dardo_protocol::ends::Works;
-use dardo_protocol::{AxPlace, AxQuery, Commands, ConfirmRequest, Label, Payment, ToSend, WireCommand, ev};
+use dardo_protocol::{AxPlace, AxQuery, Commands, ConfirmRequest, Label, Payment, Say, ToSend, WireCommand, ev};
 use dardo_text::tongue::Tongue;
 use serde_json::Value;
 use tokio::sync::Notify;
@@ -437,8 +437,8 @@ impl Client {
     }
 
     /// A few words for the user, and what they say then can be to these.
-    pub fn says(&self, text: impl Into<String>) {
-        self.wire.say(text);
+    pub fn says(&self, said: impl Into<Say>) {
+        self.wire.say(said);
         self.talks_on();
     }
 

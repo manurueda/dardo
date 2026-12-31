@@ -966,6 +966,7 @@ impl Turns<'_> {
             asked: Some(AskedFor::by_itself().in_the_tongue_of(&one.wish.words())),
             trace: trace.clone(),
             one_yes: Some(one_yes.clone()),
+            by_itself: true,
             ..Wanted::new(job, Origin::Model)
         };
         let started = match self.planning.start(wanted) {

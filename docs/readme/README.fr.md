@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## Ce que vous pouvez lui dire
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Dessine-moi une girafe ». Le pointeur prend le pinceau de JS Paint, trace la girafe ligne par ligne et verse les couleurs. Les 7,6 secondes de réflexion de Claude, au début, sont coupées" width="38%"></picture>
 
 « Ouvre Notes »
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 « Toutes les 10 minutes, regarde si Ana a écrit »
 
-« Annuler »
+« Dessine-moi une girafe »
 
-<br clear="both">
+« Annuler »
 
 <details>
 <summary>D’autres choses à lui dire, et ce que fait Dardo</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 Il comprend 14 langues. « Ouvre Notes », « descends » et « appuie sur Enregistrer » se font tout de suite dans chacune d’elles. [Tout ce qu’il comprend](../../docs/REFERENCE.md#what-you-can-say) (en anglais).
+
+<br clear="both">
 
 ## Ce qui vous attend
 

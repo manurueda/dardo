@@ -102,6 +102,10 @@ impl Services for Adapters {
         live::conversation(spec, system, &self.config, &self.http, &*self.outside, &self.count)
     }
 
+    fn opens<'a>(&'a self, spec: &'a str) -> LocalBoxFuture<'a, ()> {
+        self.outside.opens(spec, &self.config, &self.http)
+    }
+
     fn decider(&self, spec: &str) -> Judge {
         let quick = Config {
             is_quick: true,

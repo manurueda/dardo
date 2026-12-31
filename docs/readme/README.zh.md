@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## 你可以说什么
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="真实录屏（英语）。电脑合成的声音说“给我画一只长颈鹿”，指针就拿起 JS Paint 里的画笔，一笔一笔画出长颈鹿，再倒上颜色。之前 Claude 思考的 7.6 秒剪掉了" width="38%"></picture>
 
 “打开备忘录”
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 “每 10 分钟看看 Ana 有没有来信”
 
-“取消”
+“给我画一只长颈鹿”
 
-<br clear="both">
+“取消”
 
 <details>
 <summary>还能说什么，Dardo 会做什么</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 它听得懂 14 种语言。“打开备忘录”“往下翻”“点一下保存”，用哪一种说，都是说完就做。 [它听得懂的全部说法](../../docs/REFERENCE.md#what-you-can-say)（英文）。
+
+<br clear="both">
 
 ## 你能得到什么
 

@@ -94,7 +94,9 @@ pub struct Runner {
     /// Of the user's own hands. Nobody writes this one until `Hands` puts that of the tap in its place.
     pub(crate) touched: Touched,
     held: Held,
-    /// For as long as a button is down.
+    /// Where a button went down last, and for whom.
+    went_down: Option<(Point, To)>,
+    /// Of the app that it went down in.
     pace: Option<Pace>,
     /// The window that a pen draws in, as it was when the line began.
     drawn_in: Option<u32>,
@@ -152,6 +154,7 @@ impl Runner {
             touched: Touched::default(),
             held: Held::default(),
             pace: None,
+            went_down: None,
             drawn_in: None,
             app: None,
             works_in: vec![],

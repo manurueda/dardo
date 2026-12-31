@@ -40,6 +40,7 @@ impl Planning {
             asks: Some(asks),
             // The session knows what was pressed for it.
             open: Some(Open::default()),
+            by_itself: true,
             ..self.once_more(task)
         };
         // Nobody ordered it, so nobody hears why not.

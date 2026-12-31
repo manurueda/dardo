@@ -138,21 +138,41 @@ fn late(seconds: u64, reply: &str) -> Reply {
 #[tokio::test(start_paused = true)]
 async fn who_waits_long_for_the_model_hears_that_they_were_heard() {
     for (words, tongue) in [("open the mail", Tongue::ENGLISH), ("abre el correo", Tongue::SPANISH)] {
-        let told = &tongue.texts().meanwhile.slow("fake");
+        let slow = News::Waits(tongue.texts().meanwhile.slow("fake"));
         LocalSet::new()
             .run_until(async {
                 let call = Call::start(ok(&[words]), [late(9, "press tab"), late(9, "DONE All set.")]).await;
                 call.say().await;
                 call.hear(quiet(5700)).await;
                 let news = call.news();
-                assert!(!news.iter().any(|news| matches!(news, News::Says(_))), "{news:?}");
+                assert!(!news.contains(&slow), "{news:?}");
                 call.hear(quiet(200)).await;
-                assert_eq!(call.news(), [says(told)]);
+                assert_eq!(call.news(), std::slice::from_ref(&slow));
                 call.hear(quiet(3000)).await;
                 assert_eq!((call.news(), call.lines()), (vec![], vec!["press tab".to_owned()]));
                 // In the middle of it, too.
                 call.hear(quiet(12_000)).await;
-                assert_eq!(call.news(), [says(told), says("All set.")]);
+                assert_eq!(call.news(), [slow, says("All set.")]);
+            })
+            .await;
+    }
+}
+
+/// All of it is thought out before its first line.
+#[tokio::test(start_paused = true)]
+async fn a_picture_takes_longer_until_it_is_slow() {
+    for (seconds, is_told) in [(13, false), (17, true)] {
+        LocalSet::new()
+            .run_until(async {
+                let picture = late(seconds, "draw \"M100 50L200 50L200 100Z\"\nDONE");
+                let call = Call::start(ok(&["draw me a giraffe"]), [picture]).await;
+                call.world.desk.draws.set(true);
+                call.world.paints();
+                call.say().await;
+                call.hear(quiet(18_000)).await;
+                let slow = News::Waits(ENGLISH.meanwhile.slow("fake"));
+                assert_eq!(call.news().contains(&slow), is_told, "{seconds}");
+                assert!(!call.lines().is_empty(), "{seconds}");
             })
             .await;
     }
@@ -175,7 +195,7 @@ async fn who_has_no_spanish_on_their_computer_is_told_nothing_in_it() {
                 call.hear(quiet(5900)).await;
                 assert_eq!(
                     call.news().pop(),
-                    Some(says(&ENGLISH.meanwhile.slow("fake"))),
+                    Some(News::Waits(ENGLISH.meanwhile.slow("fake"))),
                     "{words}"
                 );
                 call.hear(quiet(4000)).await;
@@ -195,7 +215,7 @@ async fn what_they_are_told_next_is_in_the_language_that_they_choose_meanwhile()
             let call = Call::start(said, [late(9, "DONE Here it is."), late(9, PRESS)]).await;
             call.say().await;
             call.hear(quiet(6000)).await;
-            assert_eq!(call.news().pop(), Some(says(&ENGLISH.meanwhile.slow("fake"))));
+            assert_eq!(call.news().pop(), Some(News::Waits(ENGLISH.meanwhile.slow("fake"))));
             call.hear(quiet(4000)).await;
             assert_eq!(call.news().pop(), Some(says("Here it is.")));
 
@@ -204,7 +224,7 @@ async fn what_they_are_told_next_is_in_the_language_that_they_choose_meanwhile()
             desk.tongue.set(german);
             call.say().await;
             call.hear(quiet(6000)).await;
-            assert_eq!(call.news().pop(), Some(says(&texts.meanwhile.slow("fake"))));
+            assert_eq!(call.news().pop(), Some(News::Waits(texts.meanwhile.slow("fake"))));
             desk.ask("may I?");
             call.hear(quiet(4000)).await;
             assert!(desk.is_acting(), "it waits for a yes");
@@ -226,7 +246,7 @@ async fn a_model_that_is_not_there_yet_is_a_slow_one() {
             call.model.starts.set(Some(there));
             call.say().await;
             call.hear(quiet(6000)).await;
-            assert_eq!(call.news().pop(), Some(says(&ENGLISH.meanwhile.slow("fake"))));
+            assert_eq!(call.news().pop(), Some(News::Waits(ENGLISH.meanwhile.slow("fake"))));
             call.hear(quiet(3000)).await;
             assert_eq!(call.lines(), ["press tab"]);
         })

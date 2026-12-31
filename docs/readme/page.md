@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## {{say.title}}
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="{root}assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="{root}assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="{root}assets/readme/card-dark.svg"><img align="right" src="{root}assets/readme/card-light.svg" alt="" width="38%"></picture>
+{{film giraffe 38% right}}
 
 {{line say.now.1}}
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 {{line say.again.1}}
 
-{{line say.stop.1}}
+{{line say.draw}}
 
-<br clear="both">
+{{line say.stop.1}}
 
 <details>
 <summary>{{say.more}}</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 {{say.languages}} {{say.all}}
+
+<br clear="both">
 
 ## {{gets.title}}
 

@@ -153,7 +153,7 @@ impl Noted {
                 (Speaker::Agent, Some(true)) => self.writes(text),
                 (Speaker::Agent, _) => return None,
             },
-            Told::Says(text) => self.writes(text),
+            Told::Says(said) => self.writes(&said.text),
             Told::Tells(words) => format!("They can send {} letters", len(words)),
             Told::Shows(_) => {
                 self.has_written = true;

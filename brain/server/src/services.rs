@@ -24,6 +24,12 @@ pub trait Services {
     /// `system`. `None`: this one is asked anew each time, or nobody knows it.
     fn conversation(&self, spec: &str, system: System) -> Option<Box<dyn Conversation>>;
 
+    /// Whoever thinks may be a program of the user's that is only closed. The one who can opens it,
+    /// and this ends when it answers, or when it is plain that it will not.
+    fn opens<'a>(&'a self, _spec: &'a str) -> LocalBoxFuture<'a, ()> {
+        Box::pin(ready(()))
+    }
+
     /// Judges a line when no rule does. `None`: only the safety gate's own
     /// check on this computer. The error says what is wrong with the spec.
     fn decider(&self, spec: &str) -> Judge;

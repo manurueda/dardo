@@ -771,7 +771,7 @@ pub const HOSTS: &[Provider] = &[
             "scaleway",
             "Scaleway",
             &["SCW_SECRET_KEY"],
-            "https://console.scaleway.com/iam/users",
+            "https://console.scaleway.com/iam/api-keys",
         ),
         thinking: NONE,
         start: Some("deepseek-v4.1-flash-1214"),

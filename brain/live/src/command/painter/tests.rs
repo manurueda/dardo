@@ -16,6 +16,8 @@ use crate::desk::News;
 use crate::testing::{World, button};
 use crate::tools::Tools;
 
+mod page;
+
 const WIDTH: usize = 320;
 const HEIGHT: usize = 240;
 const GROUND: Color = [192; 3];
@@ -42,10 +44,21 @@ struct Program {
     fills: Cell<bool>,
     color: Cell<Color>,
     has_palette: bool,
+    /// Whoever presses this color still has the one before.
+    dead: Option<&'static str>,
+    /// The places the bucket is poured on that it does not hear of, by their number.
+    misses: &'static [usize],
+    /// And those that lie on a line of the picture.
+    slips: &'static [usize],
+    poured: Cell<usize>,
+    /// These two are one shape for its bucket, by a gap that no picture shows.
+    joins: [(usize, usize); 2],
     /// Its brush leaves this out: x, y, w and h.
     gap: [usize; 4],
     /// Where the last line has left the pointer. It is in the pictures, too.
     pointer: Cell<(usize, usize)>,
+    /// So many steps go back with one press.
+    steps_back: usize,
     /// The page is scrolled when so many lines are done, right after a picture of that.
     scrolls_after: Option<usize>,
     /// It is no paint program: this is what a drag does in it.
@@ -68,8 +81,14 @@ impl Program {
             fills: Cell::default(),
             color: Cell::new([0; 3]),
             has_palette,
+            dead: None,
+            misses: &[],
+            slips: &[],
+            poured: Cell::default(),
+            joins: [(0, 0); 2],
             gap,
             pointer: Cell::default(),
+            steps_back: 1,
             scrolls_after: None,
             drags: None,
         };
@@ -107,8 +126,10 @@ impl Program {
         match line.verb {
             Verb::Click { at, .. } => self.fills.set(at.1 > 60),
             Verb::Press(_) => {
-                let before = self.before.borrow_mut().pop();
-                before.into_iter().for_each(|before| drop(self.screen.replace(before)));
+                let mut before = self.before.borrow_mut();
+                let left = before.len().saturating_sub(self.steps_back);
+                let first = before.drain(left..).next();
+                first.into_iter().for_each(|before| drop(self.screen.replace(before)));
             }
             Verb::Trace(outline) => outline.0.iter().for_each(|stroke| match self.drags {
                 Some(drags) => drags(self, stroke),
@@ -128,13 +149,31 @@ impl Program {
                 (x..x + 10).contains(&from.0) && (y..y + 10).contains(&from.1)
             };
             let taken = (0..COLORS.len()).find(is_on).filter(|_| self.has_palette);
-            return self.color.set(named(COLORS[taken.expect("a color is there")]).unwrap());
+            let name = COLORS[taken.expect("a color is there")];
+            if self.dead != Some(name) {
+                self.color.set(named(name).unwrap());
+            }
+            return;
+        }
+        if !self.fills.get() {
+            self.before.borrow_mut().push(self.screen.borrow().clone());
+            return self.brushes(stroke);
+        }
+        let nth = self.poured.replace(self.poured.get() + 1);
+        if self.misses.contains(&nth) {
+            return;
         }
         self.before.borrow_mut().push(self.screen.borrow().clone());
-        match self.fills.get() {
-            true => self.pours(from),
-            false => self.brushes(stroke),
-        }
+        self.pours(if self.slips.contains(&nth) {
+            self.line_beside(from)
+        } else {
+            from
+        });
+    }
+
+    fn line_beside(&self, (x, y): (usize, usize)) -> (usize, usize) {
+        let is_line = |x: &usize| self.at((*x, y)) == [0; 3];
+        ((0..x).rev().find(is_line).expect("a line is there"), y)
     }
 
     fn brushes(&self, stroke: &Stroke) {
@@ -158,17 +197,23 @@ impl Program {
             if is_on_it && self.at(at) == ground && ground != color {
                 self.put(at, color);
                 next.extend([(at.0 + 1, at.1), (at.0 - 1, at.1), (at.0, at.1 + 1), (at.0, at.1 - 1)]);
+                let end = self.joins.iter().position(|end| *end == at);
+                next.extend(end.map(|end| self.joins[1 - end]));
             }
         }
     }
 
     fn frame(&self, t: f64) -> Frame {
-        let mut screen = self.screen.borrow().clone();
+        Frame::new(self.shown(&self.screen.borrow()), WIDTH as u32, HEIGHT as u32, t)
+    }
+
+    fn shown(&self, screen: &Picture) -> Vec<u8> {
+        let mut screen = screen.clone();
         let (x, y) = self.pointer.get();
         for (y, x) in (y..HEIGHT.min(y + 16)).flat_map(|y| (x..WIDTH.min(x + 12)).map(move |x| (y, x))) {
             screen.rgb[3 * (y * WIDTH + x)..][..3].fill(0);
         }
-        Frame::new(screen.to_jpeg(91), WIDTH as u32, HEIGHT as u32, t)
+        screen.to_jpeg(91)
     }
 }
 
@@ -182,26 +227,30 @@ async fn paints_in(world: &World, program: Program, space: Space, lines: &[&str]
     world.desk.shows(tools);
     world.ring.push(program.frame(world.clock.now()));
     let program = Rc::new(program);
-    let tools = world.tools(unbounded_channel().0);
-    world.desk.draws.set(true);
-    assert!(tools.is_to_draw("Draw me a giraffe"));
-    tools.are_for("a model", space);
-    tools.looks_at(world.ring.newest().as_ref());
-    let works = LocalSet::new();
     let (desk, ring, clock, its) = (world.desk.clone(), world.ring.clone(), world.clock, program.clone());
-    works.spawn_local(async move {
+    let acts = async move {
         let mut done = 0;
         loop {
             sleep(Duration::from_millis(1)).await;
             let new = desk.lines.borrow()[done..].to_vec();
             done += new.len();
+            let poured = its.poured.get();
             new.iter().for_each(|line| its.does(line));
             if !new.is_empty() {
-                // A picture comes a little later.
+                // One is taken before the last place is poured on, too. They come a little later.
+                let before = its.before.borrow();
+                let early = before.last().filter(|_| its.poured.get() > poured);
+                let early = early.map(|screen| its.shown(screen));
+                let shown = its.shown(&its.screen.borrow());
                 let (ring, its) = (ring.clone(), its.clone());
                 spawn_local(async move {
                     sleep(Duration::from_millis(150)).await;
-                    ring.push(its.frame(clock.now()));
+                    let comes = |jpeg| ring.push(Frame::new(jpeg, WIDTH as u32, HEIGHT as u32, clock.now()));
+                    if let Some(early) = early {
+                        comes(early);
+                        sleep(Duration::from_millis(60)).await;
+                    }
+                    comes(shown);
                     if its.scrolls_after == Some(done) {
                         sleep(Duration::from_millis(1)).await;
                         its.screen.borrow_mut().rgb.rotate_right(3 * WIDTH * 30);
@@ -210,14 +259,31 @@ async fn paints_in(world: &World, program: Program, space: Space, lines: &[&str]
                 });
             }
         }
-    });
+    };
+    let outcomes = does_while(world, space, lines, acts).await;
+    (program, outcomes)
+}
+
+/// What came of these lines while a program does what it hears.
+async fn does_while(
+    world: &World,
+    space: Space,
+    lines: &[&str],
+    program: impl Future<Output = ()> + 'static,
+) -> Vec<Outcome> {
+    let tools = world.tools(unbounded_channel().0);
+    world.desk.draws.set(true);
+    assert!(tools.is_to_draw("Draw me a giraffe"));
+    tools.are_for("a model", space);
+    tools.looks_at(world.ring.newest().as_ref());
+    let works = LocalSet::new();
+    works.spawn_local(program);
     let works_until_then = async {
         let outcomes = does(world, &tools, lines).await;
         sleep(Duration::from_millis(5)).await;
         outcomes
     };
-    let outcomes = works.run_until(works_until_then).await;
-    (program, outcomes)
+    works.run_until(works_until_then).await
 }
 
 async fn does(world: &World, tools: &Tools, lines: &[&str]) -> Vec<Outcome> {
@@ -248,11 +314,11 @@ async fn a_model_writes_shapes_and_the_rest_is_worked_out() {
             "move 283 173",
             "drag \"M100 50L200 50L200 100L100 100L100 50\"",
             // Only what hangs down from the body, and what stands out of it.
-            "drag \"M140 100L140 150L120 150L120 100\"",
-            "drag \"M201 70L250 70\"",
+            "drag \"M140 98L140 150L120 150L120 98\"",
+            "drag \"M199 70L250 70\"",
             "click 25 90",
             // A color, all that gets it, and the next color.
-            "drag \"M147 229ZM150 75ZM189 215Z\"",
+            "drag \"M147 229ZM151 75ZM189 215Z\"",
             // In the end the black of the lines again.
             "drag \"M130 125ZM105 215Z\"",
         ]
@@ -299,11 +365,11 @@ async fn no_color_is_pressed_twice() {
         // Black is what the program has, so what is black comes first.
         (
             &[BODY, "draw \"M120 60L140 60L140 80L120 80Z\" fill=black"][..],
-            &["drag \"M134 70ZM147 229Z\"", "drag \"M170 75ZM105 215Z\""][..],
+            &["drag \"M135 70ZM147 229Z\"", "drag \"M170 75ZM105 215Z\""][..],
         ),
         (
             &["draw \"M120 60L140 60L140 80L120 80Z\" fill=#222"],
-            &["drag \"M134 70ZM105 215Z\""],
+            &["drag \"M135 70ZM105 215Z\""],
         ),
     ] {
         let world = World::new();
@@ -312,6 +378,84 @@ async fn no_color_is_pressed_twice() {
         assert!(came.iter().all(|outcome| outcome.went_well), "{came:?}");
         assert_eq!(world.desk.lines.borrow()[shapes.len() + 4..], *poured);
     }
+}
+
+/// An eye is too small to see what became of it, and what has another color than it should is left without one.
+#[tokio::test(start_paused = true)]
+async fn a_color_that_does_not_fill_ends_none_of_the_others() {
+    let eye = "draw \"M160 60L170 60L170 70L160 70Z\" fill=red";
+    let arm = "draw \"M220 60L260 60L260 120L220 120Z\" fill=red";
+    for (red, how) in [
+        (eye, "pour (3 places in 3 colors)"),
+        (arm, "pour (3 places, and 1 left without a color)"),
+    ] {
+        let program = Program {
+            dead: Some("red"),
+            ..Program::new()
+        };
+        let lines = [BRUSH, red, BODY, LEG, FILL, POUR];
+        let (program, came) = paints(&World::new(), program, &lines).await;
+        assert_eq!(told(&came)[5], (true, how));
+        let [yellow, brown] = ["yellow", "#804000"].map(|name| named(name).unwrap());
+        let colors = [(110, 60), (130, 140), (240, 90)].map(|at| program.at(at));
+        assert_eq!(colors, [yellow, brown, WHITE], "{red}");
+    }
+}
+
+/// The line between the two has a gap. A second color would run back into the first one.
+#[tokio::test(start_paused = true)]
+async fn two_shapes_that_are_open_to_each_other_get_one_color() {
+    let world = World::new();
+    let program = Program::with(true, [126, 96, 8, 9]);
+    let (program, came) = paints(&world, program, &[BRUSH, BODY, LEG, FILL, POUR]).await;
+    assert_eq!(told(&came)[4], (true, "pour (1 places in 1 colors)"));
+    let yellow = named("yellow").unwrap();
+    assert_eq!([(110, 60), (130, 140)].map(|at| program.at(at)), [yellow; 2]);
+}
+
+/// So does what a line of the program cuts off from the rest of its shape.
+#[tokio::test(start_paused = true)]
+async fn what_has_no_color_in_the_end_is_poured_once_more() {
+    let program = Program {
+        misses: &[0],
+        ..Program::new()
+    };
+    let (program, came) = paints(&World::new(), program, &[BRUSH, BODY, LEG, FILL, POUR]).await;
+    assert_eq!(told(&came)[4], (true, "pour (2 places in 2 colors)"));
+    let [yellow, brown] = ["yellow", "#804000"].map(|name| named(name).unwrap());
+    assert_eq!([(110, 60), (130, 140)].map(|at| program.at(at)), [yellow, brown]);
+}
+
+/// Then nobody can tell any more what has a color, nor what went wrong.
+#[tokio::test(start_paused = true)]
+async fn what_moves_in_the_end_is_not_poured_once_more() {
+    let arm = "draw \"M220 60L260 60L260 120L220 120Z\" fill=red";
+    let missed = "pour (3 places, and 2 left without a color)";
+    for (misses, scrolls, how, lines) in [
+        (&[][..], 10, "pour (3 places in 3 colors)", 10),
+        (&[1, 2], 11, missed, 12),
+    ] {
+        let world = World::new();
+        let program = Program {
+            misses,
+            scrolls_after: Some(scrolls),
+            ..Program::new()
+        };
+        let (_, came) = paints(&world, program, &[BRUSH, BODY, LEG, arm, FILL, POUR]).await;
+        assert_eq!(told(&came)[5], (true, how));
+        assert_eq!(world.desk.lines.borrow().len(), lines, "{misses:?}");
+    }
+}
+
+/// Its lines have none of the palette, so the nearest one is not what it has.
+#[tokio::test(start_paused = true)]
+async fn a_pen_can_have_a_color_of_its_own() {
+    let program = Program::new();
+    program.color.set([100, 100, 0]);
+    let body = BODY.replace("yellow", "olive");
+    let (program, came) = paints(&World::new(), program, &[BRUSH, &body, FILL, POUR]).await;
+    assert_eq!(told(&came)[3], (true, "pour (1 places in 1 colors)"));
+    assert_eq!(program.at((110, 60)), named("olive").unwrap());
 }
 
 #[tokio::test(start_paused = true)]
@@ -326,11 +470,11 @@ async fn what_runs_over_the_ground_is_taken_back_and_tried_once_more_alone() {
     assert_eq!(
         poured,
         [
-            "drag \"M147 229ZM150 75ZM250 110ZM189 215Z\"",
+            "drag \"M147 229ZM155 75ZM249 110ZM189 215Z\"",
             "press cmd+z",
             "press cmd+z",
-            "drag \"M147 229ZM150 75ZM189 215Z\"",
-            "drag \"M147 229ZM250 110ZM189 215Z\"",
+            "drag \"M147 229ZM155 75ZM189 215Z\"",
+            "drag \"M147 229ZM249 110ZM189 215Z\"",
             "press cmd+z",
             "drag \"M130 131ZM105 215Z\"",
         ]
@@ -340,6 +484,80 @@ async fn what_runs_over_the_ground_is_taken_back_and_tried_once_more_alone() {
     let [yellow, brown] = ["yellow", "#804000"].map(|name| named(name).unwrap());
     let colors = [(110, 60), (250, 110), (130, 140), (62, 12)].map(|at| program.at(at));
     assert_eq!(colors, [yellow, WHITE, brown, WHITE]);
+}
+
+/// The bucket falls on a line, and all that hang together with it have its color, but not those of the sun. So it looks as if
+/// most of the picture were gone.
+#[tokio::test(start_paused = true)]
+async fn a_color_that_turns_the_lines_is_taken_back() {
+    let sun = "draw \"M230 110L280 110L280 170L230 170Z\" fill=yellow";
+    let program = Program {
+        slips: &[0, 2],
+        ..Program::new()
+    };
+    let (program, came) = paints(&World::new(), program, &[BRUSH, BODY, LEG, sun, FILL, POUR]).await;
+    let left_out = "pour (3 places, and 1 left without a color: it ran out of there)";
+    assert_eq!(told(&came)[5], (true, left_out));
+    let [yellow, brown] = ["yellow", "#804000"].map(|name| named(name).unwrap());
+    let colors = [(110, 60), (250, 140), (130, 140), (62, 12)].map(|at| program.at(at));
+    assert_eq!(colors, [WHITE, yellow, brown, WHITE]);
+    assert_eq!(
+        [(150, 50), (230, 140)].map(|at| program.at(at)),
+        [[0; 3]; 2],
+        "a line of each"
+    );
+}
+
+/// Both ears are one shape for the bucket. So all have their color when a picture is taken, and then the last place, which
+/// nobody needs any more, falls on a line of the head.
+#[tokio::test(start_paused = true)]
+async fn a_color_is_looked_at_when_the_last_place_is_poured_on() {
+    let ears = [
+        "draw \"M200 60L250 60L250 90L200 90Z\" fill=red",
+        "draw \"M70 60L100 60L100 90L70 90Z\" fill=red",
+    ];
+    let program = Program {
+        slips: &[2],
+        joins: [(225, 75), (85, 75)],
+        ..Program::new()
+    };
+    let lines = [BRUSH, BODY, ears[0], ears[1], FILL, POUR];
+    let (program, came) = paints(&World::new(), program, &lines).await;
+    assert_eq!(told(&came)[5], (true, "pour (3 places in 2 colors)"));
+    let [yellow, red, black] = ["yellow", "red", "black"].map(|name| named(name).unwrap());
+    let shapes = [(150, 75), (225, 75), (85, 75)].map(|at| program.at(at));
+    let lines = [(150, 50), (250, 75), (70, 75)].map(|at| program.at(at));
+    assert_eq!((shapes, lines), ([yellow, red, red], [black; 3]));
+}
+
+/// Some programs take back at once all that came in a few seconds. One press more
+/// is about what the user drew before.
+#[tokio::test(start_paused = true)]
+async fn what_they_drew_before_is_not_taken_back() {
+    let program = Program {
+        slips: &[1],
+        // The dot, three shapes and two places.
+        steps_back: 6,
+        ..Program::new()
+    };
+    let theirs = [(220, 160), (250, 160)];
+    for (x, y) in theirs {
+        let before = program.screen.borrow().clone();
+        program.before.borrow_mut().push(before);
+        program.square([x, y, 20, 3], [0; 3]);
+    }
+    let shapes = [
+        "draw \"M100 50L200 50L200 100L100 100Z\"",
+        "draw \"M200 60L250 60L250 90L200 90Z\" fill=red",
+        "draw \"M70 60L100 60L100 90L70 90Z\" fill=red",
+    ];
+    let world = World::new();
+    let lines = [&[BRUSH], &shapes[..], &[FILL, POUR]].concat();
+    let (program, came) = paints(&world, program, &lines).await;
+    assert_eq!(told(&came)[5], (false, &*format!("pour ({RAN_OUT})")));
+    let lines = world.desk.lines.borrow();
+    let undone = lines.iter().filter(|line| *line == UNDO).count();
+    assert_eq!((undone, theirs.map(|at| program.at(at))), (1, [[0; 3]; 2]));
 }
 
 /// They hear so, and nothing is pressed.

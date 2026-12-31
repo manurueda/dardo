@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## O que você pode dizer
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="Uma gravação real, em inglês. Uma voz de computador diz “Desenha uma girafa pra mim”. O ponteiro pega o pincel do JS Paint, desenha a girafa linha por linha e despeja as cores. Os 7,6 segundos em que o Claude pensou antes foram cortados" width="38%"></picture>
 
 “Abre o Notas”
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 “A cada 10 minutos, vê se a Ana escreveu”
 
-“Cancela”
+“Desenha uma girafa pra mim”
 
-<br clear="both">
+“Cancela”
 
 <details>
 <summary>Mais coisas para dizer, e o que o Dardo faz</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 Ele entende 14 idiomas. “Abre o Notas”, “rola para baixo” e “aperta Salvar” funcionam na hora em todos eles. [Tudo o que ele entende](../../docs/REFERENCE.md#what-you-can-say) (em inglês).
+
+<br clear="both">
 
 ## O que você ganha
 
