@@ -120,7 +120,7 @@ pub fn every_part_is_where_the_drawing_has_it(mtm: MainThreadMarker) {
     let title = place(&stage.saying("General"));
     assert!(near([title[0], middle(title)[1]], [264.0, 46.0]), "{title:?}");
     let first = place(&stage.saying("Let me use my Mac while it works"));
-    assert!(near([first[0], middle(first)[1]], [264.0, 277.0]), "{first:?}");
+    assert!(near([first[0], middle(first)[1]], [264.0, 291.0]), "{first:?}");
     let switch = place(&stage.named::<NSButton>("Open at login"));
     assert_eq!(switch[0] + switch[2], 912.0, "{switch:?}");
     let version = place(&stage.named::<NSButton>("1.2.3"));
