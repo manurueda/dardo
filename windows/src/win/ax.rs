@@ -94,15 +94,17 @@ fn is_heading(e: &IUIAutomationElement) -> bool {
 fn request(uia: &IUIAutomation, scope: TreeScope, ids: &[i32]) -> Result<IUIAutomationCacheRequest, String> {
     // SAFETY: it only makes a condition.
     let controls = unsafe { uia.ControlViewCondition() }.map_err(err("control view"))?;
-    request_among(uia, &controls, scope, ids)
+    request_among(uia, &controls, scope, ids, &property::DIALOG)
 }
 
-/// `among`: which elements there are for it.
+/// `among`: which elements there are for it. `sometimes`: an older system refuses some of these, as IsDialog, and still
+/// tells the others.
 fn request_among(
     uia: &IUIAutomation,
     among: &IUIAutomationCondition,
     scope: TreeScope,
     ids: &[i32],
+    sometimes: &[i32],
 ) -> Result<IUIAutomationCacheRequest, String> {
     // SAFETY: settings of an object that was just made.
     unsafe {
@@ -110,9 +112,8 @@ fn request_among(
         for id in ids {
             cache.AddProperty(UIA_PROPERTY_ID(*id)).map_err(err("cache property"))?;
         }
-        for id in property::SOMETIMES {
-            // An older system refuses IsDialog: the others still tell a dialog.
-            let _ = cache.AddProperty(UIA_PROPERTY_ID(id));
+        for id in sometimes {
+            let _ = cache.AddProperty(UIA_PROPERTY_ID(*id));
         }
         cache.SetTreeScope(scope).map_err(err("tree scope"))?;
         cache.SetTreeFilter(among).map_err(err("tree filter"))?;

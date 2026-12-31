@@ -96,8 +96,10 @@ pub mod property {
     ];
 
     /// Cached too, each only when the system accepts it: they tell a dialog
-    /// (`uia::is_dialog`) or a heading, and an unknown one reads as neither.
-    pub const SOMETIMES: [i32; 5] = [CLASS_NAME, WINDOW_IS_MODAL, IS_DIALOG, HEADING_LEVEL, ARIA_ROLE];
+    /// (`uia::is_dialog`), and an unknown one reads as "not a dialog".
+    pub const DIALOG: [i32; 3] = [CLASS_NAME, WINDOW_IS_MODAL, IS_DIALOG];
+    /// The same of a heading. No list needs them, and it would ask for them of each element of a page.
+    pub const HEADING: [i32; 2] = [HEADING_LEVEL, ARIA_ROLE];
 }
 
 /// The window class of a classic Win32 dialog box (MessageBox, the common
@@ -571,7 +573,8 @@ mod tests {
             &property::KIND[..],
             &property::NAMES,
             &property::TAKES,
-            &property::SOMETIMES,
+            &property::DIALOG,
+            &property::HEADING,
         ];
         assert!(
             !cached.concat().contains(&30045),

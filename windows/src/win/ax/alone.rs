@@ -101,6 +101,7 @@ impl Eyes {
         let with_children = TreeScope(TreeScope_Element.0 | TreeScope_Children.0);
         let kind = [&property::KIND[..], &property::TAKES].concat();
         let named = [&kind[..], &property::NAMES].concat();
+        let sometimes = [&property::DIALOG[..], &property::HEADING].concat();
         // SAFETY: it only makes a condition.
         let all = unsafe { uia.RawViewCondition() }.map_err(err("raw view"))?;
         Ok(Eyes {
@@ -109,8 +110,8 @@ impl Eyes {
             whole: request(&uia, with_children, &named)?,
             // SAFETY: it only makes a walker.
             raw: unsafe { uia.RawViewWalker() }.map_err(err("raw walker"))?,
-            boxed: request_among(&uia, &all, TreeScope_Element, &named)?,
-            in_box: request_among(&uia, &all, with_children, &named)?,
+            boxed: request_among(&uia, &all, TreeScope_Element, &named, &sometimes)?,
+            in_box: request_among(&uia, &all, with_children, &named, &sometimes)?,
             uia,
             walker,
             end,
