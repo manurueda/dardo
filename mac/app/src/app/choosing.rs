@@ -114,13 +114,19 @@ impl App {
         let Some((refused, thinker)) = last.zip(self.thinker.as_ref()) else {
             return;
         };
-        let Refused { of, model, instead } = refused;
+        let Refused {
+            of,
+            model,
+            instead,
+            is_gone,
+        } = refused;
         let named = self.view.choices.iter().flatten().find(|choice| choice.id == model);
         let name = named.map_or_else(|| name_of(&model), |choice| choice.name.clone());
         let told = self.shown().who_thinks.goes_on_with(&name, &instead.name);
         let mut config = Config::clone(&thinker.config);
-        // Otherwise it would be tried and refused at each start.
-        let was_chosen = config.models.get(&of).is_some_and(|chosen| *chosen == model);
+        // Otherwise it would be tried and refused at each start. One that they lack, or only for now, stays in their
+        // settings as they wrote it.
+        let was_chosen = is_gone && config.models.get(&of).is_some_and(|chosen| *chosen == model);
         if let Some(provider) = find(&of).filter(|_| was_chosen) {
             let effort = config.efforts.get(&of).cloned().unwrap_or_default();
             let kept = Kept {

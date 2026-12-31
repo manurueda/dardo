@@ -46,6 +46,8 @@ pub struct Refused {
     pub model: String,
     /// This one thinks from then on.
     pub instead: Choice,
+    /// There is no such model for anybody. Otherwise they may lack it, or only for now.
+    pub is_gone: bool,
 }
 
 impl Default for Chosen {
@@ -67,10 +69,20 @@ impl Chosen {
 
     /// `model` was refused, and `instead` thinks from now on. Only the first time is news.
     pub fn refuse(&self, of: &str, model: &str, instead: &Choice) {
+        self.goes_on(of, model, instead, false);
+    }
+
+    /// The same of one that nobody has any more: their settings need not name it again.
+    pub fn gone(&self, of: &str, model: &str, instead: &Choice) {
+        self.goes_on(of, model, instead, true);
+    }
+
+    fn goes_on(&self, of: &str, model: &str, instead: &Choice, is_gone: bool) {
         let refused = Refused {
             of: of.into(),
             model: model.into(),
             instead: instead.clone(),
+            is_gone,
         };
         self.0.send_if_modified(|now| {
             let is_new = now.instead_of(of, model).is_none() && instead.id != model;

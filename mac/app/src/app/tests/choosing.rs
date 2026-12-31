@@ -170,7 +170,7 @@ async fn of_a_refused_model_they_hear_who_goes_on() {
     let world = World::choosing().await;
     world.wish(wanted(OPUS, "high")).await;
     let config = world.brains.started().pop().unwrap();
-    config.chosen.refuse("claude-code", OPUS, &choice(SONNET));
+    config.chosen.gone("claude-code", OPUS, &choice(SONNET));
     settle().await;
     let said = world.scene().bubble.unwrap_or_default();
     assert!(
@@ -187,6 +187,23 @@ async fn of_a_refused_model_they_hear_who_goes_on() {
     // They have another plan now, and want it once more.
     world.wish(wanted(OPUS, "high")).await;
     assert_eq!(world.goes_by(), thinks(OPUS, Some("high")));
+}
+
+/// Their plan may have it tomorrow. Whoever wrote that line finds it as it was.
+#[tokio::test(flavor = "local")]
+async fn a_model_that_they_only_lack_stays_in_their_settings() {
+    let world = World::choosing().await;
+    world.wish(wanted(OPUS, "high")).await;
+    let config = world.brains.started().pop().unwrap();
+    config.chosen.refuse("claude-code", OPUS, &choice(SONNET));
+    settle().await;
+    let said = world.scene().bubble.unwrap_or_default();
+    assert!(said.contains("CLAUDE-SONNET-5-6"), "{said}");
+    assert_eq!(
+        [world.goes_by(), world.page_says()],
+        [thinks(SONNET, Some("high")), thinks(SONNET, Some("high"))]
+    );
+    assert_eq!(*world.brains.kept.borrow(), [kept(OPUS, "high")]);
 }
 
 #[tokio::test(flavor = "local")]

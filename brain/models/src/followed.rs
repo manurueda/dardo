@@ -72,8 +72,40 @@ fn gives_way(spec: &str, config: &Config, why: &ModelError) -> Option<Choice> {
     // Codex knows itself which models a plan has.
     let provider = find(&vendor).filter(|of| of.speaks != Speaks::Codex)?;
     let instead = usual(provider).filter(|usual| usual.id != model)?;
-    config.chosen.refuse(provider.id, model, &instead);
+    match is_gone(&why.to_string(), model) {
+        true => config.chosen.gone(provider.id, model, &instead),
+        false => config.chosen.refuse(provider.id, model, &instead),
+    }
     Some(instead)
+}
+
+/// Whether these words say that nobody has this very model. Most say that it does not exist or that the user has no
+/// access to it, and then nobody knows which.
+fn is_gone(said: &str, model: &str) -> bool {
+    const GONE: [&str; 5] = [
+        "not found",
+        "does not exist",
+        "no such model",
+        "retired",
+        "decommissioned",
+    ];
+    const PERHAPS_NOT_THEIRS: [&str; 12] = [
+        "access",
+        "permission",
+        "may not",
+        "plan",
+        "tier",
+        "subscription",
+        "account",
+        "organization",
+        "project",
+        "region",
+        "enabled",
+        "not available",
+    ];
+    let said = said.to_lowercase();
+    let says = |words: &[&str]| words.iter().any(|words| said.contains(words));
+    said.contains(&model.to_lowercase()) && says(&GONE) && !says(&PERHAPS_NOT_THEIRS)
 }
 
 /// `begins`: one with the model of a spec, that knows its instructions.
@@ -280,12 +312,13 @@ impl Model for GivesWay {
 mod tests {
     use std::time::Duration;
 
+    use dardo_http::testing::{Answer, StubServer};
     use dardo_providers::Kept;
     use futures_util::TryStreamExt;
     use tokio::time::timeout;
 
     use super::*;
-    use crate::testing::{Stub, until};
+    use crate::testing::{Stub, settings, until};
 
     const SONNET: &str = "claude-code:claude-sonnet-5-6";
     const OPUS: &str = "claude-code:claude-opus-5-6";
@@ -436,6 +469,95 @@ mod tests {
         for _ in 0..2 {
             let words = crate::testing::text_of(&model, &[]).await;
             assert_eq!((words.as_str(), model.name()), ("1", SONNET));
+        }
+    }
+
+    /// What becomes of the choice of a user whose service answers this: who thinks then, and whether the model that
+    /// they had chosen is gone for good. `None`: it stays theirs.
+    async fn after(spec: &str, key: &str, status: u16, said: &str) -> (String, Option<bool>) {
+        let server = StubServer::start([Answer::status(status, said)]);
+        let mut config = settings(spec, server.url("/v1"), &[(key, "k")]);
+        config.provider = spec.into();
+        let mut talk = self::talk(&config, spec);
+        assert!(ask(&mut *talk, "open the notes").await.is_err(), "{said}");
+        let refused = config.chosen.follow().borrow().refused.first().map(|one| one.is_gone);
+        (config.now().provider, refused)
+    }
+
+    /// Only the first of these may change a line of their settings.
+    #[tokio::test]
+    async fn only_a_model_that_nobody_has_is_gone() {
+        let google = r#"{"error": {"code": 404, "message": "models/gemini-9 is not found for API version v1beta, or is not supported for generateContent. Call ListModels to see the list of available models.", "status": "NOT_FOUND"}}"#;
+        let start = format!("gemini:{}", find("gemini").unwrap().start.unwrap());
+        assert_eq!(
+            after("gemini:gemini-9", "GEMINI_API_KEY", 404, google).await,
+            (start, Some(true))
+        );
+
+        let openai = r#"{"error": {"message": "The model `gpt-9` does not exist or you do not have access to it.", "code": "model_not_found"}}"#;
+        let (now, is_gone) = after("openai:gpt-9", "OPENAI_API_KEY", 404, openai).await;
+        assert_eq!(
+            (&*now, is_gone),
+            ("openai:gpt-6-luna", Some(false)),
+            "perhaps they have it tomorrow"
+        );
+
+        for (status, said) in [
+            (
+                429,
+                r#"{"error": {"message": "Rate limit reached for gpt-9", "code": "rate_limit_exceeded"}}"#,
+            ),
+            (
+                429,
+                r#"{"error": {"message": "You exceeded your current quota", "code": "insufficient_quota"}}"#,
+            ),
+            (500, r#"{"error": {"message": "The server had an error"}}"#),
+            (503, "gpt-9 is overloaded"),
+            (
+                529,
+                r#"{"error": {"type": "overloaded_error", "message": "Overloaded"}}"#,
+            ),
+            (
+                401,
+                r#"{"error": {"message": "Incorrect API key provided", "code": "invalid_api_key"}}"#,
+            ),
+            (200, "<html>gpt-9 not found</html>"),
+            (200, ""),
+        ] {
+            let found = after("openai:gpt-9", "OPENAI_API_KEY", status, said).await;
+            assert_eq!(found, ("openai:gpt-9".into(), None), "{status} {said}");
+        }
+        // On a server of theirs they named it themselves, and nobody can say which other one they want.
+        let theirs = r#"{"error": {"message": "The model `m` does not exist.", "code": 404}}"#;
+        assert_eq!(
+            after("vllm:m", "VLLM_API_KEY", 404, theirs).await,
+            ("vllm:m".into(), None)
+        );
+    }
+
+    #[tokio::test]
+    async fn without_a_connection_their_model_stays_theirs() {
+        let nobody = StubServer::start([]);
+        let mut config = settings("openai:gpt-9", nobody.url("/v1"), &[("OPENAI_API_KEY", "k")]);
+        config.provider = "openai:gpt-9".into();
+        let mut talk = talk(&config, "openai:gpt-9");
+        assert!(ask(&mut *talk, "open the notes").await.is_err());
+        assert_eq!(config.now().provider, "openai:gpt-9");
+    }
+
+    #[test]
+    fn claude_code_says_of_no_model_that_nobody_has_it() {
+        for (said, expected) in [
+            (
+                "There's an issue with the selected model (claude-opus-5-6). It may not exist or you may not have access to it.",
+                false,
+            ),
+            ("Claude Opus is not available with the Claude Pro plan", false),
+            ("Model claude-opus-5-6 not found", true),
+            // Another one.
+            ("Model claude-x not found", false),
+        ] {
+            assert_eq!(is_gone(said, "claude-opus-5-6"), expected, "{said}");
         }
     }
 
