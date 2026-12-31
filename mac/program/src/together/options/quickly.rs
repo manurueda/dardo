@@ -2,6 +2,7 @@
 //! at once, and changed while Dardo is at something.
 
 use std::collections::BTreeSet;
+use std::iter;
 
 use dardo_app::{Settings, Thinks};
 use dardo_language::ENGLISH;
@@ -158,13 +159,13 @@ async fn what_they_change_meanwhile_ends_nothing() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_turn_off_while_it_counts_does_not_go() {
     let texts = &ENGLISH.window;
-    let bill = ["Pagar 41,20 €", "Paga la factura."];
-    let delete = ["Delete account", "Pulsa ese botón de ahí."];
-    for ([button, said], asks) in [(bill, false), (bill, true), (delete, true)] {
-        let replies = [
-            lines(0.6, 0.0, ["click 40 20", "DONE It is done."]),
-            lines(0.6, 0.0, ["DONE I leave it."]),
-        ];
+    let click = lines(0.6, 0.0, ["click 40 20", "DONE It is done."]);
+    let leaves = lines(0.6, 0.0, ["DONE I leave it."]);
+    // To pay it is written once more, as in the proof of "Pay".
+    let bill = ("Pagar 41,20 €", "Paga la factura.", 2);
+    let delete = ("Delete account", "Pulsa ese botón de ahí.", 1);
+    for ((button, said, times), asks) in [(bill, false), (bill, true), (delete, true)] {
+        let replies = iter::repeat_n(click.clone(), times).chain([leaves.clone()]);
         let settings = Settings {
             pays: true,
             countdown: 10,
