@@ -257,7 +257,7 @@ tried_for.other = "I tried it again for {count} seconds, and I go on"
 
 # Dardo does not hear them.
 lid.short = "I can't hear you: the lid is closed"
-lid.full = "With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid."
+lid.full = "With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid."
 no_microphone.short = "This Mac has no microphone: connect one"
 no_microphone.full = "This Mac has no microphone. Connect one, or a headset that has one."
 no_sound = "No microphone audio"
@@ -476,7 +476,7 @@ to_talk = "Press {drawn_keys} to talk"
 [usage]
 asks = "Send anonymous usage data, without voice, screen or text"
 done = "Done"
-thanks = "Thank you. Change it in **Settings**."
+thanks = "Thank you. Change it under **See options**."
 
 # Who gets what Dardo sees and hears. They agree to these words, so they say all of it.
 [sharing]

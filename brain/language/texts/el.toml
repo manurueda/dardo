@@ -218,8 +218,8 @@ tried_for.other = "Δοκίμασα ξανά για {count} δευτερόλεπ
 
 # en: I can't hear you: the lid is closed
 lid.short = "Δεν σας ακούω: το καπάκι είναι κλειστό"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Με κλειστό το καπάκι, αυτό το Mac κλείνει το μικρόφωνό του. Συνδέστε ακουστικά με μικρόφωνο, επιλέξτε άλλο μικρόφωνο στις Ρυθμίσεις ή ανοίξτε το καπάκι."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Με κλειστό το καπάκι, αυτό το Mac κλείνει το μικρόφωνό του. Συνδέστε ακουστικά με μικρόφωνο, επιλέξτε άλλο μικρόφωνο στην «Προβολή επιλογών» ή ανοίξτε το καπάκι."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Το Mac δεν έχει μικρόφωνο: συνδέστε ένα"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -516,8 +516,8 @@ to_talk = "Πατήστε {drawn_keys} για να μιλήσετε"
 asks = "Αποστολή ανώνυμων δεδομένων χρήσης, χωρίς φωνή, οθόνη ή κείμενο"
 # en: Done
 done = "Τέλος"
-# en: Thank you. Change it in **Settings**.
-thanks = "Ευχαριστούμε. Αυτό αλλάζει στις **Ρυθμίσεις**."
+# en: Thank you. Change it under **See options**.
+thanks = "Ευχαριστούμε. Αλλάζει στην **Προβολή επιλογών**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

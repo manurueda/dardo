@@ -211,8 +211,8 @@ tried_for.other = "{count}초 동안 다시 시도했어요. 계속해 볼게요
 
 # en: I can't hear you: the lid is closed
 lid.short = "덮개가 닫혀서 말이 안 들려요"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "덮개를 닫으면 이 Mac의 내장 마이크가 꺼져요. 헤드셋을 연결하거나, 설정에서 다른 마이크를 고르거나, 덮개를 여세요."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "덮개를 닫으면 이 Mac의 내장 마이크가 꺼져요. 헤드셋을 연결하거나, “옵션 보기”에서 다른 마이크를 고르거나, 덮개를 여세요."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "마이크가 없어요. 하나 연결해 주세요"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -507,8 +507,8 @@ to_talk = "말하려면 {drawn_keys} 누르세요"
 asks = "익명 사용 데이터 보내기(목소리, 화면, 글은 제외)"
 # en: Done
 done = "완료"
-# en: Thank you. Change it in **Settings**.
-thanks = "고마워요. **설정**에서 바꿀 수 있어요."
+# en: Thank you. Change it under **See options**.
+thanks = "고마워요. **옵션 보기**에서 바꿀 수 있어요."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

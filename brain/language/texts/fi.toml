@@ -218,8 +218,8 @@ tried_for.other = "Yritin uudelleen {count} sekunnin ajan ja jatkan"
 
 # en: I can't hear you: the lid is closed
 lid.short = "En kuule sinua: kansi on kiinni"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Kun kansi on kiinni, tämä Mac laittaa oman mikrofoninsa pois päältä. Liitä kuulokemikrofoni, valitse Dardon asetuksista toinen mikrofoni tai avaa kansi."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Kun kansi on kiinni, tämä Mac laittaa oman mikrofoninsa pois päältä. Liitä kuulokemikrofoni, valitse kohdasta ”Näytä valinnat” toinen mikrofoni tai avaa kansi."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Mikrofoni puuttuu: liitä sellainen"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -516,8 +516,8 @@ to_talk = "Kun haluat puhua, paina {drawn_keys}"
 asks = "Lähetä nimettömiä käyttötietoja ilman ääntä, näyttöä tai tekstiä"
 # en: Done
 done = "Valmis"
-# en: Thank you. Change it in **Settings**.
-thanks = "Kiitos. Voit muuttaa tätä **Asetuksissa**."
+# en: Thank you. Change it under **See options**.
+thanks = "Kiitos. Muuta tätä kohdassa **Näytä valinnat**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

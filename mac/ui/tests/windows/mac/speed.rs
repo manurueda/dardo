@@ -1,8 +1,10 @@
-//! How long the user waits, off the screen: up to the first layout, before
-//! macOS draws it.
+//! How long the user waits, off the screen: for the layout, and until all of it
+//! is painted.
 
 use std::time::Instant;
 
+use dardo_app::View;
+use dardo_stage::testing::texts_laid;
 use dardo_ui::testing::host::Key;
 use dardo_ui::testing::samples;
 use objc2::MainThreadMarker;
@@ -25,17 +27,46 @@ fn tell(what: &str, mut once: impl FnMut()) {
     );
 }
 
+/// With all that the box can have.
+fn used(who: &str) -> View {
+    samples::paid_by(who, samples::recorded())
+}
+
+/// A new one, also when one is open.
+fn open(stage: &Stage) {
+    if !stage.app.shown().is_empty() {
+        stage.hot_key(Key::Open);
+    }
+    stage.hot_key(Key::Open);
+    stage.window().layoutIfNeeded();
+}
+
+/// macOS paints as much when a window opens.
+fn paint(stage: &Stage) {
+    let view = stage.window().contentView().expect("a window has one");
+    let area = view.bounds();
+    let picture = view.bitmapImageRepForCachingDisplayInRect(area).expect("it has a size");
+    view.cacheDisplayInRect_toBitmapImageRep(area, &picture);
+}
+
+/// To lay out its words takes as long as much of the rest.
+pub fn what_the_box_says_is_laid_out_once(mtm: MainThreadMarker) {
+    let stage = Stage::new(used("grace@example.com"), mtm);
+    let laid = || {
+        let before = texts_laid();
+        open(&stage);
+        paint(&stage);
+        texts_laid() - before
+    };
+    assert!(laid() > 0, "no test before this one wrote that address");
+    assert_eq!(laid(), 0, "it opens again");
+}
+
 pub fn how_long_the_box_takes_to_open(mtm: MainThreadMarker) {
     let start = Instant::now();
     let stage = Stage::new(samples::ready(), mtm);
     println!("the app: {:.1?}", start.elapsed());
-    tell("the box opens", || {
-        if !stage.app.shown().is_empty() {
-            stage.hot_key(Key::Open);
-        }
-        stage.hot_key(Key::Open);
-        stage.window().layoutIfNeeded();
-    });
+    tell("the box opens", || open(&stage));
     let mut is_working = false;
     tell("the box shows what is new", || {
         is_working = !is_working;
@@ -45,6 +76,11 @@ pub fn how_long_the_box_takes_to_open(mtm: MainThreadMarker) {
             samples::ready()
         });
         stage.window().layoutIfNeeded();
+    });
+    stage.app.hear(used("ana@example.com"));
+    tell("the box opens and is painted", || {
+        open(&stage);
+        paint(&stage);
     });
 }
 

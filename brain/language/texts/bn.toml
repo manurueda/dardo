@@ -218,8 +218,8 @@ tried_for.other = "{count} সেকেন্ড ধরে আবার চে�
 
 # en: I can't hear you: the lid is closed
 lid.short = "আমি শুনতে পাচ্ছি না: ঢাকনা বন্ধ আছে"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ঢাকনা বন্ধ থাকলে এই Mac নিজের মাইক্রোফোন বন্ধ করে দেয়। একটি হেডসেট কানেক্ট করুন, সেটিংসে অন্য মাইক্রোফোন বেছে নিন, অথবা ঢাকনা খুলুন।"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ঢাকনা বন্ধ থাকলে এই Mac নিজের মাইক্রোফোন বন্ধ করে দেয়। একটি হেডসেট কানেক্ট করুন, “অপশন দেখুন”-এ অন্য মাইক্রোফোন বেছে নিন, অথবা ঢাকনা খুলুন।"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "এই Mac-এ মাইক্রোফোন নেই: একটি লাগান"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -516,8 +516,8 @@ to_talk = "কথা বলতে {drawn_keys} চাপুন"
 asks = "বেনামে ব্যবহারের ডেটা পাঠান, ভয়েস, স্ক্রিন বা লেখা ছাড়া"
 # en: Done
 done = "হয়ে গেছে"
-# en: Thank you. Change it in **Settings**.
-thanks = "ধন্যবাদ। **সেটিংস**-এ এটি বদলাতে পারেন।"
+# en: Thank you. Change it under **See options**.
+thanks = "ধন্যবাদ। **অপশন দেখুন**-এ এটি বদলাতে পারেন।"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

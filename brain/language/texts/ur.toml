@@ -221,8 +221,8 @@ tried_for.other = "میں نے {count} سیکنڈ تک دوبارہ کوشش ک�
 
 # en: I can't hear you: the lid is closed
 lid.short = "آپ کو نہیں سن سکتا: ڈھکن بند ہے"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ڈھکن بند ہو تو یہ Mac اپنا مائیکروفون بند کر دیتا ہے۔ مائیکروفون والا ہیڈ سیٹ لگائیں، سیٹنگز میں کوئی اور مائیکروفون چنیں، یا ڈھکن کھولیں۔"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ڈھکن بند ہو تو یہ Mac اپنا مائیکروفون بند کر دیتا ہے۔ مائیکروفون والا ہیڈ سیٹ لگائیں، ”آپشنز دیکھیں“ میں کوئی اور مائیکروفون چنیں، یا ڈھکن کھولیں۔"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "اس Mac میں مائیکروفون نہیں: ایک لگائیں"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -519,8 +519,8 @@ to_talk = "بات کرنے کے لیے {drawn_keys} دبائیں"
 asks = "استعمال کا گمنام ڈیٹا بھیجیں، آواز، اسکرین یا متن کے بغیر"
 # en: Done
 done = "ہو گیا"
-# en: Thank you. Change it in **Settings**.
-thanks = "شکریہ۔ آپ اسے **سیٹنگز** میں بدل سکتے ہیں۔"
+# en: Thank you. Change it under **See options**.
+thanks = "شکریہ۔ آپ اسے **آپشنز دیکھیں** میں بدل سکتے ہیں۔"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

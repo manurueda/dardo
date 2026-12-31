@@ -213,8 +213,8 @@ tried_for.other = "我又试了 {count} 秒，还会接着试"
 
 # en: I can't hear you: the lid is closed
 lid.short = "听不见你说话：盖子合上了"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "盖子合上时，这台 Mac 会关掉自带的麦克风。请接上带麦克风的耳机，在设置里选另一个麦克风，或者把盖子打开。"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "盖子合上时，这台 Mac 会关掉自带的麦克风。请接上带麦克风的耳机，在“查看选项”里选另一个麦克风，或者把盖子打开。"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "这台 Mac 没有麦克风：请接上一个"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -509,8 +509,8 @@ to_talk = "按 {drawn_keys} 就能说话"
 asks = "发送匿名使用数据，不含声音、屏幕内容和文字"
 # en: Done
 done = "完成"
-# en: Thank you. Change it in **Settings**.
-thanks = "谢谢。可以在**设置**里更改。"
+# en: Thank you. Change it under **See options**.
+thanks = "谢谢。可以在**查看选项**里更改。"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.

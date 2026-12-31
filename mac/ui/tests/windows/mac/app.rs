@@ -24,6 +24,7 @@ use super::stage::{Mac, Stage};
 
 pub const ESC: u16 = 53;
 const RETURN: u16 = 36;
+const SPACE: u16 = 49;
 const DOWN: u16 = 125;
 const UP: u16 = 126;
 
@@ -32,7 +33,11 @@ pub fn key(code: u16, modifiers: NSEventModifierFlags) -> Retained<NSEvent> {
 }
 
 pub fn event(kind: NSEventType, code: u16, modifiers: NSEventModifierFlags) -> Retained<NSEvent> {
-    let writes = NSString::from_str(if code == RETURN { "\r" } else { "" });
+    let writes = NSString::from_str(match code {
+        RETURN => "\r",
+        SPACE => " ",
+        _ => "",
+    });
     let event = NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
         kind, NSPoint::ZERO, modifiers, 0.0, 0, None, &writes, &writes, false, code,
     );
@@ -141,19 +146,37 @@ pub fn the_blue_key_opens_the_settings(mtm: MainThreadMarker) {
 }
 
 /// As on every row of a menu, also with something wrong over it.
-pub fn return_is_for_the_blue_key_under_the_pointer(mtm: MainThreadMarker) {
-    for view in [samples::ready(), samples::broken()] {
-        let stage = Stage::new(view, mtm);
-        let press = || stage.app.key_down(&key(RETURN, NSEventModifierFlags(0)));
+pub fn return_and_space_are_for_the_blue_key_under_the_pointer(mtm: MainThreadMarker) {
+    let views = [samples::ready(), samples::broken()];
+    for (view, code) in views.iter().flat_map(|view| [(view, RETURN), (view, SPACE)]) {
+        let stage = Stage::new(view.clone(), mtm);
+        let press = || stage.app.key_down(&key(code, NSEventModifierFlags(0)));
         stage.hot_key(Key::Open);
         let blue = stage.named::<NSButton>("See options");
         blue.mouseEntered(&pointer());
         blue.mouseExited(&pointer());
-        assert!(!press(), "the pointer is elsewhere");
+        assert!(!press(), "{code}: the pointer is elsewhere");
         blue.mouseEntered(&pointer());
-        assert!(press());
+        assert!(press(), "{code}");
         assert_eq!(stage.app.shown(), [Shown::Window(Window::General)]);
     }
+}
+
+/// The arrows have gone to a row since, and AppKit gives it the space bar.
+pub fn space_is_for_the_row_that_is_lit(mtm: MainThreadMarker) {
+    let mut stage = Stage::new(samples::ready(), mtm);
+    stage.hot_key(Key::Open);
+    stage.named::<NSButton>("See options").mouseEntered(&pointer());
+    let press = |stage: &Stage, code| stage.app.key_down(&key(code, NSEventModifierFlags(0)));
+    for code in [UP, UP, UP] {
+        assert!(press(&stage, code));
+    }
+    stage.wishes();
+    assert!(!press(&stage, SPACE), "it is for the row");
+    let row = stage.window().firstResponder().expect("a row has the keyboard");
+    row.keyDown(&key(SPACE, NSEventModifierFlags(0)));
+    assert!(matches!(stage.wishes()[..], [Wish::Live(false)]));
+    assert_eq!(stage.app.shown(), [Shown::Box]);
 }
 
 pub fn the_box_closes_with_esc_and_when_they_go_elsewhere(mtm: MainThreadMarker) {

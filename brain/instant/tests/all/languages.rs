@@ -4,6 +4,7 @@ use dardo_gate::{is_yes_or_no, says_to_pay};
 use dardo_instant::{Intent, Last, Situation, by_name, is_taken, meaning, recognize, tab_alone};
 use dardo_kernel::Platform;
 use dardo_kernel::config::SpokenShortcut;
+use dardo_lines::itself::{Part, part_of};
 use dardo_speech::{is_mute, is_stop};
 use dardo_text::Language;
 use dardo_text::tongue::Tongue;
@@ -1509,6 +1510,36 @@ fn an_app_opens_by_its_name_in_every_language() {
     ];
     assert_the_same(&ASKED, &[("Can you open Slack?", &asks)]);
     assert_for_the_model(LIVE, &asks);
+}
+
+/// The button under the icon calls them "options", and their page "settings".
+#[test]
+fn the_options_of_dardo_open_like_its_settings() {
+    let all = [
+        ["Open Dardo's settings.", "Open Dardo's options."],
+        ["Abre los ajustes de Dardo.", "Abre las opciones de Dardo."],
+        ["Ouvre les réglages de Dardo.", "Ouvre les options de Dardo."],
+        ["Öffne die Einstellungen von Dardo.", "Öffne die Optionen von Dardo."],
+        ["Apri le impostazioni di Dardo.", "Apri le opzioni di Dardo."],
+        ["Abre os ajustes do Dardo.", "Abre as opções do Dardo."],
+        ["Open de instellingen van Dardo.", "Open de opties van Dardo."],
+        ["Otwórz ustawienia Dardo.", "Otwórz opcje Dardo."],
+        ["Άνοιξε τις ρυθμίσεις του Dardo.", "Άνοιξε τις επιλογές του Dardo."],
+        ["افتح إعدادات Dardo", "افتح خيارات Dardo"],
+        ["Mở cài đặt của Dardo.", "Mở tùy chọn của Dardo."],
+        ["打开Dardo的设置。", "打开Dardo的选项。"],
+        ["Dardoの設定を開いて。", "Dardoのオプションを開いて。"],
+        ["Dardo의 설정을 열어 줘.", "Dardo의 옵션을 열어 줘."],
+    ]
+    .concat();
+    let is_there = |said: &&str| match recognize(said, &LIVE) {
+        Some(Intent::Open(name)) => part_of(&name) == Some(Part::Settings),
+        _ => false,
+    };
+    assert_eq!(
+        all.into_iter().filter(|said| !is_there(said)).collect::<Vec<_>>(),
+        [""; 0]
+    );
 }
 
 /// The computer knows Safari by no other name, and the ears write it in the letters of the language.

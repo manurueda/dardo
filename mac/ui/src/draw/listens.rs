@@ -139,6 +139,12 @@ impl Listens {
             card.turn(chosen == Some(place));
         }
         self.place();
+        self.holds(chosen);
+    }
+
+    /// What is around the one that holds goes there: the app says so, or they
+    /// have just pressed that one.
+    pub fn holds(&self, chosen: Option<usize>) {
         let before = self.ivars().chosen.replace(chosen);
         if before == chosen {
             return;

@@ -218,8 +218,8 @@ tried_for.other = "मी {count} सेकंद पुन्हा प्र�
 
 # en: I can't hear you: the lid is closed
 lid.short = "तुमचा आवाज येत नाही: झाकण बंद आहे"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "झाकण बंद असताना हा Mac स्वतःचा मायक्रोफोन बंद करतो. हेडसेट कनेक्ट करा, सेटिंग्जमध्ये दुसरा मायक्रोफोन निवडा किंवा झाकण उघडा."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "झाकण बंद असताना हा Mac स्वतःचा मायक्रोफोन बंद करतो. हेडसेट कनेक्ट करा, “पर्याय पहा” मध्ये दुसरा मायक्रोफोन निवडा किंवा झाकण उघडा."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "या Mac ला मायक्रोफोन नाही: एक कनेक्ट करा"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -516,8 +516,8 @@ to_talk = "बोलण्यासाठी {drawn_keys} दाबा"
 asks = "वापराचा निनावी डेटा पाठवा, आवाज, स्क्रीन किंवा मजकुराशिवाय"
 # en: Done
 done = "झाले"
-# en: Thank you. Change it in **Settings**.
-thanks = "धन्यवाद. हे **सेटिंग्ज**मध्ये बदलता येते."
+# en: Thank you. Change it under **See options**.
+thanks = "धन्यवाद. हे **पर्याय पहा** मध्ये बदलता येते."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
