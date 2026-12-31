@@ -241,6 +241,10 @@ impl Runner {
                         verdict = self.in_its_turn(cmd, &assessed, &step.planned, frame).await;
                     }
                     Some(NotDone::StaleTarget) => return Err(undone(Miss::Outdated(why))),
+                    // What the keys were for has not come: nobody got them.
+                    Some(NotDone::OpenTimeout) if !matches!(cmd.verb, Verb::Open { .. }) => {
+                        return Err(undone(Miss::Failed(why)));
+                    }
                     // The app could not read what was there, so it could not put that back.
                     Some(NotDone::OnlyAfterTheEnd) => return Err(undone(Miss::Denied(why))),
                     Some(code @ (NotDone::Compacting | NotDone::Asking)) => {

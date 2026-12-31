@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use dardo_eyes::{Hold, Shot};
 use dardo_hands::testing::{FakePoster, FakeWorkspace};
-use dardo_hands::{Input, Place, Refusal, Runner, To};
+use dardo_hands::{Input, Opened, Place, Refusal, Runner, To};
 use dardo_kernel::connection::Connection;
 use dardo_kernel::job::Job;
 use dardo_lines::Button;
@@ -927,14 +927,20 @@ async fn what_opens_while_they_talk_takes_the_pictures_along() {
     assert_eq!(told!(world, Told::LooksAt(display) => display), 2);
 }
 
-/// "Open the chat" is all that they asked, and its window needs longer than the line waits.
+/// "Open the chat" is all that they asked, and its window needs longer than the line waits
+/// for an app that lives in the menu bar.
 #[tokio::test(flavor = "local")]
 async fn what_comes_up_once_the_task_is_done_is_followed_too() {
     let mut world = with_two_displays(Mode::Drive).await;
     world
         .workspace
         .knows("chat", Place::App("/Applications/Chat.app".into()));
-    world.workspace.opens_in(CHAT, "Chat");
+    world.workspace.opens(Opened {
+        pid: CHAT,
+        name: "Chat".into(),
+        in_dock: false,
+        window: None,
+    });
     world.task(1, "active");
     world.line("c_1", "open \"Chat\"");
     assert!(world.result().await.ok);

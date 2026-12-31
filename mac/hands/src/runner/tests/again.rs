@@ -36,7 +36,7 @@ pub(super) struct Inside {
     pub late: usize,
     coming: usize,
     /// The same of a new tab, and the address of the one that is on its way.
-    slow: usize,
+    pub slow: usize,
     opening: Option<(usize, String)>,
     pub once_pressed: Option<Box<dyn Fn() + Send>>,
     /// How much of what was done to the field is seen to, and what is written
