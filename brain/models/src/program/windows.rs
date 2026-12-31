@@ -48,6 +48,19 @@ pub fn set_apart(command: &mut Command) {
     command.creation_flags(CREATE_NO_WINDOW.0);
 }
 
+/// Where npm puts a program itself, in its `node_modules`.
+const BY_NPM: [(&str, &str); 3] = [
+    ("claude", r"@anthropic-ai\claude-code\bin"),
+    (
+        "codex",
+        r"@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin",
+    ),
+    (
+        "codex",
+        r"@openai\codex\node_modules\@openai\codex-win32-arm64\vendor\aarch64-pc-windows-msvc\bin",
+    ),
+];
+
 /// Where the installers of Claude Code and of Codex put them, and npm its scripts.
 pub fn usual(env: &Env) -> Vec<PathBuf> {
     let in_a = |variable, inside| Some(Path::new(env.get(variable)?).join(inside));
@@ -77,14 +90,13 @@ pub fn in_an_app(name: &str, apps: &Path) -> Vec<PathBuf> {
     folders.map(|folder| folder.join("codex.exe")).collect()
 }
 
-/// The places in a folder where a program called so can be. Of Claude Code npm
+/// The places in a folder where a program called so can be. Of Claude Code and Codex npm
 /// puts only scripts there, which need a shell, and the program itself below.
 pub fn called(name: &str, folder: &Path) -> Vec<PathBuf> {
     let file = format!("{name}.exe");
     let mut places = vec![folder.join(&file)];
-    if name == "claude" {
-        places.push(folder.join(r"node_modules\@anthropic-ai\claude-code\bin").join(file));
-    }
+    let by_npm = BY_NPM.iter().filter(|(of, _)| *of == name);
+    places.extend(by_npm.map(|(_, inside)| folder.join("node_modules").join(inside).join(&file)));
     places
 }
 
@@ -312,30 +324,39 @@ mod tests {
 
     /// By its installer, by npm and by a folder on PATH, which Windows calls Path.
     #[test]
-    fn claude_code_is_found_where_it_is_put() {
-        let home = tempfile::tempdir().unwrap();
-        let at = |folder: &str| home.path().join(folder);
-        let vars = [
-            ("USERPROFILE", home.path().to_path_buf()),
-            ("APPDATA", at("AppData")),
-            ("Path", at("tools")),
-        ];
-        let vars = vars.each_ref().map(|(name, path)| (*name, path.to_str().unwrap()));
-        let claude = || found(&Programs::new(&env(&vars)), "claude");
-        assert_eq!(claude(), None);
-        // Each comes before the one above it here.
-        const BY_NPM: &str = r"node_modules\@anthropic-ai\claude-code\bin";
-        for folder in [
-            format!(r"tools\{BY_NPM}"),
-            "tools".into(),
-            format!(r"AppData\npm\{BY_NPM}"),
-            r".local\bin".into(),
+    fn each_is_found_where_it_is_put() {
+        for (name, by_npm, installed) in [
+            ("claude", r"node_modules\@anthropic-ai\claude-code\bin", r".local\bin"),
+            (
+                "codex",
+                r"node_modules\@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin",
+                r"Local\Programs\OpenAI\Codex\bin",
+            ),
         ] {
-            // Beside what npm puts there, which is no program.
-            create_dir_all(at(&folder)).unwrap();
-            fs::write(at(&folder).join("claude.cmd"), "@exit 1").unwrap();
-            let path = tool(&at(&folder), "claude.exe");
-            assert_eq!(claude(), Some(path));
+            let home = tempfile::tempdir().unwrap();
+            let at = |folder: &str| home.path().join(folder);
+            let vars = [
+                ("USERPROFILE", home.path().to_path_buf()),
+                ("APPDATA", at("AppData")),
+                ("LOCALAPPDATA", at("Local")),
+                ("Path", at("tools")),
+            ];
+            let vars = vars.each_ref().map(|(name, path)| (*name, path.to_str().unwrap()));
+            let it = || found(&Programs::new(&env(&vars)), name);
+            assert_eq!(it(), None);
+            // Each comes before the one above it here.
+            for folder in [
+                format!(r"tools\{by_npm}"),
+                "tools".into(),
+                format!(r"AppData\npm\{by_npm}"),
+                installed.into(),
+            ] {
+                // Beside what npm puts there, which is no program.
+                create_dir_all(at(&folder)).unwrap();
+                fs::write(at(&folder).join(format!("{name}.cmd")), "@exit 1").unwrap();
+                let path = tool(&at(&folder), &format!("{name}.exe"));
+                assert_eq!(it(), Some(path));
+            }
         }
     }
 
