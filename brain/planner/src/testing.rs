@@ -346,7 +346,7 @@ impl World {
                 fails: RefCell::default(),
                 reacts: Cell::new(true),
                 stays_behind: Cell::default(),
-            is_late: Cell::default(),
+                is_late: Cell::default(),
                 is_open: Cell::default(),
                 chosen: Cell::default(),
                 there: RefCell::default(),

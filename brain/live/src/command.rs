@@ -1283,7 +1283,10 @@ mod tests {
         opens(How::NotYet);
         let lines = ["open \"Chat\"", "click 5 5", "click @\"Send\""];
         let came = outcomes(&world, &lines).await;
-        assert_eq!(told(&came), [(true, late), (true, "click 5 5 (ok)"), (true, "click 120 50 (ok)")]);
+        assert_eq!(
+            told(&came),
+            [(true, late), (true, "click 5 5 (ok)"), (true, "click 120 50 (ok)")]
+        );
     }
 
     #[tokio::test(start_paused = true)]

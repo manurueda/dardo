@@ -162,7 +162,11 @@ async fn what_the_app_did_not_press_is_not_paid() {
         world.app.fails.borrow_mut().push_back(why);
         world.types("sí, paga", false).await;
         sleep(Duration::from_secs(20)).await;
-        assert_eq!(payments(&world), ["let go", "not paid: No he pulsado el botón."], "{why}");
+        assert_eq!(
+            payments(&world),
+            ["let go", "not paid: No he pulsado el botón."],
+            "{why}"
+        );
         assert!(!model.prompt(1).contains(TELLS), "{}", model.prompt(1));
     }
 }
