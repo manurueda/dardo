@@ -461,6 +461,7 @@ fn found(name: &str) -> Vec<&'static Provider> {
 #[cfg(test)]
 mod tests {
     use dardo_app::{Missing, Taken, Wish};
+    use dardo_providers::Where;
 
     use super::*;
     use crate::page::{Kind, Page};
@@ -920,6 +921,68 @@ mod tests {
         assert_eq!(they.words(), why);
         they.page().press("Try again", &mut they.own);
         assert_eq!(they.does(), ["takes ollama"]);
+    }
+
+    /// What a field asks for, what stands beside it, and `[what]` can be pressed.
+    fn under_the_keys(page: &Page) -> Vec<String> {
+        let rows = || page.0[1..].iter();
+        let controls = rows().flat_map(|row| &row.controls);
+        let controls = controls.filter_map(|control| match &control.kind {
+            Kind::Field { text, hint, .. } if text.is_empty() => Some(format!("[{hint}: ]")),
+            Kind::Field { text, .. } => Some(format!("[{text}]")),
+            Kind::Button { title, .. } => Some(format!("[{title}]")),
+            Kind::Choice { .. } => Some("[Choose]".into()),
+            _ => None,
+        });
+        let words = rows().flat_map(|row| [&*row.words, &*row.then, &*row.note]);
+        let words = words.filter(|words| !words.is_empty()).map(String::from);
+        words.chain(controls).collect()
+    }
+
+    /// `cargo test -p dardo-ui whatever_is_wrong_with -- --nocapture` says what they read of each.
+    #[test]
+    fn whatever_is_wrong_with_anybody_there_is_something_to_press() {
+        for provider in all().filter(|provider| provider.can_talk()) {
+            let of = provider.name;
+            let model = provider.start.unwrap_or("a-model").to_owned();
+            let gone = Trouble::NoModel {
+                of,
+                id: provider.id,
+                model,
+                choose_in: Where::Here,
+            };
+            let wrong = [
+                ("nothing given", None),
+                ("a wrong key", Some(provider.bad_key())),
+                ("nobody answers", Some(provider.away("http://localhost:9999/v1"))),
+                ("over its limit", Some(Trouble::NoMore { of, wait: Some(600) })),
+                ("nothing to pay with", Some(Trouble::NoMoney { of })),
+                ("its model is gone", Some(gone)),
+            ];
+            for (state, trouble) in wrong {
+                let mut they = They::see(ready());
+                if provider.id == SERVER {
+                    they.press("Your server");
+                } else {
+                    they.press("Others");
+                    they.page().write("Find another", of, &mut they.own);
+                    they.page().choose("Others", of, &mut they.own);
+                }
+                if let Some(trouble) = trouble {
+                    let address = "Address of your server";
+                    if they.page().has(address) {
+                        they.page().write(address, "http://localhost:9999/v1", &mut they.own);
+                    }
+                    they.own.try_it(0);
+                    they.hears(1, Some(Err(trouble)));
+                }
+                let read = under_the_keys(&they.page());
+                println!("{} | {state} | {}", provider.id, read.join(" "));
+                let is_tried = !they.does().is_empty() && state == "nothing given";
+                let can_press = read.iter().any(|one| one.starts_with('['));
+                assert!(is_tried || can_press, "{of}, {state}: {read:?}");
+            }
+        }
     }
 
     /// Nobody has to get what is on this Mac, nor to look for it there.
