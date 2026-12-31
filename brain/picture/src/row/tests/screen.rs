@@ -53,6 +53,10 @@ pub struct Looks {
     lines: [bool; 2],
     /// Its button is below its words.
     is_card: bool,
+    /// Its two lines and its button, from its top, where they are not in its middle.
+    places: Option<[f64; 3]>,
+    /// So many more lines are below those.
+    more: usize,
     /// So many side by side.
     across: usize,
     is_dark: bool,
@@ -68,13 +72,15 @@ const PLAIN: Looks = Looks {
     button: Button::Bin,
     lines: [false; 2],
     is_card: false,
+    places: None,
+    more: 0,
     across: 1,
     is_dark: false,
     from_right: false,
     above: &[],
 };
 
-pub const LISTS: [Looks; 16] = [
+pub const LISTS: [Looks; 18] = [
     PLAIN,
     Looks {
         says: "lines between the rows",
@@ -106,6 +112,20 @@ pub const LISTS: [Looks; 16] = [
     Looks {
         says: "rows of different height",
         is_uneven: true,
+        ..PLAIN
+    },
+    Looks {
+        says: "posts",
+        places: Some([10.0, 30.0, 14.0]),
+        more: 2,
+        is_uneven: true,
+        tall: 84.0,
+        ..PLAIN
+    },
+    Looks {
+        says: "notes with a bin in the corner",
+        places: Some([36.0, 54.0, 12.0]),
+        tall: 78.0,
         ..PLAIN
     },
     Looks {
@@ -476,10 +496,11 @@ pub fn draw(looks: &Looks, rows: &[Row], row: usize, beside: Beside, now: usize,
         let long = |words: &str| words.len() as f64 * LETTER;
         // Of its words, one or two lines, and of its button.
         let middle = top + tall / 2.0;
-        let (first, second, button) = match looks.is_card {
-            true => (top + 14.0, top + 34.0, top + tall - 22.0),
-            false if looks.tall > 60.0 => (middle - 14.0, middle + 6.0, middle),
-            false => (middle - 4.0, middle - 4.0, middle),
+        let (first, second, button) = match looks.places {
+            Some([first, second, button]) => (top + first, top + second, top + button),
+            None if looks.is_card => (top + 14.0, top + 34.0, top + tall - 22.0),
+            None if looks.tall > 60.0 => (middle - 14.0, middle + 6.0, middle),
+            None => (middle - 4.0, middle - 4.0, middle),
         };
         let when = match beside {
             Beside::Ago if is_it => ["2 min", "3 min"][now % 2],
@@ -488,6 +509,14 @@ pub fn draw(looks: &Looks, rows: &[Row], row: usize, beside: Beside, now: usize,
         let after = if first == second { 268.0 } else { 180.0 };
         screen.write(x(180.0, long(from)), first, from, letters[0]);
         screen.write(x(after, long(about)), second, about, letters[1]);
+        for n in 1..=looks.more {
+            screen.write(
+                180.0,
+                second + 16.0 * n as f64,
+                &about[n.min(about.len())..],
+                letters[1],
+            );
+        }
         if !(is_it && looks.button == Button::Hover) {
             screen.write(x(450.0, long(when)), first, when, letters[2]);
         }

@@ -59,13 +59,18 @@ const FIELDS: [[Row; 4]; 2] = [
 /// What became of a list: its rows then and now.
 type Went = (&'static str, fn(&[Row; 12]) -> [Vec<Row>; 2]);
 
-const WENT: [Went; 6] = [
+const WENT: [Went; 7] = [
     ("one came in", |all| [all[1..].to_vec(), all.to_vec()]),
     ("two came in", |all| [all[2..].to_vec(), all.to_vec()]),
     ("the first went out", |all| [all.to_vec(), all[1..].to_vec()]),
     ("the row went out", |all| {
         let mut now = all.to_vec();
         now.remove(ROW);
+        [all.to_vec(), now]
+    }),
+    ("the next one went before it", |all| {
+        let mut now = all.to_vec();
+        now.swap(ROW, ROW + 1);
         [all.to_vec(), now]
     }),
     ("sorted anew", |all| [all.to_vec(), all.iter().rev().copied().collect()]),
@@ -139,6 +144,23 @@ fn it_is_seen_whatever_moves_beside_it() {
         }
     }
     tried.are_right(80);
+}
+
+/// Two letters are no name to go by. What stands there now is one.
+#[test]
+fn a_name_in_place_of_a_shorter_one_is_seen() {
+    let mut tried = Tried::default();
+    let to_do = |it| [["Lunch", "", ""], [it, "", ""], ["Snow", "", ""]];
+    for looks in LISTS
+        .iter()
+        .filter(|looks| looks.button == Button::Hover)
+        .cycle()
+        .take(6)
+    {
+        let [then, now] = ["Hi", "Chairs for the garden"].map(to_do);
+        tried.says(true, looks, [&then, &now], Beside::Nothing, "a longer one");
+    }
+    tried.are_right(6);
 }
 
 /// The model can point anywhere.

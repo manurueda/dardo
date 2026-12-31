@@ -35,8 +35,9 @@ pub fn is_another_row(before: &Gray, now: &Gray, at: (i64, i64), others: &[Gray]
 struct Row {
     then: Steps,
     now: Steps,
-    /// The column of the place.
+    /// The column of the place, and its line.
     x: usize,
+    y: usize,
     /// Where the same button stands once more, from here.
     buttons: Vec<By>,
     /// Two or three letters of it each: others stand there now, the same on
@@ -58,6 +59,10 @@ impl Row {
         let (then, steps) = (Steps::of(before), Steps::of(now));
         let bounds = Bounds::around(before, &then, (place.left, place.top));
         let mut words = bounds.cells(&then);
+        // In place of a short name there can be a longer one.
+        let mut come = bounds.cells(&steps);
+        come.retain(|cell| (cell.top..cell.bottom).contains(&place.top) && !words.contains(cell));
+        words.append(&mut come);
         words.retain(|cell| !is_cursor(before, now, *cell));
         let all = words.len();
         for other in others.iter().filter(is_as_large) {
@@ -76,6 +81,7 @@ impl Row {
             then,
             now: steps,
             x: place.left,
+            y: place.top,
             buttons: bounds.buttons,
             changed,
             turned,
@@ -93,16 +99,24 @@ impl Row {
             return false;
         }
         let few = if self.buttons.is_empty() { A_FEW } else { 0 };
-        // A page that stands still can be at the other side of the button.
         let is_most = |is_there: &dyn Fn(&&Area) -> bool, few| {
             let count = |cells: &[Area]| cells.iter().filter(is_there).count();
             let changed = count(&self.changed);
             changed > few && changed > count(&self.same) + count(&self.turned)
         };
+        // A page that stands still can be at the other side of the button, and the next
+        // row of a list above it or below.
+        let has_rows = !self.buttons.is_empty();
+        let parts: [&dyn Fn(&&Area) -> bool; 5] = [
+            &|cell| cell.left < self.x,
+            &|cell| cell.left > self.x,
+            &|cell| (cell.top..cell.bottom).contains(&self.y),
+            &|cell| has_rows && cell.bottom <= self.y,
+            &|cell| has_rows && cell.top > self.y,
+        ];
         let went_on = |by| self.went(by) || self.may_have_gone(by);
         is_most(&|_| true, few)
-            || is_most(&|cell| cell.left < self.x, A_FEW)
-            || is_most(&|cell| cell.left > self.x, A_FEW)
+            || parts.into_iter().any(|part| is_most(part, A_FEW))
             || match self.buttons.is_empty() {
                 true => up_and_down(GOES_ON).any(went_on),
                 // Then one of those is at the place now.

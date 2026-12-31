@@ -73,7 +73,7 @@ impl Bounds {
         let (top, bottom) = match next {
             // On a card its words stand over the button.
             Some(next) => {
-                let more = (next - line) / line * line;
+                let more = next - line;
                 (first.saturating_sub(more), first + line + more)
             }
             None if !buttons.is_empty() => (y.saturating_sub(HIGH), y + HIGH),
