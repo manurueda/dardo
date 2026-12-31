@@ -70,7 +70,7 @@ try {
   if ($LASTEXITCODE -ne 0 -or $Says -notmatch [regex]::Escape($Version)) { throw "dardo --version says '$Says'" }
   # It opens the files for the voice first, and then it looks for the model.
   $Says = & dardo doctor | Out-String
-  if ($LASTEXITCODE -ne 0 -or $Says -notmatch "cohere:transcribe-2-nano, (not )?downloaded") { throw "dardo doctor says '$Says'" }
+  if ($LASTEXITCODE -ne 0 -or $Says -notmatch "cohere:transcribe-2-nano, (downloaded|comes when Dardo starts)") { throw "dardo doctor says '$Says'" }
 } finally {
   Pop-Location
   $env:Path = $OldPath
