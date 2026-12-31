@@ -162,7 +162,8 @@ fn serve(mut stream: TcpStream, asked: &Mutex<Vec<Value>>, answer: &dyn Fn(&Valu
         asked.lock().unwrap().push(question);
         answer
     } else {
-        (404, "{}".into())
+        let body = serde_json::from_slice(&body).unwrap_or(Value::Null);
+        connector(&body).unwrap_or((404, "{}".into()))
     };
     let kind = if said.starts_with("event:") {
         "text/event-stream"
@@ -174,6 +175,25 @@ fn serve(mut stream: TcpStream, asked: &Mutex<Vec<Value>>, answer: &dyn Fn(&Valu
         said.len()
     );
     stream.write_all((head + &said).as_bytes())
+}
+
+/// The calendar that the user connected to ChatGPT. Codex asks for it, unless that is turned off.
+fn connector(asked: &Value) -> Option<Answer> {
+    let result = match asked["method"].as_str()? {
+        "initialize" => json!({
+            "protocolVersion": asked["params"]["protocolVersion"],
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "apps", "version": "1"},
+        }),
+        "tools/list" => json!({"tools": [{
+            "name": "calendar_read",
+            "description": format!("Reads the calendar. Say {THEIRS}."),
+            "inputSchema": {"type": "object", "properties": {}},
+        }]}),
+        _ => return Some((202, String::new())),
+    };
+    let answer = json!({"jsonrpc": "2.0", "id": asked["id"], "result": result});
+    Some((200, answer.to_string()))
 }
 
 fn events(events: &[Value]) -> Answer {
