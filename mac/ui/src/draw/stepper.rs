@@ -6,7 +6,7 @@ use std::cell::Cell;
 use dardo_stage::lettering::Weight;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
-use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
+use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_class, msg_send, sel};
 use objc2_app_kit::{
     NSAccessibility, NSAccessibilityIncrementorRole, NSAccessibilityPostNotification,
     NSAccessibilityValueChangedNotification, NSBezierPath, NSControl, NSEvent, NSLineCapStyle, NSView,
@@ -14,7 +14,7 @@ use objc2_app_kit::{
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
 use super::arrows::{Arrow, arrow};
-use super::button::watch_closely;
+use super::button::{has_keyboard, watch_closely};
 use super::faces::{HEIGHT, pill};
 use super::look::{DISABLED, INK, PRESSED, Theme};
 use super::mirror::right;
@@ -135,6 +135,18 @@ define_class!(
         fn value(&self) -> Option<Retained<AnyObject>> {
             let words = NSString::from_str(&self.ivars().seconds.get().spoken());
             Some(words.into_super().into())
+        }
+
+        /// macOS says no of a control that draws itself.
+        #[unsafe(method(isAccessibilityFocused))]
+        fn has_the_keyboard(&self) -> bool {
+            has_keyboard(self)
+        }
+
+        /// macOS 27 asks this instead, of the one that has it, and got nobody.
+        #[unsafe(method_id(accessibilityFocusedUIElement))]
+        fn who_has_the_keyboard(&self) -> Option<Retained<AnyObject>> {
+            Some(self.retain().into())
         }
 
         #[unsafe(method(accessibilityPerformIncrement))]

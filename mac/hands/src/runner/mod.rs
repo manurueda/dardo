@@ -5,6 +5,7 @@ mod act;
 mod again;
 mod answer;
 mod apps;
+mod awaited;
 mod bar;
 mod behind;
 mod cancels;
@@ -44,6 +45,7 @@ use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Desk, Handle, OwnWindows, Point, Process, Window};
 use dardo_undo::Taken;
 
+use self::awaited::Awaited;
 use self::bar::Seen;
 use self::copies::Asks;
 use self::theirs::WorksIn;
@@ -94,7 +96,9 @@ pub struct Runner {
     /// Of the user's own hands. Nobody writes this one until `Hands` puts that of the tap in its place.
     pub(crate) touched: Touched,
     held: Held,
-    /// For as long as a button is down.
+    /// Where a button went down last, and for whom.
+    went_down: Option<(Point, To)>,
+    /// Of the app that it went down in.
     pace: Option<Pace>,
     /// The window that a pen draws in, as it was when the line began.
     drawn_in: Option<u32>,
@@ -119,6 +123,7 @@ pub struct Runner {
     scrolled: Option<Instant>,
     /// When one last brought an app to the front.
     brought: Option<Instant>,
+    awaited: Option<Awaited>,
     /// The window that the last click has to bring there by itself.
     late: Option<Window>,
     /// Where the last click was, which may have opened a menu.
@@ -152,6 +157,7 @@ impl Runner {
             touched: Touched::default(),
             held: Held::default(),
             pace: None,
+            went_down: None,
             drawn_in: None,
             app: None,
             works_in: vec![],
@@ -162,6 +168,7 @@ impl Runner {
             selection: None,
             scrolled: None,
             brought: None,
+            awaited: None,
             late: None,
             clicked: None,
             echo: Echo::default(),
@@ -183,9 +190,12 @@ impl Runner {
 
     /// `sends`: the order is there to send what is written.
     fn begin(&mut self, order: &Order, scope: &Scope, sends: bool, ticket: &Ticket) -> Result<Done, Refusal> {
+        let keeping = self.keeping.take();
+        // What a line may change is looked at next, and that is in the app that opens.
+        self.go_to_the_opened(order, scope, ticket)?;
         let acts = acts(scope.mode) && ticket.holds();
         let went = self.app.and_then(|there| there.went);
-        let done = match self.keeping.take() {
+        let done = match keeping {
             Some(keeping) if acts && keeping.all => self.run_early(keeping, order, scope, sends, ticket),
             Some(keeping) if acts => self.run_kept(keeping, order, scope, sends, ticket),
             _ => {
@@ -300,6 +310,7 @@ impl Runner {
         self.field = None;
         self.begun = None;
         self.clicked = None;
+        self.awaited = None;
     }
 
     /// What comes now goes on in the app that was in `front` when they `asked` for

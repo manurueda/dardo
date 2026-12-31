@@ -392,8 +392,8 @@ choose_one = "ਚੁਣੋ"
 
 # en: Needs a paid Claude plan
 needs_claude = "Claude ਦਾ ਪੇਡ ਪਲਾਨ ਚਾਹੀਦਾ ਹੈ"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI ਦਾ Codex ਚਾਹੀਦਾ ਹੈ"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT ਐਪ ਚਾਹੀਦੀ ਹੈ"
 # en: Needs Ollama
 needs_ollama = "Ollama ਚਾਹੀਦਾ ਹੈ"
 # en: Get it
@@ -698,8 +698,8 @@ without_asking = "ਮੈਨੂੰ ਪੁੱਛੇ ਬਿਨਾਂ ਇਹ ਕੀ 
 sends = "ਮੈਸੇਜ ਭੇਜਣਾ"
 # en: Pay
 pays = "ਪੇਮੈਂਟ ਕਰਨਾ"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "ਸਿਰਫ਼ ਉਹੀ ਜੋ ਤੁਸੀਂ ਕਿਹਾ ਹੋਵੇ, ਅਤੇ “cancel” ਬੋਲ ਕੇ ਰੋਕਣ ਲਈ ਹਮੇਸ਼ਾ 3 ਸਕਿੰਟ"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "ਸਿਰਫ਼ ਉਹੀ ਜੋ ਤੁਸੀਂ ਕਿਹਾ ਹੋਵੇ, ਅਤੇ “cancel” ਬੋਲ ਕੇ ਰੋਕਣ ਲਈ ਹਮੇਸ਼ਾ {seconds}"
 # en: Type passwords
 signs_in = "ਪਾਸਵਰਡ ਟਾਈਪ ਕਰਨਾ"
 
@@ -1991,6 +1991,8 @@ only_a_script = "ਇਹ ਮਾਡਲ ਬੱਸ ਇੱਕ ਸਕ੍ਰਿਪਟ �
 no_program = "Dardo ਨੂੰ ਇਸ ਕੰਪਿਊਟਰ ’ਤੇ {name} ਨਹੀਂ ਮਿਲਿਆ। ਇਸਨੂੰ ਇੱਥੋਂ ਇੰਸਟਾਲ ਕਰੋ: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "ਕਿਸੇ ਨੇ {name} ਵਿੱਚ ਸਾਈਨ ਇਨ ਨਹੀਂ ਕੀਤਾ। ਟਰਮੀਨਲ ਵਿੱਚ {command} ਟਾਈਪ ਕਰੋ ਅਤੇ ਸਾਈਨ ਇਨ ਕਰੋ।"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "ਕਿਸੇ ਨੇ {name} ਵਿੱਚ ਸਾਈਨ ਇਨ ਨਹੀਂ ਕੀਤਾ। {name} ਐਪ ਖੋਲ੍ਹੋ ਅਤੇ ਸਾਈਨ ਇਨ ਕਰੋ।"
 
 # en: {name} needs a key.
 no_key = "{name} ਲਈ API key ਚਾਹੀਦੀ ਹੈ।"
@@ -2113,6 +2115,16 @@ ended = "{name} ਕੁਝ ਕਹੇ ਬਿਨਾਂ ਬੰਦ ਹੋ ਗਿਆ�
 no_words = "{name} ਤੋਂ ਖਾਲੀ ਜਵਾਬ ਆਇਆ। ਕੋਈ ਹੋਰ ਮਾਡਲ ਚੁਣੋ।"
 # en: {name} did not answer as it should: {said}
 odd = "{name} ਦਾ ਜਵਾਬ ਉਹੋ ਜਿਹਾ ਨਹੀਂ ਸੀ ਜਿਹੋ ਜਿਹਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "ਇਸ ਕੰਪਿਊਟਰ ਵਾਲਾ {name} Dardo ਲਈ ਬਹੁਤ ਪੁਰਾਣਾ ਹੈ। ਨਵਾਂ ਇੱਥੋਂ ਇੰਸਟਾਲ ਕਰੋ: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਰਿਹਾ: ਇਸ ਕੰਪਿਊਟਰ ’ਤੇ ਇਸਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਗਲਤੀ ਹੈ। ਕੋਈ ਹੋਰ ਮਾਡਲ ਚੁਣੋ।"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "ਤੁਹਾਡਾ {name} ਪਲਾਨ Dardo ਲਈ ਕਾਫ਼ੀ ਨਹੀਂ ਹੈ। ਉੱਥੇ ਵੱਡਾ ਪਲਾਨ ਲਓ, ਜਾਂ ਕੋਈ ਹੋਰ ਮਾਡਲ ਚੁਣੋ।"
+# en: {name} closed before it said anything. Try again.
+closed = "{name} ਕੁਝ ਕਹੇ ਬਿਨਾਂ ਬੰਦ ਹੋ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "ਇਸ ਕੰਪਿਊਟਰ ਵਾਲਾ {name} Dardo ਲਈ ਬਹੁਤ ਪੁਰਾਣਾ ਹੈ। ਟਰਮੀਨਲ ਵਿੱਚ {command} ਟਾਈਪ ਕਰੋ।"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} ਤੋਂ ਜਵਾਬ ਆ ਰਿਹਾ ਹੈ, ਪਰ Dardo ਇਹ ਸੈਟਿੰਗ ਸੇਵ ਨਹੀਂ ਕਰ ਸਕਿਆ। {why}"
 

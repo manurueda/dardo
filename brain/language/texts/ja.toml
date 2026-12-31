@@ -385,8 +385,8 @@ choose_one = "選ぶ"
 
 # en: Needs a paid Claude plan
 needs_claude = "Claudeの有料プランが必要です"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAIのCodexが必要です"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPTアプリが必要です"
 # en: Needs Ollama
 needs_ollama = "Ollamaが必要です"
 # en: Get it
@@ -687,8 +687,8 @@ without_asking = "たずねずにすること"
 sends = "メッセージを送る"
 # en: Pay
 pays = "支払う"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "頼んだものだけを支払います。必ず3秒あるので、その間に「キャンセル」と言えます"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "頼んだものだけを支払います。必ず{seconds}あるので、その間に「キャンセル」と言えます"
 # en: Type passwords
 signs_in = "パスワードを入力する"
 
@@ -1940,6 +1940,8 @@ only_a_script = "このモデルは、試し実行で台本を再生するだけ
 no_program = "このコンピュータに{name}が見つかりません。ここから入手してください：{page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name}にサインインされていません。ターミナルで{command}と入力して、サインインしてください。"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name}にサインインされていません。{name}アプリを開いて、サインインしてください。"
 
 # en: {name} needs a key.
 no_key = "{name}を使うにはAPIキーが必要です。"
@@ -2052,6 +2054,16 @@ ended = "{name}が何も答えないまま終了しました。ターミナル�
 no_words = "{name}の答えが空でした。別のモデルを選んでください。"
 # en: {name} did not answer as it should: {said}
 odd = "{name}から正しい答えが返ってきませんでした：{said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "このコンピュータの{name}は、Dardoには古すぎます。新しいものをここから入手してください：{page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name}が起動しません。このコンピュータでの設定に間違いがあります。別のモデルを選んでください。"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "お使いの{name}のプランは、Dardoには足りません。もっと大きいプランにするか、別のモデルを選んでください。"
+# en: {name} closed before it said anything. Try again.
+closed = "{name}が何も答えないまま終了しました。もう一度試してください。"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "このコンピュータの{name}は、Dardoには古すぎます。ターミナルで{command}と入力してください。"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name}は答えていますが、Dardoはこの設定を保存できませんでした。{why}"
 

@@ -350,7 +350,13 @@ impl Instant {
             };
         }
         let refused = lines.iter().enumerate().find_map(|(n, line)| match &line.how {
-            How::Ran | How::StayedBehind | How::WasOpen | How::Chose(_) | How::InNoPicture | How::WouldAsk => None,
+            How::Ran
+            | How::StayedBehind
+            | How::NotYet
+            | How::WasOpen
+            | How::Chose(_)
+            | How::InNoPicture
+            | How::WouldAsk => None,
             // What stands there is for a model. A code has its words.
             How::Denied(why) if NotDone::of(why).is_none() => {
                 Some(failed(who_said_no(why, &texts.orders.why).unwrap_or(says.denied)))

@@ -19,6 +19,7 @@ use dardo_kernel::noted::{NoNotes, Noted, Notes, Who};
 use dardo_lines::{Element, LineId};
 use dardo_list::{Did, Id, Work};
 use dardo_live::{Since, names_it};
+use dardo_planner::Rows;
 use dardo_protocol::Payment;
 use dardo_text::text::{len, suffix};
 use futures_util::future::LocalBoxFuture;
@@ -346,6 +347,8 @@ pub struct Asked {
     /// See [`dardo_gate::looks_twice`]. False until a model says that it writes the lines: at one of their own nobody
     /// could look twice.
     looks_twice: Cell<bool>,
+    /// What the model saw as it wrote them. Of what a rule wrote nobody saw a picture.
+    pub rows: Rc<Rows>,
     /// It goes on by itself, and they may have said yes to the message that goes out by it.
     one_yes: Option<Rc<OneYes>>,
 }

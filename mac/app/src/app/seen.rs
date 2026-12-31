@@ -6,7 +6,8 @@ use dardo_language::{ENGLISH, Texts, shown_in, texts};
 use super::App;
 use super::live::Live;
 use super::yielding::called;
-use crate::view::Talk;
+use crate::notice::Notice;
+use crate::view::{Problem, Talk};
 
 impl App {
     /// The words for all that comes by itself. What answers them is in their
@@ -24,10 +25,19 @@ impl App {
     /// Fills in what follows from the rest, and shows it if it is new.
     pub(super) fn publish(&mut self) {
         let shown = self.shown();
-        let problem = self.problem(shown);
+        let there = self.their_server();
+        let read = |notice: &Notice| notice.by_host(&there);
+        let problem = self.problem(shown).map(|problem| Problem {
+            notice: read(&problem.notice),
+            ..problem
+        });
         let is_live = self.view.settings.live;
         let (sharing, asks) = (self.sharing(is_live), self.asks(is_live));
-        let (talk, live_waits, brings) = (self.talks(), self.live_waits(shown), self.brings());
+        let (talk, live_waits, brings) = (
+            self.talks(),
+            self.live_waits(shown).map(|notice| read(&notice)),
+            self.brings(),
+        );
         let (account, is_shut, thinker) = (self.account().cloned(), self.is_shut(), self.who_thinks());
         let view = &mut self.view;
         (view.problem, view.sharing, view.asks) = (problem, sharing, asks);

@@ -393,8 +393,8 @@ choose_one = "Escolher"
 
 # en: Needs a paid Claude plan
 needs_claude = "Precisa de um plano pago do Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "Precisa do Codex, da OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Precisa do app do ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Precisa do Ollama"
 # en: Get it
@@ -699,8 +699,8 @@ without_asking = "O que ele faz sem me perguntar"
 sends = "Enviar mensagens"
 # en: Pay
 pays = "Pagar"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Só o que você pediu, sempre com 3 segundos para dizer “cancela”"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Só o que você pediu, sempre com {seconds} para dizer “cancela”"
 # en: Type passwords
 signs_in = "Digitar senhas"
 
@@ -2030,6 +2030,8 @@ only_a_script = "Este modelo só repete um roteiro, e faz isso em um ensaio. Ind
 no_program = "O Dardo não encontra o programa {name} neste computador. Baixe aqui: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Ninguém iniciou sessão no programa {name}. Digite {command} em um terminal e inicie a sessão."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Ninguém iniciou sessão no programa {name}. Abra o app do {name} e inicie a sessão."
 
 # en: {name} needs a key.
 no_key = "{name} precisa de uma chave."
@@ -2152,6 +2154,16 @@ ended = "{name} fechou sem dizer nada. Digite {command} em um terminal: lá apar
 no_words = "{name} deu uma resposta vazia. Escolha outro modelo."
 # en: {name} did not answer as it should: {said}
 odd = "{name} não respondeu como deveria: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "O {name} neste computador é antigo demais para o Dardo. Baixe o novo aqui: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "O {name} não abre: há um erro nos ajustes dele neste computador. Escolha outro modelo."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Seu plano do {name} é pequeno demais para o Dardo. Escolha lá um maior ou outro modelo."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} fechou sem dizer nada. Tente de novo."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "O {name} neste computador é antigo demais para o Dardo. Digite {command} em um terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} responde, mas o Dardo não conseguiu salvar a sua escolha. {why}"
 

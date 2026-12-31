@@ -1,40 +1,48 @@
 //! Dardo from what they say or type to the hands, and back. Of the way in between only the ear and the model are
 //! played. The clock stands still while there is anything to do.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::ops::Deref;
 use std::rc::Rc;
 use std::sync::mpsc::{Sender, channel};
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use dardo::{Installed, Outside};
 use dardo_app::testing::{FakeSound, home};
-use dardo_app::{Brain, Mac as _, NotFetched, Provider, Settings, SpeechModel, Talk, View, Why, Wish};
+use dardo_app::{Brain, Mac as _, Missing, NotFetched, Provider, Settings, SpeechModel, Talk, View, Why, Wish};
 use dardo_hands::{Hands, Input, Scope, Takeover, Twice};
 use dardo_http::Http;
 use dardo_kernel::config::ConfigError;
 use dardo_kernel::connection::Connection;
 use dardo_kernel::job::unless;
-use dardo_kernel::model::System;
+use dardo_kernel::model::{Space, System};
 use dardo_kernel::testing::{Reply, ScriptedModel};
-use dardo_kernel::{Config, Conversation, Job, Model, Recognizer};
+use dardo_kernel::{Config, Conversation, Frame, Job, Limit, Limits, Model, ModelError, Recognizer, StreamTiming};
+use dardo_models::followed;
 use dardo_protocol::Mode;
 use dardo_protocol::brain::End;
-use dardo_providers::{Choice, Kept, Offer, Pick, Trouble};
+use dardo_providers::{At, Choice, Is, Kept as Keeps, Offer, Pick, SignIn, Trouble, find as find_provider, split_spec};
 use dardo_speech::find;
 use dardo_stage::testing::Read;
+use dardo_usage::testing::Kept;
+use dardo_voice::{Access, Permission};
 use futures_util::future::{LocalBoxFuture, ready};
+use futures_util::stream::LocalBoxStream;
 use tokio::sync::{Notify, oneshot};
 use tokio::task::spawn_blocking;
 use tokio::time::{advance, sleep, timeout};
 
 use super::voice::{MOMENT, Voice};
-use super::{App, NOTES, now};
+use super::{App, NOTES, Theirs, now};
 use crate::brains::Brains;
 
 /// Something that takes a model.
 pub(super) const NOTE: &str = "Quiero escribir una nota nueva.";
 
+/// In percent, of what they may ask Claude for in this week.
+pub(super) const USED: u32 = 17;
+/// What somebody new has to allow.
+const PERMISSIONS: [Permission; 3] = [Permission::Microphone, Permission::Accessibility, Permission::Screen];
 /// Longer than anything takes here, on a clock that no busy Mac slows down.
 const MINUTE: Duration = Duration::from_secs(60);
 
@@ -44,6 +52,10 @@ pub(super) struct World {
     pub model: Rc<ScriptedModel>,
     /// Told, the connection between the app and its brain ends.
     pub breaks: Rc<Notify>,
+    /// What stops Claude, until somebody brings it.
+    pub lacks: Rc<Cell<Option<Missing>>>,
+    /// Who was asked last, and how much it was to think.
+    pub thinks: Rc<RefCell<(String, Option<String>)>>,
     _microphone: Job<()>,
     clock: RefCell<Option<Job<()>>>,
 }
@@ -59,25 +71,71 @@ impl Deref for World {
 impl World {
     /// An editor with this button is in front, and Live hears them if it is on. The model answers with `replies`.
     pub async fn new(settings: Settings, button: &str, replies: impl IntoIterator<Item = Reply>) -> World {
+        // One on their computer, for those who chose it. Nobody is there: the model is played.
+        let theirs = home(&[("DARDO_VLLM_BASE_URL", "http://127.0.0.1:1/v1")]);
+        let app = async |brains, theirs| App::start(settings, button, brains, theirs).await;
+        World::begin(replies, theirs.into(), None, app).await
+    }
+
+    /// Somebody has installed it a moment ago: they have agreed to nothing, and
+    /// macOS has allowed nothing. `lacks`: what stops Claude there.
+    pub async fn new_here(lacks: Option<Missing>) -> World {
+        let app = async |brains, theirs| {
+            let app = App::begin(Some(Settings::default()), "New note", brains, theirs);
+            app.mac
+                .access
+                .borrow_mut()
+                .extend(PERMISSIONS.map(|one| (one, Access::NotAsked)));
+            app.until(|view| view.asks).await;
+            app
+        };
+        World::begin([], home(&[]).into(), lacks, app).await
+    }
+
+    /// The same where those who make it can be told how it is used.
+    pub async fn with_letters(settings: Settings, replies: impl IntoIterator<Item = Reply>) -> World {
+        let (home, env) = home(&[]);
+        let letters = Some(Kept::default());
+        let app = async |brains, theirs| App::start(settings, "New note", brains, theirs).await;
+        World::begin(replies, Theirs { home, env, letters }, None, app).await
+    }
+
+    /// They quit it, and the next one begins with all that this one has kept.
+    pub async fn again(self, button: &str, replies: impl IntoIterator<Item = Reply>) -> World {
+        let lacks = self.lacks.get();
+        let theirs = self.app.quits().await;
+        let app = async |brains, theirs| App::again(button, brains, theirs).await;
+        World::begin(replies, theirs, lacks, app).await
+    }
+
+    async fn begin(
+        replies: impl IntoIterator<Item = Reply>,
+        theirs: Theirs,
+        lacks: Option<Missing>,
+        app: impl AsyncFnOnce(Rc<dyn dardo_app::Brains>, Theirs) -> App,
+    ) -> World {
         // The hands have a clock of their own, and nobody can stop that. All that they do is before the session begins,
         // so nothing here depends on how long it took them.
         advance(MINUTE * 60).await;
-        let (voice, model, breaks) = (
-            Rc::<Voice>::default(),
-            ScriptedModel::new(replies),
-            Rc::<Notify>::default(),
-        );
+        let (voice, model) = (Rc::<Voice>::default(), ScriptedModel::new(replies));
+        let (breaks, lacks) = (Rc::<Notify>::default(), Rc::new(Cell::new(lacks)));
+        let thinks = Rc::<RefCell<_>>::default();
         // Each reply is for their words. A model that is shown the screen while they still talk would spend one on that,
         // and whether it is shown hangs on which of its two pictures the film has just then.
         model.is_paid.set(true);
-        let hears_them = settings.live;
-        // One on their computer, for those who chose it. Nobody is there: the model is played.
-        let theirs = home(&[("DARDO_VLLM_BASE_URL", "http://127.0.0.1:1/v1")]);
         let brains = Equipped {
-            brains: Brains::new(theirs.1.clone(), Rc::new(Played(voice.clone(), model.clone()))),
+            brains: Brains::new(
+                theirs.env.clone(),
+                Rc::new(Played(voice.clone(), model.clone(), thinks.clone())),
+            ),
             breaks: breaks.clone(),
+            lacks: lacks.clone(),
         };
-        let app = App::start(settings, button, Rc::new(brains), theirs).await;
+        let app = app(Rc::new(brains), theirs).await;
+        let hears_them = {
+            let view = app.view.borrow();
+            view.settings.live && !view.asks && lacks.get().is_none()
+        };
         let world = World {
             _microphone: Job::spawn(microphone(app.sound.clone(), voice.clone())),
             clock: Some(Job::spawn(waits_for(app.mac.hands()))).into(),
@@ -85,6 +143,8 @@ impl World {
             voice,
             model,
             breaks,
+            lacks,
+            thinks,
         };
         match hears_them {
             true => world.hears_them().await,
@@ -249,8 +309,43 @@ pub fn lines<const N: usize>(first: f64, between: f64, lines: [&str; N]) -> Repl
     }
 }
 
+/// Tells who was asked, and how much it was to think.
+struct Asked {
+    model: Rc<ScriptedModel>,
+    is: (String, Option<String>),
+    thinks: Rc<RefCell<(String, Option<String>)>>,
+}
+
+impl Conversation for Asked {
+    fn name(&self) -> &str {
+        Conversation::name(&self.model)
+    }
+
+    fn space(&self) -> Space {
+        Conversation::space(&self.model)
+    }
+
+    fn reads_ahead(&self) -> bool {
+        self.model.reads_ahead()
+    }
+
+    fn ready(&mut self) -> LocalBoxFuture<'_, Result<bool, ModelError>> {
+        self.model.ready()
+    }
+
+    fn ask<'a>(
+        &'a mut self,
+        text: &'a str,
+        images: &'a [Rc<Frame>],
+        timing: &'a StreamTiming,
+    ) -> LocalBoxStream<'a, Result<String, ModelError>> {
+        self.thinks.replace(self.is.clone());
+        self.model.ask(text, images, timing)
+    }
+}
+
 /// The ear and the model of the user, whichever they chose.
-struct Played(Rc<Voice>, Rc<ScriptedModel>);
+struct Played(Rc<Voice>, Rc<ScriptedModel>, Rc<RefCell<(String, Option<String>)>>);
 
 impl Outside for Played {
     fn model(&self, spec: &str, config: &Config, http: &Http) -> Result<Rc<dyn Model>, ConfigError> {
@@ -262,16 +357,36 @@ impl Outside for Played {
     }
 
     /// The planner asks the others here, as it does with those that can hold none.
-    fn conversation(&self, spec: &str, _: &Config, _: &Http, _: System) -> Option<Box<dyn Conversation>> {
+    fn conversation(&self, spec: &str, config: &Config, _: &Http, _: System) -> Option<Box<dyn Conversation>> {
         if !spec.starts_with("claude-code:") {
             return None;
         }
-        // One that begins has heard nothing yet.
-        self.1.forgot.set(true);
-        Some(Box::new(self.1.clone()))
+        let (model, thinks) = (self.1.clone(), self.2.clone());
+        followed::conversation(spec, config, move |spec, config| {
+            let provider = find_provider(&split_spec(spec).0).expect("it is in the table");
+            let effort = config.effort_of(provider).map(String::from);
+            // One that begins has heard nothing yet.
+            model.forgot.set(true);
+            Some(Box::new(Asked {
+                model: model.clone(),
+                is: (spec.into(), effort),
+                thinks: thinks.clone(),
+            }))
+        })
     }
 
-    fn ask_limits<'a>(&self, _: &'a Config) -> LocalBoxFuture<'a, ()> {
+    /// So much of their week is used, for whoever wants to know.
+    fn ask_limits<'a>(&self, config: &'a Config) -> LocalBoxFuture<'a, ()> {
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs_f64();
+        let week = Limit {
+            hours: 168,
+            percent: USED,
+            until: now + 200_000.0,
+        };
+        config.limits.say(Limits {
+            at: now,
+            all: vec![week],
+        });
         Box::pin(ready(()))
     }
 
@@ -288,6 +403,22 @@ impl Outside for Played {
 struct Equipped {
     brains: Brains,
     breaks: Rc<Notify>,
+    lacks: Rc<Cell<Option<Missing>>>,
+}
+
+/// Whoever thinks in these tests.
+const CLAUDE: &str = "claude-code";
+
+impl Equipped {
+    fn stops_claude(&self) -> Option<Trouble> {
+        let At::Program(program) = &find_provider(CLAUDE).expect("it is in the table").at else {
+            unreachable!("it is a program");
+        };
+        self.lacks.get().map(|missing| match missing {
+            Missing::Program => Trouble::NoProgram(*program),
+            Missing::SignIn => Trouble::NoSignIn(*program),
+        })
+    }
 }
 
 impl dardo_app::Brains for Equipped {
@@ -296,31 +427,52 @@ impl dardo_app::Brains for Equipped {
         Ok(Rc::new(Connected(brain, self.breaks.clone())))
     }
 
-    fn providers(&self, _: Rc<Config>) -> LocalBoxFuture<'static, Vec<Provider>> {
+    fn providers(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Provider>> {
         let claude = Provider {
-            vendor: "claude-code".into(),
+            vendor: CLAUDE.into(),
             name: "Claude".into(),
-            problem: None,
-            missing: None,
+            problem: self.stops_claude(),
+            missing: self.lacks.get(),
             account: None,
         };
-        Box::pin(ready(vec![claude]))
+        let without_a_key = config.missing_key(&config.provider).map(|missing| Provider {
+            vendor: split_spec(&config.provider).0,
+            name: config.provider.clone(),
+            problem: Some(missing.trouble(config.choose_in)),
+            missing: None,
+            account: None,
+        });
+        Box::pin(ready([claude].into_iter().chain(without_a_key).collect()))
     }
 
     fn offers(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Offer>> {
-        self.brains.offers(config)
+        let offers = self.brains.offers(config);
+        let claude = Is::Plan(match self.lacks.get() {
+            None => SignIn::Yes,
+            Some(Missing::Program) => SignIn::NotInstalled,
+            Some(Missing::SignIn) => SignIn::No,
+        });
+        Box::pin(async move {
+            let mut offers = offers.await;
+            let known = offers.iter_mut().find(|offer| offer.provider.id == CLAUDE);
+            known.expect("it is in the table").is = claude;
+            offers
+        })
     }
 
     fn choices(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Choice>> {
         self.brains.choices(config)
     }
 
-    fn keep(&self, provider: &dardo_providers::Provider, kept: &Kept, config: &Config) -> Result<(), String> {
+    fn keep(&self, provider: &dardo_providers::Provider, kept: &Keeps, config: &Config) -> Result<(), String> {
         self.brains.keep(provider, kept, config)
     }
 
     fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {
-        self.brains.take(pick, config)
+        if pick.provider.id != CLAUDE {
+            return self.brains.take(pick, config);
+        }
+        Box::pin(ready(self.stops_claude().map_or(Ok(()), Err)))
     }
 
     fn forget_key(&self, provider: &'static dardo_providers::Provider) -> LocalBoxFuture<'static, Result<(), String>> {
@@ -340,8 +492,10 @@ impl dardo_app::Brains for Equipped {
         unreachable!("it is there")
     }
 
+    /// It comes without anybody in it.
     fn install_claude(&self) -> LocalBoxFuture<'static, Result<(), Why>> {
-        unreachable!("it is there")
+        self.lacks.set(Some(Missing::SignIn));
+        Box::pin(ready(Ok(())))
     }
 
     fn sign_in(
@@ -349,11 +503,12 @@ impl dardo_app::Brains for Equipped {
         _: &'static dardo_providers::Provider,
         _: Rc<Config>,
     ) -> LocalBoxFuture<'static, Result<(), Why>> {
-        unreachable!("they are")
+        self.lacks.set(None);
+        Box::pin(ready(Ok(())))
     }
 
     fn add_to_claude(&self) -> LocalBoxFuture<'static, Result<(), Why>> {
-        unreachable!("no other program asks for anything")
+        Box::pin(ready(Ok(())))
     }
 }
 

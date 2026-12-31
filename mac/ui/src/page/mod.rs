@@ -358,6 +358,7 @@ impl Row {
         Row { tip, ..self }
     }
 
+    #[track_caller]
     pub fn opens(self, press: impl Fn(&mut Own) + 'static) -> Row {
         let press = Some(Do::new(move |(), own| press(own)));
         Row { press, ..self }

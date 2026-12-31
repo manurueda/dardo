@@ -63,6 +63,9 @@ pub struct FakeServices {
     pub finder: RefCell<Option<Finder>>,
     /// The list that each of them is to work from.
     pub lists: RefCell<Vec<Option<Listed>>>,
+    /// Whom it was to open, if they are closed, and how long that takes.
+    pub opened: RefCell<Vec<String>>,
+    pub opens_in: Cell<Duration>,
     /// The specs it was asked for.
     pub asked: RefCell<Vec<String>>,
     pub tokens: watch::Sender<Tokens>,
@@ -87,6 +90,8 @@ impl FakeServices {
             call: Rc::default(),
             finder: RefCell::default(),
             lists: RefCell::default(),
+            opened: RefCell::default(),
+            opens_in: Cell::default(),
             asked: RefCell::default(),
             tokens: watch::Sender::default(),
             asks_limits: Cell::default(),
@@ -110,6 +115,11 @@ impl Services for FakeServices {
             model,
             until: Instant::now() + self.starts_in.get(),
         }))
+    }
+
+    fn opens<'a>(&'a self, spec: &'a str) -> LocalBoxFuture<'a, ()> {
+        self.opened.borrow_mut().push(spec.to_owned());
+        Box::pin(sleep(self.opens_in.get()))
     }
 
     /// As in the program, the offline words are nobody to ask.
@@ -385,7 +395,7 @@ impl App {
         self.next_frame(&self.place.screen.ring.newest().unwrap().jpeg);
     }
 
-    fn next_frame(&self, jpeg: &[u8]) {
+    pub fn next_frame(&self, jpeg: &[u8]) {
         let n = self.frames.get() + 1;
         self.frames.set(n);
         self.place.screen.show(f64::from(n), n, jpeg).unwrap();

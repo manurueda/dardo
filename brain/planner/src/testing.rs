@@ -28,6 +28,7 @@ use crate::hands::{Hands, Line, LineId, Ran, Report};
 use crate::hold::FrameHold;
 use crate::journal::Journal;
 use crate::reaction::Posted;
+use crate::rows::Rows;
 use crate::runner::{Parts, Runner};
 use crate::settings::Settings;
 use crate::tasks::Tasks;
@@ -87,6 +88,8 @@ pub struct FakeHands {
     /// Whether the screen changes after a line that acts.
     pub reacts: Cell<bool>,
     pub stays_behind: Cell<bool>,
+    /// What the next line opens is not there when it ends.
+    pub is_late: Cell<bool>,
     /// What the next line is to open is open already.
     pub is_open: Cell<bool>,
     /// What the list says in whose menu the next line picks something.
@@ -230,6 +233,7 @@ impl Hands for FakeHands {
                 },
                 opened: None,
                 stayed_behind: self.stays_behind.take(),
+                is_late: self.is_late.take(),
                 was_open: self.is_open.take(),
                 chosen: self.chosen.take().map(str::to_owned),
             })
@@ -326,6 +330,7 @@ pub struct World {
     pub elements: Rc<ElementStore>,
     pub tasks: Rc<Tasks>,
     pub journal: Rc<dyn Journal>,
+    pub rows: Rc<Rows>,
     pub clock: SessionClock,
     pub online: Online,
 }
@@ -343,6 +348,7 @@ impl World {
                 fails: RefCell::default(),
                 reacts: Cell::new(true),
                 stays_behind: Cell::default(),
+                is_late: Cell::default(),
                 is_open: Cell::default(),
                 chosen: Cell::default(),
                 there: RefCell::default(),
@@ -373,6 +379,7 @@ impl World {
             elements: Rc::default(),
             tasks: Rc::default(),
             journal: Rc::new(()),
+            rows: Rc::default(),
             clock,
             online: Online::default(),
         }
@@ -403,6 +410,7 @@ impl World {
                 tasks: self.tasks.clone(),
                 journal: self.journal.clone(),
                 forecast: Rc::new(RefCell::new(Forecast::new(self.settings.platform))),
+                rows: self.rows.clone(),
                 clock: self.clock,
             },
         ))

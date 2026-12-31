@@ -392,8 +392,8 @@ choose_one = "निवडा"
 
 # en: Needs a paid Claude plan
 needs_claude = "Claude चा पेड प्लॅन लागतो"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI चे Codex लागते"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT ॲप लागते"
 # en: Needs Ollama
 needs_ollama = "Ollama लागते"
 # en: Get it
@@ -698,8 +698,8 @@ without_asking = "मला न विचारता तो काय करत
 sends = "मेसेज पाठवणे"
 # en: Pay
 pays = "पेमेंट करणे"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "फक्त तुम्ही सांगितलेलेच, आणि “cancel” असे म्हणून थांबवण्यासाठी नेहमी 3 सेकंद"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "फक्त तुम्ही सांगितलेलेच, आणि “cancel” असे म्हणून थांबवण्यासाठी नेहमी {seconds}"
 # en: Type passwords
 signs_in = "पासवर्ड टाइप करणे"
 
@@ -1991,6 +1991,8 @@ only_a_script = "हे मॉडेल फक्त एक स्क्रि�
 no_program = "Dardo ला या कॉम्प्युटरवर {name} सापडत नाही. ते इथून इंस्टॉल करा: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name} मध्ये कोणीही साइन इन केलेले नाही. टर्मिनलमध्ये {command} टाइप करा आणि साइन इन करा."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name} मध्ये कोणीही साइन इन केलेले नाही. {name} ॲप उघडा आणि साइन इन करा."
 
 # en: {name} needs a key.
 no_key = "{name} साठी API key लागते."
@@ -2113,6 +2115,16 @@ ended = "{name} काहीही न सांगता बंद झाले
 no_words = "{name} कडून रिकामे उत्तर आले. दुसरे मॉडेल निवडा."
 # en: {name} did not answer as it should: {said}
 odd = "{name} चे उत्तर जसे असायला हवे तसे नव्हते: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "या कॉम्प्युटरवरचे {name} Dardo साठी खूप जुने आहे. नवीन इथून इंस्टॉल करा: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} सुरू होत नाही: या कॉम्प्युटरवर त्याच्या सेटिंग्जमध्ये चूक आहे. दुसरे मॉडेल निवडा."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "तुमचा {name} प्लॅन Dardo साठी पुरेसा नाही. तिथे मोठा प्लॅन घ्या, किंवा दुसरे मॉडेल निवडा."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} काहीही न सांगता बंद झाले. पुन्हा प्रयत्न करा."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "या कॉम्प्युटरवरचे {name} Dardo साठी खूप जुने आहे. टर्मिनलमध्ये {command} टाइप करा."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} कडून उत्तर येते, पण Dardo ला ही सेटिंग सेव्ह करता आली नाही. {why}"
 

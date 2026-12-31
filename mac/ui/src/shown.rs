@@ -51,7 +51,7 @@ enum On {
 }
 
 /// The list of the pages: those that belong together, under a name.
-const LIST: [(Name, &[Window]); 3] = [
+pub const LIST: [(Name, &[Window]); 3] = [
     (
         |texts| texts.settings,
         &[Window::General, Window::Voice, Window::BeforeItActs, Window::Privacy],

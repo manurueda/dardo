@@ -357,6 +357,26 @@ async fn whoever_thinks_already_only_says_that_they_still_can() {
     assert_eq!(world.brains.started().len(), 2);
 }
 
+/// A closed Ollama said nothing of its models when the page was opened, and their press opens it.
+#[tokio::test(flavor = "local")]
+async fn whoever_was_closed_is_asked_again_what_there_is() {
+    let world = World::ready().await;
+    world.brains.choices.replace(vec![choice(SONNET)]);
+    world.wish(Wish::SeeOffers).await;
+    world.brains.choices.replace(claude());
+    let now = world.view().thinker.unwrap();
+    let same = Pick {
+        model: now.model,
+        address: now.address,
+        ..Pick::of(now.provider)
+    };
+    world.wish(Wish::Take(same)).await;
+    assert_eq!(world.view().choices, Some(vec![choice(SONNET)]));
+    world.answers(Ok(())).await;
+    assert_eq!(world.view().choices, Some(claude()));
+    assert!(world.nothing_ended());
+}
+
 #[tokio::test(flavor = "local")]
 async fn a_key_that_they_forget_is_used_no_more() {
     let world = World::ready().await;
@@ -527,6 +547,25 @@ async fn whoever_changes_what_takes_another_session_reads_what_that_stopped() {
     world.another_session().await;
     let bubble = world.scene().bubble;
     assert_eq!(bubble.as_deref(), Some("Stopped: find a train"));
+}
+
+/// It had a moment left to stop it, and nothing had been paid.
+#[tokio::test(flavor = "local")]
+async fn a_payment_that_counts_down_does_not_go_to_whom_they_take() {
+    let world = World::ready().await;
+    world.change(|settings| settings.pays = true).await;
+    world.say("order.began", json!({"at": 10.0, "said": "book it"})).await;
+    let about = json!({"confirm_id": "q1", "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
+    world.say("confirm.request", about).await;
+    after(1.0).await;
+    assert_eq!(world.scene().payment, Some("counts"));
+    world.takes("openai", "gpt-6-luna").await;
+    world.until(|view| view.doing.is_some()).await;
+    let scene = world.scene();
+    assert_eq!((scene.payment, scene.notice), (Some("cancelled"), None));
+    assert_eq!(scene.bubble.as_deref(), Some("Stopped: book it"));
+    after(20.0).await;
+    assert_eq!(answers(&world), []);
 }
 
 #[tokio::test(flavor = "local")]

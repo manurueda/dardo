@@ -4,6 +4,7 @@ mod area;
 mod gray;
 mod jpeg;
 mod picture;
+mod row;
 mod scale;
 #[cfg(test)]
 mod testing;
@@ -14,6 +15,7 @@ pub use area::Area;
 pub use gray::{Gray, Squares, VISIBLY};
 pub use jpeg::jpeg_size;
 pub use picture::Picture;
+pub use row::is_another_row;
 
 /// Bytes for each pixel.
 const RGB: usize = 3;

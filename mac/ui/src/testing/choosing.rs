@@ -1,12 +1,14 @@
 //! The row of who thinks, in each way that it can stand: each has a picture, and the tests go through them all.
 
 use dardo_app::{Missing, View};
-use dardo_providers::{Provider, Trouble, find};
+use dardo_providers::{Provider, Trouble, Where, find};
 
-use super::samples::{general, lacking, own, ready, refused_by, wants, with_thinker};
+use super::samples::{general, lacking, own, ready, refused_by, wants, with_closed, with_thinker};
 use crate::own::Own;
 
 pub const THEIR_SERVER: &str = "http://ada.example:8080/v1";
+/// Those that a cloud gives are so long.
+pub const LONG_SERVER: &str = "https://iad01-da243-7f3b2c1d.models.studio.example:8443/v1";
 
 fn of(id: &str) -> &'static Provider {
     find(id).expect("somebody of the table")
@@ -29,6 +31,10 @@ pub fn states() -> Vec<(&'static str, View, Own)> {
     let server = || gives("Your server", "Address of your server", THEIR_SERVER);
     let refused = |trouble, own| refused_by(trouble, &ready(), own);
     let (bad, away) = (of("gemini").bad_key(), of("openai-compatible").away(THEIR_SERVER));
+    let long = || gives("Your server", "Address of your server", LONG_SERVER);
+    let theirs = of("openai-compatible");
+    let no_key = theirs.no_key(Where::Settings("dardo"));
+    let busy = Trouble::Busy { of: theirs.name };
     let no_money = Trouble::NoMoney { of: "Google" };
     let shut = Own {
         unopened: of("gemini").key.and_then(|key| key.page).map(String::from),
@@ -42,6 +48,8 @@ pub fn states() -> Vec<(&'static str, View, Own)> {
     let presses = |name: &'static str, view: View| (wants(name, &view), view);
     let (installs, comes) = presses("Claude Code", lacks("claude-code", Missing::Program, false));
     let (gets, no_codex) = presses("ChatGPT", lacks("chatgpt", Missing::Program, false));
+    let mut closed = with_closed("ollama", true, with_thinker("ollama", "gemma3:4b", ready()));
+    closed.thinker.as_mut().expect("Ollama thinks").can = false;
     vec![
         ("nobody", nobody, own()),
         ("other", with_thinker("mistral", "mistral-large", ready()), own()),
@@ -65,6 +73,9 @@ pub fn states() -> Vec<(&'static str, View, Own)> {
             lacking("chatgpt", Some(Missing::SignIn), false, ready()),
             own(),
         ),
+        ("closed", closed, own()),
+        ("server-key", ready(), refused(no_key, long())),
+        ("server-busy", ready(), refused(busy, long())),
     ]
 }
 
@@ -147,7 +158,7 @@ mod tests {
             (
                 "no-program",
                 [Rests, Pressed, Rests, Rests, Rests, Lit],
-                "Needs Codex, from OpenAI",
+                "Needs the ChatGPT app",
             ),
             (
                 "installs",
@@ -163,6 +174,21 @@ mod tests {
                 "signed-out",
                 [Rests, Pressed, Rests, Rests, Rests, Rests],
                 "With your ChatGPT plan",
+            ),
+            (
+                "closed",
+                [Rests, Rests, Rests, Pressed, Rests, Rests],
+                "Ollama does not answer at http://localhost:11434/v1. Is it running?",
+            ),
+            (
+                "server-key",
+                [Lit, Rests, Rests, Rests, Pressed, Rests],
+                "Paste your iad01-da2…io.example key",
+            ),
+            (
+                "server-busy",
+                [Lit, Rests, Rests, Rests, Pressed, Rests],
+                "iad01-da243-7f3b2c1d.models.studio.example is busy, or has a problem of its own. Try again in a minute.",
             ),
         ];
         let seen: Vec<_> = all.iter().map(|(name, view, own)| (*name, seen(view, own))).collect();

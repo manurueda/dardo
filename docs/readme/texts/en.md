@@ -161,6 +161,9 @@ Looks by itself, and tells you once she has
 ## say.again.2.does
 Waits, and tells you how it went
 
+## say.draw
+“Draw me a giraffe”
+
 ## say.keep
 Keep
 
@@ -550,6 +553,9 @@ A real recording. A computer voice says “Tell Ana I’m ten minutes late”, a
 ## cart.shows
 A real recording. A computer voice says “Put the cheapest one that arrives tomorrow in my cart”, and 1.7 seconds after the last word the right one of six kettles is in the cart. Dardo says: Added Beacon to your cart, it’s the cheapest one arriving tomorrow
 
+## giraffe.shows
+A real recording. A computer voice says “Draw me a giraffe”. The pointer takes the brush of JS Paint, draws a giraffe line by line and pours the colors. The 7.6 seconds that Claude thought first are cut
+
 ## speed.clock
 Real speed, one take each, on a MacBook with an M3 Max. From the last word to the end: 1.5 and 1.7 seconds. A computer voice speaks, and the chat and the shop are made up.
 
@@ -668,7 +674,7 @@ A Claude plan
 A ChatGPT plan
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), signed in
+The [ChatGPT app](https://chatgpt.com/download) or [Codex CLI](https://github.com/openai/codex), signed in
 
 ## models.own
 A model of your own

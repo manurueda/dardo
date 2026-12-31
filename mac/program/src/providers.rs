@@ -12,6 +12,8 @@ pub struct Facts<'a> {
     pub config: &'a Config,
     pub accounts: &'a Report,
     pub ollama: &'a Found,
+    /// It is closed, and whatever they ask opens it.
+    pub is_opened_for_them: bool,
 }
 
 pub fn all(facts: &Facts) -> Vec<Provider> {
@@ -19,13 +21,14 @@ pub fn all(facts: &Facts) -> Vec<Provider> {
         config,
         accounts,
         ollama,
+        is_opened_for_them,
     } = facts;
     let plan = |vendor, plan: &Plan| Provider {
         account: plan.account.clone(),
         missing: match plan.sign_in {
             // The other one has no installer that is for everybody.
             SignIn::NotInstalled if vendor == "claude-code" => Some(Missing::Program),
-            SignIn::No => Some(Missing::SignIn),
+            SignIn::No | SignIn::NoInItsApp => Some(Missing::SignIn),
             // Whoever gave no clear answer may be signed in.
             _ => None,
         },
@@ -33,9 +36,12 @@ pub fn all(facts: &Facts) -> Vec<Provider> {
     };
     let claude = plan("claude-code", &accounts.claude);
     let chatgpt = plan("chatgpt", &accounts.chatgpt);
-    let ollama = one("ollama", Is::Server((*ollama).clone()), config);
-    let mut all = vec![claude, chatgpt, ollama, called("fake", "Demo", Some(Trouble::Scripted))];
     let named = [&config.provider, &config.live_provider];
+    let mut ollama = one("ollama", Is::Server((*ollama).clone()), config);
+    // Whoever has nobody who thinks yet has to press it.
+    let thinks = named.iter().any(|model| split_spec(model).0 == "ollama");
+    ollama.problem.take_if(|_| *is_opened_for_them && thinks);
+    let mut all = vec![claude, chatgpt, ollama, called("fake", "Demo", Some(Trouble::Scripted))];
     all.extend(named.into_iter().filter_map(|model| without_a_key(model, config)));
     // Mostly one of them does both.
     all.dedup();
@@ -110,6 +116,7 @@ mod tests {
                 claude,
             },
             ollama: &found(ollama),
+            is_opened_for_them: false,
         })
     }
 
@@ -132,7 +139,7 @@ mod tests {
         assert_eq!(works, ["claude-code"]);
         assert_eq!(
             problem_of("chatgpt", &all).as_deref(),
-            Some("Nobody is signed in to Codex CLI. Type “codex login” in a terminal and sign in.")
+            Some("Nobody is signed in to ChatGPT. Type “codex login” in a terminal and sign in.")
         );
     }
 
@@ -170,6 +177,7 @@ mod tests {
         for (sign_in, of_claude, of_chatgpt) in [
             (SignIn::NotInstalled, Some(Missing::Program), None),
             (SignIn::No, Some(Missing::SignIn), Some(Missing::SignIn)),
+            (SignIn::NoInItsApp, Some(Missing::SignIn), Some(Missing::SignIn)),
             (SignIn::NoAnswer, None, None),
             (SignIn::Unknown, None, None),
             (SignIn::Yes, None, None),

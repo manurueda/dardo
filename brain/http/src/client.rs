@@ -17,6 +17,9 @@ use crate::error::{HttpError, Problem, seconds};
 use crate::events::{EventParser, LINES};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+/// A program on this computer takes a connection at once. Where there is none, a Mac says that
+/// at once, too, and Windows after about two seconds.
+const LOCAL_CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 /// Between two pieces of a reply, the first one included.
 const READ_TIMEOUT: Duration = Duration::from_secs(60);
 /// A model server on this computer may need minutes to read a screenshot
@@ -68,10 +71,10 @@ pub struct Http {
     upgrades: Client,
 }
 
-fn client(read: Duration) -> ClientBuilder {
+fn client(connect: Duration, read: Duration) -> ClientBuilder {
     Client::builder()
         .user_agent(USER_AGENT)
-        .connect_timeout(CONNECT_TIMEOUT)
+        .connect_timeout(connect)
         .read_timeout(read)
         // A redirect could carry a key or a screenshot to another host.
         .redirect(Policy::none())
@@ -80,14 +83,16 @@ fn client(read: Duration) -> ClientBuilder {
 impl Http {
     pub fn new() -> Http {
         Http {
-            services: client(READ_TIMEOUT).build().expect("the TLS library starts"),
+            services: client(CONNECT_TIMEOUT, READ_TIMEOUT)
+                .build()
+                .expect("the TLS library starts"),
             patient: Arc::default(),
             is_patient: false,
-            upgrades: client(READ_TIMEOUT)
+            upgrades: client(CONNECT_TIMEOUT, READ_TIMEOUT)
                 .http1_only()
                 .build()
                 .expect("the TLS library starts"),
-            local: client(LOCAL_READ_TIMEOUT)
+            local: client(LOCAL_CONNECT_TIMEOUT, LOCAL_READ_TIMEOUT)
                 .no_proxy()
                 .build()
                 .expect("the TLS library starts"),
@@ -96,7 +101,8 @@ impl Http {
 
     /// For a model that is to think much: its service may say nothing for minutes meanwhile.
     pub fn patient(&self) -> Http {
-        let patient = || client(LOCAL_READ_TIMEOUT).build().expect("the TLS library starts");
+        let patient = client(CONNECT_TIMEOUT, LOCAL_READ_TIMEOUT);
+        let patient = || patient.build().expect("the TLS library starts");
         Http {
             services: self.patient.get_or_init(patient).clone(),
             is_patient: true,

@@ -161,6 +161,9 @@ Schaut von allein nach und sagt dir Bescheid, sobald sie geschrieben hat
 ## say.again.2.does
 Wartet und sagt dir, wie es gelaufen ist
 
+## say.draw
+„Zeichne mir eine Giraffe“
+
 ## say.keep
 Merken
 
@@ -550,6 +553,9 @@ Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Sag Ana, dass ich
 ## cart.shows
 Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Leg das Günstigste, das morgen ankommt, in den Warenkorb“, und 1,7 Sekunden nach dem letzten Wort liegt der richtige von sechs Wasserkochern im Warenkorb. Dardo sagt: Liegt im Warenkorb, der günstigste, der morgen ankommt
 
+## giraffe.shows
+Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Zeichne mir eine Giraffe“. Der Zeiger nimmt den Pinsel von JS Paint, zeichnet die Giraffe Linie für Linie und gießt die Farben hinein. Die 7,6 Sekunden, die Claude vorher nachdachte, sind herausgeschnitten
+
 ## speed.clock
 Echtes Tempo, jeweils ohne Schnitt, auf einem MacBook mit M3 Max. Vom letzten Wort bis zum Ende: 1,5 und 1,7 Sekunden. Es spricht eine Computerstimme, auf Englisch, und Chat und Laden sind erfunden.
 
@@ -668,7 +674,7 @@ Ein Claude-Abo
 Ein ChatGPT-Abo
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), mit angemeldetem Konto
+Die [ChatGPT-App](https://chatgpt.com/download) oder [Codex CLI](https://github.com/openai/codex), mit angemeldetem Konto
 
 ## models.own
 Ein eigenes Modell

@@ -29,4 +29,4 @@ pub use provider::{Ask, At, Chat, Keeps, Key, Picture, Program, Provider, Speaks
 pub use recommended::Recommended;
 pub use spec::{bare_model, split_spec};
 pub use table::{CHATGPT, all, find};
-pub use trouble::{Helps, NoAddress, NotOpen, Trouble, Where, typed_path};
+pub use trouble::{Helps, Newer, NoAddress, NotOpen, Trouble, Where, typed_path};

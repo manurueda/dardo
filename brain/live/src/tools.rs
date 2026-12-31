@@ -348,6 +348,13 @@ impl Tools {
         }
     }
 
+    /// The same about what they wait for. It goes when the next line runs.
+    pub fn say_why_it_waits(&self, text: &str) {
+        if self.they_have_finished() {
+            self.desk.tell(News::Waits(text.into()));
+        }
+    }
+
     /// What the user asked for did not work. They hear it, unless they still talk.
     pub fn give_up(&self, failure: &Failure) {
         self.end_plan();

@@ -392,8 +392,8 @@ choose_one = "Valitse"
 
 # en: Needs a paid Claude plan
 needs_claude = "Vaatii maksullisen Claude-tilauksen"
-# en: Needs Codex, from OpenAI
-needs_codex = "Vaatii OpenAI:n Codexin"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Vaatii ChatGPT-sovelluksen"
 # en: Needs Ollama
 needs_ollama = "Vaatii Ollaman"
 # en: Get it
@@ -698,8 +698,8 @@ without_asking = "Mitä se tekee kysymättä minulta"
 sends = "Lähettää viestejä"
 # en: Pay
 pays = "Maksaa"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Vain sen, mitä pyysit, ja aina on 3 sekuntia aikaa sanoa ”cancel” (kumoaa)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Vain sen, mitä pyysit, ja aina on {seconds} aikaa sanoa ”cancel” (kumoaa)"
 # en: Type passwords
 signs_in = "Kirjoittaa salasanoja"
 
@@ -1991,6 +1991,8 @@ only_a_script = "Tämä malli vain toistaa käsikirjoitusta, ja senkin vain koea
 no_program = "Dardo ei löydä ohjelmaa {name} tältä tietokoneelta. Saat sen täältä: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Ohjelmaan {name} ei ole kirjauduttu sisään. Kirjoita {command} päätteeseen ja kirjaudu sisään."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Ohjelmaan {name} ei ole kirjauduttu sisään. Avaa {name}-sovellus ja kirjaudu sisään."
 
 # en: {name} needs a key.
 no_key = "{name} vaatii API-avaimen."
@@ -2113,6 +2115,16 @@ ended = "{name} sulkeutui sanomatta mitään. Kirjoita {command} päätteeseen, 
 no_words = "{name} antoi tyhjän vastauksen. Valitse toinen malli."
 # en: {name} did not answer as it should: {said}
 odd = "{name} ei vastannut odotetulla tavalla: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Tämän tietokoneen {name} on liian vanha Dardolle. Saat uuden täältä: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} ei käynnisty: sen asetuksissa tällä tietokoneella on virhe. Valitse toinen malli."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "{name}-tilauksesi ei riitä Dardolle. Valitse siellä suurempi tilaus tai valitse toinen malli."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} sulkeutui sanomatta mitään. Yritä uudelleen."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Tämän tietokoneen {name} on liian vanha Dardolle. Kirjoita {command} päätteeseen."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} vastaa, mutta Dardo ei voinut tallentaa asetusta. {why}"
 

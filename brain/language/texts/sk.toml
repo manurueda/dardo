@@ -397,8 +397,8 @@ choose_one = "Vybrať"
 
 # en: Needs a paid Claude plan
 needs_claude = "Vyžaduje platený plán Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "Vyžaduje Codex od OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Vyžaduje aplikáciu ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Vyžaduje program Ollama"
 # en: Get it
@@ -696,19 +696,19 @@ at_once = "Hneď"
 # en: Seconds to cancel
 to_cancel = "Sekundy na zrušenie"
 # en: {count} second
-seconds.one = "{count} sekunda"
+seconds.one = "{count} sekunda"
 # en: {count} seconds
-seconds.few = "{count} sekundy"
+seconds.few = "{count} sekundy"
 # en: {count} seconds
-seconds.other = "{count} sekúnd"
+seconds.other = "{count} sekúnd"
 # en: What it does without asking me
 without_asking = "Čo robí bez opýtania"
 # en: Send messages
 sends = "Odosiela správy"
 # en: Pay
 pays = "Platí"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Len za to, o čo požiadate, a vždy máte 3 sekundy na to, aby ste povedali „cancel“ (zrušiť)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Len za to, o čo požiadate, a vždy máte {seconds} na to, aby ste povedali „cancel“ (zrušiť)"
 # en: Type passwords
 signs_in = "Zadáva heslá"
 
@@ -2040,6 +2040,8 @@ only_a_script = "Tento model len prehráva scenár, a to len na skúšku. Zadaj
 no_program = "Dardo nevie na tomto počítači nájsť program {name}. Stiahnite si ho tu: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "V programe {name} nie je nikto prihlásený. Napíšte {command} v termináli a prihláste sa."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "V programe {name} nie je nikto prihlásený. Otvorte aplikáciu {name} a prihláste sa."
 
 # en: {name} needs a key.
 no_key = "{name} vyžaduje kľúč API."
@@ -2172,6 +2174,16 @@ ended = "Program {name} skončil skôr, než stihol čokoľvek odpovedať. Napí
 no_words = "{name} vracia prázdnu odpoveď. Vyberte iný model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} neodpovedá tak, ako má: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Program {name} je na tomto počítači pre Dardo príliš starý. Nový si stiahnite tu: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "Program {name} sa nespustil: v jeho nastaveniach na tomto počítači je chyba. Vyberte iný model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Váš plán {name} na Dardo nestačí. Vyberte si tam vyšší plán alebo iný model."
+# en: {name} closed before it said anything. Try again.
+closed = "Program {name} skončil skôr, než stihol čokoľvek odpovedať. Skúste to znova."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Program {name} je na tomto počítači pre Dardo príliš starý. Napíšte {command} v termináli."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} odpovedá, ale Dardo nemohol vašu voľbu uložiť. {why}"
 

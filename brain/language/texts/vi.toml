@@ -385,8 +385,8 @@ choose_one = "Chọn"
 
 # en: Needs a paid Claude plan
 needs_claude = "Cần gói Claude trả phí"
-# en: Needs Codex, from OpenAI
-needs_codex = "Cần có Codex của OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Cần có ứng dụng ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Cần có Ollama"
 # en: Get it
@@ -687,8 +687,8 @@ without_asking = "Những việc Dardo làm mà không hỏi tôi"
 sends = "Gửi tin nhắn"
 # en: Pay
 pays = "Thanh toán"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Chỉ những gì bạn yêu cầu, và luôn có 3 giây để nói “hủy đi”"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Chỉ những gì bạn yêu cầu, và luôn có {seconds} để nói “hủy đi”"
 # en: Type passwords
 signs_in = "Gõ mật khẩu"
 
@@ -1940,6 +1940,8 @@ only_a_script = "Mô hình này chỉ chạy lại một kịch bản, và chỉ
 no_program = "Không tìm thấy {name} trên máy tính này. Hãy tải về ở đây: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Chưa có ai đăng nhập vào {name}. Hãy gõ {command} trong terminal rồi đăng nhập."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Chưa có ai đăng nhập vào {name}. Hãy mở ứng dụng {name} rồi đăng nhập."
 
 # en: {name} needs a key.
 no_key = "{name} cần có khóa API."
@@ -2052,6 +2054,16 @@ ended = "{name} đã đóng mà chưa trả lời gì. Hãy gõ {command} trong 
 no_words = "Câu trả lời của {name} bị trống. Hãy chọn mô hình khác."
 # en: {name} did not answer as it should: {said}
 odd = "{name} trả lời không như mong đợi: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} trên máy tính này quá cũ đối với Dardo. Hãy tải bản mới ở đây: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} không mở được: phần cài đặt của chương trình này trên máy tính có lỗi. Hãy chọn mô hình khác."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Gói {name} của bạn quá nhỏ đối với Dardo. Hãy chọn gói lớn hơn ở đó, hoặc chọn mô hình khác."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} đã đóng mà chưa trả lời gì. Hãy thử lại."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} trên máy tính này quá cũ đối với Dardo. Hãy gõ {command} trong terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} có trả lời, nhưng Dardo không lưu được cài đặt này. {why}"
 

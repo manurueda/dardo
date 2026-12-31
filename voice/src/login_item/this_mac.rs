@@ -1,10 +1,10 @@
 //! What macOS keeps of this app.
 
 use objc2::rc::Retained;
-use objc2_foundation::NSError;
+use objc2_foundation::{NSBundle, NSError};
 use objc2_service_management::{SMAppService, SMAppServiceStatus};
 
-use super::{Item, State, turn, turned_on};
+use super::{Item, State, turn, turned_on, unknown};
 
 pub fn state() -> State {
     MainApp.state()
@@ -28,7 +28,7 @@ impl Item for MainApp {
         match unsafe { SMAppService::mainAppService().status() } {
             SMAppServiceStatus::Enabled => State::On,
             SMAppServiceStatus::RequiresApproval => State::NeedsApproval,
-            SMAppServiceStatus::NotFound => State::Unavailable,
+            SMAppServiceStatus::NotFound => unknown(NSBundle::mainBundle().bundleIdentifier().is_some()),
             _ => State::Off,
         }
     }

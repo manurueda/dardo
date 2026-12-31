@@ -64,6 +64,19 @@ fn editor(stage: &Stage) -> Option<Retained<NSTextView>> {
     stage.window().firstResponder()?.downcast::<NSTextView>().ok()
 }
 
+/// What they type goes there.
+fn writes_in(stage: &Stage, name: &str) -> bool {
+    let field = stage.named::<NSTextField>(name);
+    editor(stage).is_some_and(|writer| {
+        // SAFETY: the editor of a field has the field for its delegate, and that lives as long as the page.
+        let of = writer.delegate().expect("it writes for somebody");
+        std::ptr::eq(
+            Retained::as_ptr(&of).cast::<u8>(),
+            Retained::as_ptr(&field).cast::<u8>(),
+        )
+    })
+}
+
 fn write(stage: &Stage, name: &str, text: &str) {
     let field = stage.named::<NSTextField>(name);
     stage.window().makeFirstResponder(Some(&field));
@@ -129,15 +142,17 @@ pub fn return_keeps_a_card_and_with_shift_it_is_another_line(mtm: MainThreadMark
 pub fn a_new_card_begins_with_its_name(mtm: MainThreadMarker) {
     let stage = open(knowing(0), mtm);
     press(&stage, "New");
-    let name = stage.named::<NSTextField>(NAME);
-    let writer = editor(&stage).expect("the keyboard is there");
-    // SAFETY: the editor of a field has the field for its delegate, and that lives as long as the page.
-    let of = writer.delegate().expect("it writes for somebody");
-    assert!(std::ptr::eq(
-        Retained::as_ptr(&of).cast::<u8>(),
-        Retained::as_ptr(&name).cast::<u8>()
-    ));
+    assert!(writes_in(&stage, NAME));
     assert!(!stage.has("Delete"), "there is nothing yet");
+}
+
+pub fn tab_goes_from_field_to_field(mtm: MainThreadMarker) {
+    let stage = open(knowing(0), mtm);
+    press(&stage, "New");
+    for field in [NAME, TEXT, "Other names", "Opens"] {
+        assert!(writes_in(&stage, field), "{field}");
+        command(&stage, sel!(insertTab:));
+    }
 }
 
 pub fn another_card_does_not_take_what_they_type(mtm: MainThreadMarker) {

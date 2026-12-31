@@ -25,6 +25,12 @@ trait Item {
     fn unregister(&self) -> Result<(), String>;
 }
 
+/// macOS finds none of a program without a bundle, which cannot. It says the same of an app that has
+/// never asked, and that one can.
+fn unknown(is_an_app: bool) -> State {
+    if is_an_app { State::Off } else { State::Unavailable }
+}
+
 fn turned_on(item: &impl Item) -> bool {
     matches!(item.state(), State::On | State::NeedsApproval)
 }
@@ -95,6 +101,11 @@ mod tests {
             assert!(!turned_on(&item));
             assert_eq!(item.done.take(), ["register", "unregister"]);
         }
+    }
+
+    #[test]
+    fn an_app_that_has_never_asked_can() {
+        assert_eq!([true, false].map(unknown), [State::Off, State::Unavailable]);
     }
 
     #[test]

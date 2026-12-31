@@ -392,8 +392,8 @@ choose_one = "Vælg"
 
 # en: Needs a paid Claude plan
 needs_claude = "Kræver et betalt Claude-abonnement"
-# en: Needs Codex, from OpenAI
-needs_codex = "Kræver Codex fra OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Kræver ChatGPT-appen"
 # en: Needs Ollama
 needs_ollama = "Kræver Ollama"
 # en: Get it
@@ -698,8 +698,8 @@ without_asking = "Hvad den gør uden at spørge mig"
 sends = "Sende beskeder"
 # en: Pay
 pays = "Betale"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Kun det, du har bedt om, og altid med 3 sekunder til at sige “cancel” (annuller)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Kun det, du har bedt om, og altid med {seconds} til at sige “cancel” (annuller)"
 # en: Type passwords
 signs_in = "Skrive adgangskoder"
 
@@ -1991,6 +1991,8 @@ only_a_script = "Denne model afspiller kun et script, og kun i en prøvekørsel.
 no_program = "Dardo kan ikke finde {name} på denne computer. Hent programmet her: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Ingen er logget ind på {name}. Skriv {command} i terminalen, og log ind."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Ingen er logget ind på {name}. Åbn {name}-appen, og log ind."
 
 # en: {name} needs a key.
 no_key = "{name} kræver en API-nøgle."
@@ -2113,6 +2115,16 @@ ended = "{name} lukkede uden at sige noget. Skriv {command} i terminalen: Der st
 no_words = "Svaret fra {name} var tomt. Vælg en anden model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} svarede ikke som forventet: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} på denne computer er for gammel til Dardo. Hent den nye her: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} starter ikke: Der er en fejl i programmets indstillinger på denne computer. Vælg en anden model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Dit {name}-abonnement er for lille til Dardo. Vælg et større der, eller en anden model."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} lukkede uden at sige noget. Prøv igen."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} på denne computer er for gammel til Dardo. Skriv {command} i terminalen."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} svarer, men Dardo kunne ikke gemme indstillingen. {why}"
 

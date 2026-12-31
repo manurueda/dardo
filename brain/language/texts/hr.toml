@@ -397,8 +397,8 @@ choose_one = "Odaberi"
 
 # en: Needs a paid Claude plan
 needs_claude = "Potreban je plaćeni Claude plan"
-# en: Needs Codex, from OpenAI
-needs_codex = "Potreban je Codex tvrtke OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Potrebna je aplikacija ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Potreban je program Ollama"
 # en: Get it
@@ -696,19 +696,19 @@ at_once = "Odmah"
 # en: Seconds to cancel
 to_cancel = "Sekunde za odustajanje"
 # en: {count} second
-seconds.one = "{count} sekunda"
+seconds.one = "{count} sekunda"
 # en: {count} seconds
-seconds.few = "{count} sekunde"
+seconds.few = "{count} sekunde"
 # en: {count} seconds
-seconds.other = "{count} sekundi"
+seconds.other = "{count} sekundi"
 # en: What it does without asking me
 without_asking = "Što radi bez pitanja"
 # en: Send messages
 sends = "Šalje poruke"
 # en: Pay
 pays = "Plaća"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Samo ono što ste zatražili, a uvijek imate 3 sekunde da kažete „cancel” (odustani)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Samo ono što ste zatražili, a uvijek imate {seconds} da kažete „cancel” (odustani)"
 # en: Type passwords
 signs_in = "Upisuje lozinke"
 
@@ -2040,6 +2040,8 @@ only_a_script = "Ovaj model samo reproducira scenarij, i to samo za probu. Upiš
 no_program = "Dardo na ovom računalu ne nalazi program {name}. Preuzmite ga ovdje: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nitko nije prijavljen u program {name}. Upišite {command} u terminal i prijavite se."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nitko nije prijavljen u program {name}. Otvorite aplikaciju {name} i prijavite se."
 
 # en: {name} needs a key.
 no_key = "{name} traži API ključ."
@@ -2172,6 +2174,16 @@ ended = "Program {name} završio je prije nego što je išta odgovorio. Upišite
 no_words = "{name} vraća prazan odgovor. Odaberite drugi model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} ne odgovara kako treba: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Program {name} na ovom je računalu prestar za Dardo. Novi preuzmite ovdje: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "Program {name} ne pokreće se: u njegovim je postavkama na ovom računalu pogreška. Odaberite drugi model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Vaš {name} plan nije dovoljan za Dardo. Ondje odaberite veći plan ili odaberite drugi model."
+# en: {name} closed before it said anything. Try again.
+closed = "Program {name} završio je prije nego što je išta odgovorio. Pokušajte ponovno."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Program {name} na ovom je računalu prestar za Dardo. Upišite {command} u terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} odgovara, ali Dardo nije mogao spremiti vaš odabir. {why}"
 

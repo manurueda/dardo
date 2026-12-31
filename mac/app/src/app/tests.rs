@@ -437,7 +437,7 @@ fn signed_out(name: &'static str) -> Trouble {
     Trouble::NoSignIn(Program {
         name,
         page: "https://example.org",
-        sign_in: "claude auth login",
+        sign_in: Some("claude auth login"),
     })
 }
 
@@ -1146,6 +1146,24 @@ async fn nothing_is_remembered_when_they_do_not_want_it() {
     assert_eq!(own.list().unwrap(), ["I take the train"], "they did not delete it");
     let file = fs::read_to_string(memory_file(&world.places())).unwrap();
     assert!(!file.contains("open Notes"), "{file}");
+}
+
+/// Why nothing comes of what they asked is over with the first line that runs.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn that_a_model_is_slow_is_not_said_while_it_works() {
+    let world = World::ready().await;
+    world.see().await;
+    for (waits, line, stays) in [
+        (false, "click 10 10", true),
+        (true, "click 10 10", false),
+        (true, "press cmd+n", false),
+    ] {
+        let said = json!({"text": "I heard you.", "until_it_acts": waits});
+        world.say("say", said).await;
+        assert_eq!(world.scene().bubble.as_deref(), Some("I heard you."));
+        assert!(world.line(line).await, "{line}");
+        assert_eq!(world.scene().bubble.is_some(), stays, "{line}");
+    }
 }
 
 /// Whoever goes by "to send the invoice to Ana" would send it.
@@ -3410,6 +3428,83 @@ async fn money_always_counts_down() {
     }
 }
 
+/// Whoever turns off meanwhile what lets it go by itself does not have to say "cancel", too.
+#[tokio::test(flavor = "local")]
+async fn what_they_turn_off_while_it_counts_down_does_not_go() {
+    let turns_off: [fn(&mut Settings); 3] = [
+        |settings| settings.pays = false,
+        |settings| settings.act(crate::Before::Asks),
+        |settings| settings.sends = false,
+    ];
+    for turns_off in turns_off {
+        let world = World::ready().await;
+        world
+            .change(|settings| (settings.pays, settings.countdown) = (true, 10))
+            .await;
+        let about = json!({"confirm_id": "q1", "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
+        world.say("confirm.request", about).await;
+        let card = || world.scene().payment;
+        // They let more go, or change something else.
+        world
+            .change(|settings| (settings.signs_in, settings.countdown) = (true, 5))
+            .await;
+        after(1.0).await;
+        assert_eq!((answers(&world), card()), (vec![], Some("counts")));
+        world.change(turns_off).await;
+        assert_eq!(
+            (answers(&world), world.scene().notice, card()),
+            (vec![("q1".into(), false)], None, Some("cancelled"))
+        );
+    }
+}
+
+/// The page says how many seconds they have, and what counts down there has as many.
+#[tokio::test(flavor = "local")]
+async fn the_seconds_that_they_choose_while_it_counts_down_are_the_ones_it_waits() {
+    for (from, to, waits) in [(3, 10, 10.0), (10, 1, 3.0)] {
+        let world = World::ready().await;
+        world.change(move |settings| settings.countdown = from).await;
+        let about = json!({"confirm_id": "q1", "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
+        world.say("confirm.request", about).await;
+        after(1.0).await;
+        world.change(move |settings| settings.countdown = to).await;
+        after(waits - 0.5).await;
+        assert_eq!(
+            (answers(&world), world.scene().payment),
+            (vec![], Some("counts")),
+            "{from} to {to}"
+        );
+        after(1.0).await;
+        assert_eq!(answers(&world), [("q1".into(), true)], "{from} to {to}");
+    }
+}
+
+/// To mute it stops nothing. But nobody hears them say "cancel" then. The keys for that are there
+/// to talk with as well.
+#[tokio::test(flavor = "local")]
+async fn who_mutes_it_while_it_counts_down_reads_which_key_stops_it() {
+    let payment = json!({"confirm_id": "q1", "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
+    let press = json!({"confirm_id": "q1", "summary": "Press Send", "countdown_s": 60.0, "by_itself": true});
+    for (about, with_keys) in [(payment, false), (press, true)] {
+        let world = World::hearing().await;
+        world.say("confirm.request", about).await;
+        let how = || world.scene().notice.map(|(_, how)| how);
+        assert_eq!(how().as_deref(), Some("Say “cancel” to cancel"));
+        if with_keys {
+            for control in [Twice::Down, Twice::Up] {
+                world.mac.touch(Takeover::Control(control));
+                settle().await;
+            }
+        } else {
+            world.wish(Wish::Live(false)).await;
+        }
+        assert_eq!(how().as_deref(), Some("Press Esc to cancel"));
+        assert_eq!(answers(&world), []);
+        after(4.0).await;
+        assert_eq!(answers(&world), [("q1".into(), true)]);
+    }
+}
+
 /// They said "sí" and no more. What to say is on its card already, and it goes on waiting.
 #[tokio::test(flavor = "local")]
 async fn a_yes_that_says_too_little_pays_nothing() {
@@ -3597,6 +3692,25 @@ async fn nothing_goes_by_itself_behind_a_locked_screen() {
     );
     after(56.0).await;
     assert_eq!(answers(&world), [("q1".into(), false)]);
+}
+
+/// They ask for something and lock it, before it has gone.
+#[tokio::test(flavor = "local")]
+async fn what_counts_down_is_a_question_once_the_screen_is_locked() {
+    let payment = json!({"confirm_id": "q1", "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
+    let press = json!({"confirm_id": "q1", "summary": "Press Send", "countdown_s": 60.0, "by_itself": true});
+    for (about, asks) in [(payment, "Pay $5?"), (press, "Press Send?")] {
+        let world = World::ready().await;
+        world.say("confirm.request", about).await;
+        after(1.0).await;
+        world.mac.locked.set(true);
+        after(20.0).await;
+        assert_eq!((answers(&world), world.scene().asks.as_deref()), (vec![], Some(asks)));
+        assert_eq!(world.view().status(), Status::Asking);
+        world.mac.locked.set(false);
+        world.touch(Touch::Yes).await;
+        assert_eq!(answers(&world), [("q1".into(), true)]);
+    }
 }
 
 /// The count of the app is only for what goes by itself.

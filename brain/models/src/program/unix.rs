@@ -57,6 +57,31 @@ pub fn called(name: &str, folder: &Path) -> Vec<PathBuf> {
     vec![folder.join(name)]
 }
 
+/// Where apps are.
+pub fn apps(env: &Env) -> Vec<PathBuf> {
+    match cfg!(target_os = "macos") {
+        true => vec!["/Applications".into(), env.home().join("Applications")],
+        false => vec!["/usr/lib".into()],
+    }
+}
+
+/// Where an app in `apps` has a program of its own that is called so: the ChatGPT app
+/// has a Codex. On a Mac it was called Codex itself before, and kept it elsewhere until
+/// September 2026.
+pub fn in_an_app(name: &str, apps: &Path) -> Vec<PathBuf> {
+    let inside: &[&str] = match (name, cfg!(target_os = "macos")) {
+        ("codex", true) => &[
+            "ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
+            "ChatGPT.app/Contents/Resources/codex",
+            "Codex.app/Contents/Resources/codex-cli/bin/codex",
+            "Codex.app/Contents/Resources/codex",
+        ],
+        ("codex", false) => &["chatgpt/resources/codex"],
+        _ => &[],
+    };
+    inside.iter().map(|inside| apps.join(inside)).collect()
+}
+
 /// Those of a program: its own folder, and the one it really lives in, for an npm
 /// install starts with `#!/usr/bin/env node`.
 pub fn lives_in(program: &Path) -> Vec<PathBuf> {

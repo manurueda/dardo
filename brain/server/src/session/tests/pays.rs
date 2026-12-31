@@ -5,6 +5,8 @@ use super::*;
 const HOUR: Duration = Duration::from_secs(3600);
 pub(super) const PAYS: &str = "click 10 10\ndone \"pagado\"\n";
 pub(super) const PAID: [&str; 2] = ["click 10 10", "done \"pagado\""];
+/// The line before opened a shop that did not come, and nobody got the keys of this one.
+pub(super) const NOT_IN_FRONT: &str = "open_timeout: Tienda is not in front, so nothing was typed or pressed";
 
 /// In front of a button, in an app that can tell whether it is still there.
 pub(super) fn till<R: Into<Reply>>(terms: Value, button: &str, replies: impl IntoIterator<Item = R>) -> World {
@@ -292,8 +294,15 @@ async fn what_lies_between_does_not_make_it_forget_a_payment() {
 /// The app says that it was not pressed. What waits for their last word ends the work for it, and they ask once more.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_was_not_pressed_is_no_first_payment() {
-    for (why, ends_it) in [("stale_target", false), ("only_after_the_end", true)] {
-        let world = till(json!({"pays": true}), "Pagar 41,20 €", ["click 10 10\n", PAYS]);
+    for (why, line, ends_it) in [
+        ("stale_target", "click 10 10", false),
+        ("only_after_the_end", "click 10 10", true),
+        (NOT_IN_FRONT, "press return", false),
+    ] {
+        let can = json!(["countdown", "cancel", "ax.at", "ax.focus", "ax.kept"]);
+        let terms = json!({"pays": true, "capabilities": can});
+        let world = till(terms, "Pagar 41,20 €", [&*format!("{line}\n"), PAYS]);
+        world.app.focused.replace(Some(named("AXButton", "Pagar 41,20 €")));
         world.app.fails.borrow_mut().push_back(why);
         world.types("paga la factura", false).await;
         clicks_yes(&world).await;
@@ -304,7 +313,7 @@ async fn what_was_not_pressed_is_no_first_payment() {
         }
         assert_eq!(world.waits(), Some(("Pago 41,20 €".into(), true)), "{why}");
         clicks_yes(&world).await;
-        assert_eq!(world.app.lines(), ["click 10 10", PAID[0], PAID[1]], "{why}");
+        assert_eq!(world.app.lines(), [line, PAID[0], PAID[1]], "{why}");
     }
 }
 

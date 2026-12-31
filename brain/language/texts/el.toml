@@ -392,8 +392,8 @@ choose_one = "Επιλογή"
 
 # en: Needs a paid Claude plan
 needs_claude = "Χρειάζεται συνδρομή στο Claude επί πληρωμή"
-# en: Needs Codex, from OpenAI
-needs_codex = "Χρειάζεται το Codex της OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Χρειάζεται την εφαρμογή ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Χρειάζεται το Ollama"
 # en: Get it
@@ -698,8 +698,8 @@ without_asking = "Τι κάνει χωρίς να με ρωτά"
 sends = "Να στέλνει μηνύματα"
 # en: Pay
 pays = "Να πληρώνει"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Μόνο όσα ζητήσατε, πάντα με 3 δευτερόλεπτα για να πείτε «ακύρωση»"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Μόνο όσα ζητήσατε, πάντα με {seconds} για να πείτε «ακύρωση»"
 # en: Type passwords
 signs_in = "Να πληκτρολογεί συνθηματικά"
 
@@ -2029,6 +2029,8 @@ only_a_script = "Αυτό το μοντέλο αναπαράγει μόνο έν
 no_program = "Το Dardo δεν βρίσκει το {name} σε αυτόν τον υπολογιστή. Κατεβάστε το εδώ: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Κανείς δεν έχει συνδεθεί στο {name}. Πληκτρολογήστε {command} σε ένα τερματικό και συνδεθείτε."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Κανείς δεν έχει συνδεθεί στο {name}. Ανοίξτε την εφαρμογή {name} και συνδεθείτε."
 
 # en: {name} needs a key.
 no_key = "Η υπηρεσία {name} χρειάζεται ένα κλειδί API."
@@ -2151,6 +2153,16 @@ ended = "Το {name} έκλεισε πριν πει οτιδήποτε. Πληκ
 no_words = "Το {name} έδωσε κενή απάντηση. Επιλέξτε άλλο μοντέλο."
 # en: {name} did not answer as it should: {said}
 odd = "Το {name} δεν απάντησε όπως έπρεπε: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Το {name} σε αυτόν τον υπολογιστή είναι πολύ παλιό για το Dardo. Κατεβάστε το νέο εδώ: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "Το {name} δεν ξεκινά: οι ρυθμίσεις του σε αυτόν τον υπολογιστή έχουν ένα λάθος. Επιλέξτε άλλο μοντέλο."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Η συνδρομή σας στο {name} δεν αρκεί για το Dardo. Επιλέξτε εκεί μια μεγαλύτερη ή άλλο μοντέλο."
+# en: {name} closed before it said anything. Try again.
+closed = "Το {name} έκλεισε πριν πει οτιδήποτε. Δοκιμάστε ξανά."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Το {name} σε αυτόν τον υπολογιστή είναι πολύ παλιό για το Dardo. Πληκτρολογήστε {command} σε ένα τερματικό."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "Το {name} απαντά, αλλά το Dardo δεν μπόρεσε να αποθηκεύσει την επιλογή σας. {why}"
 

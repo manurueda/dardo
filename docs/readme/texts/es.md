@@ -161,6 +161,9 @@ Mira él solo, y te avisa cuando ha escrito
 ## say.again.2.does
 Espera, y te dice cómo ha ido
 
+## say.draw
+«Dibújame una jirafa»
+
 ## say.keep
 Guardar
 
@@ -550,6 +553,9 @@ Una grabación real. Una voz de ordenador dice «Dile a Ana que llego diez minut
 ## cart.shows
 Una grabación real. Una voz de ordenador dice «Mete en el carrito el más barato que llegue mañana», y 2,1 segundos después de la última palabra el hervidor que toca, de seis que hay, ya está en el carrito. Dardo dice: Añadido al carrito el Faro, 27,50 €
 
+## giraffe.shows
+Una grabación real, en inglés. Una voz de ordenador dice «Dibújame una jirafa». El puntero coge el pincel de JS Paint, dibuja la jirafa línea a línea y le echa los colores. Los 7,6 segundos que Claude pensó antes están cortados
+
 ## speed.clock
 A velocidad real, en una sola toma cada uno, en un MacBook con M3 Max. Desde la última palabra hasta el final: 1,4 y 2,1 segundos. Habla una voz de ordenador, y el chat y la tienda son inventados.
 
@@ -668,7 +674,7 @@ Un plan de Claude
 Un plan de ChatGPT
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), con la sesión iniciada
+La [aplicación de ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con la sesión iniciada
 
 ## models.own
 Un modelo tuyo

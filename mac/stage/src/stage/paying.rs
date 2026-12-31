@@ -157,7 +157,7 @@ mod tests {
     use crate::payment::Came;
     use crate::payment::tests::{SEND_WORDS, WORDS, coffee, moving};
     use crate::scene::Says;
-    use crate::testing::SAY_CANCEL;
+    use crate::testing::{SAY_CANCEL, press_esc};
     use crate::touch::{Touch, Waits};
 
     const ABOUT: &str = "Pay 18,40 € to Tostado?";
@@ -330,6 +330,20 @@ mod tests {
         assert_eq!(left(&world, 90_000), Some(2300));
         world.stage.answered(true, world.at(92_300));
         assert_eq!(world.scene().paying.unwrap().beat(world.at(92_300)).pays, Some(0.0));
+    }
+
+    #[test]
+    fn it_begins_its_time_again_on_the_same_card() {
+        let mut world = counting();
+        let (up, now) = (world.scene().paying.unwrap().up, world.at(2000));
+        world.stage.begins_again(press_esc(), Duration::from_secs(10), now);
+        let scene = world.scene();
+        let paying = scene.paying.unwrap();
+        assert_eq!((paying.up, paying.since), (up, now));
+        assert_eq!(paying.stops, Some(press_esc()));
+        assert_eq!(scene.notice.unwrap().stops, press_esc());
+        let left = world.stage.question_left(now);
+        assert_eq!(left, Some(Duration::from_millis(10_300)));
     }
 
     #[test]

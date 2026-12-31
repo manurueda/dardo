@@ -4,8 +4,8 @@
 //! `{{picture NAME WIDTH OTHER}}` shows the picture OTHER on a phone. `{{moving NAME
 //! WIDTH}}` is one that moves, and stands still for who wants no motion. `{{film NAME
 //! WIDTH}}` is a recording, the same in both looks, and stands still on its last picture
-//! for them. `{{sign NAME}}` is a small one that looks the same everywhere. `{{folded
-//! NAME}}` is a text of questions and answers, where each question unfolds its answer.
+//! for them. `{{film NAME WIDTH right}}` is one with the text at its left. `{{sign NAME}}`
+//! is a small one that looks the same everywhere. `{{folded
 //! `{{line NAME}}` is a text without its ends of lines, and `{{languages}}` are the links
 //! to the other languages. In a text, `{root}` is the way to the root, and `{windows}` in
 //! how many languages the windows of Dardo are.
@@ -17,6 +17,8 @@ use crate::texts::Texts;
 
 /// The languages in which somebody speaks in the films. The others see the English ones.
 const FILMED: [&str; 2] = ["en", "es"];
+/// What was filmed in English only.
+const ENGLISH: &str = "giraffe";
 
 pub fn fill(page: &str, language: &str, texts: &Texts, all: &[(&str, Texts)]) -> Result<String, String> {
     let root = if language == "en" { "" } else { "../../" };
@@ -40,7 +42,8 @@ fn fill_once(page: &str, language: &str, texts: &Texts, all: &[(&str, Texts)], r
             ["picture", name, width] => picture(name, width, language, texts, &Shown::Always)?,
             ["picture", name, width, other] => picture(name, width, language, texts, &Shown::OnPhones(other))?,
             ["moving", name, width] => picture(name, width, language, texts, &Shown::Moving)?,
-            ["film", name, width] => film(name, width, language, texts)?,
+            ["film", name, width] => film(name, width, "", language, texts)?,
+            ["film", name, width, "right"] => film(name, width, " align=\"right\"", language, texts)?,
             ["sign", name] => sign(name, texts)?,
             ["folded", key] => folded(texts.get(key)?)?,
             ["line", key] => line(language, texts.get(key)?),
@@ -111,12 +114,13 @@ fn picture(name: &str, width: &str, language: &str, texts: &Texts, shown: &Shown
     ))
 }
 
-fn film(name: &str, width: &str, language: &str, texts: &Texts) -> Result<String, String> {
-    let spoken = if FILMED.contains(&language) { language } else { "en" };
+fn film(name: &str, width: &str, side: &str, language: &str, texts: &Texts) -> Result<String, String> {
+    let is_spoken = FILMED.contains(&language) && name != ENGLISH;
+    let spoken = if is_spoken { language } else { "en" };
     let (shows, file) = (in_words(name, texts)?, format!("{{root}}assets/readme/{spoken}/{name}"));
     Ok(format!(
         "<picture><source media=\"(prefers-reduced-motion: reduce)\" srcset=\"{file}-still.webp\">\
-         <img src=\"{file}.webp\" alt=\"{shows}\" width=\"{width}\"></picture>"
+         <img{side} src=\"{file}.webp\" alt=\"{shows}\" width=\"{width}\"></picture>"
     ))
 }
 
@@ -264,6 +268,14 @@ mod tests {
             "{shown}"
         );
         assert!(!shown.contains("/fr/"), "{shown}");
+    }
+
+    #[test]
+    fn a_film_in_english_only_stands_beside_the_text() {
+        let spanish = Texts::read("# Español\n\n## giraffe.shows\nUna jirafa").unwrap();
+        let shown = fill("{{film giraffe 38% right}}", "es", &spanish, &[]).unwrap();
+        let film = "<img align=\"right\" src=\"../../assets/readme/en/giraffe.webp\" alt=\"Una jirafa\" width=\"38%\">";
+        assert!(shown.contains(film), "{shown}");
     }
 
     #[test]

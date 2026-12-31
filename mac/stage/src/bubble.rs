@@ -84,6 +84,8 @@ pub(crate) struct Bubble {
     /// When all of the others have come.
     settles: Instant,
     stay: Stay,
+    /// Why nothing comes of what they asked yet. Nobody has to read it once something does.
+    pub until_it_acts: bool,
 }
 
 impl Bubble {
@@ -144,6 +146,7 @@ impl Bubble {
             known,
             settles,
             stay,
+            until_it_acts: false,
         }
     }
 

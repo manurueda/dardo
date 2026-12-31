@@ -239,6 +239,10 @@ impl App {
             self.took = self.view.taken.as_ref().map(|taken| taken.provider);
             self.knows_that_they_can();
             self.mind.again();
+        } else if end.is_ok() && self.view.choices.is_some() {
+            // It may have been closed until now, and then it said nothing of its models.
+            self.look_at_offers();
+            self.look_at_choices();
         }
         if let Some(taken) = &mut self.view.taken {
             taken.end = Some(end);

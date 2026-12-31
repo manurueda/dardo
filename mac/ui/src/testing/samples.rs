@@ -293,6 +293,18 @@ pub fn with_server(id: &str, model: &str, view: View) -> View {
     View { offers, ..view }
 }
 
+/// The same with its program on this Mac, where it does not run. `is_app`: it only has to be opened.
+pub fn with_closed(id: &str, is_app: bool, view: View) -> View {
+    let mut offers = view.offers;
+    for offer in offers.iter_mut().filter(|offer| offer.provider.id == id) {
+        offer.is = Is::Server(Found {
+            address: offer.provider.address().unwrap_or_default().into(),
+            models: Err(NoList::Closed { is_app }),
+        });
+    }
+    View { offers, ..view }
+}
+
 /// What there is to choose of whoever thinks.
 pub fn with_choices(choices: Vec<Choice>, view: View) -> View {
     View {

@@ -115,9 +115,10 @@ they can sign in, in their browser: never do it for them, and never ask them for
 - **A Claude plan,** through Claude Code. `claude auth status` says whether somebody is signed in, and with
   `claude auth login` the user signs in. Without Claude Code, install it: `curl -fsSL https://claude.ai/install.sh | bash`
   on a Mac or on Linux, `irm https://claude.ai/install.ps1 | iex` on Windows.
-- **A ChatGPT plan,** through the Codex CLI. `codex login status` says whether somebody is signed in, and
-  with `codex login` the user signs in. Without the CLI, [its own page](https://github.com/openai/codex) says
-  how to get it.
+- **A ChatGPT plan,** through the Codex that the ChatGPT app brings, or the Codex CLI: Dardo takes the newer one.
+  Take 0.179 or newer: with an older one the model also reads the user's own rules for programming (`AGENTS.md`).
+  The user signs in once, in the app or with `codex login`, and `codex login status` says whether somebody is
+  signed in. Without either, get [the app](https://chatgpt.com/download).
 - **A model on this computer** that sees pictures, in Ollama: `ollama list` names those that are there.
 - **A server of their own, or a service that they have a key for,** such as OpenAI. `dardo models`, which you
   run as you run `dardo doctor`, names them all. The user gives the key by themselves: on a Mac on the first page of

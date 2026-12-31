@@ -19,6 +19,7 @@ use std::process::{Output, Stdio};
 use std::time::Duration;
 
 use dardo_kernel::config::{Env, is_same_name};
+use dardo_providers::SignIn;
 use tokio::process::Command;
 use tokio::time::timeout;
 
@@ -55,6 +56,8 @@ pub struct Programs {
     /// The usual install folders. They come before PATH, so an earlier PATH
     /// folder cannot stand in for a normal install.
     usual: Vec<PathBuf>,
+    /// Where apps are. Some have a program in them that is installed alone as well.
+    apps: Vec<PathBuf>,
 }
 
 impl Programs {
@@ -62,6 +65,7 @@ impl Programs {
         Programs {
             env: env.clone(),
             usual: system::usual(env),
+            apps: system::apps(env),
         }
     }
 
@@ -71,25 +75,42 @@ impl Programs {
         Programs {
             env: env.clone(),
             usual: folders,
+            apps: vec![],
         }
+    }
+
+    /// And the apps in these.
+    #[cfg(test)]
+    pub fn with_apps(self, apps: Vec<PathBuf>) -> Programs {
+        Programs { apps, ..self }
     }
 
     /// The program `name`, in the usual folders or on PATH. With a path the
     /// user `chose`, that one or none.
     pub fn find(&self, name: &str, chosen: Option<&str>) -> Option<Program> {
-        let path = match chosen.map(str::trim).filter(|c| !c.is_empty()) {
-            Some(chosen) => trusted(&self.in_home(chosen))?,
-            None => self
-                .usual
-                .iter()
-                .cloned()
-                .chain(self.on_path())
-                .flat_map(|folder| system::called(name, &folder))
-                .find_map(|path| trusted(&path))?,
+        self.all(name, chosen).next()
+    }
+
+    /// All that are called so, in the order in which they are looked for. What an app
+    /// brings comes last.
+    pub fn all(&self, name: &str, chosen: Option<&str>) -> impl Iterator<Item = Program> {
+        let in_apps = self.apps.iter().flat_map(|apps| system::in_an_app(name, apps));
+        let in_apps: Vec<PathBuf> = in_apps.collect();
+        // One can be found by a link, too.
+        let of_apps: Vec<PathBuf> = in_apps.iter().filter_map(|path| path.canonicalize().ok()).collect();
+        let places: Vec<PathBuf> = match chosen.map(str::trim).filter(|c| !c.is_empty()) {
+            Some(chosen) => vec![self.in_home(chosen)],
+            None => {
+                let folders = self.usual.iter().cloned().chain(self.on_path());
+                let alone = folders.flat_map(|folder| system::called(name, &folder));
+                alone.chain(in_apps).collect()
+            }
         };
-        Some(Program {
+        let trusted = places.into_iter().filter_map(|path| trusted(&path));
+        trusted.map(move |path| Program {
             env: self.environment(&path),
             home: self.env.home(),
+            is_from_an_app: path.canonicalize().is_ok_and(|real| of_apps.contains(&real)),
             path,
         })
     }
@@ -149,11 +170,30 @@ pub struct Program {
     path: PathBuf,
     env: Vec<(OsString, OsString)>,
     home: PathBuf,
+    is_from_an_app: bool,
 }
 
 impl Program {
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    /// Where the links to it lead.
+    pub fn real_path(&self) -> PathBuf {
+        self.path.canonicalize().unwrap_or(self.path.clone())
+    }
+
+    /// An app has it inside and brings the next one: whoever has only that knows no command of it.
+    pub fn is_from_an_app(&self) -> bool {
+        self.is_from_an_app
+    }
+
+    /// What there is to say when nobody is signed in to it.
+    pub fn signed_out(&self) -> SignIn {
+        match self.is_from_an_app {
+            true => SignIn::NoInItsApp,
+            false => SignIn::No,
+        }
     }
 
     /// Runs in the home folder, so it reads no project's settings, and stops
@@ -319,6 +359,29 @@ mod tests {
         assert!(Path::new(&relative).exists());
         for refused in [&relative, "/nonexistent/tool", home.path().to_str().unwrap()] {
             assert_eq!(chosen(refused), None, "{refused}");
+        }
+    }
+
+    /// The ChatGPT app has a Codex. One that somebody installed for a terminal is no part of it.
+    #[test]
+    fn what_an_app_has_inside_is_known_however_it_is_found() {
+        let home = home();
+        let at = |folder: &str| home.path().join(folder);
+        let inside = system::in_an_app("codex", &at("apps")).remove(0);
+        script(inside.parent().unwrap(), "codex", "");
+        let link = at("links").join("codex");
+        create_dir_all(at("links")).unwrap();
+        symlink(&inside, &link).unwrap();
+        let alone = script(&at("bin"), "codex", "");
+        let programs = Programs::only(&env(&[]), vec![]).with_apps(vec![at("apps")]);
+        for (chosen, expected) in [
+            (None, true),
+            (Some(&inside), true),
+            (Some(&link), true),
+            (Some(&alone), false),
+        ] {
+            let codex = programs.find("codex", chosen.map(|path| path.to_str().unwrap()));
+            assert_eq!(codex.unwrap().is_from_an_app(), expected, "{chosen:?}");
         }
     }
 

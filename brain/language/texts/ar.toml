@@ -414,8 +414,8 @@ choose_one = "اختيار"
 
 # en: Needs a paid Claude plan
 needs_claude = "يتطلب اشتراكًا مدفوعًا في Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "يتطلب Codex من OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "يتطلب تطبيق ChatGPT"
 # en: Needs Ollama
 needs_ollama = "يتطلب Ollama"
 # en: Get it
@@ -736,8 +736,8 @@ without_asking = "ما يفعله دون أن يسألني"
 sends = "إرسال الرسائل"
 # en: Pay
 pays = "الدفع"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "فقط ما طلبته، ودائمًا مع 3 ثوانٍ لقول «إلغاء»"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "فقط ما طلبته، ودائمًا مع {seconds} لقول «إلغاء»"
 # en: Type passwords
 signs_in = "كتابة كلمات السر"
 
@@ -2187,6 +2187,8 @@ only_a_script = "هذا النموذج يعيد نصًا جاهزًا فقط، �
 no_program = "لا يعثر Dardo على {name} في هذا الكمبيوتر. احصل عليه من هنا: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "لم يسجّل أحد الدخول إلى {name}. اكتب {command} في الوحدة الطرفية وسجّل الدخول."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "لم يسجّل أحد الدخول إلى {name}. افتح تطبيق {name} وسجّل الدخول."
 
 # en: {name} needs a key.
 no_key = "تحتاج خدمة {name} إلى مفتاح API."
@@ -2349,6 +2351,16 @@ ended = "توقّف {name} قبل أن يقول شيئًا. اكتب {command} �
 no_words = "وصل من {name} رد فارغ. اختر نموذجًا آخر."
 # en: {name} did not answer as it should: {said}
 odd = "لم يكن رد {name} كما ينبغي: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "إصدار {name} على هذا الكمبيوتر قديم جدًا بالنسبة إلى Dardo. احصل على الإصدار الجديد من هنا: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "لا يبدأ تشغيل {name}: في إعداداته على هذا الكمبيوتر خطأ. اختر نموذجًا آخر."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "اشتراكك في {name} أصغر مما يحتاج إليه Dardo. اختر هناك اشتراكًا أكبر، أو اختر نموذجًا آخر."
+# en: {name} closed before it said anything. Try again.
+closed = "توقّف {name} قبل أن يقول شيئًا. أعد المحاولة."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "إصدار {name} على هذا الكمبيوتر قديم جدًا بالنسبة إلى Dardo. اكتب {command} في الوحدة الطرفية."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "يصل الرد من {name}، لكن تعذّر على Dardo حفظ هذا الإعداد. {why}"
 

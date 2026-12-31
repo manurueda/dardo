@@ -1,5 +1,6 @@
 //! Who hears and who thinks is not in this program.
 
+use std::future::ready;
 use std::rc::Rc;
 
 use dardo_http::Http;
@@ -18,6 +19,12 @@ pub trait Outside {
     /// A conversation with it. `system` says what its instructions are when that begins. `None`: it can hold none, or
     /// nobody knows it.
     fn conversation(&self, spec: &str, config: &Config, http: &Http, system: System) -> Option<Box<dyn Conversation>>;
+
+    /// A program of the user's that thinks may only be closed: opened where Dardo can do that. See
+    /// [`Services::opens`](dardo_server::Services::opens).
+    fn opens<'a>(&'a self, _spec: &'a str, _config: &'a Config, _http: &'a Http) -> LocalBoxFuture<'a, ()> {
+        Box::pin(ready(()))
+    }
 
     /// Their Claude Code says how much of their plan is used, to whoever follows
     /// `config.limits`.

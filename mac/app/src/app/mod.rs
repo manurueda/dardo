@@ -75,6 +75,7 @@ use tokio::time::Instant;
 use bringing::NotHere;
 
 use crate::errands::Errands;
+use crate::host::{SERVER, by_host};
 use crate::light::Light;
 use crate::memory::Memory;
 use crate::microphone::{self, Microphone};
@@ -101,6 +102,7 @@ use offering::Line;
 use patience::Patience;
 use session::Broken;
 use signing_in::SignedOut;
+use telling::Announced;
 use unseen::Awaited;
 use usage::Asking;
 use waits::Waits;
@@ -159,6 +161,8 @@ struct App {
     /// Of the last card about money: what comes of that stands on it, whatever they talk in by
     /// then.
     payment_tongue: Tongue,
+    /// The last thing that went by itself, or is about to.
+    announced: Option<Announced>,
     wants: Wants,
     /// Why nothing goes on until the user wants something again.
     broken: Option<Broken>,
@@ -418,6 +422,7 @@ impl App {
             news: welcomed.then(|| News::after(known)).flatten(),
             tongue,
             payment_tongue: tongue,
+            announced: None,
             ports,
             wishes,
             seen,
@@ -664,7 +669,7 @@ impl App {
 
     fn give_up(&mut self, why: &Notice) {
         if matches!(self.wants.request, Some(Request::Rehearse(_))) {
-            self.view.rehearsal = Some(Rehearsal::Failed(why.full.clone()));
+            self.view.rehearsal = Some(Rehearsal::Failed(self.as_they_know_it(&why.full)));
         }
         self.wants = Wants::default();
         self.notify(why);
@@ -718,7 +723,20 @@ impl App {
     /// that.
     fn notify(&mut self, notice: &Notice) {
         self.evidence().fails_in_passing(&notice.full);
-        self.mention(notice);
+        self.mention(&notice.by_host(&self.their_server()));
+    }
+
+    /// `words` about whoever thinks, for their eyes: see [`crate::host`].
+    fn as_they_know_it(&self, words: &str) -> String {
+        by_host(words, &self.their_server()).into_owned()
+    }
+
+    /// Where a server of their own is. Empty: they have none.
+    fn their_server(&self) -> String {
+        let config = self.thinker.as_ref().map(|thinker| &thinker.config);
+        config
+            .map(|config| config.base_url_unchecked(SERVER))
+            .unwrap_or_default()
     }
 
     /// The same of what is no failure, or may name something of theirs: no report
