@@ -160,16 +160,18 @@ impl Painting {
 
     /// `None`: this is no picture of a screen, and nobody has looked.
     fn canvas_under(&mut self, marks: &[Mark]) -> Option<Option<Area>> {
+        let known = self.known_under(marks.iter().map(|mark| pixel(mark.at)));
         let canvas = self.canvas.as_mut()?;
-        let has_most = |area: &Area| {
-            let inside = marks.iter().filter(|mark| area.contains(pixel(mark.at)));
-            2 * inside.count() > marks.len()
-        };
-        let known = self.known.filter(has_most);
         if known.is_none() && self.middles.is_empty() {
             self.sheet = canvas.sheet_under(marks);
         }
         Some(known.or(self.sheet).or_else(|| canvas.under(marks)))
+    }
+
+    /// Where another picture was painted, if most of these places are there.
+    fn known_under(&self, places: impl ExactSizeIterator<Item = Point> + Clone) -> Option<Area> {
+        let inside = |area: &Area| places.clone().filter(|at| area.contains(*at)).count();
+        self.known.filter(|area| 2 * inside(area) > places.len())
     }
 
     /// What a pen draws of it. With a color each of its strokes is a shape, closed or not. `None`: all of it is hidden.
@@ -417,12 +419,17 @@ impl Painting {
         middle(self.ground().into_iter().filter_map(|at| color_at(now, at)).collect())
     }
 
-    /// Places around the picture that no shape and no line is near.
+    /// Places around the picture that no shape and no line is near. The page beside its paper has another color, often a
+    /// dark gray, so a place there is none, unless the picture leaves hardly any other.
     fn ground(&self) -> Vec<Point> {
         let painted = self
             .taken
             .like(|pixel| self.taken.is_on(pixel) || self.ink.is_on(pixel));
-        painted.around(2 * INK as u32, GROUND).into_iter().map(pixel).collect()
+        let around: Vec<Point> = painted.around(2 * INK as u32, GROUND).into_iter().map(pixel).collect();
+        let paper = self.known_under(self.middles.iter().copied()).or(self.sheet);
+        let is_on_it = |at: &Point| paper.is_none_or(|paper| paper.contains(*at));
+        let on_it: Vec<Point> = around.iter().copied().filter(is_on_it).collect();
+        if THERE * on_it.len() >= around.len() { on_it } else { around }
     }
 
     /// Whether the ground has another color now than it had `before`: what was poured found a gap.
@@ -696,6 +703,22 @@ mod tests {
             draw(&mut painting, "M100 25L170 25L170 110L100 110Z", Some(YELLOW));
             assert_eq!(draw(&mut painting, "M120 5L140 5L140 15L120 15Z", Some(BROWN)), [""; 0]);
             assert!(painting.middles.iter().all(|(_, y)| *y >= top), "{ground:?}");
+        }
+    }
+
+    /// The night behind a lighthouse goes from side to side of the paper, and the page beside that is a dark gray.
+    #[test]
+    fn what_lies_beside_the_paper_is_no_ground_of_a_picture() {
+        // The last one leaves no paper around it.
+        for ([top, bottom], has_ground) in [([40, 120], true), ([26, 120], true), ([26, 174], false)] {
+            let mut painting = Painting::on(paper_on([123; 3], [50, 20, 200, 160]));
+            let night = format!("M56 {top}L244 {top}L244 {bottom}L56 {bottom}Z");
+            draw(&mut painting, &night, Some(BROWN));
+            let now = drawn(&painting, [0; 3], 0);
+            assert!(painting.is_on(&now), "{night}");
+            assert_eq!(painting.pours(&now, |color| color)[0].at.len(), 1, "{night}");
+            let empty = painting.canvas.as_ref().unwrap().picture();
+            assert!(!has_ground || !painting.is_on(empty), "{night}");
         }
     }
 
