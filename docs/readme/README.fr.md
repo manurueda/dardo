@@ -253,7 +253,7 @@ La deuxième ligne vous demande votre clé et l’enregistre dans le trousseau, 
 | Vous avez | `dardo use` | Il faut |
 |---|---|---|
 | Un abonnement Claude | `claude-code` | [Claude Code](https://code.claude.com), que l’app va chercher pour vous |
-| Un abonnement ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), avec votre session ouverte |
+| Un abonnement ChatGPT | `chatgpt` | L’[application ChatGPT](https://chatgpt.com/download) ou [Codex CLI](https://github.com/openai/codex), avec votre session ouverte |
 | Un modèle à vous | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modèle qui voit les images, avec une longueur de contexte de 20 000 ou plus. Avec Ollama, Dardo s’en occupe |
 | Une clé d’API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La clé, que Dardo vous demande |
 

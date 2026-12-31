@@ -668,7 +668,7 @@ Claude 订阅
 ChatGPT 订阅
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex)，并且已经登录
+[ChatGPT 应用](https://chatgpt.com/download)或 [Codex CLI](https://github.com/openai/codex)，并且已经登录
 
 ## models.own
 你自己的模型

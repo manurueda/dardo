@@ -225,6 +225,9 @@ impl Default for World {
 /// While they see steps, this is only about those.
 pub const SHOW_THE_STEPS: &str = "show me the list";
 
+/// How long a line takes.
+pub type Lasts = fn(&str) -> Duration;
+
 /// Every line runs, unless a test says otherwise.
 #[derive(Default)]
 pub struct FakeDesk {
@@ -282,6 +285,8 @@ pub struct FakeDesk {
     pub cancels: RefCell<Vec<(String, bool)>>,
     /// How long a line takes.
     pub takes: Cell<Duration>,
+    /// Or as long as this says of it.
+    pub lasts: Cell<Option<Lasts>>,
     /// How long a job takes, unless it is stopped.
     pub jobs_take: Cell<Duration>,
     /// Whoever does it can be told of more.
@@ -802,7 +807,8 @@ impl ActingTurn for FakeTurn {
             }
             self.desk.may_still_go_on(line).await;
             self.desk.lines.borrow_mut().push(line.into());
-            sleep(self.desk.takes.get()).await;
+            let lasts = self.desk.lasts.get().map(|lasts| lasts(line));
+            sleep(lasts.unwrap_or(self.desk.takes.get())).await;
             let asks = Asks(&self.desk);
             while self.desk.question().is_some() {
                 sleep(Duration::from_millis(1)).await;

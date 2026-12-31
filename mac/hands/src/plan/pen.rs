@@ -17,6 +17,8 @@ const FRAME: Duration = Duration::from_millis(15);
 /// on sees where it goes.
 const HOP: f64 = 90.0;
 const HOPS: f64 = 4.0;
+/// And at least, from one stroke to the next. A page is a frame or two behind.
+const LIFTED: f64 = 3.0;
 
 /// `strokes`: all the places that each goes through, a point or so apart. One of a single place is a dot.
 pub(super) fn strokes(strokes: &[Vec<Point>], pointer: Point) -> Vec<Input> {
@@ -25,15 +27,27 @@ pub(super) fn strokes(strokes: &[Vec<Point>], pointer: Point) -> Vec<Input> {
         let (Some(first), Some(last)) = (places.first(), places.last()) else {
             continue;
         };
-        inputs.extend(hop(at, *first));
+        if inputs.is_empty() {
+            inputs.extend(hop(at, *first, 1.0));
+        } else {
+            // WebKit asks what is down only when it comes to an event. If the pen were down again by then, it would never
+            // have gone up for a page, and two strokes would be one.
+            inputs.push(Input::Rest(FRAME));
+            inputs.extend(hop(at, *first, LIFTED));
+            inputs.push(Input::Taken);
+        }
         inputs.extend(stroke(places, *first, *last));
         at = *last;
+    }
+    // Nor would it before the click on the next tool, and a program drops a stroke that it is still at.
+    if !inputs.is_empty() {
+        inputs.extend([Input::Rest(FRAME.mul_f64(LIFTED)), Input::Taken]);
     }
     inputs
 }
 
-fn hop(from: Point, to: Point) -> impl Iterator<Item = Input> {
-    let steps = (from.distance(to) / HOP).ceil().clamp(1.0, HOPS);
+fn hop(from: Point, to: Point, least: f64) -> impl Iterator<Item = Input> {
+    let steps = (from.distance(to) / HOP).ceil().clamp(least, HOPS);
     let there = move |step: f64| Input::Move(from.toward(to, step / steps));
     let on_the_way = (1..steps as u32).flat_map(move |step| [there(step.into()), Input::Rest(FRAME)]);
     on_the_way.chain([Input::Move(to)])
@@ -63,7 +77,10 @@ fn stroke(places: &[Point], first: Point, last: Point) -> impl Iterator<Item = I
         at: last,
         count: 1,
     };
-    let seen = (places.len() > 1).then_some(Input::Rest(FRAME));
+    // A page draws what it has heard with its next picture, and forgets it when the pen goes up before.
+    let seen = [Input::Rest(FRAME), Input::Taken, Input::Rest(FRAME)];
+    let is_line = places.len() > 1;
+    let seen = seen.into_iter().filter(move |_| is_line);
     iter::once(Input::Same(first))
         .chain([down])
         .chain(draws)
@@ -76,6 +93,8 @@ mod tests {
     use super::*;
 
     const HERE: Point = Point::new(100.0, 100.0);
+    /// So long is the pen up, at least.
+    const UP: Duration = Duration::from_millis(45);
 
     fn line(from: Point, to: Point) -> Vec<Point> {
         let steps = from.distance(to).ceil();
@@ -90,6 +109,10 @@ mod tests {
             _ => None,
         };
         inputs.iter().filter_map(place).collect()
+    }
+
+    fn is_up(input: &Input) -> bool {
+        matches!(input, Input::Up { .. })
     }
 
     /// How long its rests are.
@@ -118,7 +141,7 @@ mod tests {
             Input::Taken,
         ];
         assert_eq!(inputs[..5], begins);
-        assert_eq!(inputs.last(), Some(&Input::Up { button, at: to, count }));
+        assert_eq!(inputs[inputs.len() - 3], Input::Up { button, at: to, count });
         let drawn = drawn(&inputs);
         assert_eq!(drawn.last(), Some(&to));
         assert!(drawn.windows(2).all(|pair| pair[0].x < pair[1].x && pair[0].y == 100.0));
@@ -142,8 +165,32 @@ mod tests {
         assert_eq!(moves.len(), 1 + HOPS as usize);
         assert!(drawn(&inputs).is_empty());
         let ups = inputs.iter().filter(|input| matches!(input, Input::Up { .. })).count();
-        assert_eq!((ups, takes(&inputs)), (2, FRAME * (HOPS as u32 - 1)));
+        assert_eq!((ups, takes(&inputs)), (2, FRAME * HOPS as u32 + UP));
         // It is there already.
-        assert_eq!(takes(&strokes(&[vec![HERE]], HERE)), Duration::ZERO);
+        assert_eq!(takes(&strokes(&[vec![HERE]], HERE)), UP);
+    }
+
+    #[test]
+    fn the_end_of_a_line_is_drawn_before_the_pen_goes_up() {
+        let inputs = strokes(&[line(HERE, Point::new(120.0, 100.0))], HERE);
+        let up = inputs.iter().position(is_up).unwrap();
+        let waits = [Input::Rest(FRAME), Input::Taken, Input::Rest(FRAME)];
+        assert_eq!(inputs[up - 3..up], waits);
+    }
+
+    #[test]
+    fn the_app_has_seen_the_pen_go_up_before_it_goes_down_again() {
+        let near = Point::new(120.0, 100.0);
+        let inputs = strokes(&[vec![HERE], vec![near]], HERE);
+        let up = inputs.iter().position(is_up).unwrap();
+        let down = up
+            + inputs[up..]
+                .iter()
+                .position(|input| matches!(input, Input::Down { .. }))
+                .unwrap();
+        assert_eq!(inputs[down - 2..down], [Input::Taken, Input::Same(near)]);
+        assert_eq!(takes(&inputs[up..down]), UP);
+        // And before the next line, which may click a tool.
+        assert_eq!(inputs[inputs.len() - 2..], [Input::Rest(UP), Input::Taken]);
     }
 }

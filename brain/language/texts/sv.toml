@@ -392,8 +392,8 @@ choose_one = "Välj"
 
 # en: Needs a paid Claude plan
 needs_claude = "Kräver ett betalt Claude-abonnemang"
-# en: Needs Codex, from OpenAI
-needs_codex = "Kräver Codex från OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Kräver ChatGPT-appen"
 # en: Needs Ollama
 needs_ollama = "Kräver Ollama"
 # en: Get it
@@ -2113,6 +2113,14 @@ ended = "{name} avslutades utan att säga något. Skriv {command} i terminalen: 
 no_words = "Svaret från {name} var tomt. Välj en annan modell."
 # en: {name} did not answer as it should: {said}
 odd = "{name} svarade inte som väntat: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} på den här datorn är för gammal för Dardo. Hämta den nya här: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} startar inte: det finns ett fel i programmets inställningar på den här datorn. Välj en annan modell."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Ditt {name}-abonnemang är för litet för Dardo. Välj ett större där, eller en annan modell."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} avslutades utan att säga något. Försök igen."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} svarar, men Dardo kunde inte spara inställningen. {why}"
 

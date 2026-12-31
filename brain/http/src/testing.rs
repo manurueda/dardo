@@ -34,6 +34,8 @@ enum Last {
     Break,
     /// More was to come, and nothing does.
     Nothing,
+    /// The connection breaks, and nobody has said a word.
+    Unsaid,
 }
 
 impl Answer {
@@ -64,6 +66,12 @@ impl Answer {
     /// The connection is gone before the end of the body.
     pub fn breaks_off(mut self) -> Answer {
         self.last = Last::Break;
+        self
+    }
+
+    /// The connection is gone, and none of this was said: whoever was to answer is.
+    pub fn hangs_up(mut self) -> Answer {
+        self.last = Last::Unsaid;
         self
     }
 
@@ -172,6 +180,9 @@ fn serve(socket: TcpStream, state: &Mutex<State>) -> Option<()> {
             state.answers.pop_front()?
         };
         thread::sleep(answer.delay);
+        if answer.last == Last::Unsaid {
+            return None;
+        }
         let missing = usize::from(answer.last != Last::End);
         let mut head = format!(
             "HTTP/1.1 {} Stub\r\ncontent-length: {}\r\n",

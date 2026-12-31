@@ -392,8 +392,8 @@ choose_one = "Kies"
 
 # en: Needs a paid Claude plan
 needs_claude = "Heeft een betaald Claude-abonnement nodig"
-# en: Needs Codex, from OpenAI
-needs_codex = "Heeft Codex van OpenAI nodig"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Heeft de ChatGPT-app nodig"
 # en: Needs Ollama
 needs_ollama = "Heeft Ollama nodig"
 # en: Get it
@@ -2113,6 +2113,14 @@ ended = "{name} stopte zonder iets te zeggen. Typ {command} in de terminal: daar
 no_words = "Het antwoord van {name} was leeg. Kies een ander model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} gaf een onverwacht antwoord: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} op deze computer is te oud voor Dardo. Hier kun je de nieuwe downloaden: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} start niet: in de instellingen ervan op deze computer zit een fout. Kies een ander model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Je {name}-abonnement is te klein voor Dardo. Kies daar een groter abonnement, of een ander model."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} stopte zonder iets te zeggen. Probeer het opnieuw."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} antwoordt, maar Dardo kon de instelling niet bewaren. {why}"
 

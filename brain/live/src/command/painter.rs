@@ -4,12 +4,13 @@
 #[cfg(test)]
 mod tests;
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use dardo_kernel::job::off_thread;
-use dardo_lines::outline::{Outline, Spot, Stroke};
+use dardo_lines::outline::{Outline, Spot, Stroke, distance};
 use dardo_lines::{Area, Element, Point, Scale, quote};
-use dardo_painting::{Painting, Palette, Pour, Swatch, Trial, is_colored, named};
+use dardo_painting::{Came, Color, Painting, Palette, Pour, Swatch, Trial, is_colored, looks_like, named};
 use dardo_picture::Picture;
 use dardo_protocol::NotDone;
 use futures_util::future::{LocalBoxFuture, join};
@@ -22,6 +23,8 @@ use crate::matching::BUTTON;
 
 /// A bucket has filled a shape by then, and a picture shows it.
 const FILLS_WITHIN: Duration = Duration::from_secs(1);
+/// And in a program that is slow, something is seen of it by then.
+const FILLS_IN_THE_END: Duration = Duration::from_secs(3);
 /// The same color pressed again sooner is a double click, which opens a dialog in some programs.
 const APART: Duration = Duration::from_millis(600);
 /// A button is no larger than this, in pixels. A canvas can say that it is one.
@@ -36,6 +39,10 @@ const SHOWS_WITHIN: Duration = Duration::from_millis(1200);
 const SHOWS_IN_THE_END: Duration = Duration::from_secs(3);
 /// So often a picture may begin where nothing is drawn, for one thing that they ask for.
 const TRIES: usize = 2;
+/// So often all shapes are looked at: what has no color yet gets it the second time.
+const LOOKS: usize = 2;
+/// Two places in a shape that are no farther apart are the same, in pixels.
+const SAME_PLACE: f64 = 4.0;
 
 /// What the model is told of a shape or of the colors.
 const NOT_ASKED: &str = "not run: they have not asked for a picture";
@@ -63,11 +70,49 @@ struct Fill {
 struct Pouring<'a> {
     /// The command that asks for it.
     line: &'a str,
-    painting: &'a Painting,
-    /// The screen as it was seen last.
+    painting: Arc<Painting>,
+    palette: Arc<Palette>,
+    /// The screen when a color was seen to fill for the last time, or before all of them.
     now: Colors,
-    /// The color that the program has, by its place in the palette.
-    taken: Point,
+    /// The color that the program has, and its place in the palette. `None`: nobody knows it.
+    had: Color,
+    taken: Option<Point>,
+    /// One was seen to fill. Until then it may be a brush.
+    is_bucket: bool,
+    /// What was poured until then and is too small to tell.
+    unsure: Vec<Spot>,
+    /// So many colors came to nothing until then.
+    in_vain: usize,
+    /// A color ran out of there, so none is left in it.
+    leaking: Vec<Spot>,
+}
+
+impl Pouring<'_> {
+    /// Shapes that have no color yet, worked out beside all else.
+    async fn bare(&self) -> Vec<Pour> {
+        let (painting, palette) = (self.painting.clone(), self.palette.clone());
+        let now = self.now.picture.clone();
+        off_thread(move || painting.pours(&now, |color| palette.nearest(color).color)).await
+    }
+
+    /// Each color of the palette with all that it is for. Where one ran out there comes none.
+    fn fills(&self, pours: &[Pour]) -> Vec<Fill> {
+        let mut fills: Vec<Fill> = vec![];
+        let is_tight = |at: &&Spot| self.leaking.iter().all(|leak| distance(*leak, **at) > SAME_PLACE);
+        for pour in pours {
+            let swatch = self.palette.nearest(pour.color);
+            let at = pour.at.iter().filter(is_tight).copied();
+            match fills.iter_mut().find(|fill| fill.swatch == swatch) {
+                Some(fill) => fill.at.extend(at),
+                None => fills.push(Fill {
+                    swatch,
+                    at: at.collect(),
+                }),
+            }
+        }
+        fills.retain(|fill| !fill.at.is_empty());
+        fills
+    }
 }
 
 impl Doer<'_> {
@@ -180,9 +225,13 @@ impl Doer<'_> {
         };
         let shows = |now: &Picture| trial.shows(&was.picture, now);
         let now = self.eyes.picture_after(act, SHOWS_WITHIN, shows).await;
-        if !now.is_some_and(|now| shows(&now.picture)) {
+        let Some(now) = now.filter(|now| shows(&now.picture)) else {
             self.tools.takes_no_line();
             return self.refused(line, NO_LINE);
+        };
+        if let Some(mut painting) = self.tools.takes_the_painting() {
+            painting.sees_behind_the_pointer(&trial, &now.picture);
+            self.tools.paints(painting);
         }
         self.tools.takes_lines(canvas, (was.picture.width, was.picture.height));
         self.act_as(line, Some(&along(drawn))).await
@@ -250,28 +299,37 @@ impl Doer<'_> {
         };
         let screen = now.picture.clone();
         let work = off_thread(move || {
-            let pours = painting.is_on(&screen).then(|| painting.pours(&screen));
-            (painting, pours, Palette::seen(&screen))
+            let is_there = painting.is_on(&screen);
+            (Arc::new(painting), is_there, Palette::seen(&screen))
         });
-        let ((painting, pours, seen), elements) = join(work, self.tools.elements()).await;
-        // What a program says of its colors is surer than what they look like.
-        let palette = elements.and_then(|elements| Palette::told(&elements)).or(seen);
-        let outcome = match (pours, palette) {
-            (None, _) => self.refused(line, NOT_THERE),
-            (_, None) => self.has_no_colors(line),
-            (Some(pours), Some(palette)) => {
+        let ((painting, is_there, seen), elements) = join(work, self.tools.elements()).await;
+        // Where a program names its colors, that is surer than looking for squares.
+        let told = elements.and_then(|elements| Palette::told(&elements, &now.picture));
+        let palette = told.or(seen);
+        let outcome = match palette {
+            _ if !is_there => self.refused(line, NOT_THERE),
+            None => self.has_no_colors(line),
+            Some(palette) => {
                 let ink = painting.ink_of(&now.picture, &palette);
                 let ink = ink.expect("its lines are there");
+                let is_ink = |lines| looks_like(lines, ink.color);
                 let pouring = Pouring {
                     line,
-                    painting: &painting,
+                    // A palette that does not have the color of the lines was not what they were drawn with.
+                    taken: painting.ink_in(&now.picture).is_some_and(is_ink).then_some(ink.at),
+                    had: ink.color,
+                    painting: painting.clone(),
+                    palette: Arc::new(palette),
                     now,
-                    taken: ink.at,
+                    is_bucket: false,
+                    unsure: vec![],
+                    in_vain: 0,
+                    leaking: vec![],
                 };
-                self.colors(pouring, &palette, &pours, ink).await
+                self.colors(pouring, ink).await
             }
         };
-        self.tools.paints(painting);
+        self.tools.paints(Arc::unwrap_or_clone(painting));
         outcome
     }
 
@@ -281,26 +339,57 @@ impl Doer<'_> {
     }
 
     /// `ink`: the color that the lines have. It is there first, and last again for what is drawn next.
-    async fn colors(&mut self, mut pouring: Pouring<'_>, palette: &Palette, pours: &[Pour], ink: Swatch) -> Outcome {
+    async fn colors(&mut self, mut pouring: Pouring<'_>, ink: Swatch) -> Outcome {
         let line = pouring.line;
-        let mut fills = by_swatch(palette, pours, &pouring.now.picture);
-        fills.sort_by_key(|fill| fill.swatch != ink);
-        let (mut places, mut bare) = (0, 0);
-        for (n, fill) in fills.iter().enumerate() {
-            let then = fills.get(n + 1).map_or(ink, |next| next.swatch);
-            match self.fills(&mut pouring, fill, then).await {
-                Ok(left_out) => bare += left_out,
-                // It is in another window than the canvas, so it was no palette.
-                Err(outcome) if n == 0 && outcome.told.contains(NotDone::OffTargetWindow.as_str()) => {
-                    return self.has_no_colors(line);
+        let count = |pours: &[Pour]| pours.iter().map(|pour| pour.at.len()).sum::<usize>();
+        let mut pours = pouring.bare().await;
+        let (places, colors) = (count(&pours), pouring.fills(&pours).len());
+        let mut bare = 0;
+        for look in 0..LOOKS {
+            let mut fills = pouring.fills(&pours);
+            fills.sort_by_key(|fill| fill.swatch != ink);
+            for (n, fill) in fills.iter().enumerate() {
+                let then = fills.get(n + 1).map_or(ink, |next| next.swatch);
+                match self.fills(&mut pouring, fill, then).await {
+                    Ok(()) => {}
+                    // Most of them have their colors by then.
+                    Err(None) if look > 0 => break,
+                    Err(None) => return self.refused(line, NOT_THERE),
+                    // It is in another window than the canvas, so it was no palette.
+                    Err(Some(outcome)) if n == 0 && outcome.told.contains(NotDone::OffTargetWindow.as_str()) => {
+                        return self.has_no_colors(line);
+                    }
+                    Err(Some(outcome)) => return outcome,
                 }
-                Err(outcome) => return outcome,
             }
-            places += fill.at.len();
+            // The pointer lay on the last of them a moment ago.
+            if let Some(act) = self.acted {
+                self.eyes.settled(act).await;
+            }
+            let Some(now) = self.eyes.picture().await else {
+                return self.refused(line, self.eyes.why_not());
+            };
+            if !pouring.is_bucket {
+                if pouring.in_vain > 0 {
+                    return self.has_no_bucket(&pouring, &[], now).await;
+                }
+                break;
+            }
+            // The page has moved: then nobody can tell what is left.
+            if !pouring.painting.is_on(&now.picture) {
+                break;
+            }
+            pouring.now = now;
+            pours = pouring.bare().await;
+            bare = count(&pours);
         }
-        let how = match bare {
-            0 => format!("{places} places in {} colors", fills.len()),
-            _ => format!("{places} places, and {bare} left without a color: it ran out of there"),
+        let leaking = pouring.leaking.len();
+        let how = match bare.max(leaking) {
+            0 => format!("{places} places in {colors} colors"),
+            bare if bare == leaking => {
+                format!("{places} places, and {bare} left without a color: it ran out of there")
+            }
+            bare => format!("{places} places, and {bare} left without a color"),
         };
         Outcome {
             came: Some(Ok(())),
@@ -308,36 +397,96 @@ impl Doer<'_> {
         }
     }
 
-    /// One color, in all of its places. What runs over the ground is taken back, and then each of them is tried once more
-    /// alone. The answer is how many of them stay without it, and the error why no other color is poured.
-    async fn fills(&mut self, pouring: &mut Pouring<'_>, fill: &Fill, then: Swatch) -> Result<usize, Outcome> {
-        let after = self.fill(pouring, fill.swatch, &fill.at, then).await?;
-        let painting = pouring.painting;
-        let is_filled = |at: &Spot| painting.is_filled(&after.picture, *at, fill.swatch.color);
-        let ran_over = painting.ran_over(&pouring.now.picture, &after.picture);
-        if !ran_over && fill.at.iter().any(is_filled) {
-            pouring.now = after;
-            return Ok(0);
+    /// One color, in all of its places. What goes wrong is taken back, and then each of them is tried once more alone. The
+    /// error is why no other color is poured, and `None` that what was drawn is not there any more.
+    async fn fills(&mut self, pouring: &mut Pouring<'_>, fill: &Fill, then: Swatch) -> Result<(), Option<Outcome>> {
+        let had = pouring.had;
+        let at = self.still_bare(pouring, fill.swatch, &fill.at).await.ok_or(None)?;
+        let after = self.fill(pouring, fill.swatch, &at, then).await?;
+        let swatch = fill.swatch;
+        let poured = Fill { swatch, at };
+        let (went_wrong, after) = self.went_wrong(pouring, &poured, after).await.ok_or(None)?;
+        if !went_wrong {
+            return Ok(self.judges(pouring, &poured, had, after).await?);
         }
-        self.takes_back(pouring, &fill.at, after).await?;
-        if !ran_over {
-            return Err(self.refused(pouring.line, NO_BUCKET));
+        pouring.is_bucket = true;
+        self.takes_back(pouring, swatch.color, &poured.at, after).await?;
+        if let [at] = poured.at[..] {
+            pouring.leaking.push(at);
+            return Ok(());
         }
-        if fill.at.len() == 1 {
-            return Ok(1);
-        }
-        let mut left_out = 0;
-        for at in &fill.at {
+        for one in &poured.at {
             sleep(APART).await;
-            let after = self.fill(pouring, fill.swatch, &[*at], then).await?;
-            if painting.ran_over(&pouring.now.picture, &after.picture) {
-                self.takes_back(pouring, &[*at], after).await?;
-                left_out += 1;
+            let at = self.still_bare(pouring, swatch, &[*one]).await.ok_or(None)?;
+            let after = self.fill(pouring, swatch, &at, then).await?;
+            let alone = Fill { swatch, at };
+            let (went_wrong, after) = self.went_wrong(pouring, &alone, after).await.ok_or(None)?;
+            if went_wrong {
+                self.takes_back(pouring, swatch.color, &alone.at, after).await?;
+                pouring.leaking.push(*one);
             } else {
                 pouring.now = after;
             }
         }
-        Ok(left_out)
+        Ok(())
+    }
+
+    /// Whether a color went where it should not, and the picture that shows it. `None`: what was drawn is not there.
+    /// Two places can be one shape for the program, and then all have their color before the last of them is poured on.
+    /// So what is fine is looked at once more when the screen holds still.
+    async fn went_wrong(&self, pouring: &Pouring<'_>, poured: &Fill, after: Colors) -> Option<(bool, Colors)> {
+        let went_wrong = |after: &Colors| {
+            let both = [&pouring.now.picture, &after.picture];
+            pouring.painting.went_wrong(both, poured.swatch.color)
+        };
+        let is_wrong = went_wrong(&after)?;
+        if is_wrong || poured.at.len() < 2 {
+            return Some((is_wrong, after));
+        }
+        self.eyes.holds_still().await;
+        let still = self.eyes.picture().await;
+        // Then the page may have moved: that says nothing of the color.
+        let still = still.and_then(|still| Some((went_wrong(&still)?, still)));
+        Some(still.unwrap_or((false, after)))
+    }
+
+    /// What came of a color that did not run over. One that is not seen to fill is only left out, once another one was.
+    async fn judges(
+        &mut self,
+        pouring: &mut Pouring<'_>,
+        fill: &Fill,
+        had: Color,
+        after: Colors,
+    ) -> Result<(), Outcome> {
+        let painting = &pouring.painting;
+        let both = [&pouring.now.picture, &after.picture];
+        let came = |at: &Spot| painting.came(both, *at, fill.swatch.color, had);
+        let sure = fill.at.iter().filter(|at| painting.can_tell(**at));
+        let came: Vec<Came> = sure.map(came).collect();
+        if came.contains(&Came::Filled) {
+            pouring.is_bucket = true;
+            pouring.now = after;
+        } else if came.is_empty() {
+            pouring.unsure.extend(&fill.at);
+        } else if pouring.is_bucket || came.contains(&Came::Wrong) {
+            pouring.is_bucket = true;
+            self.takes_back(pouring, fill.swatch.color, &fill.at, after).await?;
+        } else {
+            pouring.in_vain += 1;
+            if came.contains(&Came::Dotted) || pouring.in_vain == TRIES {
+                return Err(self.has_no_bucket(pouring, &fill.at, after).await);
+            }
+        }
+        Ok(())
+    }
+
+    /// All that was poured so far are the dots of a brush, or nothing.
+    async fn has_no_bucket(&mut self, pouring: &Pouring<'_>, places: &[Spot], now: Colors) -> Outcome {
+        let places = [&pouring.unsure, places].concat();
+        match self.takes_back(pouring, pouring.had, &places, now).await {
+            Ok(()) => self.refused(pouring.line, NO_BUCKET),
+            Err(outcome) => outcome,
+        }
     }
 
     /// The color is taken and poured, and then the next one is taken: so the pointer lies on nothing that was filled. The
@@ -349,10 +498,7 @@ impl Doer<'_> {
         places: &[Spot],
         then: Swatch,
     ) -> Result<Colors, Outcome> {
-        let is_new = pouring.taken != swatch.at;
-        if !self.is_as_it_was(pouring, is_new.then_some(swatch), places).await {
-            return Err(self.refused(pouring.line, NOT_THERE));
-        }
+        let is_new = pouring.taken != Some(swatch.at) && !places.is_empty();
         let dot = |swatch: Swatch| Stroke::dot((swatch.at.0 as f64, swatch.at.1 as f64));
         let first = is_new.then(|| dot(swatch));
         let dots = first.into_iter().chain(places.iter().copied().map(Stroke::dot));
@@ -361,40 +507,55 @@ impl Doer<'_> {
         let Some(act) = self.acted.filter(|_| outcome.went_well) else {
             return Err(outcome);
         };
-        pouring.taken = then.at;
-        let last = places.last().copied().unwrap_or_default();
-        let is_there = |now: &Picture| pouring.painting.is_filled(now, last, swatch.color);
-        let now = self.eyes.picture_after(act, FILLS_WITHIN, is_there).await;
+        let had = std::mem::replace(&mut pouring.had, then.color);
+        pouring.taken = Some(then.at);
+        let came = |now: &Picture, at: &Spot| {
+            let both = [&pouring.now.picture, now];
+            pouring.painting.came(both, *at, swatch.color, had)
+        };
+        let is_done = |came: Came| matches!(came, Came::Filled | Came::Wrong);
+        let is_poured = |now: &Picture| places.iter().all(|at| is_done(came(now, at)));
+        let shows = |now: &Picture| places.iter().any(|at| came(now, at) != Came::Nothing);
+        let mut now = self.eyes.picture_after(act, FILLS_WITHIN, is_poured).await;
+        if !places.is_empty() && now.as_ref().is_some_and(|now| !shows(&now.picture)) {
+            now = self.eyes.picture_after(act, FILLS_IN_THE_END, shows).await;
+        }
         now.ok_or_else(|| self.refused(pouring.line, self.eyes.why_not()))
     }
 
-    /// Whether all that is pressed next looks as when it was worked out.
-    async fn is_as_it_was(&self, pouring: &Pouring<'_>, swatch: Option<Swatch>, places: &[Spot]) -> bool {
-        let Some(newest) = self.eyes.look() else {
-            return false;
-        };
-        if pouring.now.is(&newest) {
-            return true;
-        }
-        let Some(newest) = self.eyes.picture().await else {
-            return false;
-        };
-        let is_still = |swatch: Swatch| {
-            let at = (swatch.at.0 as f64, swatch.at.1 as f64);
-            is_colored(&newest.picture, at, swatch.color)
-        };
+    /// Those of the places that no color has reached meanwhile. `None`: what was drawn or this color is not where it was.
+    async fn still_bare(&self, pouring: &Pouring<'_>, swatch: Swatch, places: &[Spot]) -> Option<Vec<Spot>> {
         let Pouring { painting, now, .. } = pouring;
-        painting.is_on(&newest.picture)
-            && painting.is_back(&now.picture, &newest.picture, places)
-            && swatch.is_none_or(is_still)
+        if now.is(&self.eyes.look()?) {
+            return Some(painting.free(&now.picture, places));
+        }
+        let newest = self.eyes.picture().await?;
+        let at = (swatch.at.0 as f64, swatch.at.1 as f64);
+        let is_there = pouring.taken == Some(swatch.at)
+            || is_colored(&newest.picture, at, swatch.color)
+            || painting.is_back(&now.picture, &newest.picture, &[at]);
+        let is_still = painting.is_on(&newest.picture) && !painting.ran_over(&now.picture, &newest.picture);
+        (is_there && is_still).then(|| painting.free(&newest.picture, places))
     }
 
-    /// Until these places and what is around the picture are as they were before. Each of them was one step,
-    /// or none: then the last step is a line of the picture, and `now` shows that they are.
-    async fn takes_back(&mut self, pouring: &mut Pouring<'_>, places: &[Spot], mut now: Colors) -> Result<(), Outcome> {
+    /// Until these places and what is around the picture are as they were before. Each of them was one step, or none: then
+    /// the last step is a line of the picture, and `now` shows that they are. A program can also take back several at
+    /// once: when the picture is gone, the next step is of whoever drew before.
+    async fn takes_back(
+        &mut self,
+        pouring: &Pouring<'_>,
+        color: Color,
+        places: &[Spot],
+        mut now: Colors,
+    ) -> Result<(), Outcome> {
         let mut steps = places.iter();
-        while !pouring.painting.is_back(&pouring.now.picture, &now.picture, places) {
-            if steps.next().is_none() {
+        loop {
+            let both = [&pouring.now.picture, &now.picture];
+            if pouring.painting.is_back(both[0], both[1], places) {
+                return Ok(());
+            }
+            let is_there = pouring.painting.went_wrong(both, color).is_some();
+            if !is_there || steps.next().is_none() {
                 return Err(self.refused(pouring.line, RAN_OUT));
             }
             let outcome = self.act_as(pouring.line, Some(UNDO)).await;
@@ -407,28 +568,7 @@ impl Doer<'_> {
             };
             now = after;
         }
-        pouring.now = now;
-        Ok(())
     }
-}
-
-/// Each color of the palette with all that it is for. What has that color already gets none.
-fn by_swatch(palette: &Palette, pours: &[Pour], now: &Picture) -> Vec<Fill> {
-    let mut fills: Vec<Fill> = vec![];
-    for pour in pours {
-        let swatch = palette.nearest(pour.color);
-        let is_new = |at: &&Spot| !is_colored(now, **at, swatch.color);
-        let at = pour.at.iter().filter(is_new).copied();
-        match fills.iter_mut().find(|fill| fill.swatch == swatch) {
-            Some(fill) => fill.at.extend(at),
-            None => fills.push(Fill {
-                swatch,
-                at: at.collect(),
-            }),
-        }
-    }
-    fills.retain(|fill| !fill.at.is_empty());
-    fills
 }
 
 /// The line that draws it.

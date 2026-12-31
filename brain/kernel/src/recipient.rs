@@ -46,6 +46,15 @@ pub fn recipients<'a>(specs: impl IntoIterator<Item = &'a str>, config: &Config)
     all
 }
 
+/// One of these as the user reads it: a server of theirs by its host. The settings keep all of it, which is what they agreed
+/// to.
+pub fn as_read(recipient: &str) -> &str {
+    let server = recipient
+        .strip_prefix("the ")
+        .and_then(|rest| rest.split_once(" server at "));
+    server.map_or(recipient, |(_, host)| host)
+}
+
 /// Who thinks with this model, for a sentence about them: "Claude", "OpenAI".
 pub fn thinker(spec: &str) -> String {
     let (vendor, _) = split_spec(spec);
@@ -279,6 +288,21 @@ mod tests {
                 named(spec, &[("openai-compatible", "http://localhost:4000/v1")]).as_deref(),
                 Some("the OpenAI-compatible server at localhost")
             );
+        }
+    }
+
+    #[test]
+    fn a_server_of_theirs_is_read_by_its_host() {
+        for (kept, read) in [
+            ("the OpenAI-compatible server at studio.example", "studio.example"),
+            ("the Ollama server at 192.168.1.20", "192.168.1.20"),
+            ("OpenAI", "OpenAI"),
+            (
+                "far.example in the place of OpenAI",
+                "far.example in the place of OpenAI",
+            ),
+        ] {
+            assert_eq!(as_read(kept), read);
         }
     }
 

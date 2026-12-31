@@ -253,7 +253,7 @@ La seconda riga ti chiede la chiave e la salva nel portachiavi, senza mostrarla.
 | Hai | `dardo use` | Serve |
 |---|---|---|
 | Un abbonamento a Claude | `claude-code` | [Claude Code](https://code.claude.com), che l’app ti procura |
-| Un abbonamento a ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto |
+| Un abbonamento a ChatGPT | `chatgpt` | L’[app ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto |
 | Un modello tuo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modello che veda le immagini, con una lunghezza di contesto di 20.000 o più. Con Ollama se ne occupa Dardo |
 | Una chiave API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La chiave, che ti chiede Dardo |
 

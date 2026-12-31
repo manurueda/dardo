@@ -301,7 +301,8 @@ impl Stub {
     /// Waits until the process of start `i` is gone. The runtime has to run
     /// meanwhile: it collects the processes that were dropped.
     pub async fn wait_gone(&self, i: usize) {
-        let pid = self.seen("pids")[i]
+        // It writes it down as it starts, which takes a moment.
+        let pid = self.wait_seen("pids", i + 1).await[i]
             .parse()
             .ok()
             .and_then(rustix::process::Pid::from_raw)

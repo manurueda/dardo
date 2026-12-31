@@ -385,8 +385,8 @@ choose_one = "Pilih"
 
 # en: Needs a paid Claude plan
 needs_claude = "Memerlukan pelan Claude berbayar"
-# en: Needs Codex, from OpenAI
-needs_codex = "Memerlukan Codex daripada OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Memerlukan aplikasi ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Memerlukan Ollama"
 # en: Get it
@@ -2052,6 +2052,14 @@ ended = "{name} berhenti sebelum menjawab apa-apa. Taip {command} dalam terminal
 no_words = "Jawapan {name} kosong. Pilih model lain."
 # en: {name} did not answer as it should: {said}
 odd = "{name} tidak menjawab seperti yang sepatutnya: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Versi {name} pada komputer ini terlalu lama untuk Dardo. Dapatkan yang baharu di sini: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} tidak dapat dibuka: ada kesilapan dalam setingnya pada komputer ini. Pilih model lain."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Pelan {name} anda terlalu kecil untuk Dardo. Pilih pelan yang lebih besar di sana, atau model lain."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} berhenti sebelum menjawab apa-apa. Cuba lagi."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} menjawab, tetapi Dardo tidak dapat menyimpan seting ini. {why}"
 

@@ -118,7 +118,9 @@ impl Runner {
         let to = self.held.way(&event.input, route);
         self.poster.post(event, to)?;
         self.held.note(&event.input, to);
-        self.pace.take_if(|_| self.held.pressed().is_none());
+        if let Input::Down { .. } = event.input {
+            (self.went_down, self.pace) = (self.held.pressed(), None);
+        }
         Ok(())
     }
 
@@ -132,9 +134,9 @@ impl Runner {
         reached.is_some() && reached == self.drawn_in
     }
 
-    /// The app that the button went down in has seen where the pointer is. Whether to go on.
+    /// The app that the button went down in has seen where the pointer is, or that it went up. Whether to go on.
     fn is_taken(&mut self, ticket: &Ticket) -> bool {
-        let Some((at, to)) = self.held.pressed() else {
+        let Some((at, to)) = self.went_down else {
             return ticket.holds();
         };
         let desk = &*self.desk;

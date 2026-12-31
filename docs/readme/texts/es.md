@@ -668,7 +668,7 @@ Un plan de Claude
 Un plan de ChatGPT
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), con la sesión iniciada
+La [aplicación de ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con la sesión iniciada
 
 ## models.own
 Un modelo tuyo

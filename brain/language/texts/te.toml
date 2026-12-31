@@ -392,8 +392,8 @@ choose_one = "ఎంచుకోండి"
 
 # en: Needs a paid Claude plan
 needs_claude = "పెయిడ్ Claude ప్లాన్ కావాలి"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI వారి Codex కావాలి"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT యాప్ కావాలి"
 # en: Needs Ollama
 needs_ollama = "Ollama కావాలి"
 # en: Get it
@@ -2113,6 +2113,14 @@ ended = "{name} ఏమీ చెప్పకుండానే ముగిస�
 no_words = "{name} ఇచ్చిన జవాబు ఖాళీగా ఉంది. మరో AI మోడల్‌ను ఎంచుకోండి."
 # en: {name} did not answer as it should: {said}
 odd = "{name} సరైన జవాబు ఇవ్వలేదు: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "ఈ కంప్యూటర్‌లోని {name} Dardoకు చాలా పాతది. కొత్తదాన్ని ఇక్కడ పొందండి: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} మొదలవడం లేదు: ఈ కంప్యూటర్‌లో దాని సెట్టింగ్‌లలో తప్పు ఉంది. మరో AI మోడల్‌ను ఎంచుకోండి."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "మీ {name} ప్లాన్ Dardoకు సరిపోదు. అక్కడ పెద్ద ప్లాన్‌ను, లేదా మరో AI మోడల్‌ను ఎంచుకోండి."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} ఏమీ చెప్పకుండానే ముగిసింది. మళ్లీ ప్రయత్నించండి."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} జవాబు ఇస్తోంది, కానీ Dardo ఈ సెట్టింగ్‌ను సేవ్ చేయలేకపోయింది. {why}"
 

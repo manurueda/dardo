@@ -52,6 +52,7 @@ impl OpenAiCompatible {
         access: Access<'_>,
     ) -> OpenAiCompatible {
         let endpoint = Endpoint::new(http, provider, model, access, "/chat/completions");
+        let manners = manners.at(endpoint.place());
         OpenAiCompatible {
             model: model.into(),
             endpoint: match chat.header {
@@ -894,6 +895,7 @@ mod tests {
             refusal("Unsupported parameter: 'max_tokens'. Use 'max_completion_tokens' instead."),
             refusal("temperature: only the default (1) is supported"),
             refusal("Unrecognized request argument supplied: stream_options"),
+            refusal("Unrecognized request argument supplied: reasoning_effort"),
             events(&[text("wait 1")]),
             events(&[text("wait 1")]),
         ]);
@@ -902,13 +904,61 @@ mod tests {
             assert_eq!(text_of(&*model, &[]).await, "wait 1");
         }
         let sent = sent(&server);
-        let mut last = sent[3].clone();
-        assert_eq!((sent.len(), &sent[4]), (5, &last));
+        assert_eq!(sent[0]["reasoning_effort"], "none");
+        let mut last = sent[4].clone();
+        assert_eq!((sent.len(), &sent[5]), (6, &last));
         last.as_object_mut().unwrap().remove("messages");
         assert_eq!(
             last,
             json!({"model": "mine", "stream": true, "max_completion_tokens": 2848})
         );
+    }
+
+    /// It never asked for that word, and nobody knows how it says no.
+    #[tokio::test]
+    async fn a_server_that_nobody_knows_is_asked_without_the_word_whatever_it_says() {
+        let value = "Invalid value: 'none'. Supported values are: 'low', 'medium', and 'high'.";
+        for (code, said) in [
+            (
+                400,
+                json!({"error": {"message": value, "param": "reasoning_effort"}}).to_string(),
+            ),
+            (422, json!({"message": "The request could not be read."}).to_string()),
+            (400, String::new()),
+        ] {
+            let server = StubServer::start([Answer::status(code, said.clone()), events(&[text("wait 1")])]);
+            let model = made("openai-compatible:m", server.url("/v1"), &[]);
+            assert_eq!(text_of(&*model, &[]).await, "wait 1", "{said}");
+            let words: Vec<_> = sent(&server)
+                .iter()
+                .map(|asked| asked["reasoning_effort"].clone())
+                .collect();
+            assert_eq!(words, [json!("none"), Value::Null], "{said}");
+        }
+        // Without that word in it there is nothing left to leave out, and what is plain is not about it.
+        for (said, asked) in [("Bad Request", 2), ("This model does not support image input", 1)] {
+            let server = StubServer::start(vec![Answer::status(400, said); 3]);
+            let model = made("openai-compatible:m", server.url("/v1"), &[]);
+            let reply = reply_to(&*model, "go", &[], &StreamTiming::start()).await;
+            assert_eq!((reply.is_err(), sent(&server).len()), (true, asked), "{said}");
+        }
+    }
+
+    /// Each task makes its model anew. Another model there is another matter.
+    #[tokio::test]
+    async fn what_a_server_refused_is_not_sent_again_by_the_next_task() {
+        let refused = || Answer::status(400, "Unrecognized request argument supplied: reasoning_effort");
+        let answers = || events(&[text("wait 1")]);
+        let server = StubServer::start([refused(), answers(), answers(), refused(), answers()]);
+        for model in ["ours", "ours", "theirs"] {
+            let model = made(&format!("openai-compatible:{model}"), server.url("/v1"), &[]);
+            assert_eq!(text_of(&*model, &[]).await, "wait 1");
+        }
+        let had_the_word: Vec<_> = sent(&server)
+            .iter()
+            .map(|asked| asked.get("reasoning_effort").is_some())
+            .collect();
+        assert_eq!(had_the_word, [true, false, false, true, false]);
     }
 
     #[test]

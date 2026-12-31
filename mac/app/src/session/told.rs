@@ -9,7 +9,7 @@ use dardo_protocol::brain::{
     InkShape, KnowOffer, KnowOver, Limits, LiveActivity, LiveState, LiveTranscript, Order, OrderBegan, Paid,
     PlanUpdated, Repeat, RepeatFound, Tokens,
 };
-use dardo_protocol::{ErrorEvent, Label, Payment, TaskUpdated, ToSend};
+use dardo_protocol::{ErrorEvent, Label, Payment, Say, TaskUpdated, ToSend};
 use dardo_system::{Facts, Handle, Mapping, Point, Rect};
 use tokio::sync::oneshot;
 
@@ -35,7 +35,7 @@ pub enum Told {
     Began(OrderBegan),
     /// It is over, and this came of it.
     Order(Order),
-    Says(String),
+    Says(Say),
     Error(ErrorEvent),
     /// Why a line was refused, for the user alone: it may name another app.
     Blocked(String),

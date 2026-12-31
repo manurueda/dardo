@@ -368,6 +368,15 @@ impl Stage {
         self.speak(text, None, self.voice(now), now);
     }
 
+    /// What it said last is why nothing comes of what they asked yet: see [`Stage::acts`].
+    pub fn stays_until_it_acts(&mut self) {
+        self.change(|scene| {
+            if let Some(words) = &mut scene.bubble {
+                words.until_it_acts = true;
+            }
+        });
+    }
+
     /// The same about keys: what is before them, what they are called, and what
     /// is after that. One sees the keys, and hears what they are called.
     pub fn say_keys(&mut self, text: [&str; 3], keys: Keys, now: Instant) {
@@ -665,7 +674,13 @@ impl Stage {
 
     /// The agent acts there.
     pub fn fly(&mut self, to: Point, now: Instant) {
+        self.acts();
         self.go(Some(to), Does::Act, Duration::ZERO, now);
+    }
+
+    /// Something comes of what they asked, so nobody has to read why it takes long.
+    pub fn acts(&mut self) {
+        self.change(|scene| drop(scene.bubble.take_if(|words| words.until_it_acts)));
     }
 
     /// It would act there, and it is being checked whether it may.
@@ -1367,6 +1382,27 @@ mod tests {
             world.stage.say(nothing, world.at(50));
             assert_eq!(world.scene().bubble, None, "nothing said");
         }
+    }
+
+    #[test]
+    fn why_nothing_comes_is_not_said_any_more_once_something_does() {
+        let mut world = World::new();
+        let says = |world: &World| world.scene().bubble.map(|bubble| bubble.text);
+        for (n, waits) in [(0, false), (1, true)] {
+            world.stage.say("I heard you.", world.at(100 * n));
+            if waits {
+                world.stage.stays_until_it_acts();
+            }
+            world.stage.preview(HERE, world.at(100 * n + 10));
+            assert_eq!(says(&world).as_deref(), Some("I heard you."), "no click yet");
+            world.stage.fly(HERE, world.at(100 * n + 20));
+            assert_eq!(says(&world).is_none(), waits);
+        }
+        world.stage.say("I heard you.", world.at(300));
+        world.stage.stays_until_it_acts();
+        world.stage.say("It is Tuesday.", world.at(310));
+        world.stage.acts();
+        assert_eq!(says(&world).as_deref(), Some("It is Tuesday."), "only that one goes");
     }
 
     #[test]

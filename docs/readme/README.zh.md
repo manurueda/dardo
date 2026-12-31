@@ -253,7 +253,7 @@ dardo use openai
 | 你有 | `dardo use` | 还需要 |
 |---|---|---|
 | Claude 订阅 | `claude-code` | [Claude Code](https://code.claude.com)，应用会替你装好 |
-| ChatGPT 订阅 | `chatgpt` | [Codex CLI](https://github.com/openai/codex)，并且已经登录 |
+| ChatGPT 订阅 | `chatgpt` | [ChatGPT 应用](https://chatgpt.com/download)或 [Codex CLI](https://github.com/openai/codex)，并且已经登录 |
 | 你自己的模型 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 能看图、上下文长度至少 20,000 的模型。用 Ollama 的话，这个长度 Dardo 会替你设好 |
 | API 密钥 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | 密钥，Dardo 会问你要 |
 

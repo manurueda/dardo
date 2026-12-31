@@ -357,6 +357,26 @@ async fn whoever_thinks_already_only_says_that_they_still_can() {
     assert_eq!(world.brains.started().len(), 2);
 }
 
+/// A closed Ollama said nothing of its models when the page was opened, and their press opens it.
+#[tokio::test(flavor = "local")]
+async fn whoever_was_closed_is_asked_again_what_there_is() {
+    let world = World::ready().await;
+    world.brains.choices.replace(vec![choice(SONNET)]);
+    world.wish(Wish::SeeOffers).await;
+    world.brains.choices.replace(claude());
+    let now = world.view().thinker.unwrap();
+    let same = Pick {
+        model: now.model,
+        address: now.address,
+        ..Pick::of(now.provider)
+    };
+    world.wish(Wish::Take(same)).await;
+    assert_eq!(world.view().choices, Some(vec![choice(SONNET)]));
+    world.answers(Ok(())).await;
+    assert_eq!(world.view().choices, Some(claude()));
+    assert!(world.nothing_ended());
+}
+
 #[tokio::test(flavor = "local")]
 async fn a_key_that_they_forget_is_used_no_more() {
     let world = World::ready().await;

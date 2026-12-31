@@ -1,11 +1,15 @@
 //! The desk of this Mac.
 
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use std::{process, ptr};
 
+use objc2::rc::Retained;
 use objc2::{ClassType, msg_send};
-use objc2_app_kit::{NSApplicationActivationPolicy, NSRunningApplication, NSWindow, NSWorkspace};
+use objc2_app_kit::{
+    NSApplicationActivationPolicy, NSRunningApplication, NSWindow, NSWorkspace, NSWorkspaceOpenConfiguration,
+};
 use objc2_core_foundation::{CFBoolean, CFDictionary, CFNumber, CFRetained, CFString, CFType, CGRect, ConcreteType};
 use objc2_core_graphics::{
     CGDisplayBounds, CGDisplayCopyDisplayMode, CGDisplayMode, CGEvent, CGEventSource, CGEventSourceStateID,
@@ -13,7 +17,7 @@ use objc2_core_graphics::{
     CGSessionCopyCurrentDictionary, CGWindowListCopyWindowInfo, CGWindowListOption, kCGWindowAlpha, kCGWindowBounds,
     kCGWindowLayer, kCGWindowNumber, kCGWindowOwnerName, kCGWindowOwnerPID,
 };
-use objc2_foundation::{NSPoint, NSString, NSURL};
+use objc2_foundation::{NSArray, NSPoint, NSString, NSURL};
 
 use crate::ax::Node;
 use crate::desk::{App, Desk, Window};
@@ -45,6 +49,42 @@ fn how_often(event: CGEventType) -> u32 {
 pub fn browse(address: &str) -> bool {
     let address = NSURL::URLWithString(&NSString::from_str(address));
     address.is_some_and(|address| NSWorkspace::sharedWorkspace().openURL(&address))
+}
+
+/// The app that macOS knows by this id, such as `com.apple.Notes`, open or not. One that was only copied it may not know
+/// yet: that one is at `place`.
+fn app_of(id: &str, place: &str) -> Option<Retained<NSURL>> {
+    let known = NSWorkspace::sharedWorkspace().URLForApplicationWithBundleIdentifier(&NSString::from_str(id));
+    let copied = || {
+        Path::new(place)
+            .is_dir()
+            .then(|| NSURL::fileURLWithPath(&NSString::from_str(place)))
+    };
+    known.or_else(copied)
+}
+
+pub fn has_app(id: &str, place: &str) -> bool {
+    app_of(id, place).is_some()
+}
+
+/// It may still be starting.
+fn runs(id: &str) -> bool {
+    !NSRunningApplication::runningApplicationsWithBundleIdentifier(&NSString::from_str(id)).is_empty()
+}
+
+/// Opens it hidden: whatever they look at stays in front. One that runs is left alone, for it would show its window.
+pub fn open_out_of_sight(id: &str, place: &str, arguments: &[&str]) {
+    let Some(app) = app_of(id, place).filter(|_| !runs(id)) else {
+        return;
+    };
+    let how = NSWorkspaceOpenConfiguration::configuration();
+    how.setActivates(false);
+    how.setHides(true);
+    how.setAddsToRecentItems(false);
+    let arguments: Vec<_> = arguments.iter().map(|one| NSString::from_str(one)).collect();
+    how.setArguments(&NSArray::from_retained_slice(&arguments));
+    let mac = NSWorkspace::sharedWorkspace();
+    mac.openApplicationAtURL_configuration_completionHandler(&app, &how, None);
 }
 
 /// Whether the screen is locked: nobody sees what is on it.
@@ -251,4 +291,19 @@ fn read_window(window: &CFDictionary<CFString, CFType>) -> Option<Window> {
 #[link(name = "Carbon", kind = "framework")]
 unsafe extern "C" {
     fn IsSecureEventInputEnabled() -> u8;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_app_is_known_by_its_id() {
+        assert!(runs("com.apple.finder") && !runs("com.example.nobody"));
+        assert!(has_app("com.apple.finder", ""));
+        let notes = "/System/Applications/Notes.app";
+        for (place, is_there) in [(notes, true), ("/Applications/Nobody.app", false)] {
+            assert_eq!(has_app("com.example.nobody", place), is_there, "{place}");
+        }
+    }
 }

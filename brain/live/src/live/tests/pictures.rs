@@ -26,12 +26,12 @@ async fn who_wants_a_picture_gets_it_line_by_line_and_without_words() {
                 told.contains(&note(Space::Pixels)) && told.contains("[A screenshot"),
                 "{told}"
             );
-            assert!(told.contains("x 61 to 299, y 11 to 189 in #FFFFFF"), "{told}");
+            assert!(told.contains("x 66 to 294, y 15 to 185 in #FFFFFF"), "{told}");
             let lines = [
                 "drag \"M100 50L101 50\"",
                 "move 283 173",
                 "drag \"M100 50L200 50L200 100L100 100L100 50\"",
-                "drag \"M201 70L250 70\"",
+                "drag \"M199 70L250 70\"",
             ];
             assert_eq!(
                 (call.lines(), call.model.turns()),
@@ -72,7 +72,7 @@ async fn it_is_told_of_the_canvas_on_a_screen_that_it_has_seen() {
             let told = call.model.prompt(1);
             assert!(told.contains("still looks as in the last screenshot"), "{told}");
             assert!(told.contains(&note(Space::Pixels)), "{told}");
-            assert!(told.contains("x 61 to 299, y 11 to 189 in #FFFFFF"), "{told}");
+            assert!(told.contains("x 66 to 294, y 15 to 185 in #FFFFFF"), "{told}");
         })
         .await;
 }

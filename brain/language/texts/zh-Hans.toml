@@ -387,8 +387,8 @@ choose_one = "选择"
 
 # en: Needs a paid Claude plan
 needs_claude = "需要 Claude 付费订阅"
-# en: Needs Codex, from OpenAI
-needs_codex = "需要 OpenAI 的 Codex"
+# en: Needs the ChatGPT app
+needs_chatgpt = "需要 ChatGPT 应用"
 # en: Needs Ollama
 needs_ollama = "需要 Ollama"
 # en: Get it
@@ -2054,6 +2054,14 @@ ended = "{name} 什么都没说就退出了。在终端里输入{command}可以�
 no_words = "{name} 的回答是空的。请换一个模型。"
 # en: {name} did not answer as it should: {said}
 odd = "{name} 没有正常回答，发来的是：{said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "这台电脑上的 {name} 对 Dardo 来说太旧了。请从这里获取新版：{page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} 启动不了：它在这台电脑上的设置有错误。请换一个模型。"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "你的 {name} 订阅不够 Dardo 用。请在那里换一个更大的订阅，或者换一个模型。"
+# en: {name} closed before it said anything. Try again.
+closed = "{name} 什么都没说就退出了。请再试一次。"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} 能正常回答，但 Dardo 没能把这项设置保存下来。{why}"
 

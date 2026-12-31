@@ -393,8 +393,8 @@ choose_one = "ಆರಿಸಿ"
 
 # en: Needs a paid Claude plan
 needs_claude = "ಪೇಯ್ಡ್ Claude ಪ್ಲಾನ್ ಬೇಕು"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI ನ Codex ಬೇಕು"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT ಆ್ಯಪ್ ಬೇಕು"
 # en: Needs Ollama
 needs_ollama = "Ollama ಬೇಕು"
 # en: Get it
@@ -2114,6 +2114,14 @@ ended = "{name} ಏನೂ ಹೇಳದೆ ಮುಗಿದುಹೋಯಿತು. 
 no_words = "{name} ಕೊಟ್ಟ ಉತ್ತರ ಖಾಲಿಯಾಗಿದೆ. ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
 # en: {name} did not answer as it should: {said}
 odd = "{name} ಸರಿಯಾದ ಉತ್ತರ ಕೊಡಲಿಲ್ಲ: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿರುವ {name} Dardoಗೆ ತುಂಬಾ ಹಳೆಯದು. ಹೊಸದನ್ನು ಇಲ್ಲಿ ಪಡೆಯಿರಿ: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} ಶುರುವಾಗುತ್ತಿಲ್ಲ: ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಅದರ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ತಪ್ಪಿದೆ. ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "ನಿಮ್ಮ {name} ಪ್ಲಾನ್ Dardoಗೆ ಸಾಕಾಗುವುದಿಲ್ಲ. ಅಲ್ಲಿ ದೊಡ್ಡ ಪ್ಲಾನ್ ಆರಿಸಿ, ಅಥವಾ ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} ಏನೂ ಹೇಳದೆ ಮುಗಿದುಹೋಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} ಉತ್ತರ ಕೊಡುತ್ತಿದೆ, ಆದರೆ ಈ ಸೆಟ್ಟಿಂಗ್ ಸೇವ್ ಮಾಡಲು Dardo ಗೆ ಆಗಲಿಲ್ಲ. {why}"
 

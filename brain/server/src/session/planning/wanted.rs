@@ -34,6 +34,8 @@ pub struct Wanted {
     pub goes_on: bool,
     /// It is one turn of what goes on by itself.
     pub one_yes: Option<Rc<OneYes>>,
+    /// Nobody asks for it now: its time has come, or it goes on behind something else.
+    pub by_itself: bool,
 }
 
 pub enum What {
@@ -68,6 +70,7 @@ impl Wanted {
             open: None,
             goes_on: false,
             one_yes: None,
+            by_itself: false,
         }
     }
 }

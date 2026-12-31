@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use dardo_kernel::Config;
 use dardo_kernel::egress::{gets_words, speech_is_local};
-use dardo_kernel::recipient::recipients;
+use dardo_kernel::recipient::{as_read, recipients};
 use dardo_language::Texts;
 use dardo_language::sharing::{Gets, Sent};
 
@@ -54,7 +54,7 @@ impl Sharing {
         let is_on_their_plan = recipients(others, config).is_empty();
         let to = recipients(asked, config);
         let gets = to.iter().map(|who| Gets {
-            who: who.clone(),
+            who: as_read(who).to_owned(),
             voice: hear.contains(who),
             pictures: see.contains(who),
         });
@@ -111,12 +111,13 @@ impl Sharing {
         if to_claude_alone && (self.live || held.is_some()) {
             return texts.sent_to_claude_alone(settings.memory, held.as_deref());
         }
+        let to: Vec<String> = self.to.iter().map(|who| as_read(who).to_owned()).collect();
         texts.sent(&Sent {
             is_live: self.live,
             only_app: settings.only_app.as_deref(),
             has_voice: !self.voice_stays,
             has_memory: settings.memory,
-            to: &self.to,
+            to: &to,
         })
     }
 }
@@ -301,7 +302,7 @@ mod tests {
             |config| config.base_urls = [("ollama".into(), "http://gpu-box.lan:11434".into())].into();
         assert_eq!(
             with("ollama:qwen3-vl:4b", elsewhere),
-            "Dardo sends the words it hears and pictures of your screen to the Ollama server at gpu-box.lan."
+            "Dardo sends the words it hears and pictures of your screen to gpu-box.lan."
         );
         // Somebody else may write down what they say, and gets no picture.
         let hears: fn(&mut Config) = |config| config.stt = "openai:gpt-4o-mini-transcribe".into();

@@ -1,7 +1,7 @@
 //! Servers that people run themselves, on this computer or on another. Most ask for
 //! no key unless one sets it.
 
-use super::{BY_ITSELF, NONE, NONE_IF_HEEDED, NOT_ENABLED, PERHAPS, ROW, key, low};
+use super::{BY_ITSELF, NONE, NONE_IF_HEEDED, NOT_ENABLED, ROW, key, low};
 use crate::provider::{At, Key, Provider, Speaks, Start, Thinking};
 
 /// The key of any server of the user's. Whoever has two gives each its own, in
@@ -388,7 +388,8 @@ pub const OWN: &[Provider] = &[
             address: "http://localhost:8000/v1",
             start: Start::Unknown,
         },
-        thinking: PERHAPS,
+        // Nobody knows who it is. The ones that people run most heed it, llama.cpp too.
+        thinking: NONE_IF_HEEDED,
         ..SERVER
     },
 ];
