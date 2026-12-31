@@ -9,7 +9,7 @@ use std::time::Duration;
 use dardo_kernel::job::off_thread;
 use dardo_lines::outline::{Outline, Spot, Stroke};
 use dardo_lines::{Area, Element, Point, Scale, quote};
-use dardo_painting::{Painting, Palette, Pour, Swatch, Trial, is_colored, named};
+use dardo_painting::{Painting, Palette, Pour, Swatch, Trial, is_colored, looks_like, named};
 use dardo_picture::Picture;
 use dardo_protocol::NotDone;
 use futures_util::future::{LocalBoxFuture, join};
@@ -66,8 +66,8 @@ struct Pouring<'a> {
     painting: &'a Painting,
     /// The screen as it was seen last.
     now: Colors,
-    /// The color that the program has, by its place in the palette.
-    taken: Point,
+    /// The color that the program has, by its place in the palette. `None`: nobody knows it.
+    taken: Option<Point>,
 }
 
 impl Doer<'_> {
@@ -254,19 +254,22 @@ impl Doer<'_> {
             (painting, pours, Palette::seen(&screen))
         });
         let ((painting, pours, seen), elements) = join(work, self.tools.elements()).await;
-        // What a program says of its colors is surer than what they look like.
-        let palette = elements.and_then(|elements| Palette::told(&elements)).or(seen);
+        // Where a program names its colors, that is surer than looking for squares.
+        let told = elements.and_then(|elements| Palette::told(&elements, &now.picture));
+        let palette = told.or(seen);
         let outcome = match (pours, palette) {
             (None, _) => self.refused(line, NOT_THERE),
             (_, None) => self.has_no_colors(line),
             (Some(pours), Some(palette)) => {
                 let ink = painting.ink_of(&now.picture, &palette);
                 let ink = ink.expect("its lines are there");
+                let is_ink = |lines| looks_like(lines, ink.color);
                 let pouring = Pouring {
                     line,
                     painting: &painting,
+                    // A palette that does not have the color of the lines was not what they were drawn with.
+                    taken: painting.ink_in(&now.picture).is_some_and(is_ink).then_some(ink.at),
                     now,
-                    taken: ink.at,
                 };
                 self.colors(pouring, &palette, &pours, ink).await
             }
@@ -349,7 +352,7 @@ impl Doer<'_> {
         places: &[Spot],
         then: Swatch,
     ) -> Result<Colors, Outcome> {
-        let is_new = pouring.taken != swatch.at;
+        let is_new = pouring.taken != Some(swatch.at);
         if !self.is_as_it_was(pouring, is_new.then_some(swatch), places).await {
             return Err(self.refused(pouring.line, NOT_THERE));
         }
@@ -361,7 +364,7 @@ impl Doer<'_> {
         let Some(act) = self.acted.filter(|_| outcome.went_well) else {
             return Err(outcome);
         };
-        pouring.taken = then.at;
+        pouring.taken = Some(then.at);
         let last = places.last().copied().unwrap_or_default();
         let is_there = |now: &Picture| pouring.painting.is_filled(now, last, swatch.color);
         let now = self.eyes.picture_after(act, FILLS_WITHIN, is_there).await;

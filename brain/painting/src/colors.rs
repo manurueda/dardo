@@ -81,7 +81,7 @@ pub fn difference(a: Color, b: Color) -> f64 {
 }
 
 /// How wrong a color of a palette is in the place of another one. First of all it has the same hue: a pink cat is no gray
-/// one, and the light of it matters less.
+/// one. A little lighter or darker matters less, and much is as bad: no icing is pink where it is brown.
 pub fn mistake(wanted: Color, taken: Color) -> f64 {
     let (wanted, taken) = (Seen::of(wanted), Seen::of(taken));
     if wanted.is_gray() != taken.is_gray() {
@@ -91,7 +91,14 @@ pub fn mistake(wanted: Color, taken: Color) -> f64 {
     let hue = 2.0 * (wanted.strength * taken.strength).sqrt() * turned;
     // A pale one in the place of a strong one is worse than the other way around.
     let paler = (wanted.strength - taken.strength).max(0.0);
-    3.0 * hue + (wanted.strength - taken.strength).abs() + paler + (wanted.light - taken.light).abs() / 1.5
+    3.0 * hue + (wanted.strength - taken.strength).abs() + paler + 2.0 * (wanted.light - taken.light).powi(2)
+}
+
+/// Whether a swatch of this name can be of this color. A program has its own black, red and yellow. A button that says `Red`
+/// and is gray shows no color at all.
+pub fn may_look_like(name: Color, shown: Color) -> bool {
+    let most = if Seen::of(name).is_gray() { 0.5 } else { 1.0 };
+    mistake(name, shown) < most
 }
 
 /// A color in Oklab, which is made after what the eye sees.
@@ -188,10 +195,35 @@ mod tests {
             ("ivory", "ffffff"),
             ("#222222", "000000"),
         ] {
-            let wanted = named(name).unwrap();
-            let far = |other: &&str| mistake(wanted, named(&format!("#{other}")).unwrap());
-            let nearest = palette.iter().min_by(|a, b| far(a).total_cmp(&far(b)));
-            assert_eq!(nearest, Some(&chosen), "{name}");
+            assert_eq!(nearest(name, &palette), chosen, "{name}");
         }
+    }
+
+    /// The 12 that another program shows, as a compressed picture has them.
+    #[test]
+    fn no_dark_color_stands_for_a_light_one() {
+        let palette = [
+            "000000", "7b5347", "f74136", "fd9800", "ffe941", "70ff06", "fffffb", "9d9f9e", "4baf59", "80d8fc",
+            "2b63f8", "9929af",
+        ];
+        for (name, chosen) in [
+            ("pink", "f74136"),
+            ("brown", "7b5347"),
+            ("cream", "ffe941"),
+            ("light blue", "80d8fc"),
+            ("dark green", "4baf59"),
+        ] {
+            assert_eq!(nearest(name, &palette), chosen, "{name}");
+        }
+    }
+
+    fn nearest<'a>(name: &str, palette: &[&'a str]) -> &'a str {
+        let wanted = named(name).unwrap();
+        let far = |other: &&str| mistake(wanted, named(&format!("#{other}")).unwrap());
+        palette
+            .iter()
+            .copied()
+            .min_by(|a, b| far(a).total_cmp(&far(b)))
+            .unwrap()
     }
 }

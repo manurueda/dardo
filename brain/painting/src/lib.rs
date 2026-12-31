@@ -409,7 +409,8 @@ pub fn is_colored(picture: &Picture, at: Spot, color: Color) -> bool {
     mean(picture, pixel(at)).is_some_and(|there| looks_like(there, color))
 }
 
-fn looks_like(a: Color, b: Color) -> bool {
+/// Whether two colors look the same in a compressed picture.
+pub fn looks_like(a: Color, b: Color) -> bool {
     difference(a, b) <= VISIBLE
 }
 

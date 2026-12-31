@@ -314,6 +314,17 @@ async fn no_color_is_pressed_twice() {
     }
 }
 
+/// Its lines have none of the palette, so the nearest one is not what it has.
+#[tokio::test(start_paused = true)]
+async fn a_pen_can_have_a_color_of_its_own() {
+    let program = Program::new();
+    program.color.set([100, 100, 0]);
+    let body = BODY.replace("yellow", "olive");
+    let (program, came) = paints(&World::new(), program, &[BRUSH, &body, FILL, POUR]).await;
+    assert_eq!(told(&came)[3], (true, "pour (1 places in 1 colors)"));
+    assert_eq!(program.at((110, 60)), named("olive").unwrap());
+}
+
 #[tokio::test(start_paused = true)]
 async fn what_runs_over_the_ground_is_taken_back_and_tried_once_more_alone() {
     let world = World::new();
