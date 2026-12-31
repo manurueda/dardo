@@ -53,6 +53,13 @@ pub struct Refused {
     pub is_gone: bool,
 }
 
+impl Refused {
+    /// What people call it, for whoever has not got the list that it was chosen from.
+    pub fn name(&self) -> String {
+        find(&self.of).map_or_else(|| self.model.clone(), |of| of.name_of(&self.model))
+    }
+}
+
 impl Default for Chosen {
     fn default() -> Chosen {
         Chosen(Arc::new(Sender::new(Now::default())))

@@ -4,7 +4,7 @@
 use dardo_app::{Thinks, View, Wish};
 use dardo_language::texts;
 use dardo_language::who_thinks::Texts;
-use dardo_providers::{Choice, Wanted, name_of};
+use dardo_providers::{Choice, Wanted};
 
 use super::minds;
 use crate::own::Own;
@@ -55,7 +55,7 @@ fn is_on<'a>(now: &Thinks, of: &'a [Choice]) -> Option<&'a Choice> {
 fn before(now: &Thinks) -> String {
     match &*now.model {
         ANY => String::new(),
-        model => name_of(model),
+        model => now.provider.name_of(model),
     }
 }
 

@@ -7,7 +7,7 @@ use dardo_kernel::Config;
 use dardo_kernel::config::{Refused, is_loopback_url, split_spec};
 use dardo_kernel::egress::is_off;
 use dardo_kernel::recipient::recipients;
-use dardo_providers::{Kept, NotOpen, Pick, Provider, Trouble, Wanted, find, name_of};
+use dardo_providers::{Kept, NotOpen, Pick, Provider, Trouble, Wanted, find};
 use futures_util::stream::{once, unfold};
 
 use super::session::Broken;
@@ -124,6 +124,7 @@ impl App {
         let Some((refused, thinker)) = last.zip(self.thinker.as_ref()) else {
             return;
         };
+        let called = refused.name();
         let Refused {
             of,
             model,
@@ -131,7 +132,7 @@ impl App {
             is_gone,
         } = refused;
         let named = self.view.choices.iter().flatten().find(|choice| choice.id == model);
-        let name = named.map_or_else(|| name_of(&model), |choice| choice.name.clone());
+        let name = named.map_or(called, |choice| choice.name.clone());
         let told = self.shown().who_thinks.goes_on_with(&name, &instead.name);
         let mut config = Config::clone(&thinker.config);
         // Otherwise it would be tried and refused at each start. One that they lack, or only for now, stays in their

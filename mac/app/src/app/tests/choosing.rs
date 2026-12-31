@@ -237,6 +237,21 @@ async fn a_refused_model_does_not_come_back_with_the_next_brain() {
     );
 }
 
+/// Nobody has looked at the settings, so the app has no list yet.
+#[tokio::test(flavor = "local")]
+async fn both_have_the_name_that_their_list_has() {
+    let world = World::ready().await;
+    let config = world.brains.started().pop().unwrap();
+    let sonnet = Choice {
+        name: "Sonnet 5.6".into(),
+        ..choice(SONNET)
+    };
+    config.chosen.refuse("claude-code", OPUS, &sonnet);
+    settle().await;
+    let said = world.scene().bubble.unwrap_or_default();
+    assert_eq!(said, "Opus 5.6 is not available to you, so Sonnet 5.6 goes on.");
+}
+
 /// They come back to an AI, and the model that they had there is refused.
 #[tokio::test(flavor = "local")]
 async fn whoever_comes_back_hears_who_goes_on_for_their_model() {
