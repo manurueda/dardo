@@ -134,8 +134,9 @@ const ALL: &[SpeechModel] = &[
         languages: &[],
         family: Family::Parakeet { graphs: "" },
         folder: "parakeet-tdt-0.6b-v3-int8",
-        repo: "istupakov/parakeet-tdt-0.6b-v3-onnx",
-        revision: "36f28a2de19134f6ff12d6fe9da639041b92ae7f",
+        // A copy, byte by byte: whoever made these files has newer ones there, and the server no longer knows these.
+        repo: "loootai/parakeet-tdt-0.6b-v3-onnx",
+        revision: "2575c7ab2a648f48deabb288bf71ff9ee868d59e",
         files: &[
             file("config.json", 131, "7bca5613d27a6afbd685bc7fed04a216e75370c5e62db1d14dbd97bbdc8b29cd"),
             file("vocab.txt", 93_939, "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"),

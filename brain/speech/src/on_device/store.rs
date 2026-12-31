@@ -699,6 +699,24 @@ mod tests {
         }
     }
 
+    /// Whoever made them can take them away, and then the model never comes:
+    /// `cargo test -p dardo-speech -- --ignored still_there`
+    #[tokio::test]
+    #[ignore = "asks Hugging Face"]
+    async fn every_file_of_every_model_is_still_there() {
+        let http = Http::new();
+        let mut gone = vec![];
+        for model in MODELS {
+            for file in model.files {
+                let url = format!("{HUB}/{}/resolve/{}/{}", model.repo, model.revision, file.name);
+                if let Err(why) = http.send(http.get(&url)).await {
+                    gone.push(format!("{url}: {why:?}"));
+                }
+            }
+        }
+        assert_eq!(gone, [""; 0]);
+    }
+
     #[tokio::test]
     async fn reuses_files_that_are_already_here() {
         let mut t = setup([Answer::ok(WORDS)]);
