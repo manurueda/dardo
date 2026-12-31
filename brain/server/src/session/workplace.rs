@@ -102,7 +102,7 @@ impl Workplace {
                 screen.hold.clone(),
                 reacts_within,
             ),
-            payments: Rc::default(),
+            payments: Rc::new(Payments::after(services.last_payment())),
             which: Which::default(),
             steps: Shown::default(),
             screen,

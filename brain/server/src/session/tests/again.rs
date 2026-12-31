@@ -125,14 +125,39 @@ async fn the_same_order_waits_in_another_shop_too() {
     }
 }
 
+fn can(mode: &str) -> Value {
+    json!({
+        "mode": mode, "pays": true,
+        "capabilities": ["payments", "countdown", "cancel", "ax.at", "ax.kept"],
+    })
+}
+
+/// Nobody knows what came of it, so they start Dardo anew or choose another AI for it, and say it all once more. By then
+/// nobody knows either what it was, and the next bill waits, too.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_buy_waits_after_a_new_start() {
+    let before = has_paid(&["DONE Comprado."]).await;
+    for (says, button) in [(TICKET, "Pagar 62,50 €"), ("paga el recibo del gimnasio", "Pagar 18 €")] {
+        let world = World::after(&before, can("drive"), judged_by_words());
+        let model = ScriptedModel::new([CLICKS, "DONE Comprado."]);
+        world.services.kept.replace(Some(model));
+        shows(&world, button);
+        world.types(says, false).await;
+        let (summary, is_by_itself) = world.waits().unwrap();
+        let unsure = "Ya he pulsado algo y no sé si se ha pagado.";
+        assert!(!is_by_itself && summary.starts_with(unsure), "{says}: {summary}");
+        assert_eq!(world.app.lines(), [""; 0]);
+    }
+}
+
 /// A dry run only says what it would do, whatever its model says of it.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_dry_run_has_paid_nothing() {
-    let can = json!({
-        "mode": "dry-run", "pays": true,
-        "capabilities": ["payments", "countdown", "cancel", "ax.at", "ax.kept"],
-    });
-    let world = World::with(can, ScriptedModel::new([super::pays::PAYS]), judged_by_words());
+    let world = World::with(
+        can("dry-run"),
+        ScriptedModel::new([super::pays::PAYS]),
+        judged_by_words(),
+    );
     world
         .services
         .kept
@@ -146,6 +171,7 @@ async fn a_dry_run_has_paid_nothing() {
         "{:?}",
         world.app.lines()
     );
+    assert_eq!(world.services.last_payment().age(), None);
     world.say("session.update", json!({"mode": "drive"})).await;
     world.types(TICKET, false).await;
     let (summary, is_by_itself) = world.waits().unwrap();

@@ -9,8 +9,9 @@ use std::mem::swap;
 use std::rc::Rc;
 use std::time::Duration;
 
+use dardo_data::LastPayment;
 use dardo_gate::{
-    Earlier, Effects, Wanted, is_another_try, is_for_the_rest, is_said_again, is_the_same_order, is_yes_or_no,
+    Came, Earlier, Effects, Wanted, is_another_try, is_for_the_rest, is_said_again, is_the_same_order, is_yes_or_no,
     refers_back,
 };
 
@@ -183,24 +184,50 @@ impl Open {
 
 /// The newest of a session. Whoever begins has it from here.
 #[derive(Default)]
-pub struct Payments(RefCell<Open>);
+pub struct Payments {
+    open: RefCell<Open>,
+    /// For the session after this one.
+    last: Option<Rc<LastPayment>>,
+}
 
 impl Payments {
+    /// Of a new session. People start Dardo anew, or choose another AI, when nobody knows what came of a payment. The next
+    /// one can be the same, and what the last one was is not kept.
+    pub fn after(last: Rc<LastPayment>) -> Payments {
+        let before = last.age().filter(|age| *age < LATE).map(Pressed::so_long_ago);
+        let open = Open {
+            count: before.iter().count(),
+            late: Vec::from_iter(before),
+            ..Open::default()
+        };
+        Payments {
+            open: open.into(),
+            last: Some(last),
+        }
+    }
+
     /// Something begins for what they `asked`, and `hears` what they said with it. Whatever begins next knows that, too.
     pub fn begin(&self, asked: &Asked, hears: impl FnOnce()) {
         self.known_to(asked);
         hears();
-        self.0.replace(asked.leaves_open());
+        self.open.replace(asked.leaves_open());
     }
 
     /// Whoever carries this out knows them now, whoever pressed them.
     pub fn known_to(&self, asked: &Asked) {
-        asked.takes_up(&self.0.borrow());
+        asked.takes_up(&self.open.borrow());
     }
 
     /// Whoever carries this out knows more of them, and from now on so does whatever begins next.
     pub fn left_by(&self, asked: &Asked) {
-        self.0.borrow_mut().takes_up(&asked.leaves_open());
+        let mut open = self.open.borrow_mut();
+        let known = open.count;
+        open.takes_up(&asked.leaves_open());
+        let mut all = open.pressed.iter().chain(&open.before).chain(&open.late);
+        let may_have_paid = all.any(|it| it.nth >= known && it.came() != Came::Nothing);
+        if let Some(last) = self.last.as_ref().filter(|_| may_have_paid) {
+            last.is_now();
+        }
     }
 }
 
