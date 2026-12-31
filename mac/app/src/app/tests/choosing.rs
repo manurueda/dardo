@@ -229,7 +229,10 @@ async fn a_refused_model_does_not_come_back_with_the_next_brain() {
     let config = world.brains.started().pop().unwrap();
     config.chosen.refuse("claude-code", OPUS, &choice(SONNET));
     settle().await;
-    world.change(|settings| settings.language = "es".into()).await;
+    let spanish = |settings: &mut Settings| {
+        (settings.language, settings.shown_in) = ("es".into(), Some("es".into()));
+    };
+    world.change(spanish).await;
     assert_eq!(world.brains.started().len(), 2);
     assert_eq!(
         [world.goes_by(), world.page_says()],

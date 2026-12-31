@@ -412,6 +412,19 @@ mod tests {
         assert_eq!(specs(&config.now()), ["chatgpt:least"; 2]);
     }
 
+    /// They have chosen another one while that brain ran.
+    #[test]
+    fn the_next_brain_is_no_news_of_what_was_refused() {
+        let mut config = both("chatgpt:small");
+        config.choose(of("chatgpt"), &kept("large", ""));
+        config.tell();
+        let mut news = config.chosen.follow();
+        config.chosen.refuse("chatgpt", "large", &choice("small"));
+        assert_eq!(news.borrow_and_update().refused.len(), 1);
+        config.chosen.begins();
+        assert!(!news.has_changed().unwrap(), "they were told");
+    }
+
     #[test]
     fn two_that_name_each_other_end_somewhere() {
         let config = both("chatgpt:large");
