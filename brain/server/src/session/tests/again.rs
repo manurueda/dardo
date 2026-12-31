@@ -95,3 +95,30 @@ async fn what_they_buy_next_goes_by_itself_as_ever() {
         assert!(is_by_itself && !summary.contains("Ya he pulsado"), "{says}: {summary}");
     }
 }
+
+/// A dry run only says what it would do, whatever its model says of it.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_dry_run_has_paid_nothing() {
+    let can = json!({
+        "mode": "dry-run", "pays": true,
+        "capabilities": ["payments", "countdown", "cancel", "ax.at", "ax.kept"],
+    });
+    let world = World::with(can, ScriptedModel::new([super::pays::PAYS]), judged_by_words());
+    world
+        .services
+        .kept
+        .replace(Some(ScriptedModel::new([CLICKS, "DONE Comprado."])));
+    shows(&world, "Pagar 62,50 €");
+    world.types(TICKET, false).await;
+    sleep(Duration::from_secs(20)).await;
+    assert_eq!(world.waits(), None);
+    assert!(
+        world.app.lines().contains(&CLICKS.to_owned()),
+        "{:?}",
+        world.app.lines()
+    );
+    world.say("session.update", json!({"mode": "drive"})).await;
+    world.types(TICKET, false).await;
+    let (summary, is_by_itself) = world.waits().unwrap();
+    assert!(is_by_itself && !summary.contains("Ya he pulsado"), "{summary}");
+}

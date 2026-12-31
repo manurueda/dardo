@@ -160,8 +160,9 @@ What counts, above all:
   happens after three seconds, or as many as you chose, unless you say anything but a
   yes. For an hour whatever can be the same payment once more waits for your yes all the
   same. Dardo tells by the sum, the button, who gets it and your words, and by what the
-  model read on the page. It forgets the payments when it closes. With "Ask me" that
-  switch does not count. Dardo knows that something costs money by the words of the button
+  model read on the page. It forgets the payments when it closes, and when you choose
+  another AI for it. With "Ask me" that switch does not count.
+  Dardo knows that something costs money by the words of the button
   and of the question around it, and by what you asked for: a button that hides that it
   pays, in a request that never spoke of money, looks like any other. When you told it of
   money and did not ask it to pay, as in "where can I buy tickets?", it looks at the
