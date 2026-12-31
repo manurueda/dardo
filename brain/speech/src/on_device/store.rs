@@ -282,8 +282,11 @@ impl Store {
         }
         // Where one has to sign in to the network first, as in a hotel, a page
         // comes in place of every file. What is here stays, and this goes on later.
-        let kind = answer.headers().get("content-type");
-        if kind.is_some_and(|kind| kind.as_bytes().starts_with(b"text/html")) {
+        let kind = answer
+            .headers()
+            .get("content-type")
+            .map(|kind| kind.as_bytes().to_ascii_lowercase());
+        if kind.is_some_and(|kind| kind.starts_with(b"text/html")) {
             return Err(StoreError::Unexpected(file.name));
         }
         // Not every server knows how to go on. Then what was here is gone.
@@ -667,7 +670,7 @@ mod tests {
         let half = || Answer::ok(&GRAPH[..2000]).breaks_off();
         let more = || Answer::status(206, &GRAPH[2000..3000]).breaks_off();
         let wrong = || Answer::ok([b'x'; 10]);
-        let page = || Answer::ok("<html>Welcome</html>").header("content-type", "text/html");
+        let page = |kind| Answer::ok("<html>Welcome</html>").header("content-type", kind);
         let from = |at: u64| Some(format!("bytes={at}-"));
         for (answers, lost, ranges) in [
             // The file before it was right, and stays.
@@ -681,9 +684,9 @@ mod tests {
             (vec![half(), half()], vec![false, true], vec![None, from(2000)]),
             // Behind a page the file may be there the next time.
             (
-                vec![half(), page(), more()],
-                vec![false; 3],
-                vec![None, from(2000), from(2000)],
+                vec![half(), page("text/html"), page("Text/HTML; Charset=UTF-8"), more()],
+                vec![false; 4],
+                vec![None, from(2000), from(2000), from(2000)],
             ),
         ] {
             let t = setup(answers);
