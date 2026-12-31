@@ -31,6 +31,9 @@ pub fn told(what: &Tells, way: &Way, knows_how: bool, texts: &Texts) -> Option<S
         Tells::Muted => way.muted.into(),
         Tells::HoldThem => way.keys.into(),
         Tells::Shortcut => "Another key or a click came with it, so I did not hear that.".into(),
+        Tells::TooLong => "I listened for two minutes, the most at one time, and stopped. I did nothing with \
+             what I heard. If it was for me, say it in parts."
+            .into(),
         Tells::TakenBy(who) => {
             let says = says.hears_after_the_call(called(who, says));
             format!("{says} To be heard now, type unmute.")

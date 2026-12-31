@@ -752,6 +752,59 @@ fn what_they_type_counts_more_than_the_keys() {
     }
 }
 
+/// The same, and they type nothing.
+#[test]
+fn keys_that_never_go_up_have_an_end_of_their_own() {
+    for (converses, typed) in [(true, false), (false, false), (false, true)] {
+        let mut world = world(converses);
+        world.wait(10).wait(10);
+        if converses {
+            world.does(&twice(1.0, 0.1));
+            world.room.is_through();
+        }
+        world.wait(10).news();
+        match typed {
+            true => world.voice.wishes.send(HEAR).unwrap(),
+            false => drop(world.does(&shortcut(3.0, 1.0)[..1])),
+        }
+        world.wait(10);
+        world.room.gives(Heard::Hears);
+        for second in 1..=119 {
+            world.room.sounds(1);
+            world.wait(1000);
+            assert!(world.room.is_open(), "after {second} s they may still talk");
+        }
+        world.news();
+        world.wait(1000);
+        let ends = vec![News::OnlyPressed, News::Tells(Tells::TooLong), FOR_ANOTHER];
+        let case = format!("converses: {converses}, typed: {typed}");
+        assert_eq!((world.room.is_open(), world.news()), (false, ends), "{case}");
+        world.does(&shortcut(200.0, 1.0)[..1]);
+        assert_eq!(
+            (world.room.is_open(), world.news()),
+            (true, vec![News::Holds]),
+            "{case}"
+        );
+    }
+}
+
+/// Control says again and again that it is down.
+#[test]
+fn whoever_still_holds_them_then_is_not_heard_anew() {
+    let mut world = world(false);
+    world.wait(10).wait(10).news();
+    let [first, up, second, end] = twice(1.0, 130.0);
+    world.does(&[first, up, second]);
+    world.room.gives(Heard::Hears);
+    for _ in 1..=121 {
+        world.room.sounds(1);
+        world.wait(1000);
+    }
+    world.news();
+    world.does(&[(DOWN, 122.0), (DOWN, 122.03), end]);
+    assert_eq!((world.room.is_open(), world.news()), (false, vec![]));
+}
+
 #[test]
 fn it_rests_as_long_as_nobody_could_hear_them() {
     let mut world = world(true).hears();

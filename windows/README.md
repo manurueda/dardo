@@ -36,7 +36,8 @@ muted, keep Control down the second time, and it hears you for that long. It can
 your voice from another one, so mute it when others talk. While another program uses a
 microphone, as on a call, it hears nothing, tells you which one that is, and goes on
 afterwards. There, too, `unmute` lets it hear you, and so does Control, kept down the
-second time, for that long.
+second time, for that long. With Control down it hears you for two minutes at most: then
+it stops and says so.
 
 If there is no microphone, or Windows lets no desktop app use one (Settings > Privacy &
 security > Microphone), Dardo says so and you type. If nothing at all comes from it, Dardo

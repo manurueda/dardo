@@ -42,6 +42,11 @@ const LAST_SOUND: Duration = Duration::from_secs(1);
 /// some sound, too.
 const ZEROS: f64 = 10.0;
 
+/// Nobody says one thing for longer: the brain takes no more of it. And some
+/// desktops do not always say that the keys went up. Whoever types nothing
+/// then would be heard until they press them again.
+const LONGEST: Duration = Duration::from_secs(120);
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum News {
     /// What they do with the mouse and the keyboard. An error: nobody sees that any more.
@@ -87,6 +92,8 @@ pub enum Tells {
     HoldThem,
     /// Something else came with the keys, so nothing of what they said with them counts.
     Shortcut,
+    /// One thing took longer than it can, so nothing of it counts.
+    TooLong,
 }
 
 /// What the session wants of it.
@@ -223,6 +230,7 @@ struct Open {
     _device: Box<dyn Any + Send>,
     heard: UnboundedReceiver<Heard>,
     watch: Watch,
+    since: Instant,
     /// From when what they say reaches it, in seconds since the start.
     hears: Option<f64>,
     wants: Wants,
@@ -305,6 +313,7 @@ impl Listening {
         self.heed_the_model();
         self.heed_the_others(now);
         self.hear(now);
+        self.end_what_is_too_long(now);
         self.follow(now);
         self.greet();
         true
@@ -599,6 +608,20 @@ impl Listening {
         }
     }
 
+    /// Of what they say with the keys down, or typed that they want to say.
+    fn end_what_is_too_long(&mut self, now: Instant) {
+        let Microphone::Open(open) = &mut self.microphone else {
+            return;
+        };
+        if !self.holds || open.wants != Wants::One || now < open.since + LONGEST {
+            return;
+        }
+        open.wants = Wants::Nothing;
+        (self.holds, self.pressed, self.keys) = (false, None, ControlTwice::default());
+        self.tell(News::OnlyPressed);
+        self.tell(News::Tells(Tells::TooLong));
+    }
+
     /// Opens and closes the microphone as they want it now.
     fn follow(&mut self, now: Instant) {
         let yields = self.yields().is_some();
@@ -620,6 +643,7 @@ impl Listening {
                     _device: device,
                     heard,
                     watch: Watch::new(now.saturating_duration_since(self.start).as_secs_f64()),
+                    since: now,
                     hears: None,
                     wants,
                 });
