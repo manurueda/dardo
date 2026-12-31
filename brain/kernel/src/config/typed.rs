@@ -43,7 +43,8 @@ pub fn typed_address(typed: &str, provider: &Provider) -> String {
 pub fn host_typed(address: &str) -> Option<&str> {
     let address = address.trim();
     let behind = address.split_once("://").map_or(address, |(_, behind)| behind);
-    let place = behind.split(['/', '?', '#']).next()?;
+    // Whoever sends it there takes a \ for a /.
+    let place = behind.split(['/', '\\', '?', '#']).next()?;
     let host = place.rsplit('@').next()?;
     // A number of the new kind has colons of its own, inside of brackets.
     let end = match host.find(']') {
@@ -136,6 +137,8 @@ mod tests {
             ("localhost:11434", Some("localhost")),
             (":8080", None),
             ("  ", None),
+            // It goes to the first of the two.
+            ("https://ada.example\\@studio.example/v1", Some("ada.example")),
         ] {
             assert_eq!(host_typed(address), host, "{address}");
         }
