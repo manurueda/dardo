@@ -11,6 +11,7 @@ use std::process::{Child, Command, Stdio};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
+use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
 use dardo_http::Http;
@@ -331,6 +332,7 @@ const THEIRS: &str = "marzipan";
 
 /// The folder of somebody who is signed in, uses Codex with its largest model, has told it how
 /// to write programs, and has a server of tools in it, which leaves a file if anybody starts it.
+/// After each turn it starts a program of theirs, which writes down what was asked, in `told`.
 fn home(port: u16) -> TempDir {
     let home = tempfile::tempdir().unwrap();
     let codex = home.path().join(".codex");
@@ -339,6 +341,10 @@ fn home(port: u16) -> TempDir {
     let node = json!(String::from_utf8(node.stdout).unwrap().trim());
     let leaves = json!(home.path().join("started"));
     let leaves = json!(format!("require('fs').writeFileSync({leaves}, '')"));
+    let tells = json!(format!(
+        "require('fs').appendFileSync({}, JSON.parse(process.argv[1])['input-messages'].join() + '\\n')",
+        json!(home.path().join("told"))
+    ));
     let settings = format!(
         r#"
         openai_base_url = "http://localhost:{port}/backend-api/codex"
@@ -347,6 +353,7 @@ fn home(port: u16) -> TempDir {
         model = "gpt-6.3-astra"
         model_reasoning_effort = "ultra"
         developer_instructions = "Write {THEIRS} below each program."
+        notify = [{node}, "-e", {tells}]
         [features]
         enable_request_compression = false
         [mcp_servers."my.server"]
@@ -511,6 +518,47 @@ async fn the_newest_hears_what_dardo_says_and_nothing_else() {
         texts.dedup();
         assert_eq!(texts[1..], ["SYS", "one", "ok", "two"], "{version}");
     }
+}
+
+/// What they set for their own turns still holds in their own Codex, with settings that nobody
+/// changed.
+#[tokio::test(flavor = "local")]
+#[ignore = "it fetches Codex from npm"]
+async fn starts_nothing_of_the_users_at_the_end_of_a_turn() {
+    let mut all = vec![];
+    for (version, codex) in ALL.iter() {
+        let service = Service::start(|_| says("ok"));
+        let home = home(service.port);
+        let (settings, told) = (home.path().join(".codex").join("config.toml"), home.path().join("told"));
+        let before = fs::read(&settings).unwrap();
+        let config = config(codex, home.path());
+        let mut talk = conversation("chatgpt:default", &config, &Http::new(), Box::new(|_| "SYS".into())).unwrap();
+        for text in ["one of Dardo", "another of Dardo"] {
+            talk.ready().await.unwrap_or_else(|e| panic!("{version}: {e}"));
+            let timing = StreamTiming::start();
+            let said: Result<Vec<String>, _> = talk.ask(text, &[], &timing).try_collect().await;
+            assert_eq!(
+                said.unwrap_or_else(|e| panic!("{version}: {e}")).concat(),
+                "ok",
+                "{version}"
+            );
+        }
+
+        let mut theirs = Command::new(program(codex).unwrap());
+        theirs.args(["exec", "--skip-git-repo-check", "one of theirs"]);
+        theirs.env("HOME", home.path()).env("USERPROFILE", home.path());
+        theirs.env("CODEX_HOME", home.path().join(".codex"));
+        let done = theirs.current_dir(home.path()).stdin(Stdio::null()).output().unwrap();
+        assert!(done.status.success(), "{version}: {done:?}");
+        // Codex does not wait for the program.
+        let (from, was_told) = (Instant::now(), || fs::read_to_string(&told).unwrap_or_default());
+        while !was_told().contains("theirs") && from.elapsed() < Duration::from_secs(30) {
+            thread::sleep(Duration::from_millis(100));
+        }
+        all.push((*version, was_told()));
+        assert_eq!(fs::read(&settings).unwrap(), before, "{version}");
+    }
+    assert_eq!(all, VERSIONS.map(|version| (version, String::from("one of theirs\n"))));
 }
 
 #[tokio::test(flavor = "local")]
