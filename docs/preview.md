@@ -21,7 +21,8 @@ it does on a desktop of their own, or with a microphone of their own**. Stay wit
    last one is a server of your own.
 5. It asks for your yes, because pictures of your main screen go to whoever thinks, because it uses your
    mouse and keyboard, and because it listens to your microphone. If you agree, type `y` and press Enter.
-   Then it fetches a speech model, once: 481 MB. You can type meanwhile.
+   Then it fetches a speech model, once: 481 MB. You can type meanwhile. While it listens, Dardo takes
+   about 1 GB of memory.
 6. When it says that it is listening, say what you want, or type it, such as: open Notepad and write a
    shopping list.
 
@@ -30,9 +31,10 @@ Before it sends or deletes something that you did not ask for, it tells you for 
 or type it, and it does not. A payment waits until you say or type `yes, pay`.
 
 **To mute it,** press Control twice, or type `mute`. Type `unmute`, and it listens again. On Wayland the
-keys are Super+Enter, for both. While another program uses the microphone, as on a call, Dardo hears
-nothing. It cannot tell your voice from another one, so mute it when others talk. `dardo --stt off` never
-listens.
+keys are Super+Enter, for both. While you are in a window that runs as administrator, such as the Task
+Manager, Windows shows Dardo no keys, neither Control nor Esc: click another window first. While another
+program uses the microphone, as on a call, Dardo hears nothing. It cannot tell your voice from another one,
+so mute it when others talk. `dardo --stt off` never listens.
 **What you say** is written down on your own computer: the words go to whoever thinks, and your voice to
 nobody, unless your settings name a service for it.
 
