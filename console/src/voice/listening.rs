@@ -417,7 +417,11 @@ impl Listening {
     /// `false`: there is none any more.
     fn heed_the_session(&mut self) -> bool {
         loop {
-            match self.wishes.try_recv() {
+            let wish = self.wishes.try_recv();
+            if self.converses && matches!(wish, Ok(Wish::Hear(_))) {
+                self.leave_the_keys();
+            }
+            match wish {
                 Ok(Wish::Rest(until)) => {
                     self.rests = Some(until);
                     (self.holds, self.greets) = (false, self.greets && self.converses);
@@ -429,6 +433,15 @@ impl Listening {
                 Err(TryRecvError::Empty) => return true,
                 Err(TryRecvError::Disconnected) => return false,
             }
+        }
+    }
+
+    /// What they type or say counts more than the keys: a desktop can keep to itself that
+    /// they went up.
+    fn leave_the_keys(&mut self) {
+        self.keys = ControlTwice::default();
+        if let Some(keys) = self.pressed {
+            self.let_go(keys.at, false);
         }
     }
 

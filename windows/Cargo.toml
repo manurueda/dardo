@@ -45,8 +45,8 @@ dardo-console = { workspace = true, features = ["testing"] }
 dardo-lines = { workspace = true, features = ["testing"] }
 tempfile.workspace = true
 
-# The window of Git Bash, as a test of the whole program has it, and a graphics device that
-# lets itself be taken away.
+# The window of Git Bash, as a test of the whole program has it, a graphics device that
+# lets itself be taken away, and a desktop as a question of Windows has it.
 [target.'cfg(windows)'.dev-dependencies.windows]
 workspace = true
 features = [
@@ -55,6 +55,7 @@ features = [
     "Win32_Storage_FileSystem",
     "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_Pipes",
+    "Win32_System_StationsAndDesktops",
 ]
 
 [target.'cfg(windows)'.dependencies.windows]

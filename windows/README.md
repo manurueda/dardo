@@ -26,8 +26,8 @@ Windows, for as long as its window is open. You just talk, as on the Mac, but it
 not talk back: you read what it answers. A speech model on your PC writes down what you
 say. The words go to whoever thinks, and your voice goes to nobody, unless your settings
 name a service for it. Dardo fetches that model the first time, 481 MB, into
-`%USERPROFILE%\.dardo\models`, and you can type meanwhile. Of two that are open, only the
-first one hears you.
+`%USERPROFILE%\.dardo\models`, and you can type meanwhile. It stays there until you
+delete that folder. Of two that are open, only the first one hears you.
 
 Control twice, with no other key, mutes it, and so does `mute`, typed. Type `unmute`, and
 it hears you again. Control twice never does that, because other programs have it, too:
