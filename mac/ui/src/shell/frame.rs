@@ -3,6 +3,7 @@
 use std::cell::{Cell, OnceCell};
 use std::time::Instant;
 
+use dardo_stage::Text;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyClass, AnyObject, NSObject, ProtocolObject};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
@@ -105,6 +106,10 @@ impl Watcher {
     pub fn closes(&self) {
         if self.ivars().is_open.replace(false) {
             self.ivars().closed.set(Some(Instant::now()));
+            // The box opens many times a day. In a window they delete what it says.
+            if !self.ivars().is_fleeting {
+                Text::forget();
+            }
             (self.ivars().moved)();
         }
     }

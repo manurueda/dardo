@@ -189,7 +189,8 @@ const TESTS: &[Test] = tests! {
         the_agent_opens_a_window_while_the_program_runs
         the_app_opens_again_when_system_settings_quits_it;
     speed:
-        what_the_box_says_is_laid_out_once;
+        what_the_box_says_is_laid_out_once
+        what_a_window_says_is_kept_while_it_is_open;
 };
 
 const MEASURES: &[Test] = tests! {

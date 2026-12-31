@@ -109,6 +109,11 @@ impl Text {
         })
     }
 
+    /// Nothing is kept of any: what they say may have been deleted since.
+    pub fn forget() {
+        KEPT.with_borrow_mut(Vec::clear);
+    }
+
     /// `width`: of its room.
     pub fn new(words: &str, how: &Setting, width: f64) -> Text {
         let mut words = signs(words);
