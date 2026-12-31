@@ -436,7 +436,8 @@ impl Painting {
         let is_filled = |at| bare.is_some_and(|bare| has(before, at, bare) && has(now, at, color));
         let is_poured_on = |at: Point| !around(at, INK as i64).any(is_filled);
         let turned = |ink| {
-            let has_turned = |at: &&Point| has(before, **at, ink) && has(now, **at, color);
+            let has_turned =
+                |at: &&Point| has(before, **at, ink) && has(now, **at, color) && has_changed(before, now, **at);
             let turned = self.middles.iter().filter(has_turned);
             turned.filter(|at| is_poured_on(**at)).count()
         };
@@ -979,6 +980,23 @@ mod tests {
         let mut now = before.clone();
         cover(&mut now, [98, 48, 105, 55], [244, 67, 54]);
         assert_eq!(painting.went_wrong([&before, &now], [244, 67, 54]), Some(false));
+    }
+
+    /// Black beside white is a little gray in a compressed picture: it looks like a dark color from the beginning.
+    #[test]
+    fn a_dark_color_has_turned_no_line_that_was_so_before() {
+        let dark = [28, 28, 30];
+        let mut painting = painting();
+        draw(&mut painting, "M120 65L145 65L145 85L120 85Z", Some(dark));
+        draw(&mut painting, BODY, None);
+        let mut before = canvas(&painting);
+        cover(&mut before, [98, 48, 5, 55], [14; 3]);
+        let mut now = before.clone();
+        cover(&mut now, [123, 68, 19, 14], dark);
+        assert_eq!(painting.went_wrong([&before, &now], dark), Some(false));
+        // It falls on a line of the body.
+        [[98, 48, 105, 5], [98, 98, 105, 5], [198, 48, 5, 55]].map(|side| cover(&mut now, side, dark));
+        assert_eq!(painting.went_wrong([&before, &now], dark), Some(true));
     }
 
     /// A glint in an eye on white paper.

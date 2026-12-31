@@ -399,32 +399,51 @@ impl Doer<'_> {
         let had = pouring.had;
         let at = self.still_bare(pouring, fill.swatch, &fill.at).await.ok_or(None)?;
         let after = self.fill(pouring, fill.swatch, &at, then).await?;
-        let went_wrong = |pouring: &Pouring<'_>, after: &Colors| {
-            let both = [&pouring.now.picture, &after.picture];
-            pouring.painting.went_wrong(both, fill.swatch.color).ok_or(None)
-        };
-        if !went_wrong(pouring, &after)? {
-            let swatch = fill.swatch;
-            return Ok(self.judges(pouring, &Fill { swatch, at }, had, after).await?);
+        let swatch = fill.swatch;
+        let poured = Fill { swatch, at };
+        let (went_wrong, after) = self.went_wrong(pouring, &poured, after).await.ok_or(None)?;
+        if !went_wrong {
+            return Ok(self.judges(pouring, &poured, had, after).await?);
         }
         pouring.is_bucket = true;
-        self.takes_back(pouring, &at, after).await?;
-        if let [at] = at[..] {
+        self.takes_back(pouring, &poured.at, after).await?;
+        if let [at] = poured.at[..] {
             pouring.leaking.push(at);
             return Ok(());
         }
-        for one in &at {
+        for one in &poured.at {
             sleep(APART).await;
-            let at = self.still_bare(pouring, fill.swatch, &[*one]).await.ok_or(None)?;
-            let after = self.fill(pouring, fill.swatch, &at, then).await?;
-            if went_wrong(pouring, &after)? {
-                self.takes_back(pouring, &at, after).await?;
+            let at = self.still_bare(pouring, swatch, &[*one]).await.ok_or(None)?;
+            let after = self.fill(pouring, swatch, &at, then).await?;
+            let alone = Fill { swatch, at };
+            let (went_wrong, after) = self.went_wrong(pouring, &alone, after).await.ok_or(None)?;
+            if went_wrong {
+                self.takes_back(pouring, &alone.at, after).await?;
                 pouring.leaking.push(*one);
             } else {
                 pouring.now = after;
             }
         }
         Ok(())
+    }
+
+    /// Whether a color went where it should not, and the picture that shows it. `None`: what was drawn is not there.
+    /// Two places can be one shape for the program, and then all have their color before the last of them is poured on.
+    /// So what is fine is looked at once more when the screen holds still.
+    async fn went_wrong(&self, pouring: &Pouring<'_>, poured: &Fill, after: Colors) -> Option<(bool, Colors)> {
+        let went_wrong = |after: &Colors| {
+            let both = [&pouring.now.picture, &after.picture];
+            pouring.painting.went_wrong(both, poured.swatch.color)
+        };
+        let is_wrong = went_wrong(&after)?;
+        if is_wrong || poured.at.len() < 2 {
+            return Some((is_wrong, after));
+        }
+        self.eyes.holds_still().await;
+        let still = self.eyes.picture().await;
+        // Then the page may have moved: that says nothing of the color.
+        let still = still.and_then(|still| Some((went_wrong(&still)?, still)));
+        Some(still.unwrap_or((false, after)))
     }
 
     /// What came of a color that did not run over. One that is not seen to fill is only left out, once another one was.

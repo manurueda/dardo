@@ -49,6 +49,10 @@ struct Program {
     /// And those that lie on a line of the picture.
     slips: &'static [usize],
     poured: Cell<usize>,
+    /// These two are one shape for its bucket, by a gap that no picture shows.
+    joins: [(usize, usize); 2],
+    /// A picture is taken before the last place of a line is poured on, too.
+    is_seen_early: bool,
     /// Its brush leaves this out: x, y, w and h.
     gap: [usize; 4],
     /// Where the last line has left the pointer. It is in the pictures, too.
@@ -79,6 +83,8 @@ impl Program {
             misses: &[],
             slips: &[],
             poured: Cell::default(),
+            joins: [(0, 0); 2],
+            is_seen_early: false,
             gap,
             pointer: Cell::default(),
             scrolls_after: None,
@@ -187,17 +193,23 @@ impl Program {
             if is_on_it && self.at(at) == ground && ground != color {
                 self.put(at, color);
                 next.extend([(at.0 + 1, at.1), (at.0 - 1, at.1), (at.0, at.1 + 1), (at.0, at.1 - 1)]);
+                let end = self.joins.iter().position(|end| *end == at);
+                next.extend(end.map(|end| self.joins[1 - end]));
             }
         }
     }
 
     fn frame(&self, t: f64) -> Frame {
-        let mut screen = self.screen.borrow().clone();
+        Frame::new(self.shown(&self.screen.borrow()), WIDTH as u32, HEIGHT as u32, t)
+    }
+
+    fn shown(&self, screen: &Picture) -> Vec<u8> {
+        let mut screen = screen.clone();
         let (x, y) = self.pointer.get();
         for (y, x) in (y..HEIGHT.min(y + 16)).flat_map(|y| (x..WIDTH.min(x + 12)).map(move |x| (y, x))) {
             screen.rgb[3 * (y * WIDTH + x)..][..3].fill(0);
         }
-        Frame::new(screen.to_jpeg(91), WIDTH as u32, HEIGHT as u32, t)
+        screen.to_jpeg(91)
     }
 }
 
@@ -224,13 +236,23 @@ async fn paints_in(world: &World, program: Program, space: Space, lines: &[&str]
             sleep(Duration::from_millis(1)).await;
             let new = desk.lines.borrow()[done..].to_vec();
             done += new.len();
+            let poured = its.poured.get();
             new.iter().for_each(|line| its.does(line));
             if !new.is_empty() {
-                // A picture comes a little later.
+                let is_early = its.is_seen_early && its.poured.get() > poured;
+                let before = its.before.borrow();
+                let early = before.last().filter(|_| is_early).map(|screen| its.shown(screen));
+                let shown = its.shown(&its.screen.borrow());
+                // A picture comes a little later than it was taken.
                 let (ring, its) = (ring.clone(), its.clone());
                 spawn_local(async move {
                     sleep(Duration::from_millis(150)).await;
-                    ring.push(its.frame(clock.now()));
+                    let comes = |jpeg| ring.push(Frame::new(jpeg, WIDTH as u32, HEIGHT as u32, clock.now()));
+                    if let Some(early) = early {
+                        comes(early);
+                        sleep(Duration::from_millis(60)).await;
+                    }
+                    comes(shown);
                     if its.scrolls_after == Some(done) {
                         sleep(Duration::from_millis(1)).await;
                         its.screen.borrow_mut().rgb.rotate_right(3 * WIDTH * 30);
@@ -469,6 +491,29 @@ async fn a_color_that_turns_the_lines_is_taken_back() {
         [[0; 3]; 2],
         "a line of each"
     );
+}
+
+/// Both ears are one shape for the bucket. So all have their color when a picture is taken, and then the last place, which
+/// nobody needs any more, falls on a line of the head.
+#[tokio::test(start_paused = true)]
+async fn a_color_is_looked_at_when_the_last_place_is_poured_on() {
+    let ears = [
+        "draw \"M200 60L250 60L250 90L200 90Z\" fill=red",
+        "draw \"M70 60L100 60L100 90L70 90Z\" fill=red",
+    ];
+    let program = Program {
+        slips: &[2],
+        joins: [(225, 75), (85, 75)],
+        is_seen_early: true,
+        ..Program::new()
+    };
+    let lines = [BRUSH, BODY, ears[0], ears[1], FILL, POUR];
+    let (program, came) = paints(&World::new(), program, &lines).await;
+    assert_eq!(told(&came)[5], (true, "pour (3 places in 2 colors)"));
+    let [yellow, red, black] = ["yellow", "red", "black"].map(|name| named(name).unwrap());
+    let shapes = [(150, 75), (225, 75), (85, 75)].map(|at| program.at(at));
+    let lines = [(150, 50), (250, 75), (70, 75)].map(|at| program.at(at));
+    assert_eq!((shapes, lines), ([yellow, red, red], [black; 3]));
 }
 
 /// They hear so, and nothing is pressed.
