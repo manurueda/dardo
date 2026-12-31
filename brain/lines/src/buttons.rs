@@ -112,8 +112,13 @@ pub fn does(name: &str) -> Does {
 }
 
 /// The languages that the gate knows no words of but for these names. In the others each word of a name counts by itself.
-const BY_NAME: [Language; 5] =
-    [Language::Italian, Language::Dutch, Language::Polish, Language::Greek, Language::Vietnamese];
+const BY_NAME: [Language; 5] = [
+    Language::Italian,
+    Language::Dutch,
+    Language::Polish,
+    Language::Greek,
+    Language::Vietnamese,
+];
 /// So many words can say what a button does: "Hủy đăng ký", and then from what.
 const LONGEST: usize = 3;
 /// They begin with such a word and are none: "Shopping", which begins with "Buy".
@@ -134,7 +139,9 @@ pub fn does_to(name: &str) -> Does {
     // In Dutch it stands behind it, too: "Bericht verwijderen". Of a longer text the last word says nothing.
     let last = || words.last().filter(|word| words.len() < 5 && word.ends_with("en"));
     let first = firsts.find_map(|words| does(words, &BY_NAME));
-    first.or_else(|| does(&[last()?], &[Language::Dutch])).unwrap_or(Does::Nothing)
+    first
+        .or_else(|| does(&[last()?], &[Language::Dutch]))
+        .unwrap_or(Does::Nothing)
 }
 
 /// Whether a button of this name puts one thing into a basket, in any of the languages: also "Add to cart, Ethiopia,

@@ -426,7 +426,9 @@ mod tests {
         ];
         let asks_about = |name: &str| {
             let (click, on) = (line("click 5 5"), [Arc::new(button(name))]);
-            asks(&click, &on, true, &asked(false)).map(|asks| asks.does).unwrap_or_default()
+            asks(&click, &on, true, &asked(false))
+                .map(|asks| asks.does)
+                .unwrap_or_default()
         };
         let mut silent: Vec<&str> = vec![];
         for (does, names) in names {

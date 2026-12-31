@@ -228,7 +228,10 @@ fn name_of(found: &[Found]) -> Option<Named> {
         names: [&facts.title, &facts.label, &facts.help].map(String::clone).into(),
     };
     let is_late = after(TIME);
-    let mut asked = Asked { found, is_late: &is_late };
+    let mut asked = Asked {
+        found,
+        is_late: &is_late,
+    };
     boxes::name_of(&found.iter().map(shown).collect::<Vec<_>>(), &mut asked)
 }
 
@@ -638,7 +641,10 @@ mod tests {
     fn a_picture_in_a_box_of_another_name_says_both() {
         let around = low("AXGroup").titled("Delete").around(&[helped("AXImage", "Send")]);
         let found = click(page(&[around])).unwrap();
-        assert_eq!([found.title.as_deref(), found.label.as_deref()], [Some("Send"), Some("Delete")]);
+        assert_eq!(
+            [found.title.as_deref(), found.label.as_deref()],
+            [Some("Send"), Some("Delete")]
+        );
     }
 
     /// The brain asks more about a thing that nobody knows than about a calm name.

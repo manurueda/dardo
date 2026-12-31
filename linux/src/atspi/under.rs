@@ -102,7 +102,10 @@ pub fn under(
     // something else: the bin on the row of a mail.
     let is_shown = |nth: usize| nth > 0 && !is_a_field(&near[nth].1) && role_of(&near[0].1) != "text";
     let on_it = &near[..taker.unwrap_or(near.len())];
-    let named = taker.is_none_or(is_shown).then(|| boxed::name_of(src, on_it, window, picture)).flatten();
+    let named = taker
+        .is_none_or(is_shown)
+        .then(|| boxed::name_of(src, on_it, window, picture))
+        .flatten();
     let nth = taker.or(named.as_ref().map(|named| named.nth))?;
     let (_, info) = &chain[nth];
     let area = window.place_of(info).filter(|area| is_in(place, *area))?;
@@ -113,7 +116,9 @@ pub fn under(
     };
     // A field takes text, whatever it is called. Of a button without a name
     // nobody knows what it does.
-    let has_a_name = [&node.title, &node.label, &node.placeholder].into_iter().any(Option::is_some);
+    let has_a_name = [&node.title, &node.label, &node.placeholder]
+        .into_iter()
+        .any(Option::is_some);
     let is_known = has_a_name || is_a_field(info);
     is_known.then_some(node)
 }
@@ -135,7 +140,10 @@ fn goes_by(Named { name, does, also, .. }: Named, node: AxNode, is_a_control: bo
         },
     };
     // It knows a word by itself in more languages than in a sentence.
-    let is_told = [&node.title, &node.label].into_iter().flatten().any(|told| *told == does);
+    let is_told = [&node.title, &node.label]
+        .into_iter()
+        .flatten()
+        .any(|told| *told == does);
     AxNode {
         placeholder: (!is_told).then_some(does),
         ..node
@@ -149,8 +157,10 @@ fn takes_a_click(info: &NodeInfo) -> bool {
 }
 
 pub fn is_a_control(info: &NodeInfo) -> bool {
-    let is_pressed =
-        matches!(role_of(info), "button" | "checkbox" | "combobox" | "link" | "menuitem" | "radio" | "slider" | "tab");
+    let is_pressed = matches!(
+        role_of(info),
+        "button" | "checkbox" | "combobox" | "link" | "menuitem" | "radio" | "slider" | "tab"
+    );
     is_pressed || is_a_field(info)
 }
 
@@ -246,7 +256,10 @@ mod tests {
         let found = under(bus, &alive(), &apps, &WINDOW, place, &picture);
         let info = |read: &ObjRef| &bus.nodes[read].0;
         let is_theirs = |read: &ObjRef| is_a_field(info(read)) || has_state(&info(read).states, state::EDITABLE);
-        assert!(!bus.text_reads.iter().any(is_theirs), "what is written there is nobody's business");
+        assert!(
+            !bus.text_reads.iter().any(is_theirs),
+            "what is written there is nobody's business"
+        );
         found
     }
 
@@ -392,7 +405,11 @@ mod tests {
             bus.show("/box");
             for place in places {
                 let found = click(&mut bus, *place);
-                assert_eq!(found.as_ref().map(|node| &*node.role), Some("button"), "{name} at {place:?}");
+                assert_eq!(
+                    found.as_ref().map(|node| &*node.role),
+                    Some("button"),
+                    "{name} at {place:?}"
+                );
                 assert_eq!(told(found), boxed(name, does), "{name} at {place:?}");
             }
         }
@@ -406,7 +423,10 @@ mod tests {
         bus.put("/box", SECTION, "Delete", [280, 240, 100, 40], &["/it"]);
         bus.show("/box");
         let node = click(&mut bus, [310, 260]).unwrap();
-        assert_eq!([node.title.as_deref(), node.label.as_deref()], [Some("Send"), Some("Delete")]);
+        assert_eq!(
+            [node.title.as_deref(), node.label.as_deref()],
+            [Some("Send"), Some("Delete")]
+        );
     }
 
     /// Firefox lists no text: the box around it says what is written there.
@@ -440,7 +460,10 @@ mod tests {
             bus.put("/link", link, name, [280, 240, 100, 40], &["/bin"]);
             bus.show("/link");
             let node = click(&mut bus, [310, 260]).unwrap();
-            assert_eq!((&*node.role, node.placeholder.as_deref(), node.boxed), ("link", Some("Delete"), is_boxed));
+            assert_eq!(
+                (&*node.role, node.placeholder.as_deref(), node.boxed),
+                ("link", Some("Delete"), is_boxed)
+            );
             assert_eq!(click(&mut bus, [285, 245]).and_then(|node| node.placeholder), None);
         }
     }

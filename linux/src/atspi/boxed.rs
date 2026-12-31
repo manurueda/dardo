@@ -26,7 +26,9 @@ pub fn name_of(src: &mut dyn Source, near: &[Said], window: &Shown, picture: &Ma
     };
     let shown = |(_, info): &Said| boxes::Shown {
         kind: kind(info),
-        size: window.place_of(info).map(|[.., w, h]| [w, h].map(|side| f64::from(side) / dense)),
+        size: window
+            .place_of(info)
+            .map(|[.., w, h]| [w, h].map(|side| f64::from(side) / dense)),
         // A text is called what is written in it.
         names: match role_of(info) {
             "text" => vec![info.description.clone()],

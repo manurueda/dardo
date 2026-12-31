@@ -391,7 +391,10 @@ mod tests {
     fn what_no_click_is_for_is_told_by_nobody() {
         let delete = || some(TEXT, "Delete");
         let heading = |of: UiaElement| UiaElement { is_heading: true, ..of };
-        let high = |of: UiaElement| UiaElement { rect: [0, 0, 300, 200], ..of };
+        let high = |of: UiaElement| UiaElement {
+            rect: [0, 0, 300, 200],
+            ..of
+        };
         let holds = |inside: &[&str]| UiaElement {
             children: inside.iter().map(|text| some(TEXT, text)).collect(),
             ..some(GROUP, "")
@@ -436,7 +439,10 @@ mod tests {
             (vec![some(IMAGE, ""), some(GROUP, "Delete")], "Delete", None),
         ] {
             let node = App::new(app).clicked().expect(name);
-            assert_eq!((&*node.role, node.title.as_deref(), node.boxed), ("button", Some(name), true));
+            assert_eq!(
+                (&*node.role, node.title.as_deref(), node.boxed),
+                ("button", Some(name), true)
+            );
             assert_eq!(node.placeholder.as_deref(), does, "{name}");
         }
         // A button says itself that it is one.
@@ -542,8 +548,13 @@ mod tests {
     /// The picture "Send" in a box "Delete": the brain hears of both.
     #[test]
     fn a_picture_in_a_box_of_another_name_says_both() {
-        let node = App::new([some(IMAGE, "Send"), some(GROUP, "Delete")]).clicked().unwrap();
-        assert_eq!([node.title.as_deref(), node.label.as_deref()], [Some("Send"), Some("Delete")]);
+        let node = App::new([some(IMAGE, "Send"), some(GROUP, "Delete")])
+            .clicked()
+            .unwrap();
+        assert_eq!(
+            [node.title.as_deref(), node.label.as_deref()],
+            [Some("Send"), Some("Delete")]
+        );
     }
 
     #[test]

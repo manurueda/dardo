@@ -60,7 +60,10 @@ pub fn is_low([_, high]: [f64; 2]) -> bool {
 /// of a list: there "Delete" is the title of a mail.
 pub fn name_of(shown: &[Shown], app: &mut dyn App) -> Option<Named> {
     let low = &shown[..shown.iter().take_while(|shown| shown.size.is_some_and(is_low)).count()];
-    let there = low.first().filter(|first| first.kind == Kind::Text).and_then(|_| app.text(0));
+    let there = low
+        .first()
+        .filter(|first| first.kind == Kind::Text)
+        .and_then(|_| app.text(0));
     // Not every app says which box it is that waits for the click.
     let pressed = (0..low.len()).find(|nth| app.can_press(*nth));
     let nth = pressed.or(low.len().checked_sub(1))?;
@@ -81,7 +84,10 @@ pub fn name_of(shown: &[Shown], app: &mut dyn App) -> Option<Named> {
     let is_icon = pressed.is_some() && is_small && texts.is_empty();
     // Some browsers call the cell of a table what is written in it.
     let is_read = |name: &&String| is_a_row && texts.iter().any(|text| text.trim() == name.trim());
-    let own = low[..=nth].iter().flat_map(|shown| &shown.names).filter(|name| !is_read(name));
+    let own = low[..=nth]
+        .iter()
+        .flat_map(|shown| &shown.names)
+        .filter(|name| !is_read(name));
     let own = own.filter_map(|name| {
         let says_more = is_icon && name.chars().count() <= HELP;
         let mut words = name.split_whitespace().filter(|_| says_more);
@@ -173,10 +179,19 @@ mod tests {
     fn a_text_that_says_what_a_button_does_is_one() {
         let other = Kind::Other;
         assert_eq!(on_a_text(other, &["Delete"], None), named(1, "Delete", "Delete"));
-        assert_eq!(on_a_text(other, &["Pay 40 €", "12"], None), named(1, "Pay 40 €", "Pay €"));
+        assert_eq!(
+            on_a_text(other, &["Pay 40 €", "12"], None),
+            named(1, "Pay 40 €", "Pay €")
+        );
         // One of a menu, and one that waits for the click itself.
-        assert_eq!(on_a_text(other, &["Delete", "Archive"], None), named(1, "Delete", "Delete"));
-        assert_eq!(on_a_text(other, &["Delete", "Do not delete the old files"], Some(0)), named(0, "Delete", "Delete"));
+        assert_eq!(
+            on_a_text(other, &["Delete", "Archive"], None),
+            named(1, "Delete", "Delete")
+        );
+        assert_eq!(
+            on_a_text(other, &["Delete", "Do not delete the old files"], Some(0)),
+            named(0, "Delete", "Delete")
+        );
         for nobody_asks in ["OK", "Report 12", "Archive", "12", ""] {
             assert_eq!(on_a_text(other, &[nobody_asks], None), None, "{nobody_asks}");
         }
@@ -194,7 +209,11 @@ mod tests {
         }
         // What waits for the click is a button all the same.
         for kind in [Kind::Heading, Kind::Row] {
-            assert_eq!(on_a_text(kind, &["Delete"], Some(1)), named(1, "Delete", "Delete"), "{kind:?}");
+            assert_eq!(
+                on_a_text(kind, &["Delete"], Some(1)),
+                named(1, "Delete", "Delete"),
+                "{kind:?}"
+            );
         }
     }
 
@@ -231,7 +250,10 @@ mod tests {
         let small = Some([20.0, 20.0]);
         assert_eq!(picture("Delete", small, None), named(0, "Delete", "Delete"));
         // An icon that waits for the click says more. A picture may show that, too.
-        assert_eq!(picture("Delete conversation", small, Some(0)), named(0, "Delete conversation", "Delete"));
+        assert_eq!(
+            picture("Delete conversation", small, Some(0)),
+            named(0, "Delete conversation", "Delete")
+        );
         assert_eq!(picture("Delete conversation", small, None), None);
         assert_eq!(picture("Delete conversation", Some([200.0, 20.0]), Some(0)), None);
         for no_button in [Some([200.0, 90.0]), None] {

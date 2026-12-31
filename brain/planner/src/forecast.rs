@@ -72,7 +72,10 @@ fn with_a_box(shown: Arc<Element>, there: Asked) -> Vec<Found> {
 /// The list says of it only what can be read there.
 fn only_shows(listed: &Element) -> bool {
     // A Mac says "AXStaticText", and a PC "text".
-    matches!(&*listed.kind(), "statictext" | "text" | "image" | "cell" | "row" | "group")
+    matches!(
+        &*listed.kind(),
+        "statictext" | "text" | "image" | "cell" | "row" | "group"
+    )
 }
 
 /// What has the `keys`, if that hides what is in it. `by`: and only if this is a command that copies.

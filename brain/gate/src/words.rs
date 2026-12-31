@@ -149,7 +149,11 @@ pub(crate) fn button_does(name: &str) -> Option<Effect> {
 pub(crate) fn pressed_does(name: &str) -> Effects {
     // "Quit" ends an app, and "Quit smoking" is something to read.
     let says_to_what = effect_of(does_to(name)).filter(|effect| *effect != Effect::Closes);
-    effects(name).into_iter().chain(button_does(name)).chain(says_to_what).collect()
+    effects(name)
+        .into_iter()
+        .chain(button_does(name))
+        .chain(says_to_what)
+        .collect()
 }
 
 fn effect_of(does: Does) -> Option<Effect> {
