@@ -221,7 +221,7 @@ mod tests {
             adapters.model("claude-code:m").unwrap();
             assert!(adapters.decider("structured:claude-code:m").unwrap().is_some());
         }
-        assert_eq!(adapters.claude_code.borrow().len(), 2);
+        assert_eq!(adapters.claude_code.borrow().models.len(), 2);
     }
 
     /// A Claude Code that reads 3004 tokens with each question. It would cost
