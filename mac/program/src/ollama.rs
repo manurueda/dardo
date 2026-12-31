@@ -27,6 +27,8 @@ const QUICKLY: [&str; 1] = ["--fast-startup"];
 
 /// After that something is the matter with it.
 const PATIENCE: Duration = Duration::from_secs(60);
+/// So long after it was opened it may be only starting.
+const STARTS: Duration = Duration::from_secs(10);
 const BETWEEN: Duration = Duration::from_millis(500);
 
 /// The app of Ollama.
@@ -52,6 +54,8 @@ impl App for OnThisMac {
 /// Ollama on this Mac.
 pub struct Ollama {
     app: Rc<dyn App>,
+    /// The last time.
+    opened: Cell<Option<Instant>>,
     /// It was opened, and has not answered since.
     is_silent: Cell<bool>,
 }
@@ -60,6 +64,7 @@ impl Ollama {
     pub fn new(app: Rc<dyn App>) -> Ollama {
         Ollama {
             app,
+            opened: Cell::default(),
             is_silent: Cell::new(false),
         }
     }
@@ -109,7 +114,11 @@ impl Ollama {
         if closed().await.is_none() {
             return Ok(());
         }
-        self.app.open();
+        // Two may want it at the same moment, and opened twice within a second it comes to the front.
+        if !self.opened.get().is_some_and(|at| at.elapsed() < STARTS) {
+            self.opened.set(Some(Instant::now()));
+            self.app.open();
+        }
         let until = Instant::now() + PATIENCE;
         loop {
             sleep(BETWEEN).await;

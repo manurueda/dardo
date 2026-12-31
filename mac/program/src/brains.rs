@@ -527,6 +527,14 @@ mod tests {
         assert_eq!(theirs.wants("ollama:qwen3-vl:4b").await, 2);
     }
 
+    /// Such as Live, and something that repeats, when Dardo starts.
+    #[tokio::test(start_paused = true)]
+    async fn two_that_want_it_at_once_open_it_once() {
+        let theirs = theirs(true, []);
+        let wants = || theirs.wants("ollama:qwen3-vl:4b");
+        assert_eq!(tokio::join!(wants(), wants()), (1, 1));
+    }
+
     /// On the page of who thinks, and where the app says why nothing goes on.
     #[tokio::test]
     async fn a_closed_ollama_is_known_before_they_press() {
