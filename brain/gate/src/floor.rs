@@ -32,9 +32,12 @@ pub(crate) struct Asks<'a> {
     pub on: &'a Arc<Element>,
 }
 
-/// The elements a line acts on: its own, else the ones the planner found.
+/// The elements a line acts on: its own, else the ones the planner found. Of a text in a list its app can know
+/// [more](Element::is_boxed), and then its own is one of them.
 pub(crate) fn elements<'a>(cmd: &'a Command, targets: &'a [Arc<Element>]) -> &'a [Arc<Element>] {
-    cmd.target().map_or(targets, |own| slice::from_ref(&own.element))
+    let is_boxed = targets.first().is_some_and(|on| on.is_boxed);
+    let own = cmd.target().filter(|_| !is_boxed);
+    own.map_or(targets, |own| slice::from_ref(&own.element))
 }
 
 /// `None`: the line follows its score. So does one that lands where nobody

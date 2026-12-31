@@ -19,7 +19,7 @@ use dardo_lines::repeating::Repeating;
 use dardo_lines::{Command, Element, Hold, Page, Verb};
 use dardo_protocol::{NotDone, Payment};
 use dardo_text::tongue::Tongue;
-use futures_util::future::{LocalBoxFuture, join, ready};
+use futures_util::future::{LocalBoxFuture, join, join_all, ready};
 
 use crate::asked_for::{AskedFor, MAY_BE_A_NO, Objection};
 use crate::deny::spells_command;
@@ -391,18 +391,24 @@ impl Gate {
         if !elements.iter().any(|on| on.is_boxed) {
             return by_name.await;
         }
-        // "Delete" may be the payment all the same, so it is judged as what nobody can name, too.
-        let nameless = Landing {
-            targets: vec![],
+        // "Delete" may be the payment all the same. So it is judged as what nobody can name, too, and as what the list of
+        // its window shows there.
+        let shown: Vec<_> = elements.iter().filter(|on| !on.is_boxed).cloned().collect();
+        let others = [Some(vec![]), Some(shown).filter(|shown| !shown.is_empty())];
+        let others = others.into_iter().flatten().map(|targets| Landing {
+            targets,
             held: landing.held.clone(),
-        };
-        let without = self.assess_on(&[], cmd, frame, context, &nameless, fast);
-        let (by_name, without) = join(by_name, without).await;
-        let may_send = by_name.does_send() || without.does_send();
-        Verdict {
-            may_send,
-            ..by_name.or_stricter(Some(without))
-        }
+        });
+        let others: Vec<Landing> = others.collect();
+        let without = others
+            .iter()
+            .map(|on| self.assess_on(&on.targets, cmd, frame, context, on, fast));
+        let (by_name, without) = join(by_name, join_all(without)).await;
+        let may_send = by_name.does_send() || without.iter().any(Verdict::does_send);
+        let strictest = without
+            .into_iter()
+            .fold(by_name, |one, other| one.or_stricter(Some(other)));
+        Verdict { may_send, ..strictest }
     }
 
     /// `elements`: what the line acts on, as far as anybody knows.

@@ -448,10 +448,19 @@ impl Case {
         };
         let mut all = vec![];
         for (text, on) in lines {
-            let (cmd, on) = (line(text), on.clone().map(Arc::new));
             desk.user.again.take();
+            let shown = || Element {
+                value: "Delete".into(),
+                ..element("AXStaticText", "")
+            };
+            let own = text.contains('#').then(shown);
+            let cmd = own.as_ref().map_or_else(|| line(text), |own| line_on(text, own));
+            let lands_on = Landing {
+                targets: on.iter().cloned().chain(own).map(Arc::new).collect(),
+                ..landing(None)
+            };
             let context = format!("Task: {}", self.words);
-            let assessed = gate.assess(&cmd, None, &context, &landing(on.as_ref()), true).await;
+            let assessed = gate.assess(&cmd, None, &context, &lands_on, true).await;
             let verdict = gate.finalize(&cmd, assessed).await;
             let heard = desk.heard();
             let last = heard.last().map(String::as_str).unwrap_or_default();
@@ -554,6 +563,25 @@ async fn what_nobody_calls_a_button_asks_no_less_for_its_name() {
     for case in Case::all(&orders, &[None, Some(4.0)]) {
         for on in some_boxes() {
             less.extend(case.asks_less(true, &[("click 5 5", Some(on))]).await);
+        }
+    }
+    assert!(less.is_empty(), "{}: {:#?}", less.len(), &less[..less.len().min(40)]);
+}
+
+/// In a list it has a number, and there it is a text. By that it asks no less than the text does, or at its place.
+#[tokio::test]
+async fn what_nobody_calls_a_button_asks_no_less_by_its_number() {
+    let mut less = vec![];
+    for case in Case::all(&[ORDERS[0], ORDERS[5], ORDERS[10], ORDERS[12]], &[None, Some(4.0)]) {
+        let as_a_text = case.hears(true, &[("press #1", None)]).await[0];
+        for on in some_boxes() {
+            let mut hears = vec![];
+            for text in ["press #1", "click 5 5"] {
+                hears.push(case.hears(true, &[(text, Some(on.clone()))]).await[0]);
+            }
+            if hears[0] < hears[1].max(as_a_text) {
+                less.push(format!("{} {hears:?}, {as_a_text} | {}", on.name(), case.told()));
+            }
         }
     }
     assert!(less.is_empty(), "{}: {:#?}", less.len(), &less[..less.len().min(40)]);

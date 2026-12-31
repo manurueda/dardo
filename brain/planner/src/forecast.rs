@@ -52,6 +52,19 @@ fn or_else(first: Option<Found>, second: Found) -> Found {
     found.boxed_local().shared()
 }
 
+/// What a page made a button is only a text, a picture or a row in the list of a window. Whether it is one its app says,
+/// and then both count, that one first. `shown`: as the list has it.
+fn with_a_box(shown: Arc<Element>, there: Asked) -> Vec<Found> {
+    let boxed = only(&there.shared(), |on| on.is_boxed);
+    let shown = known(shown);
+    vec![or_else(Some(boxed), shown.clone()), shown]
+}
+
+/// The list says of it only what can be read there.
+fn only_shows(listed: &Element) -> bool {
+    ["AXStaticText", "AXImage", "AXCell", "AXRow"].contains(&listed.role.as_str())
+}
+
 /// What has the `keys`, if that hides what is in it. `by`: and only if this is a command that copies.
 fn hidden(keys: Found, by: Option<Found>) -> Found {
     let found = async move {
@@ -237,17 +250,28 @@ impl Forecast {
         let presses = self.presses(cmd);
         let targets = match (presses.is_empty(), &cmd.verb) {
             (false, _) => {
-                let on = |at| listed(at).map_or_else(|| ask(Where::Under(at)).shared(), known);
+                let on = |at| match listed(at) {
+                    Some(shown) if only_shows(&shown) => with_a_box(shown, ask(Where::Under(at))),
+                    Some(element) => vec![known(element)],
+                    None => vec![ask(Where::Under(at)).shared()],
+                };
                 // A drag also presses where it starts. That counts in a window of
                 // Dardo, where a switch goes with it, and in a field that hides
                 // what would go with it. A line that is drawn is for a canvas:
                 // whatever else is where it begins would be dragged.
                 let start = |at| match cmd.verb {
                     Verb::Trace(_) => on(at),
-                    _ => only(&on(at), |on| on.is_own() || hides(on)),
+                    _ => {
+                        let is_one = |on: &Element| on.is_own() || hides(on);
+                        on(at).iter().map(|found| only(found, is_one)).collect()
+                    }
                 };
-                let of_each = |press: &Press| iter::once(on(press.end)).chain(press.start.map(start));
+                let of_each = |press: &Press| on(press.end).into_iter().chain(press.start.into_iter().flat_map(start));
                 presses.iter().flat_map(of_each).collect()
+            }
+            (true, Verb::Use(target, Deed::Press)) if only_shows(&target.element) => {
+                let at = target.element.area.center();
+                with_a_box(target.element.clone(), ask(Where::Under(at)))
             }
             (true, Verb::Choose(way)) => vec![ask(Where::Command(way.clone())).shared()],
             (true, _) if uses_keys(cmd) => {
@@ -567,6 +591,52 @@ mod tests {
         ] {
             assert_eq!(last_targets(lines, &nothing), [target], "{lines:?}");
         }
+    }
+
+    /// `<div onclick>Delete</div>` is a text there. Its app is asked about nothing else, and only that counts as well.
+    #[test]
+    fn what_a_page_made_a_button_is_one_in_a_list_as_well() {
+        let lands = |role: &str, text: &str, is_boxed: Option<bool>| {
+            let shown = Element {
+                area: Area {
+                    x: 0,
+                    y: 50,
+                    w: 40,
+                    h: 20,
+                },
+                value: "Delete".into(),
+                ..element(role, "")
+            };
+            let there = is_boxed.map(|is_boxed| Element {
+                is_boxed,
+                ..element("AXButton", "Delete")
+            });
+            let (list, asked) = (listed([shown]), RefCell::new(vec![]));
+            let ask = |place| {
+                asked.borrow_mut().push(place);
+                ready(there.clone().map(Arc::new)).boxed_local()
+            };
+            let planned = forecast().plan(&line_in(text, &list), Some(&list), &Report::default(), ask);
+            let on: Vec<String> = landing(&planned).targets.iter().map(|on| on.role.clone()).collect();
+            (on.concat(), asked.into_inner())
+        };
+        let (click, press) = ("click 10 55", "press #1");
+        let middle = |text| if text == click { (10, 55) } else { (20, 60) };
+        for role in ["AXStaticText", "AXImage", "AXCell", "AXRow"] {
+            for text in [click, press] {
+                let asked = vec![Where::Under(middle(text))];
+                let both = format!("AXButton{role}");
+                assert_eq!(lands(role, text, Some(true)), (both, asked.clone()), "{text}");
+                for nobody in [Some(false), None] {
+                    assert_eq!(lands(role, text, nobody), (role.into(), asked.clone()), "{text}");
+                }
+            }
+        }
+        for role in ["AXButton", "AXLink", "AXTextField"] {
+            assert_eq!(lands(role, click, Some(true)), (role.into(), vec![]));
+            assert_eq!(lands(role, press, Some(true)), (String::new(), vec![]), "{role}");
+        }
+        assert_eq!(lands("AXStaticText", "focus #1", Some(true)).1, []);
     }
 
     /// A message keeps the keys when its Return sends it. What was looked for is there then, and has them.
