@@ -2160,7 +2160,7 @@ no_words = "{name} ha contestado sin decir nada. Elige otro modelo."
 # en: {name} did not answer as it should: {said}
 odd = "{name} no ha contestado como debería: {said}"
 # en: {name} on this computer is too old for Dardo. Get the new one here: {page}
-too_old = "{name} es demasiado antiguo en este ordenador para Dardo. Consigue el nuevo aquí: {page}"
+too_old = "El {name} de este ordenador es demasiado antiguo para Dardo. Consigue el nuevo aquí: {page}"
 # en: {name} does not start: its settings on this computer have a mistake. Take another model.
 bad_settings = "{name} no arranca: sus ajustes en este ordenador tienen un error. Elige otro modelo."
 # en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
@@ -2168,7 +2168,7 @@ not_in_plan = "Tu plan de {name} se queda corto para Dardo. Elige allí uno mayo
 # en: {name} closed before it said anything. Try again.
 closed = "{name} se ha cerrado sin decir nada. Inténtalo otra vez."
 # en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
-too_old_update = "{name} es demasiado antiguo en este ordenador para Dardo. Escribe {command} en un terminal."
+too_old_update = "El {name} de este ordenador es demasiado antiguo para Dardo. Escribe {command} en un terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} contesta, pero Dardo no ha podido guardar tu elección. {why}"
 

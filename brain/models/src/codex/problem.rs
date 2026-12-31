@@ -429,7 +429,7 @@ mod tests {
             (
                 too_old,
                 format!("ChatGPT on this computer is too old for Dardo. Get the new one here: {page}"),
-                format!("ChatGPT es demasiado antiguo en este ordenador para Dardo. Consigue el nuevo aquí: {page}"),
+                format!("El ChatGPT de este ordenador es demasiado antiguo para Dardo. Consigue el nuevo aquí: {page}"),
             ),
             (
                 not_ready("x", SignIn::No),
@@ -514,7 +514,7 @@ mod tests {
             [ENGLISH, Written::of("es").unwrap().texts()].map(|texts| e.told(texts)),
             [
                 "Codex on this computer is too old for Dardo. Type “codex update” in a terminal.",
-                "Codex es demasiado antiguo en este ordenador para Dardo. Escribe «codex update» en un terminal.",
+                "El Codex de este ordenador es demasiado antiguo para Dardo. Escribe «codex update» en un terminal.",
             ]
         );
     }

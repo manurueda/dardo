@@ -678,13 +678,13 @@ no_words = "{name} contestó sin decir nada. Elige otro modelo."
 # en: {name} did not answer as it should: {said}
 odd = "{name} no contestó como debería: {said}"
 # en: {name} on this computer is too old for Dardo. Get the new one here: {page}
-too_old = "{name} es demasiado antiguo en esta computadora para Dardo. Consigue el nuevo aquí: {page}"
+too_old = "El {name} de esta computadora es demasiado antiguo para Dardo. Consigue el nuevo aquí: {page}"
 # en: {name} does not start: its settings on this computer have a mistake. Take another model.
 bad_settings = "{name} no arranca: su configuración en esta computadora tiene un error. Elige otro modelo."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} se cerró sin decir nada. Inténtalo otra vez."
 # en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
-too_old_update = "{name} es demasiado antiguo en esta computadora para Dardo. Escribe {command} en una terminal."
+too_old_update = "El {name} de esta computadora es demasiado antiguo para Dardo. Escribe {command} en una terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} contesta, pero Dardo no pudo guardar tu elección. {why}"
 
