@@ -69,6 +69,9 @@ pub struct Element {
     pub page: String,
     /// Of a field that takes a text: a web page has it, and can call it what it likes. Not every app says so.
     pub is_in_a_page: bool,
+    /// Its app does not call it a button, or says no name of it: it goes by what is written or shown there. That is a
+    /// reason to ask, and none to ask less than about something that nobody can name.
+    pub is_boxed: bool,
     /// In pixels of the picture.
     pub area: Area,
 }
@@ -108,6 +111,7 @@ impl Element {
             link: address(told.link),
             page: address(told.page),
             is_in_a_page: told.in_page == Some(true),
+            is_boxed: told.boxed == Some(true),
             area: Area {
                 x: told.x,
                 y: told.y,
@@ -131,16 +135,17 @@ impl Element {
     }
 
     /// Every name it goes by: a button that shows "🗑" may have the id "delete-button". One without any goes by the
-    /// nearest name around it.
+    /// nearest name around it, and one whose name [its app does not say](Element::is_boxed) by both.
     pub fn names(&self) -> Vec<&str> {
-        let own: Vec<&str> = self.own_names().collect();
-        match own.is_empty() && !self.ancestor.is_empty() {
-            true => vec![&self.ancestor],
-            false => own,
+        let mut names: Vec<&str> = self.own_names().collect();
+        if !self.ancestor.is_empty() && (names.is_empty() || self.is_boxed) {
+            names.push(&self.ancestor);
         }
+        names
     }
 
-    fn own_names(&self) -> impl Iterator<Item = &str> {
+    /// Without what is around it.
+    pub fn own_names(&self) -> impl Iterator<Item = &str> {
         let names = [&self.title, &self.label, &self.placeholder, &self.help, &self.id];
         names.into_iter().map(String::as_str).filter(|name| !name.is_empty())
     }
@@ -532,6 +537,26 @@ mod tests {
         let [then, now] = ["4:59", "4:58"].map(|left| of(&format!("{first}{left}")));
         assert!(now.is_as_it_was(&then) && now != then);
         assert!(!of("4:58").is_as_it_was(&of("4:59")));
+    }
+
+    #[test]
+    fn what_its_app_does_not_call_a_button_goes_by_what_is_around_it_too() {
+        let told = |boxed: Option<bool>| AxElement {
+            role: "AXButton".into(),
+            placeholder: Some("Send".into()),
+            ancestor: Some("Delete the project".into()),
+            boxed,
+            ..AxElement::default()
+        };
+        let both = Element::read(told(Some(true))).unwrap();
+        assert_eq!(
+            (both.is_boxed, both.names()),
+            (true, vec!["Send", "Delete the project"])
+        );
+        for boxed in [None, Some(false)] {
+            let own = Element::read(told(boxed)).unwrap();
+            assert_eq!((own.is_boxed, own.names()), (false, vec!["Send"]), "{boxed:?}");
+        }
     }
 
     #[test]

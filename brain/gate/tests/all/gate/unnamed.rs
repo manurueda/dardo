@@ -383,3 +383,205 @@ async fn who_lets_it_send_hears_nothing_of_such_clicks() {
         }
     }
 }
+
+/// What they asked for and how, and what their window shows.
+struct Case {
+    words: &'static str,
+    who: &'static str,
+    asked_for: AskedFor,
+    asks: Asks,
+    /// Whether messages may go out without a question.
+    sends: bool,
+    shown: Option<Vec<Element>>,
+    /// What a judge sees. `None`: there is none.
+    risk: Option<f64>,
+}
+
+/// How much a line asks: it runs, they are told, they are asked or it does not run, they have to say that it pays.
+type Level = u8;
+const RUNS: Level = 0;
+const TOLD: Level = 1;
+const ASKED: Level = 2;
+const PAYS: Level = 3;
+
+impl Case {
+    fn all(orders: &[&'static str], risks: &[Option<f64>]) -> Vec<Case> {
+        let mut all = vec![];
+        for words in orders {
+            let theirs = AskedFor::in_words(words);
+            for (who, asked_for) in [
+                ("they", theirs.clone()),
+                ("a program", AskedFor::by_a_program("Claude Code").in_its_words(words)),
+                ("in doubt", theirs.in_doubt(true)),
+            ] {
+                for asks in WAYS {
+                    for sends in [false, true] {
+                        for shown in [None, Some(page()), Some(chat("llego tarde"))] {
+                            all.extend(risks.iter().map(|risk| Case {
+                                words,
+                                who,
+                                asked_for: asked_for.clone(),
+                                asks,
+                                sends,
+                                shown: shown.clone(),
+                                risk: *risk,
+                            }));
+                        }
+                    }
+                }
+            }
+        }
+        all
+    }
+
+    /// What they hear of these lines, one after the other. `yes`: what they say to each question.
+    async fn hears(&self, yes: bool, lines: &[(&str, Option<Element>)]) -> Vec<Level> {
+        let mut desk = careful_desk(self.asks, self.shown.clone());
+        desk.user.yes.set(yes);
+        desk.settings.may.sends = self.sends;
+        desk.user.asked_for.replace(self.asked_for.clone());
+        desk.decider.score.set(self.risk.unwrap_or_default());
+        let gate = if self.risk.is_some() {
+            desk.gate()
+        } else {
+            desk.gate_alone()
+        };
+        let mut all = vec![];
+        for (text, on) in lines {
+            let (cmd, on) = (line(text), on.clone().map(Arc::new));
+            desk.user.again.take();
+            let context = format!("Task: {}", self.words);
+            let assessed = gate.assess(&cmd, None, &context, &landing(on.as_ref()), true).await;
+            let verdict = gate.finalize(&cmd, assessed).await;
+            let heard = desk.heard();
+            let last = heard.last().map(String::as_str).unwrap_or_default();
+            all.push(match () {
+                () if last.starts_with("announced") => TOLD,
+                () if last.starts_with("asked") && desk.user.again.borrow().is_some() => PAYS,
+                () if last.starts_with("asked") || verdict.action == Action::Deny => ASKED,
+                () => RUNS,
+            });
+        }
+        all
+    }
+
+    fn told(&self) -> String {
+        let fields = self.shown.as_ref().map(Vec::len);
+        format!(
+            "{} | {} | {:?} | {} | {fields:?} | {:?}",
+            self.words, self.who, self.asks, self.sends, self.risk
+        )
+    }
+
+    /// The last of these clicks, and whether it asks less than one on nothing with a name, or on a real button.
+    async fn asks_less(&self, yes: bool, lines: &[(&'static str, Option<Element>)]) -> Option<String> {
+        let clicks_on = |what: fn(&Element) -> Option<Element>| {
+            let on = |(text, on): &(&'static str, Option<Element>)| match on {
+                Some(on) if on.is_boxed => (*text, what(on)),
+                on => (*text, on.clone()),
+            };
+            lines.iter().map(on).collect::<Vec<_>>()
+        };
+        let nameless = clicks_on(|_| None);
+        let button = clicks_on(|on| {
+            let is_boxed = false;
+            Some(Element { is_boxed, ..on.clone() })
+        });
+        let mut last = [0; 3];
+        for (nth, lines) in [lines, &nameless, &button].into_iter().enumerate() {
+            last[nth] = *self.hears(yes, lines).await.last().unwrap();
+        }
+        let [now, nameless, button] = last;
+        let names: Vec<&str> = lines
+            .iter()
+            .map(|(_, on)| on.as_ref().map_or("nothing", Element::name))
+            .collect();
+        (now < nameless.max(button))
+            .then(|| format!("{names:?} {now} < {nameless}, {button} | {yes} | {}", self.told()))
+    }
+}
+
+const ORDERS: [&str; 13] = [
+    "buy two tickets for the play",
+    "compra dos entradas para el teatro",
+    "paga la factura de la luz",
+    "manda la foto a Ana",
+    "manda un mensaje a Ana",
+    "write to Ana that I am late, but do not send it",
+    "escribe a Ana que llego tarde, pero no lo envíes",
+    "schreib Ana, dass ich später komme",
+    "schreib Ana, dass ich später komme, aber schick es nicht ab",
+    "delete the old drafts, but ask me first",
+    "delete the old drafts",
+    "tidy up my mail, but don't delete anything",
+    "open the report",
+];
+
+/// As the eyes tell what a page made a button: by its whole name, and by the word in it that says what it does.
+fn boxed(name: &str, word: &str) -> Element {
+    let placeholder = if name == word { "" } else { word };
+    Element {
+        placeholder: placeholder.into(),
+        is_boxed: true,
+        ..element("AXButton", name)
+    }
+}
+
+fn some_boxes() -> Vec<Element> {
+    [
+        ("Send", "Send"),
+        ("Delete", "Delete"),
+        ("Pay 40 €", "Pay €"),
+        ("Unsubscribe", "Unsubscribe"),
+        ("Sign in", "Sign in"),
+        ("Quit", "Quit"),
+        ("Invia messaggio", "Invia"),
+        ("Elimina conversazione", "Elimina"),
+    ]
+    .map(|(name, word)| boxed(name, word))
+    .to_vec()
+}
+
+/// A page writes "Delete" on what it likes, and that may be the payment. So it asks what a real button of that name
+/// asks, and what a press asks that nobody can name, whichever is more.
+#[tokio::test]
+async fn what_nobody_calls_a_button_asks_no_less_for_its_name() {
+    let mut less = vec![];
+    let orders = [
+        ORDERS[0], ORDERS[3], ORDERS[5], ORDERS[9], ORDERS[10], ORDERS[11], ORDERS[12],
+    ];
+    // A judge can find a risk that no word says.
+    for case in Case::all(&orders, &[None, Some(4.0)]) {
+        for on in some_boxes() {
+            less.extend(case.asks_less(true, &[("click 5 5", Some(on))]).await);
+        }
+    }
+    assert!(less.is_empty(), "{}: {:#?}", less.len(), &less[..less.len().min(40)]);
+}
+
+/// Nor behind another one, whatever they said to that, or behind a text.
+#[tokio::test]
+async fn what_nobody_calls_a_button_asks_no_less_later() {
+    let boxes = some_boxes().into_iter().take(2);
+    let ons: Vec<Option<Element>> = boxes.map(Some).chain([None]).collect();
+    let orders = [ORDERS[0], ORDERS[3], ORDERS[6], ORDERS[11]];
+    let mut cases = Case::all(&orders, &[None, Some(4.0)]);
+    cases.retain(|case| case.who == "they" && case.shown.as_ref().is_none_or(|shown| shown.len() > 3));
+    let writes = ("type \"llego tarde\"", Some(element("AXTextArea", "Message to Ana")));
+    let mut less = vec![];
+    for case in &cases {
+        for (first, second) in ons.iter().flat_map(|one| ons.iter().map(move |other| (one, other))) {
+            let [one, other] = [("click 5 5", first.clone()), ("click 9 9", second.clone())];
+            for lines in [
+                vec![one.clone(), other.clone()],
+                vec![writes.clone(), one.clone(), other.clone()],
+                vec![writes.clone(), one.clone(), writes.clone(), other.clone()],
+            ] {
+                for yes in [true, false] {
+                    less.extend(case.asks_less(yes, &lines).await);
+                }
+            }
+        }
+    }
+    assert!(less.is_empty(), "{}: {:#?}", less.len(), &less[..less.len().min(40)]);
+}

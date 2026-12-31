@@ -145,6 +145,8 @@ An app that can tell what is under a point or what has the keyboard says so in
 `capabilities` (`ax.at`, `ax.focus`). The brain asks it with `ax.query` before a
 click, a Return or a text, and judges the line by what it hears. It waits up to 1.5 s
 for what is under a point: a click on what has no name may go out without a question.
+What a page made a button and its browser calls a box goes by what is written on it, and
+says `boxed`: the brain asks about that name, and never less than about what has none.
 It types nothing where the app says that no text would take it (`takes_text`).
 Before the first half of a sentence that the user may not have finished it asks also
 whether what is typed there stays `unsent`: a program in a terminal shows its box, and

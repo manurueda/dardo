@@ -85,6 +85,9 @@ pub struct Verdict {
     pub gone: bool,
     /// It is there to send what is written, and that has to leave its field.
     pub sends: bool,
+    /// Its name says that it sends, or the same press would if nobody could name it. Of what
+    /// [its app does not call a button](Element::is_boxed), also when nobody knows all that it does.
+    pub may_send: bool,
     /// What they said to the question, when it was neither a yes nor a no.
     pub instead: Option<String>,
     /// Of one that is denied: they asked for less than that. Only the model hears
@@ -114,7 +117,7 @@ impl Verdict {
 
     /// It sends something, as far as anybody can tell.
     pub(crate) fn does_send(&self) -> bool {
-        self.does.as_ref().is_some_and(|does| does.contains(&Effect::Sends))
+        self.may_send || self.does.as_ref().is_some_and(|does| does.contains(&Effect::Sends))
     }
 
     /// The same, and somebody gets it: nobody does in a search or a terminal.
@@ -192,6 +195,7 @@ impl Verdict {
             moved: 0,
             gone: false,
             sends: false,
+            may_send: false,
             instead: None,
             unasked: false,
             lands_on: vec![],
@@ -244,6 +248,7 @@ impl Verdict {
         if let Some(does) = &mut self.does {
             does.remove(&Effect::Sends);
         }
+        self.may_send = false;
         self
     }
 
@@ -266,6 +271,12 @@ impl Verdict {
             reason: self.reason + why,
             ..self
         }
+    }
+
+    /// What the line acts on, where its app says itself what that is: only of that is a name a reason to ask less. See
+    /// [`Element::is_boxed`].
+    pub(crate) fn known(&self) -> Option<&Element> {
+        self.target.as_deref().filter(|on| !on.is_boxed)
     }
 
     /// The app's name for what the line acts on, in quotes: `"Send"`.

@@ -19,7 +19,7 @@ use dardo_lines::repeating::Repeating;
 use dardo_lines::{Command, Element, Hold, Page, Verb};
 use dardo_protocol::{NotDone, Payment};
 use dardo_text::tongue::Tongue;
-use futures_util::future::{LocalBoxFuture, ready};
+use futures_util::future::{LocalBoxFuture, join, ready};
 
 use crate::asked_for::{AskedFor, MAY_BE_A_NO, Objection};
 use crate::deny::spells_command;
@@ -33,6 +33,7 @@ use crate::hidden::Hidden;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
 use crate::misread::Meant;
+use crate::one_yes::{is_send, says_it_does};
 use crate::payment::paid_by;
 use crate::removes::removes;
 use crate::reply::Reply;
@@ -385,8 +386,36 @@ impl Gate {
         landing: &Landing,
         fast: bool,
     ) -> Verdict {
-        let held = self.down(&landing.held);
         let elements = floor::elements(cmd, &landing.targets);
+        let by_name = self.assess_on(elements, cmd, frame, context, landing, fast);
+        if !elements.iter().any(|on| on.is_boxed) {
+            return by_name.await;
+        }
+        // "Delete" may be the payment all the same, so it is judged as what nobody can name, too.
+        let nameless = Landing {
+            targets: vec![],
+            held: landing.held.clone(),
+        };
+        let without = self.assess_on(&[], cmd, frame, context, &nameless, fast);
+        let (by_name, without) = join(by_name, without).await;
+        let may_send = by_name.does_send() || without.does_send();
+        Verdict {
+            may_send,
+            ..by_name.or_stricter(Some(without))
+        }
+    }
+
+    /// `elements`: what the line acts on, as far as anybody knows.
+    async fn assess_on(
+        &self,
+        elements: &[Arc<Element>],
+        cmd: &Command,
+        frame: Option<&Rc<Frame>>,
+        context: &str,
+        landing: &Landing,
+        fast: bool,
+    ) -> Verdict {
+        let held = self.down(&landing.held);
         let plain = self.is_plain(cmd, &held, elements);
         // Nobody knows the field, and the words say that it may be one.
         let hides = elements.is_empty() && cmd.typed().is_some() && names_a_password(context);
@@ -545,7 +574,12 @@ impl Gate {
         let is_to_send = cmd.presses_return() && verdict.does == Some([Effect::Sends].into());
         let is_blind =
             !is_to_send && self.user.asked_for().said_not_to_send() && is_unseen(cmd, verdict.target.as_deref());
-        let settled = match verdict.does.clone() {
+        // Of what its app does not call a button they read only what it says.
+        let read = match verdict.target.as_deref().filter(|on| on.is_boxed) {
+            Some(on) => Some(says_it_does(on)),
+            None => verdict.does.clone(),
+        };
+        let settled = match read {
             None if is_a_text || is_blind => Some(&Effect::all() - &[Effect::Sends].into()),
             Some(does) if is_blind => Some(&does - &[Effect::Sends].into()),
             does => does,
@@ -618,7 +652,9 @@ impl Gate {
             }
             let is_a_yes = verdict.let_go && !question.by_itself;
             let is_about_sending = verdict.does_send() && !verdict.pays && self.user.asked_for().speaks_of_sending();
-            if is_a_yes && is_about_sending && is_unseen(cmd, verdict.target.as_deref()) {
+            // Of a box they read "Send", and not that nobody knows what it is.
+            let is_boxed = verdict.target.as_ref().is_some_and(|on| on.is_boxed);
+            if is_a_yes && is_about_sending && !is_boxed && is_unseen(cmd, verdict.target.as_deref()) {
                 self.user.lets_unseen_go();
             }
             verdict.action = action;
@@ -633,7 +669,9 @@ impl Gate {
             if !verdict.is_for_an_ai {
                 self.keyboard.follow_way(&asked, cmd, on, &held);
             }
-            let sent = (asks || asked_for) && (verdict.does_send() || may_send(cmd, on));
+            // A yes to "Delete" sends nothing, whatever it may do: that still stands there.
+            let is_another = on.is_some_and(|on| on.is_boxed && !says_it_does(on).contains(&Effect::Sends));
+            let sent = (asks || asked_for) && !is_another && (verdict.does_send() || may_send(cmd, on));
             self.keyboard
                 .follow_typed(cmd, on, &held, sent, asked.text(), verdict.kept);
             if self.writes_script(cmd, &verdict) {
@@ -881,7 +919,7 @@ impl Gate {
             return false;
         }
         let held = self.down(&BTreeSet::new());
-        let hears = || self.costs(cmd, &asked, checked, &held) || self.asks_to_send(cmd, &asked, does, on, &held);
+        let hears = || self.costs(cmd, &asked, checked, &held) || self.asks_to_send(cmd, &asked, checked, &held);
         let runs = || does.is_some_and(|does| asked.covers(does, false)) && !hears();
         let is_let_go = asked.lets_unseen() && self.keyboard.stands() != Stands::Message;
         let looks = asked.speaks_of_sending() && !self.settings.may.sends && !is_let_go;
@@ -902,8 +940,10 @@ impl Gate {
                 reason: MAY_GO_OUT.into(),
                 ..verdict.or_stricter(Some(Verdict::confirm("").doing([Effect::Sends])))
             },
-            // "Don't send it" gives leave to nothing.
-            Some(false) if asked.wants_it_sent() => verdict.sending_nothing(),
+            // "Don't send it" gives leave to nothing. And what is called "Send" may send something else.
+            Some(false) if asked.wants_it_sent() && !verdict.target.as_deref().is_some_and(is_send) => {
+                verdict.sending_nothing()
+            }
             _ => verdict,
         }
     }
@@ -960,7 +1000,7 @@ impl Gate {
                 // They hear of these in any case.
                 let waits = verdict.needs_yes
                     || self.costs(cmd, &asked, &verdict, &held)
-                    || self.asks_to_send(cmd, &asked, does, on, &held);
+                    || self.asks_to_send(cmd, &asked, &verdict, &held);
                 if !waits && self.is_for_the_model(objection, &asked) {
                     let for_good = self.for_good(cmd, &asked, does, on, &held);
                     return (self.for_a_second_look(verdict, &for_good), false);
@@ -972,7 +1012,7 @@ impl Gate {
             if self.costs(cmd, &asked, &verdict, &held) {
                 return (verdict, false);
             }
-            if !verdict.is_for_an_ai && self.asks_to_send(cmd, &asked, does, on, &held) {
+            if !verdict.is_for_an_ai && self.asks_to_send(cmd, &asked, &verdict, &held) {
                 let reason = format!("{} ({ASKS_TO_SEND})", verdict.reason);
                 return (Verdict { reason, ..verdict }, false);
             }
@@ -1082,7 +1122,7 @@ impl Gate {
     /// an app hardly ever keeps silent; on a PC some do, and under Wayland all of
     /// them.
     fn is_blind(&self, cmd: &Command, verdict: &Verdict, asked: &AskedFor) -> bool {
-        let is_known = verdict.target.is_some() || asked.names_it(false);
+        let is_known = verdict.known().is_some() || asked.names_it(false);
         self.settings.platform != Platform::Macos && !is_known && uses_a_button(cmd)
     }
 
@@ -1154,12 +1194,13 @@ impl Gate {
         let sends = verdict.does_send() || is_unknown && cmd.presses_return();
         let is_command = self.is_command(on) == Some(true);
         let asks = self.way(asked) == Asks::First;
-        sends && !is_command && !asks && self.keyboard.keeps_draft(cmd, on, held, asked.text())
+        let keeps = |on| self.keyboard.keeps_draft(cmd, on, held, asked.text());
+        sends && !is_command && !asks && (keeps(on) || keeps(verdict.known()))
     }
 
     /// Whether money may go out by this line. See `gate/money.rs` for what pays nothing.
     fn costs(&self, cmd: &Command, asked: &AskedFor, verdict: &Verdict, held: &Held) -> bool {
-        let (does, on) = (verdict.does.as_ref(), verdict.target.as_deref());
+        let (does, on) = (verdict.does.as_ref(), verdict.known());
         let only_sends = does.is_some_and(|does| does.iter().eq([&Effect::Sends]));
         let is_free = || on.is_some_and(|on| Meant::of(on, cmd, asked).pays_nothing);
         asked.costs(does, on) && !(only_sends && is_free()) && !self.only_tells(cmd, verdict, held)
@@ -1169,22 +1210,15 @@ impl Gate {
     /// they said yes to, and they want questions. To run a command or to look for something
     /// sends nothing to anybody. Nor does a click on what nobody can name, when nothing is
     /// written: it opens the next chat.
-    fn asks_to_send(
-        &self,
-        cmd: &Command,
-        asked: &AskedFor,
-        does: Option<&Effects>,
-        on: Option<&Element>,
-        held: &Held,
-    ) -> bool {
-        let sends = does.is_some_and(|does| does.contains(&Effect::Sends));
+    fn asks_to_send(&self, cmd: &Command, asked: &AskedFor, verdict: &Verdict, held: &Held) -> bool {
+        let (does, on) = (verdict.does.as_ref(), verdict.target.as_deref());
         let is_a_message = || on.is_some() || self.keyboard.sends_draft(cmd, held);
         // Of a list nothing asks at once, unless a word of theirs holds it back and nobody looks twice at it.
         let is_held_back = || asked.holds_back(does) && !self.settings.looks_twice;
         let hears_of_a_list = || self.way(asked) != Asks::AtOnce || is_held_back();
         let is_another = || asked.has_a_list() && hears_of_a_list() && is_a_message();
         let hears_of_it = !self.settings.may.sends || is_another();
-        sends && hears_of_it && !self.is_theirs_alone(on)
+        verdict.does_send() && hears_of_it && !self.is_theirs_alone(on)
     }
 
     /// Nobody gets what they look for, or a command that they run.
@@ -1302,7 +1336,7 @@ impl Gate {
         };
         let signs_in = self.settings.may.signs_in && way == Asks::AtOnce;
         let is_a_password = || !signs_in && password(cmd, on).is_some();
-        let sends = self.asks_to_send(cmd, &asked, does, on, &held);
+        let sends = self.asks_to_send(cmd, &asked, verdict, &held);
         let is_kept = sends || is_a_password();
         let keeps_moving = then.moved > MAY_MOVE || !then.can_look;
         let waits = asked.waits_for(does) || self.may_be_refused(&asked, does);
