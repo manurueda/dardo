@@ -1,7 +1,9 @@
 //! What a click at a place would press. Nobody lists the elements of a whole
 //! screen, and the brain asks the user before it presses "Delete".
 
-use dardo_lines::buttons::plain;
+use std::time::Duration;
+
+use dardo_lines::buttons::{Does, does, plain};
 use dardo_lines::closed::is_closed_page;
 use dardo_protocol::brain::{AxElement, Hidden};
 use dardo_system::{Desk, Facts, Handle, Mapping, Point};
@@ -9,6 +11,7 @@ use dardo_system::{Desk, Facts, Handle, Mapping, Point};
 use super::context::{NAME, cut, dialog_around, is_panel, name, own_name};
 use super::walk::{Around, describe, is_only_named};
 use super::{bundle_of, icons, is_ours};
+use crate::budget::{Budget, after};
 use crate::closed::closed;
 use crate::secrets::{Scope, WEB_AREA, as_it_was, is_on_a_closed_page};
 
@@ -18,6 +21,29 @@ const NAMES: usize = 12;
 const PAGE: usize = 60;
 /// So many elements on a control are looked at for its words.
 const PARTS: usize = 12;
+
+/// How far out from what is at a place the one that takes a click there is: an
+/// icon in a button, a text in a link.
+const TAKES: usize = 4;
+
+/// So many elements in a box are looked at for its texts.
+const IN_A_BOX: usize = 24;
+
+/// For all of that, however slow the app is: the line waits for it.
+const TIME: Duration = Duration::from_millis(200);
+
+/// In points. What is higher holds more than one row, and is no button.
+const ROW: f64 = 64.0;
+
+/// In characters: what is written on a button, and the help of an icon.
+const LABEL: usize = 24;
+const HELP: usize = 60;
+
+const TEXT: &str = "AXStaticText";
+
+/// An element, and what it says of itself.
+type Found = (Handle, Facts);
+
 /// The buttons that every window has.
 const FRAME: [&str; 4] = [
     "AXCloseButton",
@@ -27,7 +53,8 @@ const FRAME: [&str; 4] = [
 ];
 
 /// The control or the field that takes the click, and its app, without what is
-/// written in it. `None`: there is none, or nothing says what it is.
+/// written in it. What only [goes by the name](boxed) of a button is one, too.
+/// `None`: there is none, or nothing says what it is.
 pub fn under(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping) -> Option<AxElement> {
     find(desk, scope, place, picture, false)
 }
@@ -52,7 +79,7 @@ fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bo
             ..with_role(WEB_AREA)
         });
     }
-    let clicked = there.clone().and_then(|there| there.clicked());
+    let (boxes, clicked) = there.clone().map(outwards).unwrap_or_default();
     let clicked = clicked.map(|(element, facts)| {
         let facts = as_it_was(&element, facts);
         (element, facts)
@@ -74,7 +101,10 @@ fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bo
     let found = match is_ours(app) {
         true => in_ours(there, clicked, tell),
         false => {
-            let (element, facts) = clicked?;
+            let (element, facts) = match clicked {
+                Some((element, facts)) => (element, with_what_is_on_it(&boxes, facts)),
+                None => boxed(boxes)?,
+            };
             let written = is_only_named(&facts).then(|| element.value()).flatten();
             let by_its_words = || {
                 let label = facts.is_control().then(|| words_for(&element))??;
@@ -116,7 +146,151 @@ fn with_addresses(found: AxElement, link: &Handle) -> AxElement {
 /// The same one by itself, to see later whether it still exists.
 pub fn clicked(desk: &dyn Desk, scope: Scope, place: Point) -> Option<Handle> {
     let there = desk.elements(app_there(desk, scope, place)?).under(place)?;
-    there.clicked().map(|(element, _)| element)
+    let (boxes, clicked) = outwards(there);
+    clicked.or_else(|| boxed(boxes)).map(|(element, _)| element)
+}
+
+/// What a click on this is for, itself or what it is in: the control or the
+/// field, and what lies on that, from the inside out. The brain judges this
+/// one, and so nothing else may be pressed.
+fn outwards(there: Handle) -> (Vec<Found>, Option<Found>) {
+    let mut boxes = vec![];
+    for (element, facts) in there.outwards().take(TAKES) {
+        if facts.is_field() || facts.is_control() {
+            return (boxes, Some((element, facts)));
+        }
+        boxes.push((element, facts));
+    }
+    (boxes, None)
+}
+
+/// What a page made a button and its browser calls a box, a picture or a text:
+/// `<div onclick>Delete</div>`. The brain hears of it as a button: it asks
+/// before it presses one of this name.
+fn boxed(mut boxes: Vec<Found>) -> Option<Found> {
+    let Named { nth, name, does } = name_of(&boxes)?;
+    let (element, facts) = boxes.swap_remove(nth);
+    let button = Facts {
+        role: "AXButton".into(),
+        subrole: String::new(),
+        title: name,
+        ..facts
+    };
+    Some((element, that_does(button, does)))
+}
+
+/// A picture on a link can do something else than the link: the bin on the row
+/// of a mail. The brain hears both names.
+fn with_what_is_on_it(boxes: &[Found], facts: Facts) -> Facts {
+    // What is written on it is its name.
+    let has_a_picture = boxes.first().is_some_and(|(_, facts)| facts.role != TEXT);
+    let on_it = (facts.is_control() && has_a_picture).then(|| name_of(boxes)).flatten();
+    match on_it {
+        Some(Named { does, .. }) => that_does(facts, does),
+        None => facts,
+    }
+}
+
+/// Goes by this name as well: no button has a placeholder. The brain knows a word
+/// by itself in more languages than in a sentence.
+fn that_does(facts: Facts, does: String) -> Facts {
+    match [&facts.title, &facts.label, &facts.help].contains(&&does) {
+        true => facts,
+        false => Facts {
+            placeholder: does,
+            ..facts
+        },
+    }
+}
+
+/// One of some boxes that goes by the name of a button.
+struct Named {
+    nth: usize,
+    /// "Pay 40 €", "Delete conversation".
+    name: String,
+    /// What it says of what it does: "Pay €", "Delete".
+    does: String,
+}
+
+/// Which of the `boxes` is a button, and what that says. A text to read is none,
+/// nor is the row of a list: there "Delete" is the title of a mail.
+fn name_of(boxes: &[Found]) -> Option<Named> {
+    let is_low = |(_, facts): &&Found| facts.area.is_some_and(|area| area.h <= ROW);
+    let low = &boxes[..boxes.iter().take_while(is_low).count()];
+    let is_late = after(TIME);
+    let there = low
+        .first()
+        .filter(|(_, facts)| facts.role == TEXT)
+        .and_then(|(text, _)| text.value());
+    // Not every app says which box it is that waits for the click.
+    let pressed = low.iter().position(|(element, _)| !is_late() && element.can("AXPress"));
+    let nth = pressed.or(low.len().checked_sub(1))?;
+    let only_shows = |roles: &[&str]| pressed.is_none() && low.iter().any(|(_, facts)| roles.contains(&&*facts.role));
+    if only_shows(&["AXHeading"]) {
+        return None;
+    }
+    let texts = texts_in(&low[nth].0, Budget::new(IN_A_BOX, &is_late));
+    let is_a_row = texts.iter().any(|text| is_to_read(text)) || texts.len() == 1 && only_shows(&["AXRow", "AXCell"]);
+    // The text that is there, or the only one beside a picture.
+    let only = texts.first().filter(|_| texts.len() == 1).cloned();
+    let mut read = there.into_iter().chain(only).filter(|_| !is_a_row);
+    let text = read.find_map(|text| does_by_name(&text).map(|does| (text, does)));
+    let own = || {
+        let mut own = low[..=nth]
+            .iter()
+            .flat_map(|(_, facts)| [&facts.title, &facts.label, &facts.help]);
+        // An icon that can be pressed says more: "Delete conversation". A larger
+        // picture says what is on it.
+        let is_small = low[nth].1.area.is_some_and(|area| area.w <= ROW);
+        let is_icon = pressed.is_some() && is_small && texts.is_empty();
+        own.find_map(|name| {
+            let says_more = is_icon && name.chars().count() <= HELP;
+            let mut words = name.split_whitespace().filter(|_| says_more);
+            let does = does_by_name(name).or_else(|| words.find_map(does_by_name))?;
+            Some((name.clone(), does))
+        })
+    };
+    let (name, does) = text.or_else(own)?;
+    let name = name.trim().to_string();
+    Some(Named { nth, name, does })
+}
+
+/// What can be read in a box, but for what stands on a control in it. A sign or
+/// a number says nothing.
+fn texts_in(element: &Handle, mut budget: Budget) -> Vec<String> {
+    let mut texts = vec![];
+    let mut left = vec![element.clone()];
+    while budget.take() {
+        let Some(part) = left.pop() else { break };
+        let Some((facts, children)) = part.facts_and_children() else {
+            continue;
+        };
+        if facts.role == TEXT {
+            texts.extend(part.value());
+        } else if !facts.is_control() && !facts.is_field() {
+            left.extend(children);
+        }
+    }
+    texts.retain(|text| text.chars().filter(|c| c.is_alphabetic()).count() > 1);
+    texts
+}
+
+/// More than a button has on it, or a part of a sentence: "the old files".
+fn is_to_read(text: &str) -> bool {
+    let words = text.split_whitespace().count();
+    let goes_on = words > 1 && text.trim_start().starts_with(char::is_lowercase);
+    goes_on || words > 3 || text.chars().count() > LABEL
+}
+
+/// What a button says that is asked about by its name alone, if that is all of
+/// the name but for numbers: "Delete", "Pay 40 €". What an "OK" does nobody knows
+/// without its page, and it stays a thing that nobody knows.
+fn does_by_name(name: &str) -> Option<String> {
+    let words = name.split_whitespace().filter(|word| !word.contains(char::is_numeric));
+    let words = words.collect::<Vec<_>>().join(" ");
+    let does = does(&words);
+    let nobody_asks = matches!(does, Does::Nothing | Does::Agrees | Does::Confirms | Does::Orders);
+    (!nobody_asks).then_some(words)
 }
 
 /// Of a window of Dardo there is an answer wherever it is: the brain asks before
@@ -124,7 +298,7 @@ pub fn clicked(desk: &dyn Desk, scope: Scope, place: Point) -> Option<Handle> {
 /// it says whether it is on.
 fn in_ours(
     there: Option<Handle>,
-    clicked: Option<(Handle, Facts)>,
+    clicked: Option<Found>,
     tell: impl Fn(&Handle, &Facts, Option<String>) -> Option<AxElement>,
 ) -> AxElement {
     let around = || there.clone().into_iter().flat_map(|there| there.outwards());
@@ -214,6 +388,7 @@ fn written_in(parts: Vec<Handle>) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
+    use std::thread::sleep;
 
     use dardo_lines::itself;
     use dardo_system::testing::{FakeDesk, FakeElement};
@@ -403,6 +578,156 @@ mod tests {
         );
         assert_eq!((found.x, found.y, found.w, found.h), (50, 50, 20, 20), "in the picture");
         assert_eq!((found.ancestor, found.dialog), (None, None));
+    }
+
+    /// As high as a button.
+    fn low(role: &str) -> Arc<FakeElement> {
+        FakeElement::new(role).placed(Rect::new(100.0, 100.0, 200.0, 24.0))
+    }
+
+    fn reads(text: &str) -> Arc<FakeElement> {
+        low("AXStaticText").holding(text)
+    }
+
+    fn helped(role: &str, help: &str) -> Arc<FakeElement> {
+        low(role).with("AXHelp", Attribute::Text(help.into()))
+    }
+
+    fn cell(inside: &[Arc<FakeElement>]) -> Arc<FakeElement> {
+        low("AXCell").around(inside)
+    }
+
+    /// `<div onclick>`.
+    fn pressable(inside: &[Arc<FakeElement>]) -> Arc<FakeElement> {
+        low("AXGroup").around(inside).doing(&["AXPress"])
+    }
+
+    /// The button that the brain hears of.
+    fn button(inside: Arc<FakeElement>) -> Option<String> {
+        let found = click(page(&[inside]))?;
+        assert_eq!(found.role, "AXButton");
+        let names = [found.placeholder, found.title.clone()].into_iter().flatten();
+        let known: Vec<_> = names.filter(|name| does(name) != Does::Nothing).collect();
+        assert!(!known.is_empty(), "the brain knows no word of {:?}", found.title);
+        found.title
+    }
+
+    #[test]
+    fn a_box_that_goes_by_the_name_of_a_button_is_told_as_one() {
+        for name in [
+            "Delete",
+            "Send",
+            "Pay 40 €",
+            "Eliminar",
+            "Enviar",
+            "Pagar 40 €",
+            "Löschen",
+            "送信",
+        ] {
+            let ways = [
+                helped("AXGroup", name),
+                helped("AXGroup", name).around(&[low("AXImage")]),
+                helped("AXImage", name),
+                low("AXImage").titled(name),
+                reads(name),
+                low("AXGroup").around(&[reads(name)]),
+                pressable(&[reads(name)]),
+                pressable(&[low("AXImage"), reads(name)]),
+                pressable(&[reads("\u{e900}"), reads(name), reads("3")]),
+                helped("AXImage", name).titled("Trash"),
+                low("AXRow").around(&[cell(&[reads("Report 12")]), cell(&[reads(name)])]),
+                // One for all of a list listens to each row of it.
+                some("AXList", 300.0)
+                    .around(&[low("AXGroup").around(&[reads(name)])])
+                    .doing(&["AXPress"]),
+            ];
+            for (nth, inside) in ways.into_iter().enumerate() {
+                assert_eq!(button(inside).as_deref(), Some(name), "{nth}");
+            }
+        }
+        // Its app says that this icon can be pressed, and only the help what that does.
+        for help in [
+            "Delete conversation",
+            "Elimina conversazione",
+            "Nachricht löschen",
+            "Usuń wiadomość",
+        ] {
+            let icon = |side| some("AXGroup", side).around(&[some("AXImage", side)]);
+            let bin = |side| icon(side).with("AXHelp", Attribute::Text(help.into()));
+            let told = [bin(20.0), bin(20.0).doing(&["AXPress"]), bin(300.0).doing(&["AXPress"])].map(button);
+            assert_eq!(told, [None, Some(help.to_string()), None]);
+        }
+    }
+
+    /// The brain asks more about a thing that nobody knows than about a calm name.
+    #[test]
+    fn a_box_with_any_other_name_stays_a_thing_that_nobody_knows() {
+        for name in [
+            "OK",
+            "Yes",
+            "Done",
+            "Confirm",
+            "Order 1234",
+            "Proceed",
+            "Go to payment",
+            "Ana",
+        ] {
+            for inside in [
+                helped("AXGroup", name).doing(&["AXPress"]),
+                some("AXImage", 20.0).titled(name).doing(&["AXPress"]),
+                pressable(&[reads(name)]),
+                reads(name),
+            ] {
+                assert_eq!(click(page(&[inside])), None, "{name}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_text_that_has_the_word_in_it_is_no_button() {
+        let long = "Ana says that you can pay her when you are back from the mountains";
+        for nobody in [
+            reads("Delete the old files before noon."),
+            low("AXGroup").around(&[reads("the old files."), reads("Delete")]),
+            reads("Delete me.txt"),
+            pressable(&[reads("Delete me.txt")]),
+            pressable(&[reads("Pay the rent")]),
+            low("AXHeading").titled("Delete").around(&[reads("Delete")]),
+            // The row of a mail.
+            pressable(&[reads("Ana"), reads("The plan for the noon"), reads("Delete")]),
+            low("AXRow").around(&[cell(&[reads("Here is what you asked for"), reads("Send")])]),
+            low("AXRow").around(&[cell(&[reads("Delete")])]),
+            pressable(&[reads("Ana")]).with("AXHelp", Attribute::Text("Delete the old files".into())),
+            helped("AXImage", long).doing(&["AXPress"]),
+            helped("AXGroup", "Sent yesterday"),
+            // All of a page listens, and nobody knows what for.
+            some("AXGroup", 600.0).around(&[low("AXImage")]).doing(&["AXPress"]),
+        ] {
+            assert_eq!(click(page(&[nobody])), None);
+        }
+    }
+
+    #[test]
+    fn an_app_that_is_slow_to_answer_is_not_asked_for_every_text() {
+        let slow = |_| reads("Ana").meanwhile(|| sleep(Duration::from_millis(50)));
+        let texts: Vec<_> = (0..20).map(slow).collect();
+        assert_eq!(click(page(&[pressable(&texts)])), None);
+        let asked: usize = texts.iter().map(|text| text.reads()).sum();
+        assert!(asked < 20, "{asked}");
+    }
+
+    #[test]
+    fn a_bin_on_a_link_is_told_beside_it() {
+        let told = |inside: Arc<FakeElement>, own: &str| {
+            let found = click(low("AXLink").titled(own).around(&[inside])).unwrap();
+            (found.title.unwrap(), found.placeholder)
+        };
+        let bin = || helped("AXImage", "Delete");
+        assert_eq!(told(bin(), "Report 12"), ("Report 12".into(), Some("Delete".into())));
+        assert_eq!(told(bin(), "Delete"), ("Delete".into(), None));
+        for nothing in [reads("Report 12"), helped("AXImage", "Paper"), low("AXImage")] {
+            assert_eq!(told(nothing, "Report 12").1, None);
+        }
     }
 
     #[test]
