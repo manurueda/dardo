@@ -1,9 +1,10 @@
 //! The orders that need no model, in the twelve languages beside English and Spanish, as a speech model writes them.
 
 use dardo_gate::{is_yes_or_no, says_to_pay};
-use dardo_instant::{Intent, Last, Situation, by_name, is_taken, meaning, recognize, tab_alone};
+use dardo_instant::{Intent, Last, Situation, by_name, first_step, is_taken, meaning, recognize, tab_alone};
 use dardo_kernel::Platform;
 use dardo_kernel::config::SpokenShortcut;
+use dardo_lines::itself::{Part, part_of};
 use dardo_speech::{is_mute, is_stop};
 use dardo_text::Language;
 use dardo_text::tongue::Tongue;
@@ -1509,6 +1510,96 @@ fn an_app_opens_by_its_name_in_every_language() {
     ];
     assert_the_same(&ASKED, &[("Can you open Slack?", &asks)]);
     assert_for_the_model(LIVE, &asks);
+}
+
+/// The button under the icon calls them "options", and their page "settings".
+#[test]
+fn the_options_of_dardo_open_like_its_settings() {
+    let all = [
+        ["Open Dardo's settings.", "Open Dardo's options."],
+        ["Abre los ajustes de Dardo.", "Abre las opciones de Dardo."],
+        ["Ouvre les réglages de Dardo.", "Ouvre les options de Dardo."],
+        ["Öffne die Einstellungen von Dardo.", "Öffne die Optionen von Dardo."],
+        ["Apri le impostazioni di Dardo.", "Apri le opzioni di Dardo."],
+        ["Abre os ajustes do Dardo.", "Abre as opções do Dardo."],
+        ["Open de instellingen van Dardo.", "Open de opties van Dardo."],
+        ["Otwórz ustawienia Dardo.", "Otwórz opcje Dardo."],
+        ["Άνοιξε τις ρυθμίσεις του Dardo.", "Άνοιξε τις επιλογές του Dardo."],
+        ["افتح إعدادات Dardo", "افتح خيارات Dardo"],
+        ["Mở cài đặt của Dardo.", "Mở tùy chọn của Dardo."],
+        ["打开Dardo的设置。", "打开Dardo的选项。"],
+        ["Dardoの設定を開いて。", "Dardoのオプションを開いて。"],
+        ["Dardo의 설정을 열어 줘.", "Dardo의 옵션을 열어 줘."],
+    ]
+    .concat();
+    let is_there = |said: &&str| match recognize(said, &LIVE) {
+        Some(Intent::Open(name)) => part_of(&name) == Some(Part::Settings),
+        _ => false,
+    };
+    assert_eq!(
+        all.into_iter().filter(|said| !is_there(said)).collect::<Vec<_>>(),
+        [""; 0]
+    );
+}
+
+/// Those of the app in front, of a page, of the system or of a shop. "Dardo" behind a comma says who is asked.
+#[test]
+fn the_options_of_anything_else_are_for_the_model() {
+    let texts = [
+        "Open the options, Dardo.",
+        "Open the page options, Dardo.",
+        "Open System options, Dardo.",
+        "Open the print options, Dardo.",
+        "Go back to the options, Dardo.",
+        "Abre las opciones, Dardo.",
+        "Abre más opciones, Dardo, por favor.",
+        "Abre las opciones de Word, Dardo.",
+        "Abre las opciones de pago, Dardo.",
+        "Vuelve a las opciones, Dardo.",
+        "Ouvre les options de Word, Dardo.",
+        "Öffne die Optionen, Dardo.",
+        "Geh zu den Optionen, Dardo.",
+        "Apri le opzioni, Dardo.",
+        "Abre as opções, Dardo.",
+        "Open de opties, Dardo.",
+        "Otwórz opcje, Dardo.",
+        "Άνοιξε τις επιλογές, Dardo.",
+        "افتح الخيارات، Dardo.",
+        "Mở tùy chọn, Dardo.",
+        "打开选项，Dardo。",
+        "Open the options, hey Dardo.",
+        "Abre las opciones, oye Dardo.",
+    ];
+    assert_for_the_model(LIVE, &texts);
+    assert_for_the_model(ASKED, &texts);
+    let more = "Open the print options, Dardo, and choose two copies.";
+    assert_eq!(first_step(more, &LIVE), None);
+}
+
+/// Nearly every app has settings, a history and a menu as well. "Your settings" are Dardo's.
+#[test]
+fn the_windows_of_anything_else_are_for_the_model() {
+    let texts = [
+        "Open the settings, Dardo.",
+        "Open the print settings, Dardo.",
+        "Open the system settings, Dardo.",
+        "Open the history, Dardo.",
+        "Open the menu, Dardo.",
+        "Abre los ajustes de Word, Dardo.",
+        "Vuelve a los ajustes, Dardo.",
+        "Abre la lista, Dardo.",
+        "Öffne die Einstellungen, Dardo.",
+        "Ouvre les réglages, Dardo.",
+        "打开设置，Dardo。",
+    ];
+    assert_for_the_model(LIVE, &texts);
+    assert_for_the_model(ASKED, &texts);
+    for said in ["Open your settings, Dardo.", "Abre tus ajustes, Dardo."] {
+        let Some(Intent::Open(name)) = recognize(said, &LIVE) else {
+            panic!("{said}");
+        };
+        assert_eq!(part_of(&name), Some(Part::Settings), "{said}");
+    }
 }
 
 /// The computer knows Safari by no other name, and the ears write it in the letters of the language.

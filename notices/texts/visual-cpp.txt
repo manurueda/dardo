@@ -1,0 +1,6 @@
+These files lie beside dardo.exe, for its voice. onnxruntime.dll is ONNX Runtime, which has a place of its
+own in this list. msvcp140.dll, msvcp140_1.dll, vcruntime140.dll and vcruntime140_1.dll are the runtime of
+Visual C++, by Microsoft, just as it comes with Visual Studio. The license of Dardo is not theirs. They are
+under the terms of Microsoft for Visual Studio, which speak of them as "Distributable Code":
+    https://aka.ms/VisualStudioLicenses
+    https://aka.ms/vs/18/redistribution

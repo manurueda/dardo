@@ -223,8 +223,8 @@ tried_for.other = "Я пробовал еще раз {count} секунд и п�
 
 # en: I can't hear you: the lid is closed
 lid.short = "Не слышу вас: крышка закрыта"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Когда крышка закрыта, этот Mac отключает свой микрофон. Подключите гарнитуру, выберите другой микрофон в настройках Dardo или откройте крышку."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Когда крышка закрыта, этот Mac отключает свой микрофон. Подключите гарнитуру, выберите другой микрофон через «Посмотреть параметры» или откройте крышку."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "У Mac нет микрофона: подключите его"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -253,6 +253,10 @@ waits_for_speech_model.short = "Жду модель распознавания �
 waits_for_speech_model.full = "Модель распознавания речи загружается. С ней этот Mac превращает ваши слова в текст."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Модель распознавания речи не загрузилась: {why}. Я сам попробую еще раз."
+# en: No speech model
+speech_model_stopped.short = "Нет модели речи"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Модель распознавания речи не загрузилась: {why}. Я больше не пробую, чтобы не загружать ее снова и снова."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "на диске нужно {gigabytes} ГБ свободного места"
 # en: the connection broke
@@ -523,8 +527,8 @@ to_talk = "Чтобы говорить, нажмите {drawn_keys}"
 asks = "Отправлять анонимные данные об использовании, без голоса, экрана и текста"
 # en: Done
 done = "Готово"
-# en: Thank you. Change it in **Settings**.
-thanks = "Спасибо. Это меняется в **Настройках**."
+# en: Thank you. Change it under **See options**.
+thanks = "Спасибо. Изменить: **Посмотреть параметры**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1594,6 +1598,10 @@ nothing_paid = "Ничего не оплачено: платежа на экра
 may_be_paid = "Я уже нажал {it} и не знаю, прошла ли оплата."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Я уже что-то нажал и не знаю, прошла ли оплата."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Я уже нажал {it}, и, похоже, оплата прошла."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Я уже что-то нажал, и, похоже, оплата прошла."
 # en: This may run {command}.
 may_run = "Это может запустить {command}."
 # en: This was hidden in codes.
@@ -1963,6 +1971,8 @@ read_the_report = "Отчет будет виден всем. Прочитайт
 send_to_dardo = "Отправить авторам Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Отправлено. Спасибо."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Залить это цветом здесь не получится, поэтому оставляю только линии."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2457,6 +2467,11 @@ other_window.first = "когда у приложения два окна"
 
 # en: where there is one
 press_a_button.first = "там, где есть такая кнопка"
+
+# en: with a paint program open
+draw_a_picture.first = "когда открыта программа для рисования"
+# en: draws it there with the pointer
+draw_a_picture.does = "рисует там жирафа указателем"
 
 [learn.messages]
 # en: Messages

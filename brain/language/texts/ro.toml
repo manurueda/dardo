@@ -223,8 +223,8 @@ tried_for.other = "Am reîncercat timp de {count} de secunde și continui"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Nu vă aud: capacul este închis"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Cu capacul închis, acest Mac își oprește propriul microfon. Conectați niște căști cu microfon, alegeți alt microfon în configurări sau deschideți capacul."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Cu capacul închis, acest Mac își oprește propriul microfon. Conectați niște căști cu microfon, alegeți alt microfon la „Vedeți opțiunile” sau deschideți capacul."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Mac-ul nu are microfon: conectați unul"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -253,6 +253,10 @@ waits_for_speech_model.short = "Îmi aștept încă modelul vocal"
 waits_for_speech_model.full = "Modelul vocal este pe drum. Cu el, acest Mac scrie ce spuneți."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Modelul vocal nu a sosit: {why}. Încerc din nou singur."
+# en: No speech model
+speech_model_stopped.short = "Lipsește modelul vocal"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Modelul vocal nu a sosit: {why}. Nu mai încerc, ca să nu îl descarc iar și iar."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "are nevoie de {gigabytes} GB de spațiu liber pe disc"
 # en: the connection broke
@@ -523,8 +527,8 @@ to_talk = "Apăsați {drawn_keys} ca să vorbiți"
 asks = "Trimiteți date anonime de utilizare, fără voce, ecran sau text"
 # en: Done
 done = "Gata"
-# en: Thank you. Change it in **Settings**.
-thanks = "Vă mulțumim. Se schimbă în **Configurări**."
+# en: Thank you. Change it under **See options**.
+thanks = "Vă mulțumim. Se schimbă la **Vedeți opțiunile**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1594,6 +1598,10 @@ nothing_paid = "Nu am plătit nimic: plata nu mai este pe ecran."
 may_be_paid = "Am apăsat deja {it} și nu știu dacă plata s-a făcut."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Am apăsat deja ceva și nu știu dacă plata s-a făcut."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Am apăsat deja {it} și se pare că plata s-a făcut."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Am apăsat deja ceva și se pare că plata s-a făcut."
 # en: This may run {command}.
 may_run = "Asta poate executa {command}."
 # en: This was hidden in codes.
@@ -1963,6 +1971,8 @@ read_the_report = "Este public. Citiți-l, apoi apăsați Create."
 send_to_dardo = "Trimiteți către Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Trimis. Mulțumim."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Nu îl pot umple cu culoare aici, așa că îl las în linii."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2457,6 +2467,11 @@ other_window.first = "când o aplicație are două ferestre"
 
 # en: where there is one
 press_a_button.first = "unde există un buton"
+
+# en: with a paint program open
+draw_a_picture.first = "cu un program de desen deschis"
+# en: draws it there with the pointer
+draw_a_picture.does = "desenează acolo o girafă cu cursorul"
 
 [learn.messages]
 # en: Messages

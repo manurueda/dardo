@@ -21,9 +21,10 @@
       ],
       "stream": true,
       "max_tokens": 6144,
+      "reasoning_effort": "none",
       "stream_options": { "include_usage": true }
     },
-    "never": ["reasoning_effort", "chat_template_kwargs"],
+    "never": ["chat_template_kwargs"],
     "picture": "/messages/1/content/0/image_url/url"
   },
   "answers": [
@@ -50,6 +51,18 @@
     "offers": ["ours"]
   },
   "refuses": [
+    {
+      "of": "https://github.com/vllm-project/vllm/pull/75518",
+      "status": 400,
+      "body": { "error": { "message": "reasoning_effort=\"none\" is not supported by Harmony. Supported values are: low, medium, high.", "type": "BadRequestError", "param": "reasoning_effort", "code": 400 } },
+      "again": { "has": { "model": "ours", "stream": true }, "never": ["reasoning_effort"] }
+    },
+    {
+      "of": "https://github.com/vllm-project/router/issues/233",
+      "status": 400,
+      "body": "failed to deserialize the request body: unknown variant `none`, expected one of `low`, `medium`, `high`",
+      "again": { "has": { "model": "ours", "stream": true }, "never": ["reasoning_effort"] }
+    },
     {
       "of": "https://github.com/vllm-project/vllm/blob/main/vllm/entrypoints/serve/middleware/authenticate.py",
       "status": 401,

@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
-use dardo_data::{Entry, KeptRepeats, Record};
+use dardo_data::{Entry, KeptRepeats, LastPayment, Record};
 use dardo_kernel::connection::Message;
 use dardo_kernel::model::{Space, System};
 use dardo_kernel::speech::Samples;
@@ -63,6 +63,9 @@ pub struct FakeServices {
     pub finder: RefCell<Option<Finder>>,
     /// The list that each of them is to work from.
     pub lists: RefCell<Vec<Option<Listed>>>,
+    /// Whom it was to open, if they are closed, and how long that takes.
+    pub opened: RefCell<Vec<String>>,
+    pub opens_in: Cell<Duration>,
     /// The specs it was asked for.
     pub asked: RefCell<Vec<String>>,
     pub tokens: watch::Sender<Tokens>,
@@ -87,6 +90,8 @@ impl FakeServices {
             call: Rc::default(),
             finder: RefCell::default(),
             lists: RefCell::default(),
+            opened: RefCell::default(),
+            opens_in: Cell::default(),
             asked: RefCell::default(),
             tokens: watch::Sender::default(),
             asks_limits: Cell::default(),
@@ -110,6 +115,11 @@ impl Services for FakeServices {
             model,
             until: Instant::now() + self.starts_in.get(),
         }))
+    }
+
+    fn opens<'a>(&'a self, spec: &'a str) -> LocalBoxFuture<'a, ()> {
+        self.opened.borrow_mut().push(spec.to_owned());
+        Box::pin(sleep(self.opens_in.get()))
     }
 
     /// As in the program, the offline words are nobody to ask.
@@ -155,6 +165,10 @@ impl Services for FakeServices {
 
     fn repeats(&self) -> Rc<KeptRepeats> {
         self.repeats.clone()
+    }
+
+    fn last_payment(&self) -> Rc<LastPayment> {
+        Rc::new(LastPayment::in_folder(self.data.path()))
     }
 
     fn tokens(&self) -> watch::Receiver<Tokens> {
@@ -636,10 +650,18 @@ impl World {
         self
     }
 
+    /// They have started Dardo anew, or chosen another AI for it: a session after that one, with what is kept in files.
+    pub fn after(before: &World, asked: Value, config: Config) -> World {
+        World::of(asked, before.services.clone(), config, true).shown()
+    }
+
     fn build(asked: Value, model: Rc<dyn Model>, config: Config, ours: bool) -> World {
+        World::of(asked, Rc::new(FakeServices::with(model)), config, ours)
+    }
+
+    fn of(asked: Value, services: Rc<FakeServices>, config: Config, ours: bool) -> World {
         let home = tempfile::tempdir().unwrap();
         let variable = ("HOME".to_owned(), home.path().to_str().unwrap().to_owned());
-        let services = Rc::new(FakeServices::with(model));
         // One that needs no key, unless the test names another.
         let provider = match config.provider == Config::default().provider {
             true => "claude-code:m".into(),

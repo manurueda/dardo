@@ -108,6 +108,8 @@ pub(crate) use row::row;
 pub(crate) use runner::Runner;
 pub(crate) use spot::Button;
 pub(crate) use strip::{STRIP, Strip};
+#[cfg(feature = "testing")]
+pub(crate) use text::LAID;
 pub use text::{Setting, Text, letters_as_they_are, spoken};
 pub(crate) use title::title;
 pub(crate) use typeset::Typeset;

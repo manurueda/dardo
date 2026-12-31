@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use dardo::{Installed, Outside};
 use dardo_app::testing::{FakeSound, home};
-use dardo_app::{Brain, Mac as _, Provider, Settings, SpeechModel, Talk, View, Why, Wish};
+use dardo_app::{Brain, Mac as _, NotFetched, Provider, Settings, SpeechModel, Talk, View, Why, Wish};
 use dardo_hands::{Hands, Input, Scope, Takeover, Twice};
 use dardo_http::Http;
 use dardo_kernel::config::ConfigError;
@@ -332,7 +332,7 @@ impl dardo_app::Brains for Equipped {
         }]
     }
 
-    fn download(&self, _: &str, _: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), Why>> {
+    fn download(&self, _: &str, _: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), NotFetched>> {
         unreachable!("it is there")
     }
 

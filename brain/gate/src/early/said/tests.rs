@@ -210,7 +210,7 @@ fn a_way_to_say_it_says_the_same_wherever_it_is_one() {
 fn a_courtesy_asks_for_nothing_in_any_language() {
     let cells = AROUND.iter().flat_map(|around| [around.before, around.when]);
     let ways = cells.flat_map(|cell| cell.split('|')).map(normalize);
-    let asks = |way: &String| parts(way).iter().any(|part| matches!(read(way, part), Says::Asks(_)));
+    let asks = |way: &String| parts(way).iter().any(|part| matches!(read(way, part), Says::Asks(..)));
     let wrong: Vec<String> = ways.filter(asks).collect();
     assert!(wrong.is_empty(), "{wrong:?}");
     // In one step: the French "le" is no Portuguese "lê", and the Polish "go" no English one.

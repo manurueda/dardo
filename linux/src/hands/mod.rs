@@ -1,5 +1,5 @@
 //! The user's mouse and keyboard in Drive mode on X11: what goes out for a
-//! line, how fast, and what ends it in the middle.
+//! line, how fast, what holds it up and what ends it in the middle.
 //!
 //! X11 knows keys and no characters, and what a key types depends on the
 //! layout, on Caps Lock and on what else is down. So a text is typed on the
@@ -17,7 +17,7 @@ mod tests;
 
 use std::time::Duration;
 
-use dardo_console::backend::Input;
+use dardo_console::backend::{GoesOn, Input};
 use dardo_console::plan::{Held, PlannedEvent};
 use dardo_console::privacy::TargetBinding;
 use dardo_protocol::{Mode, NotDone};
@@ -41,6 +41,14 @@ const STEPS: u8 = 8;
 const STEP: Duration = Duration::from_millis(12);
 /// What something is dropped on has to say first that it takes it.
 const TAKES_THE_DROP: Duration = Duration::from_millis(100);
+/// How often the hands look whether the user still holds the key for the voice.
+const LOOKS: Duration = Duration::from_millis(10);
+/// So long one line waits for that in all. The brain waits 30 s for a line
+/// (`RUNS_WITHIN` in brain/server/src/session/client.rs).
+const WAITS: Duration = Duration::from_secs(10);
+
+const RELEASE: &str = "release Shift, Ctrl, Alt and Super before Dardo types";
+const ANOTHER_WINDOW: &str = "another window came to the front while Dardo waited";
 
 /// For the model, which can do something about it. The hands on Windows say the
 /// same.
@@ -59,6 +67,14 @@ pub struct Locks {
     pub caps: bool,
 }
 
+/// A key such as Shift, Ctrl or AltGr, which changes what the others do.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Modifier {
+    /// 0: it stays without one.
+    pub key: u8,
+    pub is_control: bool,
+}
+
 /// What the mouse and the keyboard of an X server do and tell.
 pub trait Server {
     fn key(&mut self, key: u8, down: bool) -> Result<(), String>;
@@ -74,8 +90,8 @@ pub trait Server {
     fn set_key(&mut self, key: u8, symbol: u32) -> Result<(), String>;
     fn locks(&mut self) -> Result<Locks, String>;
     fn set_locks(&mut self, locks: Locks) -> Result<(), String>;
-    /// Keys such as Shift, Ctrl and AltGr that are down, whoever holds them.
-    fn modifiers_down(&mut self) -> Result<Vec<u8>, String>;
+    /// Those that are down, whoever holds them.
+    fn modifiers_down(&mut self) -> Result<Vec<Modifier>, String>;
     /// The user pressed or turned something since this was last asked.
     fn user_did_something(&mut self) -> bool;
     /// Waits that long, once the server has done all of the above.
@@ -93,6 +109,8 @@ pub struct Hands<S: Server + Owners> {
     /// Another window may be on its way to the front since the last line.
     clicked: bool,
     pressed: bool,
+    /// How long this line has waited for the user.
+    waited: Duration,
 }
 
 impl<S: Server + Owners> Hands<S> {
@@ -104,24 +122,38 @@ impl<S: Server + Owners> Hands<S> {
             keys: Keys::default(),
             clicked: false,
             pressed: false,
+            waited: Duration::ZERO,
         })
     }
 
-    fn line(&mut self, events: &[PlannedEvent], target: Option<TargetBinding>) -> Result<(), String> {
+    fn line(
+        &mut self,
+        events: &[PlannedEvent],
+        target: Option<TargetBinding>,
+        goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
         // Of what they did until now the session has heard.
         self.server.user_did_something();
-        let modifiers = self.server.modifiers_down()?;
-        if modifiers.into_iter().any(|key| !self.keys.is_down(key)) {
-            return Err(NotDone::BadCommand.saying("release Shift, Ctrl, Alt and Super before Dardo types"));
-        }
-        let front = match events.iter().any(is_typed) {
-            true => Some(self.front(events.iter().any(is_a_text))?),
-            false => None,
+        self.waited = Duration::ZERO;
+        let front = loop {
+            let front = match events.iter().any(is_typed) {
+                true => Some(self.front(events.iter().any(is_a_text))?),
+                false => None,
+            };
+            self.may_reach(events, front, target)?;
+            let pointer = self.server.pointer()?;
+            // The last thing before any of it goes out, and what was looked at
+            // before a wait is old after it.
+            if !self.waits(goes_on)? {
+                break front;
+            }
+            if names_no_place(events) && self.server.pointer()? != pointer {
+                return Err(NotDone::Interrupted.saying("the user moved the pointer while Dardo waited"));
+            }
         };
-        self.may_reach(events, front, target)?;
         match events.iter().any(is_a_character) {
-            true => self.unlocked(|hands| hands.perform(events, front)),
-            false => self.perform(events, front),
+            true => self.unlocked(|hands| hands.perform(events, front, goes_on)),
+            false => self.perform(events, front, goes_on),
         }
     }
 
@@ -129,13 +161,56 @@ impl<S: Server + Owners> Hands<S> {
     /// has come. A text waits for what a key opened, too; a key that follows
     /// another one goes where that one went.
     fn front(&mut self, is_a_text: bool) -> Result<u32, String> {
-        if self.clicked || (self.pressed && is_a_text) {
+        self.pressed &= is_a_text;
+        self.settle()?;
+        self.keys.read(&mut self.server)?;
+        self.server.window_in_front()
+    }
+
+    fn settle(&mut self) -> Result<(), String> {
+        if self.clicked || self.pressed {
             self.server.manager_is_through()?;
             self.server.rest(SETTLES)?;
         }
         (self.clicked, self.pressed) = (false, false);
-        self.keys.read(&mut self.server)?;
-        self.server.window_in_front()
+        Ok(())
+    }
+
+    /// While the user holds Control, nothing goes out: with it a letter is a
+    /// shortcut, and what is dropped a copy. It is the key for the voice, so it
+    /// is no reason to give up, as any other modifier is. `false`: it is not
+    /// down. Between this answer and the next event is a fraction of a
+    /// millisecond, and X11 has no way to close that.
+    fn waits(&mut self, goes_on: GoesOn<'_>) -> Result<bool, String> {
+        if !self.they_hold_control()? {
+            return Ok(false);
+        }
+        // The window that Dardo itself has called is not another one.
+        self.settle()?;
+        let front = self.server.window_in_front()?;
+        while self.they_hold_control()? {
+            if self.waited >= WAITS {
+                return Err(NotDone::BadCommand.saying(RELEASE));
+            }
+            self.server.rest(LOOKS)?;
+            self.waited += LOOKS;
+            goes_on()?;
+            self.nobody_took_over()?;
+        }
+        match self.server.window_in_front()? == front {
+            true => Ok(true),
+            false => Err(NotDone::OffTargetWindow.saying(ANOTHER_WINDOW)),
+        }
+    }
+
+    /// Control and nothing else. What Dardo itself holds does not count.
+    fn they_hold_control(&mut self) -> Result<bool, String> {
+        let mut theirs = self.server.modifiers_down()?;
+        theirs.retain(|modifier| !self.keys.is_down(modifier.key));
+        match theirs.iter().all(|modifier| modifier.is_control) {
+            true => Ok(!theirs.is_empty()),
+            false => Err(NotDone::BadCommand.saying(RELEASE)),
+        }
     }
 
     /// Asked before any of the line goes out: it reaches no window that is not
@@ -191,10 +266,10 @@ impl<S: Server + Owners> Hands<S> {
         done
     }
 
-    fn perform(&mut self, events: &[PlannedEvent], front: Option<u32>) -> Result<(), String> {
+    fn perform(&mut self, events: &[PlannedEvent], front: Option<u32>, goes_on: GoesOn<'_>) -> Result<(), String> {
         for event in events {
             match event {
-                PlannedEvent::MouseMove { x, y } => self.go_to((*x, *y))?,
+                PlannedEvent::MouseMove { x, y } => self.go_to((*x, *y), goes_on)?,
                 PlannedEvent::MouseDown { button } => self.server.button(x_button(*button), true)?,
                 PlannedEvent::MouseUp { button } => {
                     self.server.button(x_button(*button), false)?;
@@ -213,7 +288,7 @@ impl<S: Server + Owners> Hands<S> {
                     self.keys.let_up(keysym(key)?, &mut self.server)?;
                     self.pressed = true;
                 }
-                PlannedEvent::Unicode { text } => self.write(text, front)?,
+                PlannedEvent::Unicode { text } => self.write(text, front, goes_on)?,
                 PlannedEvent::Sleep { ms } => self.server.rest(Duration::from_millis(*ms))?,
             }
             self.held.apply(event);
@@ -221,25 +296,32 @@ impl<S: Server + Owners> Hands<S> {
         self.server.rest(Duration::ZERO)
     }
 
-    fn go_to(&mut self, there: (f64, f64)) -> Result<(), String> {
+    fn go_to(&mut self, there: (f64, f64), goes_on: GoesOn<'_>) -> Result<(), String> {
         if !holds_a_button(&self.held) {
             return self.server.point_at(pixel(there));
         }
         let (x, y) = self.server.pointer()?;
         for step in on_the_way((x.into(), y.into()), there) {
+            self.may_go_on(None, goes_on)?;
             self.server.point_at(pixel(step))?;
             self.server.rest(STEP)?;
-            self.may_go_on(None)?;
         }
-        self.server.rest(TAKES_THE_DROP)
+        self.server.rest(TAKES_THE_DROP)?;
+        while self.may_go_on(None, goes_on)? {
+            // The user may have moved the pointer meanwhile.
+            self.server.point_at(pixel(there))?;
+            self.server.rest(TAKES_THE_DROP)?;
+        }
+        Ok(())
     }
 
-    fn write(&mut self, text: &str, front: Option<u32>) -> Result<(), String> {
+    fn write(&mut self, text: &str, front: Option<u32>, goes_on: GoesOn<'_>) -> Result<(), String> {
         for (nth, symbol) in symbols(text)?.into_iter().enumerate() {
             if nth > 0 {
                 self.server.rest(BETWEEN_CHARACTERS)?;
-                self.may_go_on(front)?;
             }
+            self.keys.find(symbol, &mut self.server)?;
+            self.may_go_on(front, goes_on)?;
             self.keys.press(symbol, &mut self.server)?;
             self.keys.let_up(symbol, &mut self.server)?;
         }
@@ -247,16 +329,23 @@ impl<S: Server + Owners> Hands<S> {
     }
 
     /// In the middle of a line: neither has the user taken over, nor would the
-    /// rest of a text go to another window than its beginning.
-    fn may_go_on(&mut self, front: Option<u32>) -> Result<(), String> {
-        if self.server.user_did_something() {
-            return Err(NotDone::Interrupted.saying("the user took over"));
-        }
+    /// rest of a text go to another window than its beginning. `true`: it had to
+    /// wait for that.
+    fn may_go_on(&mut self, front: Option<u32>, goes_on: GoesOn<'_>) -> Result<bool, String> {
+        goes_on()?;
+        self.nobody_took_over()?;
         match front {
             Some(front) if self.server.window_in_front()? != front => {
                 Err(NotDone::OffTargetWindow.saying("another window came to the front while typing"))
             }
-            _ => Ok(()),
+            _ => self.waits(goes_on),
+        }
+    }
+
+    fn nobody_took_over(&mut self) -> Result<(), String> {
+        match self.server.user_did_something() {
+            true => Err(NotDone::Interrupted.saying("the user took over")),
+            false => Ok(()),
         }
     }
 
@@ -279,10 +368,20 @@ impl<S: Server + Owners> Hands<S> {
 
 impl<S: Server + Owners> Input for Hands<S> {
     fn post(&mut self, events: &[PlannedEvent], mode: Mode, target: Option<TargetBinding>) -> Result<(), String> {
+        self.post_while(events, mode, target, &mut || Ok(()))
+    }
+
+    fn post_while(
+        &mut self,
+        events: &[PlannedEvent],
+        mode: Mode,
+        target: Option<TargetBinding>,
+        goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
         if mode != Mode::Drive {
             return ElementsOnly.post(events, mode, target);
         }
-        let done = self.line(events, target);
+        let done = self.line(events, target, goes_on);
         if done.is_err() {
             // The first error says more.
             let _ = self.let_go();
@@ -329,6 +428,12 @@ fn on_the_way(from: (f64, f64), to: (f64, f64)) -> impl Iterator<Item = (f64, f6
 fn holds_a_button(held: &Held) -> bool {
     let up = |event: &PlannedEvent| matches!(event, PlannedEvent::MouseUp { .. });
     held.release_events().iter().any(up)
+}
+
+/// A button goes down or up where the pointer is.
+fn names_no_place(events: &[PlannedEvent]) -> bool {
+    use PlannedEvent::{MouseDown, MouseUp};
+    matches!(events.first(), Some(MouseDown { .. } | MouseUp { .. }))
 }
 
 fn is_a_text(event: &PlannedEvent) -> bool {

@@ -12,6 +12,7 @@ use objc2_app_kit::{
 };
 use objc2_foundation::{NSNotification, NSObjectProtocol};
 
+use super::listens::Listens;
 use super::stepper::Stepper;
 use crate::own::Own;
 use crate::page::{Do, Kind, Lines, Phrase};
@@ -57,7 +58,14 @@ define_class!(
                 | Kind::Listens { choose: one, .. }
                 | Kind::Minds { press: one, .. }
                 | Kind::Places { press: one, .. } => {
-                    self.run(one, button.tag().try_into().unwrap_or(usize::MAX));
+                    let place = button.tag().try_into().ok();
+                    // A card shows by itself that it holds. The ring is under it.
+                    // SAFETY: nobody takes it away meanwhile.
+                    let around = unsafe { button.superview() };
+                    if let Some(listens) = around.and_then(|around| around.downcast::<Listens>().ok()) {
+                        listens.holds(place);
+                    }
+                    self.run(one, place.unwrap_or(usize::MAX));
                 }
                 Kind::Phrase(Phrase {
                     tries: Some((_, press)),
@@ -71,8 +79,8 @@ define_class!(
                 | Kind::Dart
                 | Kind::Phrase(_)
                 | Kind::Still(_)
-            | Kind::Lesson(_)
-| Kind::Tally(_) => {}
+                | Kind::Lesson(_)
+                | Kind::Tally(_) => {}
             }
         }
     }

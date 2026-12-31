@@ -8,6 +8,7 @@ use crate::order::Refusal;
 use crate::plan::{Event, Input};
 
 const COVERED: &str = "blocked by another app's window";
+const IN_TWO: &str = "not all of it is in one window that nothing covers";
 
 /// What lies at some places. The windows are looked at once for all who ask: that
 /// alone takes a good part of a click.
@@ -77,6 +78,14 @@ pub fn check(look: &Look, app: &str, pid: i32) -> Result<(), Refusal> {
         }
     }
     Ok(())
+}
+
+/// All of these places are in the same window.
+pub fn are_in_one(look: &Look) -> Result<(), Refusal> {
+    match look.hits.windows(2).all(|pair| pair[0] == pair[1]) {
+        true => Ok(()),
+        false => Err(Refusal::saying(NotDone::OffTargetWindow, IN_TWO)),
+    }
 }
 
 /// The brain does not hear whose window it is.

@@ -94,6 +94,9 @@ impl Worker {
         warms: bool,
     ) -> Result<String, SpeechError> {
         let failed = || SpeechError::Local(format!("The speech model {} stopped working. Try again.", model.spec));
+        // Nothing of it can be made before that. In the program itself it always is there.
+        #[cfg(feature = "engine-beside")]
+        dardo_kernel::job::off_thread(runtime::is_here).await?;
         let run = Arc::new(RunOptions::new().map_err(|_| failed())?);
         let _end = EndOnDrop(run.clone());
         let (answer, answered) = oneshot::channel();
@@ -198,9 +201,14 @@ impl Request {
             )));
         }
         load(self.model, &self.store.folder(self.model)).map_err(|e| {
-            SpeechError::Local(format!(
-                "The speech model {spec} does not open ({e}). Download it again."
-            ))
+            // Dardo.app has a page where that is done.
+            SpeechError::Local(match cfg!(target_os = "macos") {
+                true => format!("The speech model {spec} does not open ({e}). Download it again."),
+                false => format!(
+                    "The speech model {spec} does not open ({e}). Download it again; in a terminal, run: dardo \
+                     speech-model remove {spec}, and start Dardo again."
+                ),
+            })
         })
     }
 }
@@ -491,6 +499,20 @@ mod tests {
         assert_eq!(t.ask_with(&store, &MISSING, "").await.unwrap(), "1600 samples");
     }
 
+    /// All others need them: check.sh has a line for this one.
+    #[cfg(feature = "engine-beside")]
+    #[tokio::test]
+    async fn without_the_files_for_the_voice_whoever_talks_is_told_what_to_do() {
+        let t = setup();
+        for _ in 0..2 {
+            assert_eq!(
+                t.ask(&A, "").await.unwrap_err(),
+                "The files for the voice are not beside dardo.exe. Unpack all of Dardo-for-Windows.zip again."
+            );
+        }
+        assert_eq!(t.events(), [""; 0]);
+    }
+
     #[tokio::test]
     async fn a_failure_costs_one_answer() {
         let t = setup();
@@ -501,7 +523,12 @@ mod tests {
         );
         assert_eq!(
             t.ask(&BROKEN, "").await.unwrap_err(),
-            "The speech model broken:1 does not open (half a file). Download it again."
+            match cfg!(target_os = "macos") {
+                true => "The speech model broken:1 does not open (half a file). Download it again.",
+                false =>
+                    "The speech model broken:1 does not open (half a file). Download it again; in a terminal, run: \
+                     dardo speech-model remove broken:1, and start Dardo again.",
+            }
         );
         assert_eq!(
             t.ask(&A, "panic").await.unwrap_err(),

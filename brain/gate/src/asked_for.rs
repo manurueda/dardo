@@ -14,6 +14,7 @@ use std::mem::take;
 use std::sync::LazyLock;
 
 use dardo_lines::{Element, itself};
+use dardo_protocol::Payment;
 use dardo_text::tongue::Tongue;
 use dardo_text::unicode::without_marks;
 use regex::Regex;
@@ -22,7 +23,8 @@ use crate::asks_first::{Questions, asks_nothing, questions};
 use crate::behind;
 use crate::dictated::{self, THERE, Text};
 use crate::dont::{Donts, Unwanted};
-use crate::early::waits_for_their_word;
+use crate::earlier::{Came, Earlier, Wanted};
+use crate::early::{begins_to_pay, waits_for_their_word};
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
 use crate::misread::speaks_of_what_is_kept;
@@ -34,6 +36,7 @@ use crate::rows;
 use crate::several::says_not_elsewhere;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
 use crate::told::{does_it, does_it_elsewhere, tells_in_words, without_told, without_told_elsewhere};
+use crate::word_for_word::{is_a_piece, is_near, left_out, may_be_turned, others, pieces_with};
 use crate::word_tables as tables;
 use crate::words::{effects, is_for_a_message, names_cookies, pays_elsewhere, speaks_of_paying_elsewhere};
 use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no, says_to_send_it};
@@ -137,6 +140,8 @@ pub struct AskedFor {
     is_another_try: bool,
     /// Something was pressed to pay for it already, whatever came of that.
     is_after_a_payment: bool,
+    /// See [`AskedFor::with_earlier`].
+    earlier: Vec<Earlier>,
     /// See [`AskedFor::by_itself`].
     is_by_itself: bool,
     /// See [`AskedFor::let_go_unseen`].
@@ -457,6 +462,13 @@ impl AskedFor {
         self
     }
 
+    /// What was pressed to pay a short time ago, the last one last: for something else that they wanted, or it is paid as
+    /// far as anybody knows. The next payment that can be the same waits for their yes.
+    pub fn with_earlier(mut self, earlier: Vec<Earlier>) -> AskedFor {
+        self.earlier = earlier;
+        self
+    }
+
     /// Words of theirs were lost since they asked for this, and nothing that they said after that is about it. So what
     /// nobody can take back waits for their yes, whatever they had asked for.
     pub fn in_doubt(mut self, is_in_doubt: bool) -> AskedFor {
@@ -622,6 +634,18 @@ impl AskedFor {
         self.pressed.as_deref()
     }
 
+    /// Something was pressed to pay for this, and it is not known to be refused.
+    pub(crate) fn may_have_paid_for_it(&self) -> bool {
+        let is_for_it = |it: &Earlier| it.wanted != Wanted::Else && it.came != Came::Nothing;
+        self.may_be_paid() || self.earlier.iter().any(is_for_it)
+    }
+
+    /// The one that this payment by `on` can be once more, if there is one.
+    pub(crate) fn paid_before(&self, on: Option<&Element>, payment: &Payment) -> Option<&Earlier> {
+        let may_be_it = self.earlier.iter().filter(|it| it.may_be(on, payment));
+        may_be_it.max_by_key(|it| it.came)
+    }
+
     /// They want a message to go out, or something else to be sent.
     pub fn sends(&self) -> bool {
         self.wants_any(Effect::Sends)
@@ -681,6 +705,11 @@ impl AskedFor {
         self.wants.donts.against(line)
     }
 
+    /// What the button or the command of a menu with this name does though they said not to.
+    pub(crate) fn said_not_to_press(&self, name: &str) -> Option<Unwanted> {
+        self.wants.donts.against_pressing(name)
+    }
+
     /// They said yes to a command with these [words](Unwanted::words): what they had said against it is over.
     pub fn lets_run(&mut self, words: &[String]) {
         self.wants.donts.let_go(words);
@@ -733,6 +762,42 @@ impl AskedFor {
         let text: Vec<&str> = dictated::words(&text).collect();
         let said: Vec<&str> = dictated::words(&self.said).collect();
         self.is_theirs && !text.is_empty() && said.windows(text.len()).any(|said| said == text)
+    }
+
+    /// The sentences of this text that they did not say themselves, word for word. All of it when nobody knows.
+    pub(crate) fn others<'a>(&self, text: &'a str) -> Vec<&'a str> {
+        others(text, self.their_words(), self.tongue)
+    }
+
+    /// They said all of this and no more at once. "Buy the boat" stands in "I refuse to buy the boat", too.
+    pub(crate) fn said_whole(&self, text: &str) -> bool {
+        self.others(text).is_empty() || is_a_piece(text, self.their_words(), self.tongue)
+    }
+
+    /// They said it of something else than what costs, or than a card.
+    pub(crate) fn said_beside(&self, text: &str) -> bool {
+        let pieces = pieces_with(text, self.their_words(), self.tongue);
+        let mut pieces = pieces.iter().map(|piece| AskedFor::in_words(piece)).peekable();
+        pieces.peek().is_some() && !pieces.any(|piece| piece.speaks_of_paying() || piece.is_about_a_card())
+    }
+
+    fn their_words(&self) -> &str {
+        if self.is_theirs { &self.for_it } else { "" }
+    }
+
+    /// Its words can be theirs, and still it is not what they said: "buy the boat", after "if Nora agrees".
+    pub(crate) fn may_be_turned(&self, text: &str) -> bool {
+        may_be_turned(text, self.their_words()) && !self.others(text).is_empty()
+    }
+
+    /// A model wrote it down, and has put some of it in other words. It added nothing: each of those stands for words of
+    /// theirs that are nowhere else in the text.
+    pub(crate) fn said_as_much(&self, text: &str) -> bool {
+        let is_theirs = |other: &&str| {
+            let beside = text.replacen(other, "", 1);
+            is_near(other, &left_out(&beside, self.their_words()))
+        };
+        !self.may_be_turned(text) && self.others(text).iter().all(is_theirs)
     }
 
     /// They name this one, and nothing is to go there: "a Theo no", "everybody but Theo".
@@ -1005,7 +1070,7 @@ impl Wants {
     fn elsewhere(words: &str) -> Wants {
         Wants {
             effects: pays_elsewhere(words),
-            may_cost: speaks_of_paying_elsewhere(words),
+            may_cost: speaks_of_paying_elsewhere(words) || begins_to_pay(words),
             ..Wants::default()
         }
     }
@@ -1897,6 +1962,18 @@ mod tests {
             AskedFor::in_words("bestell mir eine Pizza"),
             AskedFor::in_words("купи мне билет"),
             AskedFor::in_words("チケットを購入して"),
+            AskedFor::in_words("チケットを二枚買って"),
+            AskedFor::in_words("买两张船票"),
+            AskedFor::in_words("페리 표 두 장 사 줘"),
+            AskedFor::in_words("bezahl die Rechnung von Theo"),
+            AskedFor::in_words("fais un virement à Theo"),
+            AskedFor::in_words("faz um pix para o Theo"),
+            AskedFor::in_words("заплати за квартиру"),
+            AskedFor::in_words("per favore, acquista il biglietto"),
+            AskedFor::in_words("open de winkel, betaal de rekening van Theo"),
+            AskedFor::in_words("zapłać rachunek Theo"),
+            AskedFor::in_words("αγόρασε δύο εισιτήρια για το πλοίο"),
+            AskedFor::in_words("mua hai vé phà"),
         ] {
             assert!(asked.may_cost() && !asked.pays(), "{asked:?}");
             assert!(
@@ -1909,6 +1986,12 @@ mod tests {
             AskedFor::in_words("open Midnight Commander"),
             AskedFor::in_words("zeig mir die Zahlen vom März"),
             AskedFor::in_words("ouvre la page"),
+            // Portuguese pays by this word, too.
+            AskedFor::in_words("reserva espacio para el menú"),
+            AskedFor::in_words("por favor reserva espacio para el menú"),
+            AskedFor::in_words("vire ce bouton"),
+            AskedFor::in_words("ordina le righe per data"),
+            AskedFor::in_words("schrijf Ana: betaal de rekening"),
         ] {
             assert!(!asked.may_cost(), "{asked:?}");
         }

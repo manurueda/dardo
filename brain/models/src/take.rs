@@ -338,7 +338,8 @@ mod tests {
             ("http://127.0.0.1:9", None),
             ("http://far.example/v1", Some(NoAddress::IsOpen)),
             ("http://192.168.1.20:8000/v1", Some(NoAddress::IsOpen)),
-            ("far.example/v1", Some(NoAddress::IsNone)),
+            ("far.example/v1", None),
+            ("far example", Some(NoAddress::IsNone)),
             ("https://far.example/v1?key=k", Some(NoAddress::HasPassword)),
         ] {
             let theirs = pick("openai-compatible", "", address, "");

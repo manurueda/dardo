@@ -6,7 +6,8 @@ Cohere Transcribe Nano (Apache-2.0), by Cohere Labs. In 4 bits for ONNX Runtime 
 Parakeet Ultra (CC BY 4.0), by Moondream, which trained NVIDIA's further. In 8 bits for ONNX Runtime by Olicorne.
     https://huggingface.co/moondream/parakeet-ultra
     https://huggingface.co/Olicorne/parakeet-tdt-0.6b-v3-ultra-onnx
-Parakeet v3 (CC BY 4.0), by NVIDIA. In 8 bits for ONNX Runtime by istupakov.
+Parakeet v3 (CC BY 4.0), by NVIDIA. In 8 bits for ONNX Runtime by istupakov, from the copy that loootai keeps.
     https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
     https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx
+    https://huggingface.co/loootai/parakeet-tdt-0.6b-v3-onnx
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/legalcode.en

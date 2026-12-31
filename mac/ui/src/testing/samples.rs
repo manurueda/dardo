@@ -290,6 +290,18 @@ pub fn with_server(id: &str, model: &str, view: View) -> View {
     View { offers, ..view }
 }
 
+/// The same with its program on this Mac, where it does not run. `is_app`: it only has to be opened.
+pub fn with_closed(id: &str, is_app: bool, view: View) -> View {
+    let mut offers = view.offers;
+    for offer in offers.iter_mut().filter(|offer| offer.provider.id == id) {
+        offer.is = Is::Server(Found {
+            address: offer.provider.address().unwrap_or_default().into(),
+            models: Err(NoList::Closed { is_app }),
+        });
+    }
+    View { offers, ..view }
+}
+
 /// Somebody else thinks.
 pub fn with_thinker(id: &str, model: &str, view: View) -> View {
     let provider = find(id).expect("somebody of the table");
@@ -641,6 +653,22 @@ pub fn loading() -> View {
         download: Some(Download {
             spec: "cohere:transcribe-2-nano".into(),
             share: Ok(0.62),
+            is_over: false,
+        }),
+        ..new()
+    }
+}
+
+/// The same did not come, and is fetched again only if they want it.
+pub fn without_model() -> View {
+    let says = &ENGLISH.notices;
+    let why = says.speech_model_stopped.full(says.speech_model_was_another);
+    View {
+        live_waits: Some(Notice::new(says.speech_model_stopped.short, &*why)),
+        download: Some(Download {
+            spec: "cohere:transcribe-2-nano".into(),
+            share: Err(why),
+            is_over: true,
         }),
         ..new()
     }

@@ -64,6 +64,10 @@ pub enum NoList {
     Address(NoAddress),
     /// Nobody answers there, or only another one of the table.
     Nobody,
+    /// The same, and the program is on this computer. `is_app`: it only has to be opened. Any other starts in a terminal.
+    Closed {
+        is_app: bool,
+    },
     /// They want a key, or another one than they were sent. And what they say of it.
     Key {
         was_sent: bool,
@@ -87,6 +91,17 @@ impl Offer {
             (Is::Service { address: Err(why), .. }, _) => Some(provider.no_address(*why, choose_in)),
             (Is::Service { key, .. }, _) => key.is_none().then(|| provider.no_key(choose_in)),
             (Is::Server(found), _) => found.trouble(provider, choose_in),
+        }
+    }
+
+    /// Its program is on this computer and does not run. `Some(true)`: it is an app.
+    pub fn closed(&self) -> Option<bool> {
+        match &self.is {
+            Is::Server(Found {
+                models: Err(NoList::Closed { is_app }),
+                ..
+            }) => Some(*is_app),
+            _ => None,
         }
     }
 }
@@ -174,7 +189,13 @@ impl Found {
                 get: provider.gets_one(),
             }),
             Err(NoList::Address(why)) => Some(provider.no_address(*why, choose_in)),
-            Err(NoList::Nobody) => Some(provider.away(&self.address)),
+            // Nobody has to type anything to open an app.
+            Err(NoList::Closed { is_app: true }) => Some(Trouble::Away {
+                of: provider.name,
+                address: self.address.clone(),
+                start: Start::Unknown,
+            }),
+            Err(NoList::Nobody | NoList::Closed { .. }) => Some(provider.away(&self.address)),
             Err(NoList::Key { was_sent: true, .. }) => Some(provider.bad_key()),
             Err(NoList::Key { was_sent: false, .. }) => Some(provider.no_key(choose_in)),
             // Their list too waits until they have read their model.
@@ -199,7 +220,7 @@ impl fmt::Display for NoList {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             NoList::Address(why) => why.fmt(f),
-            NoList::Nobody => f.write_str("not running"),
+            NoList::Nobody | NoList::Closed { .. } => f.write_str("not running"),
             NoList::Key { .. } => f.write_str("asks for a key"),
             NoList::Status(code) => write!(f, "HTTP {code}"),
             NoList::Other => f.write_str("unexpected response"),
@@ -309,6 +330,21 @@ mod tests {
             // That of a newer one says it, whatever they are called.
             ("ollama", Ok(&[("gemma3:4b", Some(false))]), blind("Ollama", get)),
             ("ollama", Ok(&[("my-own:latest", Some(true))]), None),
+            // Its app only has to be opened, and what Homebrew brings starts in a terminal.
+            (
+                "ollama",
+                Err(NoList::Closed { is_app: true }),
+                Some(Trouble::Away {
+                    of: "Ollama",
+                    address: "http://localhost:1/v1".into(),
+                    start: Start::Unknown,
+                }),
+            ),
+            (
+                "ollama",
+                Err(NoList::Closed { is_app: false }),
+                Some(find("ollama").unwrap().away("http://localhost:1/v1")),
+            ),
         ] {
             assert_eq!(trouble(id, server(models.clone())), expected, "{id} {models:?}");
         }

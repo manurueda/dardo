@@ -104,7 +104,8 @@ impl Planning {
             more,
             past,
         };
-        let work = errand.run(about.into_iter().chain(hints).collect(), &title);
+        // In a box, or every future around it carries all that it needs, some of them several times.
+        let work = Box::pin(errand.run(about.into_iter().chain(hints).collect(), &title));
         // A request that interrupts this one must not wait until a model has
         // started for it. Before the first reply, that would slow this one down.
         let next = async {
@@ -112,6 +113,7 @@ impl Planning {
             self.get_ready().await;
         };
         let work = async {
+            self.opens(&spec).await;
             place.screen.begins().await;
             // Whoever worked until now may have done so behind their windows. This is about what they see.
             place.screen.turns_to_theirs().await;
@@ -904,6 +906,60 @@ mod tests {
         assert_eq!(hears()[made..], [false], "it has its own");
         ask(&world, typed("tidy up again")).await;
         assert_eq!(hears()[made..], [false, true], "theirs was still ready");
+    }
+
+    /// Nobody answers where it listens.
+    fn away() -> Reply {
+        let ollama = dardo_providers::find("ollama").unwrap();
+        let trouble = ollama.away("http://localhost:11434/v1");
+        ModelError::network("refused").means(trouble).into()
+    }
+
+    /// It may only be closed. What its words say needs nobody who thinks.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn whoever_thinks_is_opened_once_for_a_task() {
+        let (world, model) = world("drive", ["press tab", "DONE One."]);
+        for (words, turns, opened) in [("next tab", 0, 0), ("check the box", 2, 1)] {
+            ask(&world, typed(words)).await;
+            let all = world.services.opened.borrow().clone();
+            assert_eq!((model.turns(), all.len()), (turns, opened), "{all:?}");
+        }
+    }
+
+    /// They have closed it while it was at work, as far as anybody knows.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn what_was_closed_is_opened_for_what_they_ask_alone() {
+        let gone = world::<Reply>("drive", (0..80).map(|_| away()));
+        let there = world("drive", ["DONE One."; 4]);
+        let asked = [
+            ("check the box", false),
+            ("check the box", true),
+            ("next tab", false),
+            ("check the box", true),
+            ("check the box", false),
+        ];
+        for ((world, _), expected) in [(gone, [1, 1, 1, 1, 2]), (there, [1, 2, 2, 3, 4])] {
+            for ((words, by_itself), opened) in asked.into_iter().zip(expected) {
+                let wanted = Wanted {
+                    by_itself,
+                    ..typed(words)
+                };
+                ask(&world, wanted).await;
+                assert_eq!(world.services.opened.borrow().len(), opened, "{words}");
+            }
+        }
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_new_request_does_not_wait_until_it_is_open() {
+        let (world, model) = world("drive", ["DONE One."]);
+        world.services.opens_in.set(Duration::from_secs(60));
+        for words in ["check the box", "next tab"] {
+            world.session.planning.begin(typed(words)).await.unwrap();
+            sleep(Duration::from_secs(1)).await;
+        }
+        assert_eq!(world.app.lines(), ["press control+tab"]);
+        assert_eq!(model.turns(), 0);
     }
 
     /// The start of its program would be the longest part of it.

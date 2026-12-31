@@ -5,6 +5,7 @@ use std::fmt::Display;
 use std::time::Instant;
 
 use dardo_lines::keys::Key;
+use dardo_lines::outline::{Mark, Spot, Stroke};
 use dardo_lines::{Button, Command, Deed, Hold, Reach, Tab, Verb};
 use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Facts, Handle, Mapping, Point, Process, Rect};
@@ -24,6 +25,8 @@ pub enum Action {
         from: Point,
         to: Point,
     },
+    /// With a pen: down, through all of these places and up again, once for each of them. They are a point or so apart.
+    Trace(Vec<Vec<Point>>),
     /// `by` is how far to the right and down, in points.
     Scroll {
         at: Point,
@@ -202,6 +205,16 @@ impl Action {
                 from: place(*from)?,
                 to: place(*to)?,
             }),
+            Verb::Trace(outline) => {
+                let picture = picture()?;
+                let on_screen = |(x, y): Spot| picture.on_screen(x, y);
+                let place = |mark: Mark| on_screen(mark.at);
+                let places = |stroke: &Stroke| match stroke.is_dot() {
+                    true => vec![on_screen(stroke.from)],
+                    false => stroke.marks(1.0).into_iter().map(place).collect(),
+                };
+                Ok(Action::Trace(outline.0.iter().map(places).collect()))
+            }
             Verb::Scroll { at, by } => Ok(Action::Scroll {
                 at: place(*at)?,
                 by: in_points(by, picture()?),
@@ -228,6 +241,7 @@ impl Action {
         match self {
             Action::Move(at) | Action::Drag { from: at, .. } => Some(*at),
             Action::Click { at, .. } | Action::Scroll { at, .. } => Some(*at),
+            Action::Trace(strokes) => strokes.first()?.first().copied(),
             _ => None,
         }
     }
@@ -270,6 +284,13 @@ mod tests {
         assert_eq!(read("double 10 20"), click(Button::Left, 2));
         let to = Point::new(30.5, 40.5);
         assert_eq!(read("drag 10 20 30 40"), Ok(Action::Drag { from: at, to }));
+        assert_eq!(read("drag \"M10 20Z\""), Ok(Action::Trace(vec![vec![at]])));
+        let Ok(Action::Trace(strokes)) = read("drag \"M10 20L30 40M10 20Z\"") else {
+            panic!("it draws two")
+        };
+        assert_eq!((strokes[0][0], strokes[0].last()), (at, Some(&to)));
+        assert!(strokes[0].windows(2).all(|pair| pair[0].distance(pair[1]) <= 1.2));
+        assert_eq!(strokes[1], [at]);
         assert_eq!(read("type \"hi\""), Ok(Action::Type("hi".into())));
         assert_eq!(
             read("press command+Shift+t"),

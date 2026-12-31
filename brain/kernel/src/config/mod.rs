@@ -15,6 +15,7 @@ mod load;
 mod remembered;
 mod shortcuts;
 mod to_do;
+mod typed;
 mod user_file;
 mod words;
 
@@ -41,7 +42,7 @@ use crate::vault::SavedKeys;
 pub use access::Access;
 pub(crate) use address::host_of;
 use address::usual_addresses;
-pub use address::{base_of, is_loopback, is_loopback_url};
+pub use address::{is_loopback, is_loopback_url};
 pub use env::{Env, is_same_name};
 use keys::usual_variables;
 pub use keys::{KeyPlace, MissingKey, key_vendor, whose_key, whose_keys};
@@ -49,6 +50,7 @@ pub use load::Sources;
 pub use remembered::{Book, Card, MOST_OF_CARDS, Remembered};
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
 pub use to_do::ToDo;
+pub use typed::{host_typed, typed_address};
 pub use user_file::{Setting, has_its_own_talker, user_file, write_settings};
 pub use words::Words;
 

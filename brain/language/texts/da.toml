@@ -218,8 +218,8 @@ tried_for.other = "Jeg prøvede igen i {count} sekunder og fortsætter"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Jeg kan ikke høre dig: Låget er lukket"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Når låget er lukket, slår denne Mac sin egen mikrofon fra. Tilslut et headset, vælg en anden mikrofon i Indstillinger, eller åbn låget."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Når låget er lukket, slår denne Mac sin egen mikrofon fra. Tilslut et headset, vælg en anden mikrofon under “Se muligheder”, eller åbn låget."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Din Mac har ingen mikrofon: Tilslut en"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -248,6 +248,10 @@ waits_for_speech_model.short = "Jeg venter på talegenkendelsen"
 waits_for_speech_model.full = "Talegenkendelsen er på vej. Med den skriver denne Mac ned, hvad du siger."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Talegenkendelsen nåede ikke frem: {why}. Jeg prøver igen af mig selv."
+# en: No speech model
+speech_model_stopped.short = "Talegenkendelsen mangler"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Talegenkendelsen nåede ikke frem: {why}. Jeg er holdt op med at prøve, så den ikke hentes igen og igen."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "Den skal bruge {gigabytes} GB ledig plads på disken"
 # en: the connection broke
@@ -516,8 +520,8 @@ to_talk = "Tryk på {drawn_keys} for at tale"
 asks = "Send anonyme brugsdata uden stemme, skærm eller tekst"
 # en: Done
 done = "Færdig"
-# en: Thank you. Change it in **Settings**.
-thanks = "Tak. Du ændrer det i **Indstillinger**."
+# en: Thank you. Change it under **See options**.
+thanks = "Tak. Du ændrer det under **Se muligheder**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1567,6 +1571,10 @@ nothing_paid = "Jeg har ikke betalt noget: Betalingen er ikke på skærmen læng
 may_be_paid = "Jeg har allerede trykket på {it}, og jeg ved ikke, om det er betalt."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Jeg har allerede trykket på noget, og jeg ved ikke, om det er betalt."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Jeg har allerede trykket på {it}, og det ser ud til at være betalt."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Jeg har allerede trykket på noget, og det ser ud til at være betalt."
 # en: This may run {command}.
 may_run = "Dette kan køre {command}."
 # en: This was hidden in codes.
@@ -1914,6 +1922,8 @@ read_the_report = "Rapporten er offentlig. Læs den, og tryk så på Create."
 send_to_dardo = "Send til Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Sendt. Tak."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Jeg kan ikke fylde det med farve her, så jeg lader det være i streger."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2396,6 +2406,11 @@ other_window.first = "når en app har to vinduer"
 
 # en: where there is one
 press_a_button.first = "der, hvor knappen er"
+
+# en: with a paint program open
+draw_a_picture.first = "med et tegneprogram åbent"
+# en: draws it there with the pointer
+draw_a_picture.does = "tegner en giraf der med markøren"
 
 [learn.messages]
 # en: Messages

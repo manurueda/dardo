@@ -5,10 +5,10 @@ use std::path::Path;
 
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_kernel::config::{ConfigError, Setting, base_of, has_its_own_talker, split_spec, write_settings};
+use dardo_kernel::config::{ConfigError, Setting, has_its_own_talker, split_spec, typed_address, write_settings};
 use dardo_kernel::egress::gets_words;
 use dardo_kernel::redact::looks_like_a_key;
-use dardo_providers::{Provider, Trouble, find};
+use dardo_providers::{Found, NoList, Provider, Trouble, find};
 
 use crate::make::{make, that_is_a_key};
 use crate::offers::look;
@@ -96,10 +96,17 @@ pub(crate) async fn choose_from(
     config: &mut Config,
     http: &Http,
 ) -> Result<Chosen, Trouble> {
-    let address = address.map(|address| moves(provider, address, config));
+    let typed = address.unwrap_or_default();
+    let mut address = address.map(|typed| moves(provider, typed, config));
     if !provider.is_a_plan() {
         let there = config.address_of(provider);
         there.map_err(|why| provider.no_address(why, config.choose_in))?;
+    }
+    if let Some((_, there)) = &mut address
+        && let Some(root) = root_of(provider, typed, there)
+        && is_at_its_root(provider, &root, config, http).await
+    {
+        *there = root;
     }
     let model = match model {
         "" => first_of(provider, config, http).await?,
@@ -111,9 +118,31 @@ pub(crate) async fn choose_from(
     })
 }
 
+/// Dardo said `/v1` itself, behind the name of a server that they typed. A few have their
+/// models right there.
+fn root_of(provider: &Provider, typed: &str, there: &str) -> Option<String> {
+    let is_ours = provider.is_their_own() && !typed.contains("/v1");
+    there.strip_suffix("/v1").filter(|_| is_ours).map(str::to_owned)
+}
+
+/// Whether a list is only there. Then the settings have that address.
+async fn is_at_its_root(provider: &Provider, root: &str, config: &mut Config, http: &Http) -> bool {
+    let is_none = |found: &Found| matches!(found.models, Err(NoList::Status(_) | NoList::Other));
+    if !is_none(&look(provider, config, http).await) {
+        return false;
+    }
+    let mut there = config.clone();
+    there.base_urls.insert(provider.place().into(), root.into());
+    let is_there = !is_none(&look(provider, &there, http).await);
+    if is_there {
+        *config = there;
+    }
+    is_there
+}
+
 /// The settings have this address from now on. By its name there.
 pub(crate) fn moves(provider: &Provider, address: &str, config: &mut Config) -> (&'static str, String) {
-    let (place, address) = (provider.place(), base_of(address).to_owned());
+    let (place, address) = (provider.place(), typed_address(address, provider));
     config.base_urls.insert(place.into(), address.clone());
     (place, address)
 }
@@ -202,6 +231,31 @@ mod tests {
         let nobody = StubServer::start([]).url("/v1");
         let away = find("lmstudio").unwrap().away(&nobody);
         assert_eq!(chosen("lmstudio", Some(&nobody)).await, Err(Unclear::Not(away)));
+    }
+
+    /// Most have their models under `/v1`, and nobody has to know that. A few have none there.
+    #[tokio::test]
+    async fn the_name_of_a_server_is_enough() {
+        let (list, none) = (|| Answer::models(&["m"]), || Answer::status(404, "not found"));
+        for (answers, end, asked) in [
+            (vec![list(), list()], "/v1", vec!["/v1/models"; 2]),
+            (
+                vec![none(), list(), list()],
+                "",
+                vec!["/v1/models", "/models", "/models"],
+            ),
+        ] {
+            let server = StubServer::start(answers);
+            let typed = server.url("").replace("http://", "");
+            let expected = at("vllm:m", "vllm", &server.url(end));
+            assert_eq!(chosen("vllm", Some(&typed)).await, Ok(expected));
+            let paths: Vec<_> = server.requests().into_iter().map(|one| one.path).collect();
+            assert_eq!(paths, asked);
+        }
+        // Whoever typed all of it is asked once.
+        let server = StubServer::start([none(), list()]);
+        assert!(chosen("vllm", Some(&server.url("/v1"))).await.is_err());
+        assert_eq!(server.requests().len(), 1);
     }
 
     /// What a file says once this one was taken.

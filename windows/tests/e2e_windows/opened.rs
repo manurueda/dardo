@@ -14,9 +14,13 @@ use dardo_windows::win;
 use dardo_windows::win::probe;
 use tempfile::TempDir;
 use windows::Win32::Foundation::{LPARAM, WPARAM};
+use windows::Win32::System::LibraryLoader::{GetModuleHandleW, LoadLibraryW};
 use windows::Win32::UI::WindowsAndMessaging::{
-    HWND_TOPMOST, PostMessageW, SWP_SHOWWINDOW, SetWindowPos, WM_CLOSE, WM_COMMAND,
+    CreateWindowExW, DispatchMessageW, ES_MULTILINE, GetClassInfoExW, HWND_TOPMOST, MSG, PM_REMOVE, PeekMessageW,
+    PostMessageW, RegisterClassExW, SWP_SHOWWINDOW, SetWindowPos, TranslateMessage, WINDOW_STYLE, WM_CLOSE, WM_COMMAND,
+    WM_KEYFIRST, WM_KEYLAST, WNDCLASSEXW, WS_EX_TOPMOST, WS_POPUP, WS_VISIBLE,
 };
+use windows::core::{PCWSTR, w};
 
 pub const NAME: &str = "dardo-fixture";
 
@@ -124,6 +128,61 @@ impl Drop for Fixture {
         let _ = self.process.kill();
         let _ = self.process.wait();
     }
+}
+
+/// As the Notepad of Windows 11 on a slow computer: a text field at [`crate::alone::THERE`] that is always late, and takes all the
+/// keys that wait before it looks at the first. It stays until the tests end.
+pub fn open_late_notepad() -> isize {
+    const CLASS: PCWSTR = w!("RichEditD2DPT");
+    let (tell, opened) = channel();
+    thread::spawn(move || {
+        let mut message = MSG::default();
+        // SAFETY: a window of this thread, and its messages. It is a text field of Windows under another name.
+        unsafe {
+            let mut class = WNDCLASSEXW {
+                cbSize: size_of::<WNDCLASSEXW>() as u32,
+                ..Default::default()
+            };
+            let rich = LoadLibraryW(w!("Msftedit.dll")).unwrap();
+            GetClassInfoExW(Some(rich.into()), w!("RICHEDIT50W"), &mut class).unwrap();
+            class.hInstance = GetModuleHandleW(None).unwrap().into();
+            class.lpszClassName = CLASS;
+            assert_ne!(RegisterClassExW(&class), 0);
+            let style = WS_POPUP | WS_VISIBLE | WINDOW_STYLE(ES_MULTILINE as u32);
+            let ours = Some(class.hInstance);
+            let window = CreateWindowExW(
+                WS_EX_TOPMOST,
+                CLASS,
+                None,
+                style,
+                600,
+                500,
+                300,
+                100,
+                None,
+                None,
+                ours,
+                None,
+            );
+            tell.send(window.unwrap().0 as isize).unwrap();
+            loop {
+                sleep(Duration::from_millis(60));
+                let mut all = Vec::new();
+                while PeekMessageW(&mut message, None, WM_KEYFIRST, WM_KEYLAST, PM_REMOVE).as_bool() {
+                    all.push(message);
+                }
+                for key in &all {
+                    let _ = TranslateMessage(key);
+                    DispatchMessageW(key);
+                }
+                while PeekMessageW(&mut message, None, 0, 0, PM_REMOVE).as_bool() {
+                    let _ = TranslateMessage(&message);
+                    DispatchMessageW(&message);
+                }
+            }
+        }
+    });
+    opened.recv().unwrap()
 }
 
 /// The Notepad of this Windows, with a file of the test's own.

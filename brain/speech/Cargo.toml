@@ -11,6 +11,8 @@ default = ["engine"]
 # Runs speech models itself. ONNX Runtime comes with it, which is large and
 # needs a recent glibc on Linux.
 engine = ["dep:libc", "dep:ort", "dep:realfft"]
+# ONNX Runtime is a file beside the program instead, and loaded with the first model.
+engine-beside = ["engine", "ort/load-dynamic"]
 # For the tests of other crates: what the models are, also where nothing runs them.
 testing = []
 
@@ -37,6 +39,10 @@ libc = { workspace = true, optional = true }
 
 [target.'cfg(unix)'.dependencies]
 rustix.workspace = true
+
+[target.'cfg(windows)'.dependencies.windows]
+workspace = true
+features = ["Win32_Storage_FileSystem"]
 
 [dev-dependencies]
 dardo-http = { workspace = true, features = ["testing"] }

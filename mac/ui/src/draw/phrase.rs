@@ -1,6 +1,8 @@
 //! A thing that one can say, as a sentence: where its words stand, and the button that is there only
 //! while the pointer is.
 
+use std::rc::Rc;
+
 use dardo_stage::Text;
 use objc2_foundation::{NSPoint, NSRect, NSSize};
 
@@ -23,7 +25,7 @@ const BUTTON: f64 = 26.0;
 
 /// What of it is large, and the sentence.
 struct Set {
-    large: Option<Text>,
+    large: Option<Rc<Text>>,
     told: Text,
 }
 
@@ -222,7 +224,7 @@ mod tests {
                 return;
             };
             let set = Set::new(phrase, ROOM, Theme::default());
-            let first = set.large.as_ref().unwrap_or(&set.told);
+            let first = set.large.as_deref().unwrap_or(&set.told);
             let ends = PAD + WORDS + first.size().width;
             assert!(ends < button.min().x, "{}: {ends} {button:?}", phrase.told);
             assert_eq!(button.max().x, whole.max().x - PAD);

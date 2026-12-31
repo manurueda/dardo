@@ -38,7 +38,7 @@ Write-Host "2/2 the installer (WiX $WixVersion)"
 Copy-Item -LiteralPath (Join-Path $Root "LICENSE") -Destination (Join-Path $Stage "LICENSE.txt")
 # What others ask to go with their work in it.
 cargo run --quiet --locked --manifest-path (Join-Path $Root "Cargo.toml") -p dardo-notices -- `
-  (Join-Path $Stage "THIRD-PARTY-NOTICES.txt") -p dardo-windows
+  (Join-Path $Stage "THIRD-PARTY-NOTICES.txt") -p dardo-windows --features speech-beside
 if ($LASTEXITCODE -ne 0) { throw "nothing says whose work is in it" }
 # Its license page needs RTF: the text, escaped, one paragraph per line.
 $License = [IO.File]::ReadAllText((Join-Path $Root "LICENSE"))

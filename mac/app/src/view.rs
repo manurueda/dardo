@@ -284,6 +284,8 @@ pub struct Download {
     pub spec: String,
     /// How much of it is here, from 0 to 1, or why it did not come.
     pub share: Result<f64, String>,
+    /// It comes again only when they want it.
+    pub is_over: bool,
 }
 
 #[cfg(test)]

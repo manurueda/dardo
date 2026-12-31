@@ -13,6 +13,7 @@ use crate::shown::Shown;
 
 /// The places of the keys that move through a menu, as macOS numbers them.
 const RETURN: u16 = 36;
+const SPACE: u16 = 49;
 const DOWN: u16 = 125;
 const UP: u16 = 126;
 
@@ -84,6 +85,7 @@ impl App {
             DOWN => open.step(1),
             UP => open.step(-1),
             RETURN => return open.press(),
+            SPACE => return open.press_with_space(),
             _ => return false,
         }
         true

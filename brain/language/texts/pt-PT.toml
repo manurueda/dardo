@@ -219,8 +219,8 @@ tried_for.other = "Tentei outra vez durante {count} segundos, e continuo"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Não consigo ouvir: a tampa está fechada"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Com a tampa fechada, este Mac desliga o próprio microfone. Ligue uns auscultadores com microfone, escolha outro microfone nas Definições ou abra a tampa."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Com a tampa fechada, este Mac desliga o próprio microfone. Ligue uns auscultadores com microfone, escolha outro microfone em “Ver opções” ou abra a tampa."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Este Mac não tem microfone: ligue um"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -249,6 +249,10 @@ waits_for_speech_model.short = "Ainda não ouço: falta o modelo de voz"
 waits_for_speech_model.full = "O modelo de voz vem a caminho. É com ele que este Mac passa a sua voz a texto."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "O modelo de voz não chegou: {why}. Volto a tentar sozinho."
+# en: No speech model
+speech_model_stopped.short = "Falta o modelo de voz"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "O modelo de voz não chegou: {why}. Deixei de tentar, para não o descarregar vezes sem conta."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "precisa de {gigabytes} GB livres no disco"
 # en: the connection broke
@@ -517,8 +521,8 @@ to_talk = "Carregue em {drawn_keys} para falar"
 asks = "Enviar dados de utilização anónimos, sem voz, ecrã nem texto"
 # en: Done
 done = "Concluído"
-# en: Thank you. Change it in **Settings**.
-thanks = "Obrigado. Muda isto nas **Definições**."
+# en: Thank you. Change it under **See options**.
+thanks = "Obrigado. Muda isto em **Ver opções**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1606,6 +1610,10 @@ nothing_paid = "Não paguei nada: o pagamento já não está no ecrã."
 may_be_paid = "Já carreguei em {it} e não sei se o pagamento foi feito."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Já carreguei em algo e não sei se o pagamento foi feito."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Já carreguei em {it} e parece que o pagamento foi feito."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Já carreguei em algo e parece que o pagamento foi feito."
 # en: This may run {command}.
 may_run = "Isto pode executar {command}."
 # en: This was hidden in codes.
@@ -1953,6 +1961,8 @@ read_the_report = "É público. Leia-o e depois carregue em Create."
 send_to_dardo = "Enviar ao Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Enviado. Obrigado."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Não consigo preenchê-lo com cor aqui, por isso deixo só as linhas."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2489,6 +2499,13 @@ press_a_button.says = "Carrega em Guardar"
 press_a_button.first = "onde houver esse botão"
 # en: works for any button or menu, by its name
 press_a_button.does = "serve para qualquer botão ou menu, pelo nome"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Desenha-me uma girafa"
+# en: with a paint program open
+draw_a_picture.first = "com um programa de desenho aberto"
+# en: draws it there with the pointer
+draw_a_picture.does = "desenha-a lá com o cursor"
 
 [learn.messages]
 # en: Messages
