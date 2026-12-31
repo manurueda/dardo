@@ -53,8 +53,10 @@ pub use setup::SetupError;
 pub(crate) use setup::signs_in;
 pub use usage::ask_limits;
 
-/// How long one turn may take before it is given up.
+/// How long one turn may take, its thought included, before it is given up.
 const TURN_LIMIT: Duration = Duration::from_secs(120);
+/// The same of one that is to think much.
+const LONG_TURN_LIMIT: Duration = Duration::from_secs(300);
 /// How long an interrupted turn may take to end. It takes a few milliseconds;
 /// a new process takes over a second to answer.
 const INTERRUPT_LIMIT: Duration = Duration::from_secs(2);
@@ -84,6 +86,8 @@ pub(crate) struct ClaudeProcess {
     /// Its error output: a file, so that it never waits for a reader.
     errors: File,
     state: State,
+    /// How long a turn of this one may take.
+    limit: Duration,
     turns: u32,
     /// How long the last reply took to begin.
     began_after: Duration,
@@ -162,7 +166,7 @@ impl ClaudeProcess {
             }
             self.tell(message(text, images));
             let again = || message(&format!("{AGAIN}\n\n{text}"), images);
-            let deadline = Instant::now() + TURN_LIMIT;
+            let deadline = Instant::now() + self.limit;
             let mut may_be_late = true;
             loop {
                 match self.piece(deadline, may_be_late, timing).await? {
@@ -251,9 +255,9 @@ impl ClaudeProcess {
             }
         });
         let piece = piece.await.unwrap_or_else(|_| {
-            let limit = TURN_LIMIT.as_secs();
+            let limit = self.limit.as_secs();
             let e = ModelError::other(format!("Claude Code gave no answer within {limit} s"));
-            Err(e.means(late(TURN_LIMIT, timing.first_token().is_some())))
+            Err(e.means(late(self.limit, timing.first_token().is_some())))
         });
         if piece.is_err() {
             self.end();
@@ -1014,6 +1018,28 @@ mod tests {
         drop(clock);
         sleep(END_LIMIT + Duration::from_secs(1)).await;
         stub.wait_gone(0).await;
+    }
+
+    /// Nobody sees anything of its thought meanwhile.
+    #[tokio::test(start_paused = true)]
+    async fn one_that_is_to_think_much_has_five_minutes() {
+        for (effort, minutes) in [("low", 2), ("medium", 2), ("high", 5), ("max", 5)] {
+            let stub = Stub::claude(":");
+            let claude = ClaudeCode::new(&stub.env());
+            let (process, clock) = (claude.start("m", Some(effort), "SYS"), stand_still());
+            let (mut process, began) = (process.unwrap(), Instant::now());
+            let passes = async {
+                stub.wait_seen("messages", 1).await;
+                drop(clock);
+            };
+            let (answer, ()) = join(ask(&mut process, "x"), passes).await;
+            let slow = Trouble::Slow {
+                of: "Claude Code",
+                minutes,
+            };
+            assert_eq!(answer.unwrap_err().trouble(), Some(&slow), "{effort}");
+            assert_eq!(began.elapsed().as_secs() / 60, minutes, "{effort}");
+        }
     }
 
     #[tokio::test(start_paused = true)]

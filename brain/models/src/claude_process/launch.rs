@@ -11,7 +11,8 @@ use dardo_providers::Where;
 
 use super::output::lines;
 use super::problem::{Known, not_found};
-use super::{ClaudeProcess, Running, State};
+use super::{ClaudeProcess, LONG_TURN_LIMIT, Running, State, TURN_LIMIT};
+use crate::efforts::needs_minutes;
 use crate::program::{Program, Programs};
 
 const INSTALL_HINT: &str = "Dardo could not find a trusted Claude Code CLI. Install it yourself (see \
@@ -149,8 +150,12 @@ impl ClaudeCode {
             choose_in: self.choose_in,
             full_until: None,
         };
-        spawn(&self.find()?, &args, self.limits.clone(), known)
-            .map_err(|e| ModelError::other(format!("could not start Claude Code: {e}")))
+        let mut process = spawn(&self.find()?, &args, self.limits.clone(), known)
+            .map_err(|e| ModelError::other(format!("could not start Claude Code: {e}")))?;
+        if effort.is_some_and(needs_minutes) {
+            process.limit = LONG_TURN_LIMIT;
+        }
+        Ok(process)
     }
 }
 
@@ -180,6 +185,7 @@ fn spawn(program: &Program, args: &[&str], limits: LimitsNow, known: Known) -> i
         output: lines(output, limits),
         errors,
         state: State::Idle,
+        limit: TURN_LIMIT,
         turns: 0,
         began_after: Duration::ZERO,
         known,
