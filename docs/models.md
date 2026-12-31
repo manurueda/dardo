@@ -134,6 +134,8 @@ it says that it is done.
   A plan without Terra, such as the free one, gets Luna.
 - All three asked at what time the flight leaves. It stands in the mail on that Mac, and Claude looked there.
 - Twice Luna said that something was done, and it was not.
+- Dardo takes Codex 0.162 or newer. An older one keeps what you said and the picture of the screen in a log of its
+  own, `~/.codex/logs_2.sqlite`, for ten days.
 - Nobody has measured yet whether Terra is as careful as Luna was [below](#what-was-measured-before-or-with-other-programs).
 
 ## What was measured before, or with other programs

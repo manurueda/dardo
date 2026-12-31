@@ -57,8 +57,9 @@ const SHELL: &str = "shell_tool";
 /// From this one on a thread can be started with nothing of Codex's own in it. The models of
 /// an older one have tools that nothing turns off.
 const ALONE_SINCE: &str = "0.179.0";
-/// The oldest that Dardo runs: from this one on Codex keeps no question in its log.
-const OLDEST: &str = "0.148.0";
+/// The oldest that Dardo runs. One before it keeps what was said and the picture of the screen in
+/// a log of its own, for ten days.
+const OLDEST: &str = "0.162.0";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Launch {
@@ -277,14 +278,14 @@ mod tests {
     #[tokio::test]
     async fn the_oldest_that_is_run_is_known_by_its_version() {
         for (version, is_run) in [
-            ("codex-cli 0.147.0", false),
-            ("codex-cli 0.148.0-alpha.9", false),
-            ("codex-cli 0.148.0", true),
+            ("codex-cli 0.161.0", false),
+            ("codex-cli 0.162.0-alpha.9", false),
+            ("codex-cli 0.162.0", true),
             // Nobody is sent for a new one because of what is not known.
             ("no such option", true),
         ] {
             let launch = launch(&format!("version='{version}'")).await.0;
-            let is_too_old = launch.is_err_and(|why| why.starts_with("Dardo runs no Codex older than 0.148.0. Update"));
+            let is_too_old = launch.is_err_and(|why| why.starts_with("Dardo runs no Codex older than 0.162.0. Update"));
             assert_eq!(is_too_old, !is_run, "{version}");
         }
     }
@@ -292,7 +293,7 @@ mod tests {
     #[tokio::test]
     async fn an_old_one_is_known_by_its_version() {
         for (version, is_old) in [
-            ("codex-cli 0.154.0", true),
+            ("codex-cli 0.178.0", true),
             ("codex-cli 0.179.0-alpha.2", true),
             ("codex-cli 0.179.0", false),
             ("codex-cli 0.180.0-alpha.5.1", false),

@@ -233,7 +233,7 @@ mod tests {
     #[tokio::test(flavor = "local")]
     async fn an_old_codex_is_what_has_to_change() {
         let too_old = |why: &ModelError| matches!(why.trouble(), Some(Trouble::TooOld { .. }));
-        for (version, is_old) in [("0.154.0", true), ("0.180.0", false)] {
+        for (version, is_old) in [("0.178.0", true), ("0.180.0", false)] {
             let stub = Stub::codex("finish");
             stub.set(&format!("version='codex-cli {version}'"));
             let mut kept = kept(&stub, 9);
