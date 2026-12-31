@@ -1567,6 +1567,10 @@ nothing_paid = "నేను ఏమీ చెల్లించలేదు: ఆ
 may_be_paid = "నేను ఇప్పటికే {it} నొక్కాను, కానీ డబ్బు చెల్లింపు జరిగిందో లేదో తెలియడం లేదు."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "నేను ఇప్పటికే ఒకదాన్ని నొక్కాను, కానీ డబ్బు చెల్లింపు జరిగిందో లేదో తెలియడం లేదు."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "నేను ఇప్పటికే {it} నొక్కాను, చెల్లింపు జరిగినట్లు అనిపిస్తోంది."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "నేను ఇప్పటికే ఒకదాన్ని నొక్కాను, చెల్లింపు జరిగినట్లు అనిపిస్తోంది."
 # en: This may run {command}.
 may_run = "ఇది {command} కమాండ్‌ను రన్ చేయవచ్చు."
 # en: This was hidden in codes.

@@ -65,6 +65,8 @@ pub struct Verdict {
     pub pays_nothing: bool,
     /// Nobody else hears of it, so "don't publish it yet" is not about this one.
     pub tells_nobody: bool,
+    /// It goes to the program in a terminal whose box takes it, as somebody has seen: a list is no command there.
+    pub is_in_a_box: bool,
     /// All that it does is to send their own words to an AI, in a chat that nobody else reads.
     pub is_for_an_ai: bool,
     /// It runs a command that they said not to run.
@@ -181,6 +183,7 @@ impl Verdict {
             has_its_yes: false,
             pays_nothing: false,
             tells_nobody: false,
+            is_in_a_box: false,
             is_for_an_ai: false,
             unwanted: None,
             let_go: false,

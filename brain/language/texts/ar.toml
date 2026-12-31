@@ -1675,6 +1675,10 @@ nothing_paid = "لم أدفع شيئًا: لم تعد عملية الدفع ظا
 may_be_paid = "ضغطتُ على {it} من قبل، ولا أعرف إن كان الدفع قد تم."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ضغطتُ على شيء من قبل، ولا أعرف إن كان الدفع قد تم."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "ضغطتُ على {it} من قبل، ويبدو أن الدفع قد تم."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "ضغطتُ على شيء من قبل، ويبدو أن الدفع قد تم."
 # en: This may run {command}.
 may_run = "قد يؤدي هذا إلى تنفيذ {command}."
 # en: This was hidden in codes.

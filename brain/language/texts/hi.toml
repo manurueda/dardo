@@ -1567,6 +1567,10 @@ nothing_paid = "मैंने कोई पेमेंट नहीं कि
 may_be_paid = "मैं {it} पहले ही दबा चुका हूँ, और मुझे पता नहीं कि पेमेंट हुआ या नहीं।"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "मैं पहले ही कुछ दबा चुका हूँ, और मुझे पता नहीं कि पेमेंट हुआ या नहीं।"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "मैं {it} पहले ही दबा चुका हूँ, और लगता है कि पेमेंट हो गया है।"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "मैं पहले ही कुछ दबा चुका हूँ, और लगता है कि पेमेंट हो गया है।"
 # en: This may run {command}.
 may_run = "इससे {command} चल सकता है।"
 # en: This was hidden in codes.

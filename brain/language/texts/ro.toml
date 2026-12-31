@@ -1594,6 +1594,10 @@ nothing_paid = "Nu am plătit nimic: plata nu mai este pe ecran."
 may_be_paid = "Am apăsat deja {it} și nu știu dacă plata s-a făcut."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Am apăsat deja ceva și nu știu dacă plata s-a făcut."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Am apăsat deja {it} și se pare că plata s-a făcut."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Am apăsat deja ceva și se pare că plata s-a făcut."
 # en: This may run {command}.
 may_run = "Asta poate executa {command}."
 # en: This was hidden in codes.

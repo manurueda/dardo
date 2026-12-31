@@ -1567,6 +1567,10 @@ nothing_paid = "ഞാൻ പണമൊന്നും അടച്ചിട്�
 may_be_paid = "ഞാൻ ഇതിനകം {it} അമർത്തിയിട്ടുണ്ട്, പക്ഷേ പേയ്‌മെന്റ് നടന്നോ ഇല്ലയോ എന്ന് അറിയാനാകുന്നില്ല."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ഞാൻ ഇതിനകം എന്തോ ഒന്ന് അമർത്തിയിട്ടുണ്ട്, പക്ഷേ പേയ്‌മെന്റ് നടന്നോ ഇല്ലയോ എന്ന് അറിയാനാകുന്നില്ല."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "ഞാൻ ഇതിനകം {it} അമർത്തിയിട്ടുണ്ട്, പേയ്‌മെന്റ് നടന്നതായി തോന്നുന്നു."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "ഞാൻ ഇതിനകം എന്തോ ഒന്ന് അമർത്തിയിട്ടുണ്ട്, പേയ്‌മെന്റ് നടന്നതായി തോന്നുന്നു."
 # en: This may run {command}.
 may_run = "ഇത് {command} എന്ന കമാൻഡ് റൺ ചെയ്തേക്കാം."
 # en: This was hidden in codes.

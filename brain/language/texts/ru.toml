@@ -1594,6 +1594,10 @@ nothing_paid = "Ничего не оплачено: платежа на экра
 may_be_paid = "Я уже нажал {it} и не знаю, прошла ли оплата."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Я уже что-то нажал и не знаю, прошла ли оплата."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Я уже нажал {it}, и, похоже, оплата прошла."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Я уже что-то нажал, и, похоже, оплата прошла."
 # en: This may run {command}.
 may_run = "Это может запустить {command}."
 # en: This was hidden in codes.

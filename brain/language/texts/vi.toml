@@ -1538,6 +1538,10 @@ nothing_paid = "Tôi chưa thanh toán gì: phần thanh toán không còn trên
 may_be_paid = "Tôi đã bấm {it} rồi, nhưng không biết đã thanh toán được hay chưa."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Tôi đã bấm vào một chỗ rồi, nhưng không biết đã thanh toán được hay chưa."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Tôi đã bấm {it} rồi, và có vẻ đã thanh toán xong."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Tôi đã bấm vào một chỗ rồi, và có vẻ đã thanh toán xong."
 # en: This may run {command}.
 may_run = "Việc này có thể chạy {command}."
 # en: This was hidden in codes.

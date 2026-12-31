@@ -474,6 +474,10 @@ nothing_paid = "No pagué nada: el pago ya no está en la pantalla."
 may_be_paid = "Ya presioné {it} y no sé si se pagó."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ya presioné algo y no sé si se pagó."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ya presioné {it} y parece que se pagó."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Ya presioné algo y parece que se pagó."
 # en: This was hidden in pieces.
 in_pieces = "Esto estaba escondido en pedazos."
 

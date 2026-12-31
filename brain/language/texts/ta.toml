@@ -1567,6 +1567,10 @@ nothing_paid = "நான் எதுவும் செலுத்தவி�
 may_be_paid = "{it} என்பதை ஏற்கனவே அழுத்திவிட்டேன், ஆனால் பணம் செலுத்தப்பட்டதா இல்லையா என்று எனக்குத் தெரியவில்லை."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ஏற்கனவே ஒன்றை அழுத்திவிட்டேன், ஆனால் பணம் செலுத்தப்பட்டதா இல்லையா என்று எனக்குத் தெரியவில்லை."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "{it} என்பதை ஏற்கனவே அழுத்திவிட்டேன், பணம் செலுத்தப்பட்டதாகத் தெரிகிறது."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "ஏற்கனவே ஒன்றை அழுத்திவிட்டேன், பணம் செலுத்தப்பட்டதாகத் தெரிகிறது."
 # en: This may run {command}.
 may_run = "இது {command} கட்டளையை இயக்கக்கூடும்."
 # en: This was hidden in codes.

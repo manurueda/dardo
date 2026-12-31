@@ -1594,6 +1594,10 @@ nothing_paid = "Ništa nisam platio: plaćanja više nema na zaslonu."
 may_be_paid = "Već sam pritisnuo {it} i ne znam je li plaćeno."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Već sam nešto pritisnuo i ne znam je li plaćeno."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Već sam pritisnuo {it} i čini se da je plaćeno."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Već sam nešto pritisnuo i čini se da je plaćeno."
 # en: This may run {command}.
 may_run = "Ovo može pokrenuti {command}."
 # en: This was hidden in codes.

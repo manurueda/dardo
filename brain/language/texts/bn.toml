@@ -1567,6 +1567,10 @@ nothing_paid = "আমি কোনো পেমেন্ট করিনি: �
 may_be_paid = "আমি {it} আগেই চেপেছি, আর পেমেন্ট হয়েছে কি না তা বুঝতে পারছি না।"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "আমি আগেই কিছু একটা চেপেছি, আর পেমেন্ট হয়েছে কি না তা বুঝতে পারছি না।"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "আমি {it} আগেই চেপেছি, আর মনে হচ্ছে পেমেন্ট হয়ে গেছে।"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "আমি আগেই কিছু একটা চেপেছি, আর মনে হচ্ছে পেমেন্ট হয়ে গেছে।"
 # en: This may run {command}.
 may_run = "এতে {command} চলতে পারে।"
 # en: This was hidden in codes.
