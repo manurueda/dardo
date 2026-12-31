@@ -128,7 +128,10 @@ pub(super) fn walk_through(
             _ => around,
         };
         let written = || Some(element.value().unwrap_or_default());
-        let info = describe(&facts, written, &around, picture);
+        let info = match is_tool(&facts) && of.is_some_and(|row| is_a_button(&rows[row].facts)) {
+            true => None,
+            false => describe(&facts, written, &around, picture),
+        };
         if let Some((control, text)) = of.zip(info.as_ref().and_then(text_of)) {
             rows[control].info.first_text.get_or_insert(text);
         }
@@ -270,7 +273,9 @@ pub(super) fn describe(
     picture: Mapping,
 ) -> Option<AxElement> {
     let is_field = facts.is_field();
+    let is_tool = is_tool(facts);
     let is_listed = is_field
+        || is_tool
         || facts.is_control()
         || matches!(facts.role.as_str(), "AXStaticText" | "AXCell" | "AXRow" | "AXImage");
     let [x, y, w, h] = place(facts.area.filter(|_| is_listed)?, picture)?;
@@ -292,9 +297,9 @@ pub(super) fn describe(
     let some = |text: &str| (!text.is_empty()).then(|| text.to_string());
     // Each line of a name is a text by itself.
     let first_text = first_line(own_name(facts)).filter(|line| *line != own_name(facts).trim());
-    (is_named || is_known || has_a_hint).then(|| AxElement {
+    (is_named || is_known || has_a_hint || is_tool).then(|| AxElement {
         role: reported_role(facts).to_string(),
-        title: some(&facts.title),
+        title: some(if is_tool { cut(&facts.help, NAME) } else { &facts.title }),
         label: some(&facts.label),
         placeholder: some(&facts.placeholder),
         id: some(&facts.id),
@@ -312,6 +317,22 @@ pub(super) fn describe(
         h,
         ..AxElement::default()
     })
+}
+
+/// No side of a tool is longer, in points.
+const TOOL: f64 = 64.0;
+
+/// A small box of a page that says what it is only when the pointer rests on it. All tools of JS Paint are made so, its
+/// brush and its bucket, and nothing else tells what they are.
+fn is_tool(facts: &Facts) -> bool {
+    let is_small = |area: Rect| area.w <= TOOL && area.h <= TOOL;
+    let has_a_name = [&facts.title, &facts.label].iter().any(|name| !name.is_empty());
+    facts.role == "AXGroup" && !has_a_name && !facts.help.trim().is_empty() && facts.area.is_some_and(is_small)
+}
+
+/// What it does is said by itself, and not by an icon in it.
+fn is_a_button(facts: &Facts) -> bool {
+    facts.is_control() && !own_name(facts).is_empty()
 }
 
 /// In pixels of the picture, cut off where it ends. Not of what starts
@@ -340,6 +361,7 @@ pub(super) fn reported_role(facts: &Facts) -> &str {
     match (facts.role.as_str(), facts.subrole.as_str()) {
         _ if facts.is_secret() => "AXSecureTextField",
         ("AXTextField", "AXSearchField") => "AXSearchField",
+        _ if is_tool(facts) => "AXButton",
         (role, _) => role,
     }
 }

@@ -54,6 +54,15 @@ impl Trial {
         corners.into_iter().max_by_key(far).unwrap_or((x + w / 2, y + h / 2))
     }
 
+    /// All of the canvas but the dot, and but the pointer that waits aside.
+    pub fn rest(&self) -> impl Iterator<Item = Point> {
+        let Area { x, y, w, h } = self.canvas;
+        let hidden = [self.touch.from, spot(self.aside())];
+        let is_clear = move |at: &Point| hidden.iter().all(|it| distance(*it, spot(*at)) >= POINTER);
+        let all = (y..y + h).flat_map(move |y| (x..x + w).map(move |x| (x, y)));
+        all.filter(is_clear)
+    }
+
     /// There is a dot, what is around it is as it was, and so is the edge of the canvas.
     pub fn shows(&self, was: &Picture, now: &Picture) -> bool {
         if (was.width, was.height) != (now.width, now.height) {

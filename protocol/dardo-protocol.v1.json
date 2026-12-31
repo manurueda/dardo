@@ -567,9 +567,10 @@
     },
     "Say": {
       "x-events": ["say"], "x-direction": "brain-to-client",
+      "description": "A few words for the user. With until_it_acts they are why nothing comes of what the user asked yet, and go with the next line that runs.",
       "type": "object", "required": ["text"], "additionalProperties": false,
-      "properties": {"text": {"type": "string"}},
-      "examples": [{"text": "This is a dry run."}]
+      "properties": {"text": {"type": "string"}, "until_it_acts": {"type": "boolean"}},
+      "examples": [{"text": "This is a dry run."}, {"text": "I heard you. Claude is slow.", "until_it_acts": true}]
     },
     "TaskUpdated": {
       "x-events": ["task.updated"], "x-direction": "brain-to-client",

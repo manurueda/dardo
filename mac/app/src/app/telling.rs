@@ -59,6 +59,7 @@ impl App {
                 }
             }
             Told::Ran(line) => {
+                stage.acts();
                 self.goes_on(&line);
                 self.did(Did::Ran(&line.verb));
             }
@@ -117,14 +118,17 @@ impl App {
                     open.session.has_read();
                 }
             }
-            Told::Says(text) => {
-                let text = self.with_what_helps(text);
+            Told::Says(said) => {
+                let text = self.with_what_helps(said.text);
                 // The rest is in the words of a model, or about something of theirs.
                 let read = match is_about_who_thinks(&text) {
                     true => self.as_they_know_it(&text),
                     false => text.clone(),
                 };
                 self.show.stage.say(&read, now());
+                if said.until_it_acts == Some(true) {
+                    self.show.stage.stays_until_it_acts();
+                }
                 self.behind.said = Some(text.clone());
                 self.may_answer(text);
             }

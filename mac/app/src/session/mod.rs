@@ -712,7 +712,7 @@ impl Session {
                 self.asks.notify_one();
                 return;
             }
-            BrainEvent::Say(said) => Told::Says(said.text),
+            BrainEvent::Say(said) => Told::Says(said),
             BrainEvent::Error(error) => Told::Error(error),
             BrainEvent::PlanUpdated(plan) => Told::ToDo(plan),
             BrainEvent::PlanShow(PlanShow { open }) => Told::ShowsSteps(open),
