@@ -181,12 +181,14 @@ impl Manners {
         }
         // OpenAI names the value and not the field: "Unsupported value: 'none'". The last one is
         // all that Lyceum says of an effort that a model does not take.
-        const ABOUT_THINKING: [&str; 5] = [
+        const ABOUT_THINKING: [&str; 6] = [
             "thinking",
             "reasoning",
             "effort",
             "unsupported value",
             "inference request rejected",
+            // The router of vLLM. Of a picture others say the same, with another word.
+            "unknown variant `none`",
         ];
         let about_thinking = names(&ABOUT_THINKING) || has(&self.ways.get(takes.way)?.fields);
         let way = takes.way + 1;
@@ -296,9 +298,13 @@ mod tests {
                 "feature 'reasoning_effort for this model' is not currently supported",
                 next,
             ),
+            ("unknown variant `none`, expected one of `low`, `medium`, `high`", next),
         ] {
             assert_eq!(manners.after(takes, SENT, &refused(said)), Some(instead), "{said}");
         }
+        // It is about the picture, and whoever takes none is another one's to tell.
+        let blind = "messages[1]: unknown variant `image_url`, expected `text`";
+        assert_eq!(manners.after(takes, SENT, &refused(blind)), None);
     }
 
     /// As vLLM and others say it, and whoever stands in front of a server.

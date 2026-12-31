@@ -26,7 +26,8 @@
       <Directory Id="INSTALLFOLDER" Name="Dardo" />
     </StandardDirectory>
 
-    <!-- bin\dardo.exe, LICENSE.txt and THIRD-PARTY-NOTICES.txt. -->
+    <!-- bin\dardo.exe with the files for its voice, LICENSE.txt and
+         THIRD-PARTY-NOTICES.txt. -->
     <ComponentGroup Id="Staged" Directory="INSTALLFOLDER">
       <Files Include="$(var.StageDir)\**" />
     </ComponentGroup>

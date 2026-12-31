@@ -12,13 +12,14 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use dardo_gate::{
-    AskedFor, Asks, Effect, Effects, Looked, Reply, Turn, approves, asks_first, is_a_bare_no, is_another_try, is_still,
-    is_worth, is_yes_or_no, looks_twice, pays_for, reader, refers_back, says_how_it_pays,
+    AskedFor, Asks, Came, Earlier, Effect, Effects, Looked, Reply, Turn, Wanted, approves, asks_first, is_a_bare_no,
+    is_another_try, is_still, is_worth, is_yes_or_no, looks_twice, pays_for, reader, refers_back, says_how_it_pays,
 };
 use dardo_kernel::noted::{NoNotes, Noted, Notes, Who};
 use dardo_lines::{Element, LineId};
 use dardo_list::{Did, Id, Work};
 use dardo_live::{Since, names_it};
+use dardo_protocol::Payment;
 use dardo_text::text::{len, suffix};
 use futures_util::future::LocalBoxFuture;
 use tokio::time::Instant;
@@ -160,12 +161,14 @@ struct Said {
 struct Pressed {
     /// Those that came before it have a lower one.
     nth: usize,
-    /// For which request of the session: see [`Open::request`].
+    /// For which request of the session: see [`Open::request`]. In these words, if they said any.
     request: usize,
+    words: String,
+    at: Instant,
     /// If anybody knows it.
     button: Option<Element>,
     /// What they were told that goes out by it, if anybody knew.
-    sum: Option<String>,
+    payment: Payment,
     /// It was a text that tells whoever reads it to pay. A short answer behind it can be the yes to that, and nobody can look
     /// whether anything is paid.
     is_a_text: bool,
@@ -176,11 +179,32 @@ struct Pressed {
     /// Nothing was paid by it, as the model has read on the page. It read that of the one with this number, to which it
     /// was a step, or which it is.
     refused: Option<usize>,
+    /// The page has said that it is paid, as the model has read.
+    is_paid: bool,
     /// What was refused before, up to the one that this is another try of. They said yes to it.
     tries_again: Vec<Pressed>,
 }
 
 impl Pressed {
+    /// In a session before this one. That is all that anybody knows of it.
+    fn so_long_ago(age: Duration) -> Pressed {
+        let now = Instant::now();
+        Pressed {
+            nth: 0,
+            request: 0,
+            words: String::new(),
+            at: now.checked_sub(age).unwrap_or(now),
+            button: None,
+            payment: Payment::default(),
+            is_a_text: false,
+            is_told: false,
+            is_behind: false,
+            refused: None,
+            is_paid: false,
+            tries_again: vec![],
+        }
+    }
+
     /// It is the last one, as far as anybody knows, and what came of it is not known.
     fn may_be_it(&self) -> bool {
         !self.is_behind && self.may_have_paid()
@@ -192,6 +216,14 @@ impl Pressed {
 
     fn is_refused(&self) -> bool {
         self.refused.is_some()
+    }
+
+    fn came(&self) -> Came {
+        match self.is_paid {
+            true => Came::Paid,
+            false if self.may_have_paid() => Came::Unknown,
+            false => Came::Nothing,
+        }
     }
 
     /// Its own, and those of what it is another try of.
@@ -218,7 +250,7 @@ impl Pressed {
 
     /// `None`: nobody knows both sums.
     fn costs_as_much(&self, other: &Pressed) -> Option<bool> {
-        let sums = self.sum.as_deref().zip(other.sum.as_deref());
+        let sums = self.payment.amount.as_deref().zip(other.payment.amount.as_deref());
         sums.map(|(sum, other)| is_worth(sum, other))
     }
 
@@ -301,8 +333,8 @@ pub struct Asked {
     is_elsewhere: Cell<bool>,
     /// What was pressed to pay and may be paid already, as whoever carries this out knows it.
     open: RefCell<Open>,
-    /// The sum that they were told last.
-    sum: RefCell<Option<String>>,
+    /// What they were told last that goes out.
+    payment: RefCell<Payment>,
     /// They were asked last about a text that tells whoever reads it to pay.
     is_a_text: Cell<bool>,
     /// The payment that they were asked about last, for an app that shows what comes of it.
@@ -544,9 +576,9 @@ impl Asked {
         }
     }
 
-    /// They are asked about another payment, or about the same one at another price. `sum`: what goes out by it.
-    pub fn pays(&self, paying: Option<Rc<Paying>>, sum: Option<String>) {
-        self.sum.replace(sum);
+    /// They are asked about another payment, or about the same one at another price.
+    pub fn pays(&self, paying: Option<Rc<Paying>>, payment: Payment) {
+        self.payment.replace(payment);
         self.is_a_text.set(false);
         if let Some(before) = self.paying.replace(paying) {
             before.is_followed();
@@ -555,7 +587,7 @@ impl Asked {
 
     /// They are asked about a text that tells whoever reads it to pay. Of a payment before that they still hear.
     pub fn tells_to_pay(&self) {
-        self.sum.take();
+        self.payment.take();
         self.is_a_text.set(true);
     }
 
@@ -590,17 +622,21 @@ impl Asked {
             pressed,
             count,
             request,
+            words,
             ..
         } = &mut *open;
         let mut next = Pressed {
             nth: *count,
             request: *request,
+            words: words.clone(),
+            at: Instant::now(),
             button: button.cloned(),
-            sum: self.sum.borrow().clone(),
+            payment: self.payment.borrow().clone(),
             is_a_text: self.is_a_text.get(),
             is_told: false,
             is_behind: false,
             refused: None,
+            is_paid: false,
             tries_again: vec![],
         };
         *count += 1;
@@ -701,7 +737,9 @@ impl Asked {
     /// that says nothing: one was refused before, and of another nobody knows anything to this day.
     pub fn is_answered(&self, is_paid: bool) {
         let mut open = self.open.borrow_mut();
-        let Open { pressed, over, .. } = &mut *open;
+        let Open {
+            pressed, late, over, ..
+        } = &mut *open;
         // They may have come back to one before it since.
         let newest = |is_one: fn(&Pressed) -> bool| pressed.iter().filter(|it| is_one(it)).max_by_key(|it| it.nth);
         let Some(last) = newest(Pressed::may_be_it)
@@ -713,8 +751,9 @@ impl Asked {
         let is_about = |it: &Pressed| it.nth == last.nth || it.is_a_step_to(&last);
         match is_paid {
             true => {
-                let paid = pressed.extract_if(.., |it| is_about(it));
-                over.extend(paid.flat_map(|it| it.numbers()));
+                let paid: Vec<Pressed> = pressed.extract_if(.., |it| is_about(it)).collect();
+                over.extend(paid.iter().flat_map(Pressed::numbers));
+                late.extend(paid.into_iter().map(|it| Pressed { is_paid: true, ..it }));
             }
             false => pressed
                 .iter_mut()
@@ -731,6 +770,11 @@ impl Asked {
         let last = open.pressed.iter().rfind(|it| it.may_be_it());
         let last = last.or_else(|| open.pressed.iter().rfind(is_of_another))?;
         Some(last.button.as_ref().map_or("", Element::name).into())
+    }
+
+    /// See [`AskedFor::with_earlier`].
+    pub fn earlier(&self) -> Vec<Earlier> {
+        self.open.borrow().earlier()
     }
 
     /// A text told somebody to pay, and nobody can look what came of it. What pays next waits for its yes as behind any payment,
@@ -1066,6 +1110,7 @@ impl Asked {
     /// They pressed a button to have this once more. A press says yes to nothing, so what is done already is not done
     /// again without them. The answer is what that is, of all that nobody can take back.
     pub fn is_pressed(&self) -> Effects {
+        self.open.borrow_mut().is_pressed();
         let done = self.open.borrow().done.get(&self.request.get()).cloned();
         let done = done.unwrap_or_default();
         if !done.is_empty() {
@@ -1090,6 +1135,7 @@ impl Asked {
         self.request.set(request);
         self.does(&before.unwrap_or_default());
         self.is_pressed();
+        self.open.borrow_mut().refers = Some(Wanted::Again);
     }
 }
 
@@ -1780,7 +1826,11 @@ pub(crate) mod tests {
     /// It is all that is there, and they were told that this goes out.
     fn presses(asked: &Asked, button: &Element, sum: Option<&str>) {
         goes_to(asked, button, slice::from_ref(button));
-        asked.pays(None, sum.map(str::to_owned));
+        let payment = Payment {
+            amount: sum.map(str::to_owned),
+            ..Payment::default()
+        };
+        asked.pays(None, payment);
         asked.presses_to_pay(Some(button));
     }
 

@@ -218,8 +218,8 @@ tried_for.other = "મેં {count} સેકંડ સુધી ફરી પ�
 
 # en: I can't hear you: the lid is closed
 lid.short = "મને સંભળાતું નથી: ઢાંકણું બંધ છે"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ઢાંકણું બંધ હોય ત્યારે આ Mac પોતાનો માઇક્રોફોન બંધ કરી દે છે. હેડસેટ જોડો, સેટિંગમાં બીજો માઇક્રોફોન પસંદ કરો અથવા ઢાંકણું ખોલો."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ઢાંકણું બંધ હોય ત્યારે આ Mac પોતાનો માઇક્રોફોન બંધ કરી દે છે. હેડસેટ જોડો, “વિકલ્પો જુઓ”માં બીજો માઇક્રોફોન પસંદ કરો અથવા ઢાંકણું ખોલો."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "આ Mac માં માઇક્રોફોન નથી: એક જોડો"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -248,6 +248,10 @@ waits_for_speech_model.short = "સાંભળવા માટે સ્પી�
 waits_for_speech_model.full = "સ્પીચ મૉડલ ડાઉનલોડ થઈ રહ્યું છે. તેની મદદથી આ Mac તમે જે કહો છો તે લખી લે છે."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "સ્પીચ મૉડલ ડાઉનલોડ ન થયું: {why}. હું જાતે ફરી પ્રયાસ કરીશ."
+# en: No speech model
+speech_model_stopped.short = "સ્પીચ મૉડલ નથી"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "સ્પીચ મૉડલ ડાઉનલોડ ન થયું: {why}. તે વારંવાર ડાઉનલોડ ન થાય તે માટે મેં પ્રયાસ બંધ કર્યો છે."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ડિસ્ક પર {gigabytes} GB ખાલી જગ્યા જોઈએ"
 # en: the connection broke
@@ -516,8 +520,8 @@ to_talk = "વાત કરવા માટે {drawn_keys} દબાવો"
 asks = "વપરાશનો અનામી ડેટા મોકલો, અવાજ, સ્ક્રીન કે લખાણ વિના"
 # en: Done
 done = "થઈ ગયું"
-# en: Thank you. Change it in **Settings**.
-thanks = "આભાર. આ **સેટિંગ**માં બદલી શકાય છે."
+# en: Thank you. Change it under **See options**.
+thanks = "આભાર. આ **વિકલ્પો જુઓ**માં બદલી શકાય છે."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1567,6 +1571,10 @@ nothing_paid = "મેં કોઈ પેમેન્ટ કર્યું ન
 may_be_paid = "મેં {it} પહેલેથી જ દબાવ્યું છે, અને પેમેન્ટ થયું કે નહીં તેની મને ખબર પડતી નથી."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "મેં પહેલેથી જ કંઈક દબાવ્યું છે, અને પેમેન્ટ થયું કે નહીં તેની મને ખબર પડતી નથી."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "મેં {it} પહેલેથી જ દબાવ્યું છે, અને લાગે છે કે પેમેન્ટ થઈ ગયું છે."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "મેં પહેલેથી જ કંઈક દબાવ્યું છે, અને લાગે છે કે પેમેન્ટ થઈ ગયું છે."
 # en: This may run {command}.
 may_run = "આનાથી {command} ચાલી શકે છે."
 # en: This was hidden in codes.
@@ -1914,6 +1922,8 @@ read_the_report = "આ બધાને દેખાશે. પહેલાં �
 send_to_dardo = "Dardo ને મોકલો"
 # en: Sent. Thanks.
 sent_to_dardo = "મોકલાઈ ગયું. આભાર."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "અહીં એમાં રંગ ભરી શકાતો નથી, એટલે તે રેખાઓમાં જ રહેશે."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2396,6 +2406,11 @@ other_window.first = "ઍપની બે વિન્ડો ખુલ્લી 
 
 # en: where there is one
 press_a_button.first = "જ્યાં તે બટન હોય ત્યાં"
+
+# en: with a paint program open
+draw_a_picture.first = "ચિત્ર દોરવાની ઍપ ખુલ્લી હોય ત્યારે"
+# en: draws it there with the pointer
+draw_a_picture.does = "ત્યાં પૉઇન્ટરથી જિરાફ દોરે છે"
 
 [learn.messages]
 # en: Messages

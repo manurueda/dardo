@@ -6,6 +6,8 @@ use dardo_language::{Failed, Texts, Told, notices};
 use dardo_protocol::ErrorEvent;
 use dardo_voice::Lost;
 
+use crate::host::{by_host, by_host_on_a_line};
+
 /// Of the companion's line, in characters.
 const LINE: usize = 40;
 
@@ -43,6 +45,12 @@ impl Notice {
             Lost::Silent => says.microphone_is_silent,
         };
         Notice::failed(failed, why)
+    }
+
+    /// The same for their eyes. `address`: of a server of theirs, see [`crate::host`].
+    pub fn by_host(&self, address: &str) -> Notice {
+        let short = by_host_on_a_line(&self.short, address);
+        Notice::new(&short, by_host(&self.full, address))
     }
 
     /// One that says it all in a line.

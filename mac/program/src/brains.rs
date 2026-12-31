@@ -1,10 +1,12 @@
 //! Brains inside this program, and what they can think with.
 
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::env::current_exe;
 use std::rc::Rc;
 
 use dardo::Outside;
-use dardo_app::{Provider, SpeechModel, Why};
+use dardo_app::{NotFetched, Provider, SpeechModel, Why};
 use dardo_http::Http;
 use dardo_kernel::config::Env;
 use dardo_kernel::connection::Connection;
@@ -16,11 +18,12 @@ use dardo_models::claude_process::{ClaudeCode, SetupError};
 use dardo_models::offers::look_at_ollama;
 use dardo_models::survey::survey;
 use dardo_models::take::{forget_key, models_of, take};
-use dardo_providers::{Offer, Pick, Trouble};
-use dardo_speech::{MODELS, Store, find};
+use dardo_providers::{Is, Offer, Pick, Trouble};
+use dardo_speech::{MODELS, Store, StoreError, Tries, find};
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, join};
 
+use crate::ollama::{Ollama, OnThisMac, Opening};
 use crate::providers::{self, Facts};
 
 /// The brain of the app listens on no port. The user's other programs find it
@@ -31,39 +34,66 @@ pub struct Brains {
     env: Env,
     outside: Rc<dyn Outside>,
     http: Http,
+    tried: Tried,
+    ollama: Rc<Ollama>,
 }
 
 impl Brains {
     pub fn new(env: Env, outside: Rc<dyn Outside>) -> Brains {
-        let http = Http::new();
-        Brains { env, outside, http }
+        let (http, tried) = (Http::new(), Tried::default());
+        Brains {
+            env,
+            outside,
+            http,
+            tried,
+            ollama: Rc::new(Ollama::new(Rc::new(OnThisMac))),
+        }
+    }
+
+    /// What a brain has outside of it.
+    fn outside(&self) -> Rc<dyn Outside> {
+        Rc::new(Opening {
+            as_ever: self.outside.clone(),
+            ollama: self.ollama.clone(),
+        })
     }
 }
 
 impl dardo_app::Brains for Brains {
     fn start(&self, config: Rc<Config>) -> Result<Rc<dyn dardo_app::Brain>, String> {
-        let brain = dardo::start(config, self.outside.clone()).map_err(|why| why.to_string())?;
+        let brain = dardo::start(config, self.outside()).map_err(|why| why.to_string())?;
         let brain = Rc::new(brain);
         let _others = Job::spawn(let_others_in(brain.clone()));
         Ok(Rc::new(Brain { brain, _others }))
     }
 
     fn providers(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Provider>> {
-        let http = self.http.clone();
+        let (http, ollama) = (self.http.clone(), self.ollama.clone());
         let look = async move {
-            let (accounts, ollama) = join(accounts::check(&config), look_at_ollama(&config, &http)).await;
+            let (accounts, found) = join(accounts::check(&config), look_at_ollama(&config, &http)).await;
+            let found = ollama.seen(found, &config.env);
             providers::all(&Facts {
                 config: &config,
                 accounts: &accounts,
-                ollama: &ollama,
+                ollama: &found,
+                is_opened_for_them: ollama.is_opened_for_them(&found),
             })
         };
         look.boxed_local()
     }
 
     fn offers(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Offer>> {
-        let http = self.http.clone();
-        async move { survey(&config.with_keys_of_now(), &http).await.offers }.boxed_local()
+        let (http, ollama) = (self.http.clone(), self.ollama.clone());
+        let look = async move {
+            let mut offers = survey(&config.with_keys_of_now(), &http).await.offers;
+            for offer in offers.iter_mut().filter(|offer| offer.provider.id == "ollama") {
+                if let Is::Server(found) = &mut offer.is {
+                    *found = ollama.seen(found.clone(), &config.env);
+                }
+            }
+            offers
+        };
+        look.boxed_local()
     }
 
     fn models(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<Vec<String>, Trouble>> {
@@ -72,8 +102,12 @@ impl dardo_app::Brains for Brains {
     }
 
     fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {
-        let http = self.http.clone();
-        async move { take(&pick, &config, &http).await }.boxed_local()
+        let (http, ollama) = (self.http.clone(), self.ollama.clone());
+        let take = async move {
+            ollama.opens(&pick, &config, &http).await?;
+            take(&pick, &config, &http).await
+        };
+        take.boxed_local()
     }
 
     fn forget_key(&self, provider: &'static dardo_providers::Provider) -> LocalBoxFuture<'static, Result<(), String>> {
@@ -91,12 +125,15 @@ impl dardo_app::Brains for Brains {
         MODELS.iter().map(describe).collect()
     }
 
-    fn download(&self, spec: &str, told: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), Why>> {
+    fn download(&self, spec: &str, told: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), NotFetched>> {
         let (http, store, model) = (self.http.clone(), Store::new(&self.env), find(spec));
+        let tried = self.tried.clone();
         let fetch = async move {
-            let model = model.map_err(|why| in_english(why.to_string()))?;
-            let done = store.install(model, &http, told).await;
-            done.map_err(|why| Box::new(move |texts: &Texts| why.told(texts)) as Why)
+            let model = model.map_err(|why| NotFetched {
+                why: in_english(why.to_string()),
+                is_over: false,
+            })?;
+            tried.ends(model.spec, store.install(model, &http, told).await)
         };
         fetch.boxed_local()
     }
@@ -133,6 +170,24 @@ fn in_english(why: String) -> Why {
     Box::new(move |_: &Texts| why.clone())
 }
 
+/// The speech models that did not come, since the program began.
+#[derive(Clone, Default)]
+struct Tried(Rc<RefCell<HashMap<&'static str, Tries>>>);
+
+impl Tried {
+    fn ends(&self, spec: &'static str, how: Result<(), StoreError>) -> Result<(), NotFetched> {
+        let mut tried = self.0.borrow_mut();
+        let Err(why) = how else {
+            tried.remove(spec);
+            return Ok(());
+        };
+        Err(NotFetched {
+            is_over: !tried.entry(spec).or_default().goes_on(&why),
+            why: Box::new(move |texts: &Texts| why.told(texts)),
+        })
+    }
+}
+
 struct Brain {
     brain: Rc<dardo_server::Brain>,
     _others: Job<()>,
@@ -161,6 +216,7 @@ async fn let_others_in(brain: Rc<dardo_server::Brain>) {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
     use std::fs;
     use std::os::unix::fs::MetadataExt;
     use std::time::Duration;
@@ -170,13 +226,15 @@ mod tests {
     use dardo_app::{Brains as _, Missing};
     use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::config::Sources;
+    use dardo_providers::Start;
     use dardo_server::{answering, ask};
     use serde_json::json;
     use tempfile::TempDir;
     use tokio::task::yield_now;
-    use tokio::time::sleep;
+    use tokio::time::{Instant, sleep};
 
     use super::*;
+    use crate::ollama::App;
 
     /// The user, with these variables and nothing on their computer.
     fn brains(vars: &[(&str, &str)]) -> (TempDir, Brains) {
@@ -190,6 +248,16 @@ mod tests {
             env: brains.env.clone(),
             ..Config::default()
         })
+    }
+
+    /// What their file says now.
+    fn settings(brains: &Brains) -> Config {
+        let env = brains.env.clone();
+        Config::load(Sources {
+            env,
+            ..Sources::default()
+        })
+        .unwrap()
     }
 
     /// However long that takes on a busy Mac. Cargo names a test that waits for
@@ -235,20 +303,13 @@ mod tests {
         let word = r#"data: {"choices": [{"delta": {"content": "yellow"}}]}"#;
         let server = StubServer::start([Answer::ok(format!("{word}\n\ndata: [DONE]\n\n"))]);
         let (_home, brains) = brains(&[]);
-        let settings = || {
-            let env = brains.env.clone();
-            Config::load(Sources {
-                env,
-                ..Sources::default()
-            })
-        };
         let pick = Pick {
             model: "mine".into(),
             address: server.url("/v1"),
             ..Pick::of(dardo_providers::find("vllm").unwrap())
         };
-        assert_eq!(brains.take(pick, Rc::new(settings().unwrap())).await, Ok(()));
-        let now = settings().unwrap();
+        assert_eq!(brains.take(pick, Rc::new(settings(&brains))).await, Ok(()));
+        let now = settings(&brains);
         assert_eq!([now.provider, now.live_provider], ["vllm:mine"; 2]);
     }
 
@@ -259,6 +320,19 @@ mod tests {
         assert_eq!(models.len(), MODELS.len());
         assert_eq!(models[0].spec, "cohere:transcribe-2-nano");
         assert!(models.iter().all(|model| !model.is_here));
+    }
+
+    /// Each time all that had come is gone.
+    #[test]
+    fn a_model_that_comes_wrong_each_time_is_over_after_a_few() {
+        let tried = Tried::default();
+        let wrong = || Err(StoreError::Lost(Box::new(StoreError::Unexpected("a.onnx"))));
+        let is_over = |spec| tried.ends(spec, wrong()).is_err_and(|failed| failed.is_over);
+        let [first, second] = [MODELS[0].spec, MODELS[1].spec];
+        assert_eq!([first; 4].map(is_over), [false, false, true, true]);
+        assert!(!is_over(second), "that is another one");
+        assert!(tried.ends(first, Ok(())).is_ok());
+        assert!(!is_over(first), "it had come since");
     }
 
     #[tokio::test]
@@ -278,5 +352,151 @@ mod tests {
             assert!(brains.sign_in(plan, config.clone()).await.is_err(), "{id}");
         }
         assert!(brains.add_to_claude().await.is_err());
+    }
+
+    /// The app of Ollama, or none, and how often it was opened.
+    struct FakeApp {
+        is_here: bool,
+        opened: Cell<u32>,
+    }
+
+    impl App for FakeApp {
+        fn is_here(&self) -> bool {
+            self.is_here
+        }
+
+        fn open(&self) {
+            self.opened.set(self.opened.get() + 1);
+        }
+    }
+
+    /// What is answered where Ollama listens. Without answers nobody is there.
+    struct Theirs {
+        brains: Brains,
+        app: Rc<FakeApp>,
+        config: Rc<Config>,
+        _home: TempDir,
+        _server: StubServer,
+    }
+
+    fn theirs(is_here: bool, answers: impl IntoIterator<Item = Answer>) -> Theirs {
+        let server = StubServer::start(answers);
+        let (home, mut brains) = brains(&[("DARDO_OLLAMA_BASE_URL", &server.url("/v1"))]);
+        let app = Rc::new(FakeApp {
+            is_here,
+            opened: Cell::new(0),
+        });
+        brains.ollama = Rc::new(Ollama::new(app.clone()));
+        Theirs {
+            config: Rc::new(settings(&brains)),
+            brains,
+            app,
+            _home: home,
+            _server: server,
+        }
+    }
+
+    impl Theirs {
+        /// What came of a press on the key, and how often the app was opened for it.
+        async fn press(&self) -> (Result<(), Trouble>, u32) {
+            let pick = Pick::of(dardo_providers::find("ollama").unwrap());
+            let end = self.brains.take(pick, self.config.clone()).await;
+            (end, self.app.opened.get())
+        }
+
+        /// How often the app was opened by now, after this model was wanted for a task.
+        async fn wants(&self, model: &str) -> u32 {
+            let http = Http::new();
+            self.brains.outside().opens(model, &self.config, &http).await;
+            self.app.opened.get()
+        }
+
+        /// What they hear of Ollama where it says who can think, if it is to do that with this model.
+        async fn hears(&self, model: &str) -> Option<String> {
+            let config = Config {
+                provider: model.into(),
+                ..(*self.config).clone()
+            };
+            let mut all = self.brains.providers(Rc::new(config)).await.into_iter();
+            let ollama = all.find(|one| one.vendor == "ollama").unwrap();
+            ollama.problem.map(|problem| problem.to_string())
+        }
+    }
+
+    #[tokio::test]
+    async fn a_closed_ollama_is_opened_and_then_taken() {
+        // To a Mac that is nobody, too: its own AirPlay says so.
+        let nobody = || Answer::status(403, "");
+        let model = json!({"name": "qwen3-vl:4b", "model": "qwen3-vl:4b", "capabilities": ["completion", "vision"]});
+        let list = || Answer::ok(json!({"models": [model]}).to_string());
+        let word = json!({"message": {"content": "yellow"}, "done": true, "done_reason": "stop"});
+        let word = Answer::ok(format!("{word}\n")).header("content-type", "application/x-ndjson");
+        let theirs = theirs(true, [nobody(), nobody(), list(), list(), word]);
+        assert_eq!(theirs.press().await, (Ok(()), 1));
+        assert_eq!(settings(&theirs.brains).provider, "ollama:qwen3-vl:4b");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn an_ollama_that_says_nothing_is_told_after_a_minute() {
+        let (theirs, start) = (theirs(true, []), Instant::now());
+        let (end, opened) = theirs.press().await;
+        let is_app = matches!(
+            &end,
+            Err(Trouble::Away {
+                start: Start::Unknown,
+                ..
+            })
+        );
+        assert!(is_app && opened == 1, "{end:?} {opened}");
+        assert!((60..70).contains(&start.elapsed().as_secs()), "{:?}", start.elapsed());
+    }
+
+    #[tokio::test]
+    async fn an_ollama_that_is_not_there_is_not_waited_for() {
+        let (end, opened) = theirs(false, []).press().await;
+        let is_none = matches!(
+            &end,
+            Err(Trouble::Away {
+                start: Start::Command(_),
+                ..
+            })
+        );
+        assert!(is_none && opened == 0, "{end:?} {opened}");
+    }
+
+    #[tokio::test]
+    async fn what_they_ask_opens_a_closed_ollama_once() {
+        let nobody = || Answer::status(403, "");
+        let list = || Answer::ok(r#"{"models": []}"#);
+        let theirs = theirs(true, [nobody(), nobody(), list(), list()]);
+        assert_eq!(theirs.wants("vllm:mine").await, 0, "that is another one");
+        assert_eq!(theirs.wants("ollama:qwen3-vl:4b").await, 1);
+        assert_eq!(theirs.wants("ollama:qwen3-vl:4b").await, 1, "it is there");
+    }
+
+    /// Nobody has to hear of it before that did not help.
+    #[tokio::test(start_paused = true)]
+    async fn who_thinks_and_is_closed_is_a_problem_once_it_does_not_come() {
+        let theirs = theirs(true, []);
+        let (theirs_now, another) = ("ollama:qwen3-vl:4b", "vllm:mine");
+        assert_eq!(theirs.hears(theirs_now).await, None);
+        assert!(theirs.hears(another).await.is_some(), "they would have to press it");
+        assert_eq!(theirs.wants(theirs_now).await, 1);
+        let told = theirs.hears(theirs_now).await.unwrap();
+        assert!(told.ends_with("Is it running?"), "{told}");
+    }
+
+    /// On the page of who thinks, and where the app says why nothing goes on.
+    #[tokio::test]
+    async fn a_closed_ollama_is_known_before_they_press() {
+        let theirs = theirs(true, []);
+        let offers = theirs.brains.offers(theirs.config.clone()).await;
+        let closed = offers.iter().filter(|offer| offer.closed() == Some(true));
+        let closed: Vec<_> = closed.map(|offer| offer.provider.id).collect();
+        assert_eq!((closed, theirs.app.opened.get()), (vec!["ollama"], 0));
+        let providers = theirs.brains.providers(theirs.config.clone()).await;
+        let ollama = providers.into_iter().find(|one| one.vendor == "ollama").unwrap();
+        let told = ollama.problem.unwrap().to_string();
+        assert!(told.ends_with("Is it running?"), "{told}");
     }
 }

@@ -50,6 +50,7 @@ mod yielding;
 use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 
 use dardo_data::{AppCheck, Lack, Recordings};
 use dardo_eyes::Hold;
@@ -74,6 +75,7 @@ use tokio::time::Instant;
 use bringing::NotHere;
 
 use crate::errands::Errands;
+use crate::host::{SERVER, by_host};
 use crate::light::Light;
 use crate::memory::Memory;
 use crate::microphone::{self, Microphone};
@@ -171,6 +173,9 @@ struct App {
     signed_out: Option<SignedOut>,
     /// Why the speech model did not come the last time, in English.
     not_fetched: Option<String>,
+    /// How long after that it is fetched again.
+    fetches_after: Duration,
+    fetch_patience: Patience,
     /// They wanted to speak and macOS does not let the app hear them.
     deaf: bool,
     /// macOS lets it use the apps that the user chose, and no other.
@@ -428,6 +433,8 @@ impl App {
             took: None,
             signed_out: None,
             not_fetched: None,
+            fetches_after: Duration::ZERO,
+            fetch_patience: Patience::default(),
             deaf: false,
             some_apps_only,
             awaited: None,
@@ -545,7 +552,10 @@ impl App {
             Wish::Talk(on) => self.talk(on),
             Wish::Live(on) => self.switch_live(on),
             Wish::Stop => self.stop(),
-            Wish::Again => self.try_again(),
+            Wish::Again => {
+                self.fetch_again();
+                self.try_again();
+            }
             Wish::Agree(yes) => self.agree(yes),
             Wish::Change(change) => self.change(change),
             Wish::Know(change) => self.change_what_it_knows(change),
@@ -593,7 +603,11 @@ impl App {
         let goes_on = self.open.as_mut().zip(plan.as_ref());
         if !goes_on.is_some_and(|(open, plan)| open.follow(plan)) {
             let is_at_something = !self.orders.under_way().is_empty();
-            self.leave().await;
+            // Of what macOS took away they read on a card.
+            match self.forbidden() {
+                Some(_) => _ = self.leave().await,
+                None => self.break_off().await,
+            }
             match plan {
                 Some(plan) => {
                     self.is_allowed_again();
@@ -646,7 +660,7 @@ impl App {
 
     fn give_up(&mut self, why: &Notice) {
         if matches!(self.wants.request, Some(Request::Rehearse(_))) {
-            self.view.rehearsal = Some(Rehearsal::Failed(why.full.clone()));
+            self.view.rehearsal = Some(Rehearsal::Failed(self.as_they_know_it(&why.full)));
         }
         self.wants = Wants::default();
         self.notify(why);
@@ -700,7 +714,20 @@ impl App {
     /// that.
     fn notify(&mut self, notice: &Notice) {
         self.evidence().fails_in_passing(&notice.full);
-        self.mention(notice);
+        self.mention(&notice.by_host(&self.their_server()));
+    }
+
+    /// `words` about whoever thinks, for their eyes: see [`crate::host`].
+    fn as_they_know_it(&self, words: &str) -> String {
+        by_host(words, &self.their_server()).into_owned()
+    }
+
+    /// Where a server of their own is. Empty: they have none.
+    fn their_server(&self) -> String {
+        let config = self.thinker.as_ref().map(|thinker| &thinker.config);
+        config
+            .map(|config| config.base_url_unchecked(SERVER))
+            .unwrap_or_default()
     }
 
     /// The same of what is no failure, or may name something of theirs: no report

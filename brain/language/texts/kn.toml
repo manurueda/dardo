@@ -219,8 +219,8 @@ tried_for.other = "{count} ಸೆಕೆಂಡು ಮತ್ತೆ ಪ್ರಯತ
 
 # en: I can't hear you: the lid is closed
 lid.short = "Mac ಮುಚ್ಚಿದೆ: ನನಗೆ ಕೇಳಿಸುತ್ತಿಲ್ಲ"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ಮುಚ್ಚಿರುವಾಗ ಈ Mac ತನ್ನ ಮೈಕ್ ಅನ್ನು ಆಫ್ ಮಾಡುತ್ತದೆ. ಹೆಡ್‌ಸೆಟ್ ಕನೆಕ್ಟ್ ಮಾಡಿ, Dardo ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬೇರೆ ಮೈಕ್ ಆರಿಸಿ, ಅಥವಾ Mac ಅನ್ನು ತೆರೆಯಿರಿ."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ಮುಚ್ಚಿರುವಾಗ ಈ Mac ತನ್ನ ಮೈಕ್ ಅನ್ನು ಆಫ್ ಮಾಡುತ್ತದೆ. ಹೆಡ್‌ಸೆಟ್ ಕನೆಕ್ಟ್ ಮಾಡಿ, “ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ” ಎಂಬಲ್ಲಿ ಬೇರೆ ಮೈಕ್ ಆರಿಸಿ, ಅಥವಾ Mac ಅನ್ನು ತೆರೆಯಿರಿ."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "ಈ Mac ನಲ್ಲಿ ಮೈಕ್ ಇಲ್ಲ: ಒಂದು ಕನೆಕ್ಟ್ ಮಾಡಿ"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -249,6 +249,10 @@ waits_for_speech_model.short = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್‌ಗಾ�
 waits_for_speech_model.full = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಬರುತ್ತಿದೆ. ನೀವು ಹೇಳುವುದನ್ನು ಈ Mac ಅದರಿಂದಲೇ ಟೆಕ್ಸ್ಟ್ ಆಗಿ ಬದಲಾಯಿಸುತ್ತದೆ."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಬರಲಿಲ್ಲ: {why}. ನಾನೇ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತೇನೆ."
+# en: No speech model
+speech_model_stopped.short = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಇಲ್ಲ"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಬರಲಿಲ್ಲ: {why}. ಅದನ್ನು ಮತ್ತೆ ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡದಿರಲು ನಾನು ಪ್ರಯತ್ನ ನಿಲ್ಲಿಸಿದ್ದೇನೆ."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ಅದಕ್ಕೆ ಡಿಸ್ಕ್‌ನಲ್ಲಿ {gigabytes} GB ಖಾಲಿ ಜಾಗ ಬೇಕು"
 # en: the connection broke
@@ -517,8 +521,8 @@ to_talk = "ಮಾತನಾಡಲು {drawn_keys} ಒತ್ತಿ"
 asks = "ಅನಾಮಧೇಯ ಬಳಕೆಯ ಡೇಟಾ ಕಳುಹಿಸಿ, ಧ್ವನಿ, ಸ್ಕ್ರೀನ್, ಟೆಕ್ಸ್ಟ್ ಇಲ್ಲದೆ"
 # en: Done
 done = "ಆಯಿತು"
-# en: Thank you. Change it in **Settings**.
-thanks = "ಧನ್ಯವಾದಗಳು. ಇದನ್ನು **ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ** ಬದಲಾಯಿಸಿ."
+# en: Thank you. Change it under **See options**.
+thanks = "ಧನ್ಯವಾದಗಳು. ಬದಲಾಯಿಸಲು **ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1568,6 +1572,10 @@ nothing_paid = "ನಾನು ಏನನ್ನೂ ಪಾವತಿಸಿಲ್ಲ: 
 may_be_paid = "ನಾನು ಈಗಾಗಲೇ {it} ಒತ್ತಿದ್ದೇನೆ, ಆದರೆ ಹಣ ಪಾವತಿಯಾಗಿದೆಯೋ ಇಲ್ಲವೋ ಗೊತ್ತಾಗುತ್ತಿಲ್ಲ."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ನಾನು ಈಗಾಗಲೇ ಒಂದನ್ನು ಒತ್ತಿದ್ದೇನೆ, ಆದರೆ ಹಣ ಪಾವತಿಯಾಗಿದೆಯೋ ಇಲ್ಲವೋ ಗೊತ್ತಾಗುತ್ತಿಲ್ಲ."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "ನಾನು ಈಗಾಗಲೇ {it} ಒತ್ತಿದ್ದೇನೆ, ಪಾವತಿ ಆಗಿರುವಂತೆ ತೋರುತ್ತದೆ."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "ನಾನು ಈಗಾಗಲೇ ಒಂದನ್ನು ಒತ್ತಿದ್ದೇನೆ, ಪಾವತಿ ಆಗಿರುವಂತೆ ತೋರುತ್ತದೆ."
 # en: This may run {command}.
 may_run = "ಇದು {command} ಕಮಾಂಡ್ ರನ್ ಮಾಡಬಹುದು."
 # en: This was hidden in codes.
@@ -1915,6 +1923,8 @@ read_the_report = "ಇದನ್ನು ಎಲ್ಲರೂ ನೋಡಬಹುದ�
 send_to_dardo = "Dardo ಗೆ ಕಳುಹಿಸಿ"
 # en: Sent. Thanks.
 sent_to_dardo = "ಕಳುಹಿಸಲಾಗಿದೆ. ಧನ್ಯವಾದಗಳು."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ಇಲ್ಲಿ ಇದಕ್ಕೆ ಬಣ್ಣ ತುಂಬಲು ಆಗುತ್ತಿಲ್ಲ, ಆದ್ದರಿಂದ ಗೆರೆಗಳಲ್ಲೇ ಬಿಡುತ್ತೇನೆ."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2397,6 +2407,11 @@ other_window.first = "ಒಂದು ಆ್ಯಪ್‌ಗೆ ಎರಡು ವಿ�
 
 # en: where there is one
 press_a_button.first = "ಆ ಬಟನ್ ಇರುವಲ್ಲಿ"
+
+# en: with a paint program open
+draw_a_picture.first = "ಚಿತ್ರ ಬರೆಯುವ ಆ್ಯಪ್ ತೆರೆದಿರುವಾಗ"
+# en: draws it there with the pointer
+draw_a_picture.does = "ಅಲ್ಲಿ ಪಾಯಿಂಟರ್‌ನಿಂದ ಜಿರಾಫೆ ಬರೆಯುತ್ತದೆ"
 
 [learn.messages]
 # en: Messages

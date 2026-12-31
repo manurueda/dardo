@@ -209,7 +209,7 @@ impl Echo {
                     self.late.end.clone_from(&self.end);
                 }
             }
-            Input::KeyUp(_) | Input::Rest(_) | Input::Taken => {}
+            Input::KeyUp(_) | Input::Rest(_) | Input::Taken | Input::Same(_) => {}
             _ => self.forget(),
         }
     }

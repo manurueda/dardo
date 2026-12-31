@@ -13,6 +13,8 @@ use dardo_kernel::job::off_thread;
 use dardo_kernel::private::reason;
 use dardo_language::Texts;
 use sha2::{Digest, Sha256};
+#[cfg(windows)]
+use windows::{Win32::Storage::FileSystem::GetDiskFreeSpaceExW, core::HSTRING};
 
 use super::catalog::{MODELS, ModelFile, SpeechModel, find};
 
@@ -39,6 +41,8 @@ pub enum StoreError {
     Unexpected(&'static str),
     Save(io::Error),
     Remove(io::Error),
+    /// What had come is gone, and why: the next time all of it comes again.
+    Lost(Box<StoreError>),
 }
 
 impl fmt::Display for StoreError {
@@ -64,6 +68,7 @@ impl fmt::Display for StoreError {
             }
             StoreError::Save(e) => write!(f, "Cannot save the speech model: {}", reason(e)),
             StoreError::Remove(e) => write!(f, "Cannot remove the speech model: {}", reason(e)),
+            StoreError::Lost(why) => why.fmt(f),
         }
     }
 }
@@ -84,7 +89,12 @@ impl StoreError {
             StoreError::Download(SpeechError::Status(code)) => format!("HTTP {code}"),
             StoreError::Download(_) => says.speech_model_was_cut_off.into(),
             StoreError::Unexpected(_) => says.speech_model_was_another.into(),
+            StoreError::Lost(why) => why.told(texts),
         }
+    }
+
+    fn lost(self) -> StoreError {
+        StoreError::Lost(Box::new(self))
     }
 }
 
@@ -154,11 +164,13 @@ impl Store {
     ) -> Result<(), StoreError> {
         let (parts, _lock) = self.parts(model).map_err(StoreError::Folder)?;
         if let Err(why) = self.fill(&parts, model, http, progress).await {
-            if matches!(why, StoreError::Full(_) | StoreError::Save(_)) {
-                // Somebody else needs that room.
-                let _ = delete(&parts);
+            if !matches!(why, StoreError::Full(_) | StoreError::Save(_)) {
+                return Err(why);
             }
-            return Err(why);
+            let had = came(model, &parts);
+            // Somebody else needs that room.
+            let _ = delete(&parts);
+            return Err(if had > 0 { why.lost() } else { why });
         }
         self.put(model, &parts)
     }
@@ -170,11 +182,7 @@ impl Store {
         http: &Http,
         mut progress: impl FnMut(f64),
     ) -> Result<(), StoreError> {
-        let had = model
-            .files
-            .iter()
-            .map(|file| size(&parts.join(file.name)).min(file.bytes));
-        let missing = model.bytes() - had.sum::<u64>();
+        let missing = model.bytes() - came(model, parts);
         if room(parts).is_some_and(|room| room < missing + SPARE) {
             return Err(StoreError::Full(model.bytes() + SPARE));
         }
@@ -272,15 +280,29 @@ impl Store {
         if !answer.status().is_success() {
             return Err(failed(SpeechError::Status(answer.status().as_u16())));
         }
-        // Not every server knows how to go on.
-        let mut got = if answer.status().as_u16() == PARTIAL { had } else { 0 };
+        // Where one has to sign in to the network first, as in a hotel, a page
+        // comes in place of every file. What is here stays, and this goes on later.
+        let kind = answer
+            .headers()
+            .get("content-type")
+            .map(|kind| kind.as_bytes().to_ascii_lowercase());
+        if kind.is_some_and(|kind| kind.starts_with(b"text/html")) {
+            return Err(StoreError::Unexpected(file.name));
+        }
+        // Not every server knows how to go on. Then what was here is gone.
+        let goes_on = answer.status().as_u16() == PARTIAL;
+        let mut got = if goes_on { had } else { 0 };
         let mut out = open_at(part, got).map_err(StoreError::Save)?;
         while let Some(piece) = answer.chunk().await.map_err(|e| {
-            failed(if e.is_timeout() {
+            let why = failed(if e.is_timeout() {
                 SpeechError::TimedOut
             } else {
                 SpeechError::Network
-            })
+            });
+            match goes_on || had == 0 {
+                true => why,
+                false => why.lost(),
+            }
         })? {
             got += piece.len() as u64;
             if got > file.bytes {
@@ -292,9 +314,9 @@ impl Store {
         if got == file.bytes && verify(part, file).await? {
             return Ok(());
         }
-        // The page of a hotel's network, for one. Nothing can go on from it.
+        // Nothing can go on from it.
         let _ = fs::remove_file(part);
-        Err(StoreError::Unexpected(file.name))
+        Err(StoreError::Unexpected(file.name).lost())
     }
 
     /// Give the finished folder its name, in place of what was there.
@@ -332,6 +354,12 @@ fn share(done: u64, model: &SpeechModel) -> f64 {
     done as f64 / model.bytes() as f64
 }
 
+/// So many bytes of it are there.
+fn came(model: &SpeechModel, parts: &Path) -> u64 {
+    let had = |file: &ModelFile| size(&parts.join(file.name)).min(file.bytes);
+    model.files.iter().map(had).sum()
+}
+
 /// Of what is there of it.
 fn size(path: &Path) -> u64 {
     fs::metadata(path).map_or(0, |file| file.len())
@@ -344,9 +372,12 @@ fn room(folder: &Path) -> Option<u64> {
     Some(disk.f_bavail.saturating_mul(disk.f_frsize))
 }
 
-#[cfg(not(unix))]
-fn room(_: &Path) -> Option<u64> {
-    None
+#[cfg(windows)]
+fn room(folder: &Path) -> Option<u64> {
+    let mut free = 0;
+    // SAFETY: both the path and the number live until it returns.
+    unsafe { GetDiskFreeSpaceExW(&HSTRING::from(folder), Some(&mut free), None, None) }.ok()?;
+    Some(free)
 }
 
 fn has_size(path: &Path, bytes: u64) -> bool {
@@ -633,6 +664,59 @@ mod tests {
         assert_eq!(t.ranges(), [None, None]);
     }
 
+    /// Some pay for every byte of it.
+    #[tokio::test]
+    async fn it_says_when_what_had_come_is_gone() {
+        let half = || Answer::ok(&GRAPH[..2000]).breaks_off();
+        let more = || Answer::status(206, &GRAPH[2000..3000]).breaks_off();
+        let wrong = || Answer::ok([b'x'; 10]);
+        let page = |kind| Answer::ok("<html>Welcome</html>").header("content-type", kind);
+        let from = |at: u64| Some(format!("bytes={at}-"));
+        for (answers, lost, ranges) in [
+            // The file before it was right, and stays.
+            (
+                vec![Answer::ok(GRAPH), wrong(), wrong(), wrong()],
+                vec![true; 3],
+                vec![None; 4],
+            ),
+            (vec![half(), more()], vec![false; 2], vec![None, from(2000)]),
+            // This server cannot go on where it was.
+            (vec![half(), half()], vec![false, true], vec![None, from(2000)]),
+            // Behind a page the file may be there the next time.
+            (
+                vec![half(), page("text/html"), page("Text/HTML; Charset=UTF-8"), more()],
+                vec![false; 4],
+                vec![None, from(2000), from(2000), from(2000)],
+            ),
+        ] {
+            let t = setup(answers);
+            for is_lost in lost {
+                let why = t.store.install(&TINY, &Http::new(), |_| ()).await;
+                let why = why.expect_err("something is missing");
+                assert_eq!(matches!(why, StoreError::Lost(_)), is_lost, "{why}");
+            }
+            assert_eq!(t.ranges(), ranges);
+        }
+    }
+
+    /// Whoever made them can take them away, and then the model never comes:
+    /// `cargo test -p dardo-speech -- --ignored still_there`
+    #[tokio::test]
+    #[ignore = "asks Hugging Face"]
+    async fn every_file_of_every_model_is_still_there() {
+        let http = Http::new();
+        let mut gone = vec![];
+        for model in MODELS {
+            for file in model.files {
+                let url = format!("{HUB}/{}/resolve/{}/{}", model.repo, model.revision, file.name);
+                if let Err(why) = http.send(http.get(&url)).await {
+                    gone.push(format!("{url}: {why:?}"));
+                }
+            }
+        }
+        assert_eq!(gone, [""; 0]);
+    }
+
     #[tokio::test]
     async fn reuses_files_that_are_already_here() {
         let mut t = setup([Answer::ok(WORDS)]);
@@ -688,7 +772,6 @@ mod tests {
         }
     }
 
-    #[cfg(unix)]
     #[tokio::test]
     async fn a_full_disk_gets_its_room_back() {
         static HUGE: SpeechModel = SpeechModel {
@@ -720,6 +803,12 @@ mod tests {
             e.starts_with("Cannot save the speech model: ") && t.left().is_empty(),
             "{e}"
         );
+
+        // What had come of it goes, too.
+        let t = setup(both());
+        fs::create_dir_all(begun(&t).join("vocab.txt")).unwrap();
+        let e = t.store.install(&TINY, &Http::new(), |_| ()).await.unwrap_err();
+        assert!(matches!(e, StoreError::Lost(_)) && t.left().is_empty(), "{e}");
     }
 
     #[test]

@@ -894,6 +894,7 @@ mod tests {
             refusal("Unsupported parameter: 'max_tokens'. Use 'max_completion_tokens' instead."),
             refusal("temperature: only the default (1) is supported"),
             refusal("Unrecognized request argument supplied: stream_options"),
+            refusal("Unrecognized request argument supplied: reasoning_effort"),
             events(&[text("wait 1")]),
             events(&[text("wait 1")]),
         ]);
@@ -902,8 +903,9 @@ mod tests {
             assert_eq!(text_of(&*model, &[]).await, "wait 1");
         }
         let sent = sent(&server);
-        let mut last = sent[3].clone();
-        assert_eq!((sent.len(), &sent[4]), (5, &last));
+        assert_eq!(sent[0]["reasoning_effort"], "none");
+        let mut last = sent[4].clone();
+        assert_eq!((sent.len(), &sent[5]), (6, &last));
         last.as_object_mut().unwrap().remove("messages");
         assert_eq!(
             last,

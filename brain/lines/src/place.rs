@@ -5,6 +5,7 @@ use std::fmt::{self, Display, Formatter};
 use dardo_text::text::round;
 
 use crate::element::Target;
+use crate::outline::Spot;
 
 /// `X Y`, in pixels of the picture.
 pub type Point = (i64, i64);
@@ -84,6 +85,14 @@ impl Scale {
             Scale::Grid(w, h) => (pixel(x, w), pixel(y, h)),
             _ => (x, y),
         })
+    }
+
+    /// The same for a place between the pixels.
+    pub(crate) fn spot(self, (x, y): Spot) -> Spot {
+        match self {
+            Scale::Grid(w, h) => (x * w as f64 / GRID as f64, y * h as f64 / GRID as f64),
+            _ => (x, y),
+        }
     }
 
     /// The pixel in the middle of the picture, when its size is known.

@@ -207,7 +207,7 @@ fn first_word(said: &str) -> Option<String> {
 }
 
 /// Small letters without accents.
-fn words(text: &str) -> Vec<String> {
+pub fn words(text: &str) -> Vec<String> {
     lower_without_marks(text)
         .replace(['\'', '’'], "")
         .split(|c: char| !c.is_alphanumeric())

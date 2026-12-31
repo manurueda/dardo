@@ -3,7 +3,7 @@
 use std::future::{pending, ready};
 use std::rc::Rc;
 
-use dardo_data::{KeptRepeats, Record};
+use dardo_data::{KeptRepeats, LastPayment, Record};
 use dardo_kernel::model::System;
 use dardo_kernel::speech::Samples;
 use dardo_kernel::{Conversation, Decider, Model, Platform, Recognizer, Tokens};
@@ -23,6 +23,12 @@ pub trait Services {
     /// One that goes on with what it was told, after the instructions in
     /// `system`. `None`: this one is asked anew each time, or nobody knows it.
     fn conversation(&self, spec: &str, system: System) -> Option<Box<dyn Conversation>>;
+
+    /// Whoever thinks may be a program of the user's that is only closed. The one who can opens it,
+    /// and this ends when it answers, or when it is plain that it will not.
+    fn opens<'a>(&'a self, _spec: &'a str) -> LocalBoxFuture<'a, ()> {
+        Box::pin(ready(()))
+    }
 
     /// Judges a line when no rule does. `None`: only the safety gate's own
     /// check on this computer. The error says what is wrong with the spec.
@@ -45,6 +51,9 @@ pub trait Services {
 
     /// What is done again and again for the user, whichever app they had when they asked for it.
     fn repeats(&self) -> Rc<KeptRepeats>;
+
+    /// When something was pressed to pay, also before this program began.
+    fn last_payment(&self) -> Rc<LastPayment>;
 
     /// What all of them have read and written today.
     fn tokens(&self) -> watch::Receiver<Tokens>;

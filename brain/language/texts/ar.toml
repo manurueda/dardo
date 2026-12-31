@@ -240,8 +240,8 @@ tried_for.other = "حاولتُ من جديد لمدة {count} ثانية، وس
 
 # en: I can't hear you: the lid is closed
 lid.short = "لا أسمعك: الغطاء مغلق"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "عندما يكون الغطاء مغلقًا، يوقف هذا الـ Mac ميكروفونه. وصّل سماعة رأس، أو اختر ميكروفونًا آخر في الإعدادات، أو افتح الغطاء."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "عندما يكون الغطاء مغلقًا، يوقف هذا الـ Mac ميكروفونه. وصّل سماعة رأس، أو اختر ميكروفونًا آخر ضمن «عرض الخيارات»، أو افتح الغطاء."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "هذا الـ Mac بلا ميكروفون: وصّل واحدًا"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -270,6 +270,10 @@ waits_for_speech_model.short = "الاستماع بانتظار نموذج ال�
 waits_for_speech_model.full = "يجري تنزيل نموذج الكلام. به يحوّل هذا الـ Mac كلامك إلى نص."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "تعذّر تنزيل نموذج الكلام: {why}. سأعيد المحاولة تلقائيًا."
+# en: No speech model
+speech_model_stopped.short = "نموذج الكلام غير موجود"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "تعذّر تنزيل نموذج الكلام: {why}. توقفت عن المحاولة حتى لا أنزّله مرارًا وتكرارًا."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "يحتاج إلى {gigabytes} غيغابايت من المساحة الخالية على القرص"
 # en: the connection broke
@@ -546,8 +550,8 @@ to_talk = "اضغط على {drawn_keys} للتحدث"
 asks = "إرسال بيانات استخدام مجهولة المصدر، دون صوت أو شاشة أو نص"
 # en: Done
 done = "تم"
-# en: Thank you. Change it in **Settings**.
-thanks = "شكرًا لك. يمكنك تغيير ذلك في **الإعدادات**."
+# en: Thank you. Change it under **See options**.
+thanks = "شكرًا لك. يمكنك تغيير ذلك ضمن **عرض الخيارات**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1675,6 +1679,10 @@ nothing_paid = "لم أدفع شيئًا: لم تعد عملية الدفع ظا
 may_be_paid = "ضغطتُ على {it} من قبل، ولا أعرف إن كان الدفع قد تم."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ضغطتُ على شيء من قبل، ولا أعرف إن كان الدفع قد تم."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "ضغطتُ على {it} من قبل، ويبدو أن الدفع قد تم."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "ضغطتُ على شيء من قبل، ويبدو أن الدفع قد تم."
 # en: This may run {command}.
 may_run = "قد يؤدي هذا إلى تنفيذ {command}."
 # en: This was hidden in codes.
@@ -2110,6 +2118,8 @@ read_the_report = "هذا البلاغ علني. اقرأه، ثم اضغط عل
 send_to_dardo = "إرسال إلى Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "أُرسلت. شكرًا لك."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "لا أستطيع تلوينه هنا، لذا أتركه خطوطًا."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2694,6 +2704,13 @@ press_a_button.says = "اضغط على حفظ"
 press_a_button.first = "حيث يوجد هذا الزر"
 # en: works for any button or menu, by its name
 press_a_button.does = "يصلح ذلك لأي زر أو قائمة تسمّيها"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "ارسم لي زرافة"
+# en: with a paint program open
+draw_a_picture.first = "عندما يكون برنامج رسم مفتوحًا"
+# en: draws it there with the pointer
+draw_a_picture.does = "يرسمها هناك بالمؤشر"
 
 [learn.messages]
 # en: Messages

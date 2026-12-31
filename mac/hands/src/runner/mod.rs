@@ -8,6 +8,7 @@ mod apps;
 mod bar;
 mod behind;
 mod cancels;
+mod canvas;
 mod choose;
 mod chosen;
 mod closes;
@@ -95,6 +96,8 @@ pub struct Runner {
     held: Held,
     /// For as long as a button is down.
     pace: Option<Pace>,
+    /// The window that a pen draws in, as it was when the line began.
+    drawn_in: Option<u32>,
     /// The app behind the others that the last line went to. The next one
     /// goes there too when it does not say where.
     app: Option<There>,
@@ -149,6 +152,7 @@ impl Runner {
             touched: Touched::default(),
             held: Held::default(),
             pace: None,
+            drawn_in: None,
             app: None,
             works_in: vec![],
             left: None,

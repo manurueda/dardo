@@ -68,8 +68,8 @@ mod tests {
             ("vllm", "", vec![(none.clone(), false), (json!({}), true)]),
             ("vllm", "none", vec![(none.clone(), false)]),
             // It may think, whatever one says to it.
-            ("lmstudio", "", vec![(none, true), (json!({}), true)]),
-            ("openai-compatible", "", vec![(json!({}), true)]),
+            ("lmstudio", "", vec![(none.clone(), true), (json!({}), true)]),
+            ("openai-compatible", "", vec![(none, true), (json!({}), true)]),
             ("mlx-vlm", "", vec![]),
             ("lmstudio", " low ", vec![(low.clone(), true)]),
             // Whoever is no server of theirs goes by its row.

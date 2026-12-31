@@ -213,8 +213,8 @@ tried_for.other = "我又試了 {count} 秒，還會繼續試"
 
 # en: I can't hear you: the lid is closed
 lid.short = "聽不到你說話：上蓋闔著"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "上蓋闔上時，這台 Mac 會關掉自己的麥克風。請接上有麥克風的耳機，在設定裡選另一個麥克風，或是打開上蓋。"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "上蓋闔上時，這台 Mac 會關掉自己的麥克風。請接上有麥克風的耳機，在「查看選項」裡選另一個麥克風，或是打開上蓋。"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "這台 Mac 沒有麥克風：請接上一個"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -243,6 +243,10 @@ waits_for_speech_model.short = "正在等語音模型下載完"
 waits_for_speech_model.full = "語音模型正在下載。有了它，這台 Mac 就能把你說的話寫成文字。"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "語音模型沒有下載成功：{why}。我會自己再試。"
+# en: No speech model
+speech_model_stopped.short = "沒有語音模型"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "語音模型沒有下載成功：{why}。為了不反覆下載，我不再嘗試了。"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "磁碟上需要有 {gigabytes} GB 可用空間"
 # en: the connection broke
@@ -509,8 +513,8 @@ to_talk = "按 {drawn_keys} 就能說話"
 asks = "傳送匿名使用資料，不含聲音、螢幕內容和文字"
 # en: Done
 done = "完成"
-# en: Thank you. Change it in **Settings**.
-thanks = "謝謝。可以在**設定**裡更改。"
+# en: Thank you. Change it under **See options**.
+thanks = "謝謝。可以在**查看選項**裡更改。"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1540,6 +1544,10 @@ nothing_paid = "我沒有付款：付款的內容已經不在螢幕上了。"
 may_be_paid = "我已經按過{it}，但無法確定付款有沒有成功。"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "我已經按過某個地方，但無法確定付款有沒有成功。"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "我已經按過{it}，看起來已經付款成功。"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "我已經按過某個地方，看起來已經付款成功。"
 # en: This may run {command}.
 may_run = "這可能會執行{command}。"
 # en: This was hidden in codes.
@@ -1865,6 +1873,8 @@ read_the_report = "內容是公開的。先看一遍，再按 Create。"
 send_to_dardo = "傳送給 Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "已傳送，謝謝。"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "這裡沒辦法上色，所以我只留下線條。"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2389,6 +2399,13 @@ press_a_button.says = "按一下儲存"
 press_a_button.first = "有這個按鈕的地方"
 # en: works for any button or menu, by its name
 press_a_button.does = "任何按鈕或選單都可以，說出名稱就好"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "幫我畫一隻長頸鹿"
+# en: with a paint program open
+draw_a_picture.first = "開著繪圖軟體時"
+# en: draws it there with the pointer
+draw_a_picture.does = "用指標畫在裡面"
 
 [learn.messages]
 # en: Messages

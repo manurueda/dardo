@@ -221,8 +221,8 @@ tried_for.other = "میں نے {count} سیکنڈ تک دوبارہ کوشش ک�
 
 # en: I can't hear you: the lid is closed
 lid.short = "آپ کو نہیں سن سکتا: ڈھکن بند ہے"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ڈھکن بند ہو تو یہ Mac اپنا مائیکروفون بند کر دیتا ہے۔ مائیکروفون والا ہیڈ سیٹ لگائیں، سیٹنگز میں کوئی اور مائیکروفون چنیں، یا ڈھکن کھولیں۔"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ڈھکن بند ہو تو یہ Mac اپنا مائیکروفون بند کر دیتا ہے۔ مائیکروفون والا ہیڈ سیٹ لگائیں، ”آپشنز دیکھیں“ میں کوئی اور مائیکروفون چنیں، یا ڈھکن کھولیں۔"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "اس Mac میں مائیکروفون نہیں: ایک لگائیں"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -251,6 +251,10 @@ waits_for_speech_model.short = "سننے کے لیے اسپیچ ماڈل کا ا
 waits_for_speech_model.full = "اسپیچ ماڈل ڈاؤن لوڈ ہو رہا ہے۔ اسی سے یہ Mac آپ کی بات کو تحریر میں بدلتا ہے۔"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "اسپیچ ماڈل ڈاؤن لوڈ نہ ہو سکا: {why}۔ میں خود ہی دوبارہ کوشش کروں گا۔"
+# en: No speech model
+speech_model_stopped.short = "اسپیچ ماڈل نہیں ہے"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "اسپیچ ماڈل ڈاؤن لوڈ نہ ہو سکا: {why}۔ میں نے کوشش روک دی ہے، تاکہ یہ بار بار ڈاؤن لوڈ نہ ہو۔"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ڈسک پر {gigabytes} GB خالی جگہ چاہیے"
 # en: the connection broke
@@ -519,8 +523,8 @@ to_talk = "بات کرنے کے لیے {drawn_keys} دبائیں"
 asks = "استعمال کا گمنام ڈیٹا بھیجیں، آواز، اسکرین یا متن کے بغیر"
 # en: Done
 done = "ہو گیا"
-# en: Thank you. Change it in **Settings**.
-thanks = "شکریہ۔ آپ اسے **سیٹنگز** میں بدل سکتے ہیں۔"
+# en: Thank you. Change it under **See options**.
+thanks = "شکریہ۔ آپ اسے **آپشنز دیکھیں** میں بدل سکتے ہیں۔"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1570,6 +1574,10 @@ nothing_paid = "میں نے کچھ ادا نہیں کیا: ادائیگی اب �
 may_be_paid = "میں {it} پہلے ہی دبا چکا ہوں، اور مجھے معلوم نہیں کہ ادائیگی ہوئی یا نہیں۔"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "میں پہلے ہی کچھ دبا چکا ہوں، اور مجھے معلوم نہیں کہ ادائیگی ہوئی یا نہیں۔"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "میں {it} پہلے ہی دبا چکا ہوں، اور لگتا ہے کہ ادائیگی ہو گئی ہے۔"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "میں پہلے ہی کچھ دبا چکا ہوں، اور لگتا ہے کہ ادائیگی ہو گئی ہے۔"
 # en: This may run {command}.
 may_run = "اس سے یہ چل سکتا ہے: {command}۔"
 # en: This was hidden in codes.
@@ -1917,6 +1925,8 @@ read_the_report = "یہ رپورٹ سب دیکھ سکتے ہیں۔ اسے پڑھ
 send_to_dardo = "یہ Dardo کو بھیجیں"
 # en: Sent. Thanks.
 sent_to_dardo = "بھیج دیا۔ شکریہ۔"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "یہاں اس میں رنگ نہیں بھرا جا سکتا، اس لیے یہ لکیروں میں ہی رہے گا۔"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2399,6 +2409,11 @@ other_window.first = "جب ایپ کی دو ونڈوز ہوں"
 
 # en: where there is one
 press_a_button.first = "جہاں ایسا بٹن ہو"
+
+# en: with a paint program open
+draw_a_picture.first = "جب ڈرائنگ کی کوئی ایپ کھلی ہو"
+# en: draws it there with the pointer
+draw_a_picture.does = "وہاں پوائنٹر سے زرافہ بناتا ہے"
 
 [learn.messages]
 # en: Messages

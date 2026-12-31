@@ -57,6 +57,14 @@ pub type TellSign = Box<dyn Fn(Sign, bool, Option<String>) + Send + Sync>;
 /// Why something failed, in the language that they read when they look.
 pub type Why = Box<dyn Fn(&Texts) -> String>;
 
+/// A speech model did not come.
+pub struct NotFetched {
+    /// For the end of a sentence: "the disk is full".
+    pub why: Why,
+    /// What came was for nothing too often. It comes again only when they want it.
+    pub is_over: bool,
+}
+
 /// Brains in this program, and what they can think with.
 pub trait Brains {
     /// Its models get ready at once.
@@ -84,9 +92,8 @@ pub trait Brains {
     fn speech_models(&self) -> Vec<SpeechModel>;
 
     /// `told`: how much of it is here, from 0 to 1. One that did not come to
-    /// its end goes on where it was the next time. An error is why, for the
-    /// end of a sentence: "the disk is full".
-    fn download(&self, spec: &str, told: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), Why>>;
+    /// its end goes on where it was the next time.
+    fn download(&self, spec: &str, told: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), NotFetched>>;
 
     /// Has Claude Code come to this Mac. An error is why it did not, in a
     /// sentence.

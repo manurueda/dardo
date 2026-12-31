@@ -15,7 +15,8 @@ use dardo_instant::Last;
 use dardo_kernel::SessionClock;
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::shared::Shared;
-use dardo_lines::{Element, Page};
+use dardo_lines::outline::lasts;
+use dardo_lines::{Command, Element, Grammar, Page, Verb};
 use dardo_live::{NOT_UNDERSTOOD, PAST_LASTS, THEIRS_LASTS};
 use dardo_planner::LineId;
 use dardo_protocol::brain::{
@@ -39,6 +40,8 @@ use super::ways::Ways;
 use super::wire::Wire;
 
 const RUNS_WITHIN: Duration = Duration::from_secs(30);
+/// A screen has up to three points for a pixel of its picture, and an app that is busy slows a pen down.
+const DRAWS_WITHIN: u32 = 4;
 /// How long the user may think about a line. No answer is a no. Money has no such end:
 /// whoever looks for their card needs longer, and comes back to it.
 const CONFIRMS_WITHIN: Duration = Duration::from_secs(60);
@@ -509,9 +512,10 @@ impl Client {
     /// answer is what the app says about it, or why it did not run.
     pub fn run(&self, cmd: WireCommand) -> impl Future<Output = Result<CommandResult, String>> {
         let answer = self.results.listen(&cmd.cmd_id);
+        let within = RUNS_WITHIN + DRAWS_WITHIN * draws_for(&cmd.line);
         self.wire.tell(ev::COMMANDS, &Commands { cmds: vec![cmd] });
         async move {
-            match answer.within(RUNS_WITHIN).await {
+            match answer.within(within).await {
                 Some(result) if result.ok => Ok(result),
                 Some(CommandResult { error: Some(why), .. }) if !why.is_empty() => Err(why),
                 _ => Err("no acknowledgement".into()),
@@ -930,6 +934,17 @@ impl Client {
     }
 }
 
+/// A maze of one line takes a pen more than a minute.
+fn draws_for(line: &str) -> Duration {
+    match Grammar::default().read(line) {
+        Some(Ok(Command {
+            verb: Verb::Trace(outline),
+            ..
+        })) => lasts(&outline),
+        _ => Duration::ZERO,
+    }
+}
+
 fn read(found: AxResult) -> Vec<Element> {
     found.elements.into_iter().filter_map(Element::read).collect()
 }
@@ -1029,6 +1044,23 @@ mod tests {
             client.ran(results(answer));
             assert_eq!(done.await, Err(why.into()));
         }
+    }
+
+    /// The app answers when the pen has come to its end, and here that takes a minute.
+    #[tokio::test(start_paused = true)]
+    async fn a_line_that_a_pen_draws_has_the_time_that_it_takes() {
+        let (client, mut app) = client();
+        let across = |row: u32| format!("L{} {row}", 1000 * (row % 2));
+        let path: String = (1..=60).map(across).collect();
+        let cmd = json!({"cmd_id": name(1), "line": format!("drag \"M0 0{path}\"")});
+        let done = client.run(serde_json::from_value(cmd).unwrap());
+        next(&mut app);
+        let ends = async {
+            sleep(Duration::from_secs(65)).await;
+            client.ran(results(json!([{"cmd_id": name(1), "ok": true, "at": 1.0}])));
+        };
+        let (done, ()) = join(done, ends).await;
+        assert!(done.is_ok(), "{done:?}");
     }
 
     #[tokio::test(start_paused = true)]

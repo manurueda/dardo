@@ -39,6 +39,11 @@ impl App {
         self.place.is_some() || self.check.is_some()
     }
 
+    /// Something in it does not work, which can be that the speech model did not come.
+    pub fn has_a_problem(&self) -> bool {
+        self.check.as_ref().is_some_and(|(check, _)| check.problem.is_some())
+    }
+
     /// The model the user picked in it, when it said so.
     pub fn model(&self) -> Option<&str> {
         self.check.as_ref().map(|(check, _)| &check.model[..])

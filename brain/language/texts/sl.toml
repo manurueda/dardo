@@ -228,8 +228,8 @@ tried_for.other = "Znova sem poskušal {count} sekund in nadaljujem"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Ne slišim vas: pokrov je zaprt"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Ko je pokrov zaprt, ta Mac izklopi svoj mikrofon. Priključite slušalke z mikrofonom, v nastavitvah izberite drug mikrofon ali odprite pokrov."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Ko je pokrov zaprt, ta Mac izklopi svoj mikrofon. Priključite slušalke z mikrofonom, pod »Poglej možnosti« izberite drug mikrofon ali odprite pokrov."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Ta Mac nima mikrofona: priključite ga"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -258,6 +258,10 @@ waits_for_speech_model.short = "Čakam na govorni model"
 waits_for_speech_model.full = "Govorni model je na poti. Z njim ta Mac zapiše, kar poveste."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Govorni model ni prispel: {why}. Sam bom poskusil znova."
+# en: No speech model
+speech_model_stopped.short = "Manjka govorni model"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Govorni model ni prispel: {why}. Ne poskušam več, da ga ne bi prenašal znova in znova."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "potrebuje {gigabytes} GB prostega prostora na disku"
 # en: the connection broke
@@ -530,8 +534,8 @@ to_talk = "Za govor pritisnite {drawn_keys}"
 asks = "Pošiljaj anonimne podatke o uporabi, brez glasu, zaslona in besedila"
 # en: Done
 done = "Končano"
-# en: Thank you. Change it in **Settings**.
-thanks = "Hvala. To spremenite v **Nastavitvah**."
+# en: Thank you. Change it under **See options**.
+thanks = "Hvala. To spremenite pod **Poglej možnosti**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1621,6 +1625,10 @@ nothing_paid = "Nič nisem plačal: plačila ni več na zaslonu."
 may_be_paid = "Pritisnil sem že {it} in ne vem, ali je plačano."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Nekaj sem že pritisnil in ne vem, ali je plačano."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Pritisnil sem že {it} in zdi se, da je plačano."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Nekaj sem že pritisnil in zdi se, da je plačano."
 # en: This may run {command}.
 may_run = "To lahko zažene {command}."
 # en: This was hidden in codes.
@@ -2012,6 +2020,8 @@ read_the_report = "To je javno. Preberite in nato pritisnite Create."
 send_to_dardo = "Pošlji avtorjem Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Poslano. Hvala."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Tukaj tega ne morem zapolniti z barvo, zato puščam samo črte."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2518,6 +2528,11 @@ other_window.first = "ko ima aplikacija dve okni"
 
 # en: where there is one
 press_a_button.first = "kjer je tak gumb"
+
+# en: with a paint program open
+draw_a_picture.first = "ko je odprt program za risanje"
+# en: draws it there with the pointer
+draw_a_picture.does = "tam s kazalnikom nariše žirafo"
 
 [learn.messages]
 # en: Messages

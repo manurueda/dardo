@@ -45,7 +45,7 @@ pub struct Worker {
     /// Where it works now.
     pub mode: Cell<Mode>,
     /// It may use their mouse and keyboard.
-    pub drive: bool,
+    pub drive: Cell<bool>,
     /// The only app it sees and works in.
     pub only_app: Option<String>,
     hands: Rc<Hands>,
@@ -87,7 +87,7 @@ impl Worker {
     ) -> Worker {
         Worker {
             mode: Cell::new(plan.mode),
-            drive: plan.drive,
+            drive: Cell::new(plan.drive),
             only_app: plan.only_app,
             hands,
             screen,

@@ -33,3 +33,5 @@ canceled = "Cancelled"
 [meanwhile]
 # en: Claude Code is summarizing the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you.
 compacting = "Claude Code is summarising the conversation and reads nothing until that is done. Your message goes by itself then, and I tell you."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "I can't fill it with colour here, so I leave it in lines."

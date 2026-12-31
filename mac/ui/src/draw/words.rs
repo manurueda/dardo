@@ -1,6 +1,7 @@
 //! Words, set with care: how, and a label that has them.
 
 use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 
 use dardo_stage::lettering::{self, Weight};
 use dardo_stage::{Text, spoken};
@@ -55,7 +56,12 @@ impl Setting {
     }
 
     /// In a room of that width.
-    pub fn text(self, words: &str, width: f64, theme: Theme) -> Text {
+    pub fn text(self, words: &str, width: f64, theme: Theme) -> Rc<Text> {
+        self.set(theme, |how| Text::kept(words, how, width))
+    }
+
+    /// The same, for a room that is only tried, or for no more than so many lines.
+    pub fn tried(self, words: &str, width: f64, theme: Theme) -> Text {
         self.set(theme, |how| Text::new(words, how, width))
     }
 
@@ -71,7 +77,7 @@ impl Setting {
         self.set(theme, |how| Text::of_parts(&parts, how, width))
     }
 
-    fn set(self, theme: Theme, text: impl Fn(&dardo_stage::Setting) -> Text) -> Text {
+    fn set<T>(self, theme: Theme, text: impl Fn(&dardo_stage::Setting) -> T) -> T {
         text(&dardo_stage::Setting {
             letters: look::letters(self.style).0,
             font: &self.font(),
@@ -222,7 +228,7 @@ impl Label {
         self.setToolTip(words.as_deref());
     }
 
-    fn text(&self, width: f64) -> Text {
+    fn text(&self, width: f64) -> Rc<Text> {
         let Said { setting, words, .. } = self.ivars();
         setting.text(&words.borrow(), width, Theme::of(self))
     }

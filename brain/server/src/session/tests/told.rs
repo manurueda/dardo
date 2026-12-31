@@ -77,26 +77,52 @@ fn says_nothing_of_a_payment(world: &World) {
     }
 }
 
-/// They said at length what they think of a page with its price, and payments may go by themselves. The button that they speak of is
-/// the one of that page. It counts down as ever and has the look of any line that is sent, and nobody asks later whether it is paid.
+/// They said at length what they think of a page with its price, and payments may go by themselves. In their words it is a
+/// line like any other. Where the model has put some of its own the button that they speak of is the one of that page: it
+/// counts down as ever and has the look of any line that is sent. Nobody asks later whether it is paid.
 #[tokio::test(flavor = "local", start_paused = true)]
-async fn what_they_think_of_a_page_with_its_price_counts_down_without_a_card() {
+async fn what_they_think_of_a_page_with_its_price_has_no_card() {
     let said = "en el móvil el botón de comprar tapa la foto, y debajo del precio de 20 euros, eh, di qué les dan";
-    let writes = "type \"En el móvil el botón de comprar tapa la foto. Debajo del precio de 20 euros di qué les dan.\"";
+    for (rest, counts_down) in [
+        ("Debajo del precio de 20 euros di qué les dan.", false),
+        ("Debajo del precio de 20 euros falta decir qué les dan.", true),
+    ] {
+        let writes = format!("type \"En el móvil el botón de comprar tapa la foto. {rest}\"");
+        let tells = format!("{writes}\n{SENDS}\nDONE Dicho.");
+        let world = in_a_terminal_that(true, [&*tells]);
+        world.types(said, false).await;
+        let asked = world.app.heard("confirm.request");
+        let how = |it: &Value| (it["by_itself"] == true, it["pays"] == true, it["payment"].is_null());
+        assert_eq!(
+            asked.iter().map(how).collect::<Vec<_>>(),
+            [(counts_down, counts_down, true)],
+            "{asked:?}"
+        );
+        pays::clicks_yes(&world).await;
+        sleep(Duration::from_secs(20)).await;
+        assert_eq!(world.app.lines(), [&*writes, SENDS]);
+        says_nothing_of_a_payment(&world);
+    }
+}
+
+/// The app sees whether the box of Claude Code takes it. In a shell a list can be a command that pays.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn a_list_in_the_box_of_claude_code_has_no_card() {
+    let writes = r#"type "- El botón de comprar tapa la foto.\n- Nadie ve lo que cuestan las clases.""#;
     let tells = format!("{writes}\n{SENDS}\nDONE Dicho.");
-    let world = in_a_terminal_that(true, [&*tells]);
-    world.types(said, false).await;
-    let asked = world.app.heard("confirm.request");
-    let how = |it: &Value| (it["by_itself"] == true, it["pays"] == true, it["payment"].is_null());
-    assert_eq!(
-        asked.iter().map(how).collect::<Vec<_>>(),
-        [(true, true, true)],
-        "{asked:?}"
-    );
-    pays::clicks_yes(&world).await;
-    sleep(Duration::from_secs(20)).await;
-    assert_eq!(world.app.lines(), [writes, SENDS]);
-    says_nothing_of_a_payment(&world);
+    for is_in_its_box in [true, false] {
+        let world = in_a_terminal([&*tells]);
+        world.app.has_a_box.set(is_in_its_box);
+        let said = "el botón de comprar tapa la foto, eh, y nadie ve lo que cuestan las clases";
+        world.types(said, false).await;
+        let asked = world.app.heard("confirm.request");
+        assert!(!asked.is_empty(), "{is_in_its_box}");
+        assert_eq!(
+            asked.iter().any(|it| it["pays"] == true && !it["payment"].is_null()),
+            !is_in_its_box,
+            "{asked:?}"
+        );
+    }
 }
 
 /// The first text went by itself, and whoever read it may have paid. So the next one waits for its yes, as behind any payment.

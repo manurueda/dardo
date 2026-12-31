@@ -188,6 +188,10 @@ impl Desk for LiveDesk {
         self.place.works_where()
     }
 
+    fn draws(&self) -> bool {
+        self.place.terms.moves_a_pen()
+    }
+
     fn tongue(&self) -> Tongue {
         self.place.tongue()
     }
@@ -260,7 +264,7 @@ impl Desk for LiveDesk {
                 };
                 wire.tell(ev::LIVE_ACTIVITY, &activity);
             }
-            News::Problem(why) => crate::log(&format!("Live: {}", squash(&redact(&why)))),
+            News::Problem(why) => crate::warn(&format!("Live: {}", squash(&redact(&why)))),
             News::Says(text) => {
                 self.asked.told(&text);
                 self.place.client.offers.tells(&text);

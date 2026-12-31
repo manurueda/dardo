@@ -127,6 +127,27 @@ mod tests {
         assert_eq!(long.size, Size::new(WIDEST + 2.0 * SIDE, one.size.h + 2.0 * 24.0));
     }
 
+    /// The brain says no more there than this, see `in_few_words` in `brain/gate/src/question.rs`. The last of it is
+    /// that it goes out, and where.
+    #[test]
+    fn it_has_room_for_all_that_the_brain_says_of_a_long_text() {
+        let is_whole = |about: &str| {
+            let ink = Look::default().ink();
+            Lines::new(&signs(about), Style::Large, ink, WIDEST, MOST_LINES).is_whole
+        };
+        let sends = |text: &str, app: &str| {
+            let field = "Message to Ada, Grace and Theo of the cl…";
+            format!("Type “{text}…” in “{field}” and send it in “{app}”")
+        };
+        let late = "I will be late, because the train has stopped and nobody here can say w";
+        assert!(is_whole(&sends(&late[..38], "Messages")));
+        assert!(!is_whole(&sends(late, "The messages of the club for Ada and Gra…")));
+        let late = "電車が止まっていて、何時に着くか分からないので、先に始めてい";
+        assert!(is_whole(&format!(
+            "「Messages」で「Ana」で「{late}…」を入力します。続けて送信します"
+        )));
+    }
+
     #[test]
     fn a_key_in_place_of_the_word_changes_no_line() {
         let about = "Move 214 messages from last year to the bin";
