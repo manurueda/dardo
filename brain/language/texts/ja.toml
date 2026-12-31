@@ -2029,6 +2029,14 @@ ended = "{name}が何も答えないまま終了しました。ターミナル�
 no_words = "{name}の答えが空でした。別のモデルを選んでください。"
 # en: {name} did not answer as it should: {said}
 odd = "{name}から正しい答えが返ってきませんでした：{said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "このコンピュータの{name}は、Dardoには古すぎます。新しいものをここから入手してください：{page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name}が起動しません。このコンピュータでの設定に間違いがあります。別のモデルを選んでください。"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "お使いの{name}のプランは、Dardoには足りません。もっと大きいプランにするか、別のモデルを選んでください。"
+# en: {name} closed before it said anything. Try again.
+closed = "{name}が何も答えないまま終了しました。もう一度試してください。"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name}は答えていますが、Dardoはこの設定を保存できませんでした。{why}"
 

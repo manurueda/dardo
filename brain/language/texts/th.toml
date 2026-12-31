@@ -2029,6 +2029,14 @@ ended = "{name} ปิดไปก่อนที่จะตอบอะไร 
 no_words = "คำตอบของ {name} ว่างเปล่า ให้เลือกโมเดลอื่น"
 # en: {name} did not answer as it should: {said}
 odd = "{name} ไม่ได้ตอบอย่างที่ควร: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} ในคอมพิวเตอร์เครื่องนี้เก่าเกินไปสำหรับ Dardo ดาวน์โหลดตัวใหม่ได้ที่นี่: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} เปิดไม่ขึ้น เพราะการตั้งค่าของโปรแกรมนี้ในคอมพิวเตอร์มีข้อผิดพลาด ให้เลือกโมเดลอื่น"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "แพ็กเกจ {name} ของคุณเล็กเกินไปสำหรับ Dardo ให้เลือกแพ็กเกจที่ใหญ่กว่าที่นั่น หรือเลือกโมเดลอื่น"
+# en: {name} closed before it said anything. Try again.
+closed = "{name} ปิดไปก่อนที่จะตอบอะไร ลองอีกครั้ง"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} ตอบกลับมาแล้ว แต่ Dardo บันทึกการตั้งค่านี้ไม่สำเร็จ {why}"
 

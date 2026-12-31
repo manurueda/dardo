@@ -2090,6 +2090,14 @@ ended = "{name} কিছু বলার আগেই বন্ধ হয়ে
 no_words = "{name} থেকে ফাঁকা উত্তর এসেছে। অন্য মডেল বেছে নিন।"
 # en: {name} did not answer as it should: {said}
 odd = "{name} যেমন উত্তর দেওয়ার কথা তেমন দেয়নি: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "এই কম্পিউটারের {name} Dardo-র জন্য বেশি পুরোনো। নতুনটি এখান থেকে ইনস্টল করুন: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} চালু হচ্ছে না: এই কম্পিউটারে এর সেটিংসে ভুল আছে। অন্য মডেল বেছে নিন।"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "আপনার {name} প্ল্যান Dardo-র জন্য যথেষ্ট নয়। সেখানে আরও বড় প্ল্যান নিন, অথবা অন্য মডেল বেছে নিন।"
+# en: {name} closed before it said anything. Try again.
+closed = "{name} কিছু বলার আগেই বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} থেকে উত্তর আসছে, কিন্তু Dardo এই সেটিং সেভ করতে পারেনি। {why}"
 

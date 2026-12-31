@@ -2149,6 +2149,14 @@ ended = "{name} s-a închis fără să spună nimic. Scrieți {command} într-un
 no_words = "{name} a dat un răspuns gol. Alegeți alt model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} nu a răspuns cum trebuia: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} de pe acest computer este prea vechi pentru Dardo. Îl puteți descărca pe cel nou de aici: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} nu pornește: configurările lui de pe acest computer conțin o greșeală. Alegeți alt model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Abonamentul dvs. {name} este prea mic pentru Dardo. Alegeți acolo unul mai mare sau alt model."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} s-a închis fără să spună nimic. Încercați din nou."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} răspunde, dar Dardo nu v-a putut salva alegerea. {why}"
 

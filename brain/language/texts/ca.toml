@@ -2128,6 +2128,14 @@ ended = "{name} s’ha tancat sense dir res. Escriu {command} en un terminal i h
 no_words = "{name} ha donat una resposta buida. Tria un altre model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} no ha respost com calia: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "El {name} d’aquest ordinador és massa antic per al Dardo. Aconsegueix el nou aquí: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} no s’obre: la seva configuració en aquest ordinador té un error. Tria un altre model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "La teva subscripció al {name} es queda curta per al Dardo. Tria-hi una de més gran, o un altre model."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} s’ha tancat sense dir res. Torna-ho a provar."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} respon, però el Dardo no ha pogut desar la teva tria. {why}"
 

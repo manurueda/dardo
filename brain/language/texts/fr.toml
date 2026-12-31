@@ -2090,6 +2090,14 @@ ended = "{name} s’est arrêté sans rien dire. Tapez {command} dans un termina
 no_words = "{name} a donné une réponse vide. Choisissez un autre modèle."
 # en: {name} did not answer as it should: {said}
 odd = "{name} n’a pas répondu comme prévu : {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Sur cet ordinateur, {name} est trop ancien pour Dardo. Pour installer le nouveau, c’est ici : {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} ne démarre pas : ses réglages sur cet ordinateur contiennent une erreur. Choisissez un autre modèle."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Votre abonnement {name} est trop petit pour Dardo. Choisissez-y un abonnement plus grand, ou un autre modèle."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} s’est arrêté sans rien dire. Réessayez."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} répond, mais Dardo n’a pas pu enregistrer votre choix. {why}"
 

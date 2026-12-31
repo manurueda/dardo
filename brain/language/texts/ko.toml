@@ -2029,6 +2029,14 @@ ended = "{name} 프로그램이 아무 대답 없이 끝났어요. 터미널에 
 no_words = "{name}에서 빈 대답이 왔어요. 다른 모델을 고르세요."
 # en: {name} did not answer as it should: {said}
 odd = "{name}에서 제대로 된 대답이 오지 않았어요: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "이 컴퓨터의 {name} 프로그램은 Dardo가 쓰기에 너무 오래됐어요. 여기에서 새 버전을 받으세요: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} 프로그램이 켜지지 않아요. 이 컴퓨터에 있는 설정에 잘못된 곳이 있어요. 다른 모델을 고르세요."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "지금 쓰는 {name} 요금제로는 Dardo에 부족해요. 거기에서 더 큰 요금제를 고르거나 다른 모델을 고르세요."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} 프로그램이 아무 대답 없이 끝났어요. 다시 해 보세요."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name}에서 대답은 오는데, Dardo가 이 설정을 저장하지 못했어요. {why}"
 

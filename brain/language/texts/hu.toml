@@ -2090,6 +2090,14 @@ ended = "{name} kilépett, mielőtt bármit mondott volna. A terminálban kider�
 no_words = "{name} üres választ adott. Válasszon másik modellt."
 # en: {name} did not answer as it should: {said}
 odd = "{name} nem a várt módon válaszolt: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Ezen a számítógépen a {name} túl régi a Dardóhoz. Az újat innen töltheti le: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} nem indul el: hiba van a beállításaiban ezen a számítógépen. Válasszon másik modellt."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "A {name}-előfizetése túl kicsi a Dardóhoz. Válasszon ott nagyobbat, vagy válasszon másik modellt."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} kilépett, mielőtt bármit mondott volna. Próbálja újra."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} válaszol, de a Dardo nem tudta menteni a beállítást. {why}"
 
