@@ -40,7 +40,7 @@ pub use dardo_stage::Speed;
 pub use dardo_update::{REPOSITORY, Release, Update, Version};
 /// What those who make Dardo are told, for whoever shows it.
 pub use dardo_usage as usage;
-pub use host::by_host;
+pub use host::{by_host, by_host_on_a_line};
 pub use limits::Used;
 pub use notice::Notice;
 pub use ports::{

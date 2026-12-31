@@ -714,14 +714,20 @@ impl App {
     /// that.
     fn notify(&mut self, notice: &Notice) {
         self.evidence().fails_in_passing(&notice.full);
-        self.mention(&notice.as_read(|words| self.as_they_know_it(words)));
+        self.mention(&notice.by_host(&self.their_server()));
     }
 
-    /// `words` about whoever thinks, for their eyes: see [`by_host`].
+    /// `words` about whoever thinks, for their eyes: see [`crate::host`].
     fn as_they_know_it(&self, words: &str) -> String {
+        by_host(words, &self.their_server()).into_owned()
+    }
+
+    /// Where a server of their own is. Empty: they have none.
+    fn their_server(&self) -> String {
         let config = self.thinker.as_ref().map(|thinker| &thinker.config);
-        let address = config.map(|config| config.base_url_unchecked(SERVER));
-        by_host(words, &address.unwrap_or_default()).into_owned()
+        config
+            .map(|config| config.base_url_unchecked(SERVER))
+            .unwrap_or_default()
     }
 
     /// The same of what is no failure, or may name something of theirs: no report

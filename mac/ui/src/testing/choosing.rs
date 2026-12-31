@@ -1,12 +1,14 @@
 //! The row of who thinks, in each way that it can stand: each has a picture, and the tests go through them all.
 
 use dardo_app::{Missing, View};
-use dardo_providers::{Provider, Trouble, find};
+use dardo_providers::{Provider, Trouble, Where, find};
 
 use super::samples::{general, lacking, own, ready, refused_by, wants, with_closed, with_thinker};
 use crate::own::Own;
 
 pub const THEIR_SERVER: &str = "http://ada.example:8080/v1";
+/// Those that a cloud gives are so long.
+pub const LONG_SERVER: &str = "https://iad01-da243-7f3b2c1d.models.studio.example:8443/v1";
 
 fn of(id: &str) -> &'static Provider {
     find(id).expect("somebody of the table")
@@ -29,6 +31,10 @@ pub fn states() -> Vec<(&'static str, View, Own)> {
     let server = || gives("Your server", "Address of your server", THEIR_SERVER);
     let refused = |trouble, own| refused_by(trouble, &ready(), own);
     let (bad, away) = (of("gemini").bad_key(), of("openai-compatible").away(THEIR_SERVER));
+    let long = || gives("Your server", "Address of your server", LONG_SERVER);
+    let theirs = of("openai-compatible");
+    let no_key = theirs.no_key(Where::Settings("dardo"));
+    let busy = Trouble::Busy { of: theirs.name };
     let which = Trouble::WhichModel {
         of: "llama.cpp",
         models: ["gemma4:e4b", "llama-4-scout", "qwen3-vl"].map(String::from).into(),
@@ -73,6 +79,8 @@ pub fn states() -> Vec<(&'static str, View, Own)> {
             own(),
         ),
         ("closed", closed, own()),
+        ("server-key", ready(), refused(no_key, long())),
+        ("server-busy", ready(), refused(busy, long())),
     ]
 }
 
@@ -177,6 +185,16 @@ mod tests {
                 "closed",
                 [Rests, Rests, Rests, Pressed, Rests, Rests],
                 "Ollama does not answer at http://localhost:11434/v1. Is it running?",
+            ),
+            (
+                "server-key",
+                [Lit, Rests, Rests, Rests, Pressed, Rests],
+                "Paste your iad01-da24…dio.example key",
+            ),
+            (
+                "server-busy",
+                [Lit, Rests, Rests, Rests, Pressed, Rests],
+                "iad01-da243-7f3b2c1d.models.studio.example is busy, or has a problem of its own. Try again in a minute.",
             ),
         ];
         let seen: Vec<_> = all.iter().map(|(name, view, own)| (*name, seen(view, own))).collect();

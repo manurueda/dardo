@@ -1,7 +1,7 @@
 //! Who thinks for Dardo, each on a key. Another one thinks at a press, and what is missing for that comes under the keys,
 //! one thing at a time: a sign-in, a key or an address.
 
-use dardo_app::{Thinks, View, by_host};
+use dardo_app::{Thinks, View, by_host, by_host_on_a_line};
 use dardo_kernel::config::is_loopback_url;
 use dardo_language::{Texts, texts};
 use dardo_providers::{At, Is, Offer, Pick, Provider, Trouble, all, find, near};
@@ -344,7 +344,7 @@ impl On<'_> {
         let name = match pick.provider.key {
             Some(key) if !pick.provider.is_their_own() => key.of,
             // Most of those share one key, which has the name of nobody.
-            _ => &by_host(pick.provider.name, &pick.address),
+            _ => &by_host_on_a_line(pick.provider.name, &pick.address),
         };
         let is_wrong = pick.key.is_empty() && !matches!(trouble, Trouble::NoKey { .. });
         let hint = if is_wrong {

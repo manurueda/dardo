@@ -25,7 +25,8 @@ impl App {
     /// Fills in what follows from the rest, and shows it if it is new.
     pub(super) fn publish(&mut self) {
         let shown = self.shown();
-        let read = |notice: &Notice| notice.as_read(|words| self.as_they_know_it(words));
+        let there = self.their_server();
+        let read = |notice: &Notice| notice.by_host(&there);
         let problem = self.problem(shown).map(|problem| Problem {
             notice: read(&problem.notice),
             ..problem
