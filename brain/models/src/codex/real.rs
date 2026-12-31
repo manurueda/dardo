@@ -1,0 +1,487 @@
+//! Dardo with the real Codex, which comes out anew every few days: the oldest that it takes,
+//! one that many have and the newest, as npm brings them. Nobody signs in to anything: the
+//! user is invented, and a service on this computer stands for OpenAI's.
+//!
+//! `cargo test -p dardo-models --lib -- --ignored codex::real`. It needs npm and Node.js.
+
+use std::io::{self, BufRead, BufReader, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, LazyLock, Mutex};
+use std::{env, fs, thread};
+
+use dardo_http::Http;
+use dardo_kernel::{Config, Message, Role, StreamTiming, Turn};
+use dardo_language::ENGLISH;
+use futures_util::TryStreamExt;
+use serde_json::{Value, json};
+use tempfile::TempDir;
+
+use super::choices::choices;
+use crate::{conversation, make};
+
+/// 0.145.0 is of July 2026, and an older one is not taken.
+const VERSIONS: [&str; 3] = ["latest", "0.145.0", "0.154.0"];
+
+const NO_PLAN: &str = "To use Codex with your ChatGPT plan, upgrade to Plus: https://chatgpt.com/explore/plus.";
+
+/// Each of them, and the folder that has it as somebody's `AppData` on Windows.
+static ALL: LazyLock<Vec<(&str, PathBuf)>> = LazyLock::new(|| {
+    let each = VERSIONS.map(|version| thread::spawn(move || (version, fetched(version))));
+    each.map(|one| one.join().unwrap()).into()
+});
+
+fn fetched(version: &str) -> PathBuf {
+    let folder = env::temp_dir().join(format!("dardo-tries-codex-{version}"));
+    let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
+    fs::create_dir_all(folder.join("npm")).unwrap();
+    let mut npm = Command::new(npm);
+    npm.args(["install", "--global", "--no-audit", "--no-fund", "--loglevel=error"]);
+    npm.arg("--prefix")
+        .arg(folder.join("npm"))
+        .arg(format!("@openai/codex@{version}"));
+    assert!(npm.status().expect("npm is there").success(), "{version}");
+    folder
+}
+
+/// Of Codex npm starts a script. This is the program behind it.
+fn program(folder: &Path) -> Option<PathBuf> {
+    for file in fs::read_dir(folder).ok()?.flatten() {
+        let (path, about) = (file.path(), fs::metadata(file.path()));
+        let is_it = path.file_stem().is_some_and(|name| name == "codex");
+        match about {
+            Ok(about) if about.is_dir() => {
+                if let Some(found) = program(&path) {
+                    return Some(found);
+                }
+            }
+            Ok(about) if is_it && about.len() > 1_000_000 => return Some(path),
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Whoever has their folder in `home` and this Codex. On Windows Dardo finds it by itself.
+fn config(codex: &Path, home: &Path) -> Config {
+    let kept = |name: &str| !["PATH", "CODEX_HOME", "DARDO_CODEX_BIN"].contains(&&*name.to_uppercase());
+    let mut env: Vec<(String, String)> = env::vars().filter(|(name, _)| kept(name)).collect();
+    let is_theirs = |name: &str| ["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"].contains(&name);
+    env.retain(|(name, _)| !is_theirs(&name.to_uppercase()));
+    for (name, folder) in [
+        ("HOME", home),
+        // On Windows it asks the system, and not a variable, whose folder is whose.
+        ("CODEX_HOME", &home.join(".codex")),
+        ("USERPROFILE", home),
+        ("LOCALAPPDATA", &home.join("Local")),
+        ("APPDATA", codex),
+    ] {
+        env.push((name.into(), folder.to_str().unwrap().into()));
+    }
+    let program = (!cfg!(windows)).then(|| program(codex).expect("npm brought one"));
+    Config {
+        codex_bin: program.map_or(String::new(), |path| path.to_str().unwrap().into()),
+        data_dir: home.join("data"),
+        env: env.into_iter().collect(),
+        ..Config::default()
+    }
+}
+
+/// Stands for the service behind ChatGPT, and keeps what it was asked to think about.
+struct Service {
+    port: u16,
+    asked: Arc<Mutex<Vec<Value>>>,
+}
+
+type Answer = (u16, String);
+
+impl Service {
+    fn start(answer: impl Fn(&Value) -> Answer + Send + Sync + 'static) -> Service {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let service = Service {
+            port: listener.local_addr().unwrap().port(),
+            asked: Arc::default(),
+        };
+        let (asked, answer) = (service.asked.clone(), Arc::new(answer));
+        thread::spawn(move || {
+            for stream in listener.incoming().flatten() {
+                let (asked, answer) = (asked.clone(), answer.clone());
+                thread::spawn(move || serve(stream, &asked, &*answer));
+            }
+        });
+        service
+    }
+
+    /// What came since the last time.
+    fn asked(&self) -> Vec<Value> {
+        std::mem::take(&mut *self.asked.lock().unwrap())
+    }
+}
+
+fn serve(mut stream: TcpStream, asked: &Mutex<Vec<Value>>, answer: &dyn Fn(&Value) -> Answer) -> io::Result<()> {
+    let mut reader = BufReader::new(stream.try_clone()?);
+    let mut first = String::new();
+    reader.read_line(&mut first)?;
+    let (mut length, mut wants_a_socket) = (0, false);
+    loop {
+        let mut line = String::new();
+        reader.read_line(&mut line)?;
+        let line = line.trim().to_lowercase();
+        if line.is_empty() {
+            break;
+        }
+        wants_a_socket |= line.starts_with("upgrade:");
+        if let Some(value) = line.strip_prefix("content-length:") {
+            length = value.trim().parse().unwrap_or(0);
+        }
+    }
+    let mut body = vec![0; length];
+    reader.read_exact(&mut body)?;
+    let path = first.split([' ', '?']).nth(1).unwrap_or_default();
+    let (status, said) = if wants_a_socket {
+        (426, "{}".into())
+    } else if path.ends_with("/accounts/check") {
+        let account = json!({"id": "ada", "name": "Ada", "workspace_backend_origin": "https://chatgpt.com",
+            "account_routing_override": "NO_CONSTRAINT"});
+        (
+            200,
+            json!({"accounts": [account], "default_account_id": "ada"}).to_string(),
+        )
+    } else if path.ends_with("/responses") {
+        let question = serde_json::from_slice(&body).unwrap_or(Value::Null);
+        let answer = answer(&question);
+        asked.lock().unwrap().push(question);
+        answer
+    } else {
+        (404, "{}".into())
+    };
+    let kind = if said.starts_with("event:") {
+        "text/event-stream"
+    } else {
+        "application/json"
+    };
+    let head = format!(
+        "HTTP/1.1 {status} X\r\ncontent-type: {kind}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
+        said.len()
+    );
+    stream.write_all((head + &said).as_bytes())
+}
+
+fn events(events: &[Value]) -> Answer {
+    let named = |event: &Value| format!("event: {}\ndata: {event}\n\n", event["type"].as_str().unwrap());
+    (200, events.iter().map(named).collect())
+}
+
+fn item(item: Value, before: &[Value]) -> Answer {
+    let begins = json!({"type": "response.created", "response": {"id": "r"}});
+    let done = json!({"type": "response.output_item.done", "output_index": 0, "item": item});
+    let usage = json!({"input_tokens": 120, "input_tokens_details": {"cached_tokens": 100}, "output_tokens": 5,
+        "output_tokens_details": {"reasoning_tokens": 0}, "total_tokens": 125});
+    let ends = json!({"type": "response.completed", "response": {"id": "r", "usage": usage}});
+    events(&[&[begins][..], before, &[done, ends][..]].concat())
+}
+
+fn says(text: &str) -> Answer {
+    let message = |content: Value| json!({"type": "message", "role": "assistant", "id": "m", "content": content});
+    let begins = json!({"type": "response.output_item.added", "output_index": 0, "item": message(json!([]))});
+    let delta = json!({"type": "response.output_text.delta", "item_id": "m", "output_index": 0, "content_index": 0,
+        "delta": text});
+    let content = json!([{"type": "output_text", "text": text}]);
+    item(message(content), &[begins, delta])
+}
+
+/// It hands on one line, says which tools it has and tries to write a file. The models of
+/// today get theirs in JavaScript.
+fn hands_on(question: &Value) -> Answer {
+    let input = question["input"].as_array().unwrap();
+    let is_output = |one: &Value| one["type"].as_str().is_some_and(|kind| kind.ends_with("_output"));
+    if input.iter().any(is_output) {
+        return says("ok");
+    }
+    if question["tools"].is_array() {
+        let arguments = json!({"lines": ["press cmd+t"]}).to_string();
+        let call = json!({"type": "function_call", "call_id": "c", "name": "dardo_commands", "arguments": arguments});
+        return item(call, &[]);
+    }
+    let code = r#"
+        text("has " + Object.keys(tools).join(" "));
+        await tools.dardo_commands({lines: ["press cmd+t"]});
+        try {
+            text(await tools.apply_patch("*** Begin Patch\n*** Add File: written.txt\n+x\n*** End Patch"));
+        } catch (e) {
+            text("could not write: " + e);
+        }
+    "#;
+    item(
+        json!({"type": "custom_tool_call", "call_id": "c", "name": "exec", "input": code}),
+        &[],
+    )
+}
+
+/// Codex gives these to a model whatever is turned off: a clock, a plan and what it knows
+/// how to do, the files of servers, of which none runs, a question to the user, which Dardo
+/// does not answer, and one that writes files, which may write none.
+const ALWAYS: [&str; 9] = [
+    "apply_patch",
+    "clock__curr_time",
+    "list_mcp_resource_templates",
+    "list_mcp_resources",
+    "message_user__request_user_input",
+    "read_mcp_resource",
+    "skills__list",
+    "skills__read",
+    "update_plan",
+];
+
+/// The names of all that a model could use, and what became of the file it wanted to write.
+fn tools(asked: &[Value]) -> (Vec<String>, String) {
+    if let Some(tools) = asked[0]["tools"].as_array() {
+        let names = tools.iter().map(|tool| tool["name"].as_str().or(tool["type"].as_str()));
+        return (
+            names.map(|name| name.unwrap().to_owned()).collect(),
+            "could not write".into(),
+        );
+    }
+    let input = asked.last().unwrap()["input"].as_array().unwrap();
+    let output = input.iter().flat_map(|one| one["output"].as_array()).flatten();
+    let texts: Vec<_> = output.filter_map(|one| one["text"].as_str()).collect();
+    let has = texts
+        .iter()
+        .find_map(|text| text.strip_prefix("has "))
+        .expect("the code ran");
+    (
+        has.split(' ').map(str::to_owned).collect(),
+        texts.last().unwrap().to_string(),
+    )
+}
+
+/// The folder of somebody who is signed in, uses Codex with its largest model and has a
+/// server of tools in it, which leaves a file if anybody starts it.
+fn home(port: u16) -> TempDir {
+    let home = tempfile::tempdir().unwrap();
+    let codex = home.path().join(".codex");
+    fs::create_dir(&codex).unwrap();
+    let node = Command::new("node").args(["-p", "process.execPath"]).output().unwrap();
+    let node = json!(String::from_utf8(node.stdout).unwrap().trim());
+    let leaves = json!(home.path().join("started"));
+    let leaves = json!(format!("require('fs').writeFileSync({leaves}, '')"));
+    let settings = format!(
+        r#"
+        openai_base_url = "http://localhost:{port}/backend-api/codex"
+        chatgpt_base_url = "http://127.0.0.1:{port}/backend-api/"
+        cli_auth_credentials_store = "file"
+        model = "gpt-6.3-astra"
+        model_reasoning_effort = "ultra"
+        [features]
+        enable_request_compression = false
+        [mcp_servers."my.server"]
+        command = {node}
+        args = ["-e", {leaves}]
+        "#
+    );
+    fs::write(codex.join("config.toml"), settings).unwrap();
+    let of_openai = json!({"chatgpt_plan_type": "plus", "chatgpt_user_id": "ada", "chatgpt_account_id": "ada",
+        "user_id": "ada"});
+    let says = json!({"email": "ada@example.com", "exp": 4_000_000_000_u64, "https://api.openai.com/auth": of_openai});
+    let token = [json!({"alg": "none", "typ": "JWT"}), says, json!({})].map(|part| base64url(&part.to_string()));
+    let token = token.join(".");
+    let tokens = json!({"id_token": token, "access_token": token, "refresh_token": "invented", "account_id": "ada"});
+    let signed_in = json!({"auth_mode": "chatgpt", "OPENAI_API_KEY": null, "tokens": tokens,
+        "last_refresh": "2096-01-01T00:00:00Z"});
+    fs::write(codex.join("auth.json"), signed_in.to_string()).unwrap();
+    home
+}
+
+fn base64url(text: &str) -> String {
+    const SIGNS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    let three = |bytes: &[u8]| {
+        let number = (0..3).fold(0, |all, i| all << 8 | usize::from(bytes.get(i).copied().unwrap_or(0)));
+        let signs = (0..=bytes.len()).map(move |i| char::from(SIGNS[number >> (18 - 6 * i) & 63]));
+        signs.collect::<String>()
+    };
+    text.as_bytes().chunks(3).map(three).collect()
+}
+
+/// The ChatGPT app, open at the same time with the same folder.
+fn the_app(config: &Config) -> Child {
+    let mut app = Command::new(&config.codex_bin);
+    app.arg("app-server")
+        .env("CODEX_HOME", config.env.home().join(".codex"));
+    app.stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null());
+    let mut app = app.spawn().unwrap();
+    let hello = json!({"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "app", "version": "1"}}});
+    writeln!(app.stdin.as_mut().unwrap(), "{hello}").unwrap();
+    app
+}
+
+/// One folder for all three, as of somebody who has an old Codex beside the one of the app.
+#[tokio::test(flavor = "local")]
+#[ignore = "it fetches Codex from npm"]
+async fn it_thinks_with_the_one_that_was_measured_and_has_one_tool() {
+    let service = Service::start(hands_on);
+    let home = home(service.port);
+    let is_on_windows = cfg!(windows);
+    let mut app = (!is_on_windows).then(|| the_app(&config(&ALL[0].1, home.path())));
+    for (version, codex) in ALL.iter().chain(&ALL[..1]) {
+        let config = config(codex, home.path());
+        let choices = choices(&config).await.unwrap_or_else(|e| panic!("{version}: {e}"));
+        let named: Vec<_> = choices.iter().map(|one| (&*one.name, one.efforts.len())).collect();
+        println!("{version}: {named:?}");
+        assert!(
+            choices
+                .iter()
+                .all(|one| one.name.starts_with("GPT-") && one.efforts.len() > 1),
+            "{version}: {named:?}"
+        );
+        let first = &choices[0];
+        assert!(first.id.ends_with("-luna"), "{version}: {named:?}");
+
+        let model = make("chatgpt:default", &config, &Http::new()).unwrap();
+        let messages = [Message::new(Role::System, "SYS"), Message::new(Role::User, "go")];
+        let turn = Turn {
+            messages: &messages,
+            max_tokens: 800,
+            timing: &StreamTiming::start(),
+        };
+        let said: Result<Vec<String>, _> = model.stream(turn).try_collect().await;
+        assert_eq!(
+            said.unwrap_or_else(|e| panic!("{version}: {e}")).concat(),
+            "press cmd+t\n",
+            "{version}"
+        );
+        let asked = service.asked();
+        assert_eq!(asked[0]["model"], first.id, "{version}");
+        assert_eq!(asked[0]["reasoning"]["effort"], "low", "{version}");
+        let (mut tools, written) = tools(&asked);
+        tools.retain(|tool| !ALWAYS.contains(&&**tool));
+        assert_eq!(tools, ["dardo_commands"], "{version}");
+        assert!(written.starts_with("could not write"), "{version}: {written}");
+    }
+    assert!(!home.path().join("started").exists(), "a server of theirs was started");
+    for folder in [home.path(), &home.path().join("data").join("chatgpt-workdir")] {
+        assert!(!folder.join("written.txt").exists(), "{folder:?}");
+    }
+    if let Some(app) = &mut app {
+        assert_eq!(app.try_wait().unwrap(), None, "the app goes on");
+        app.kill().unwrap();
+        app.wait().unwrap();
+    }
+}
+
+#[tokio::test(flavor = "local")]
+#[ignore = "it fetches Codex from npm"]
+async fn another_model_goes_on_when_the_plan_has_that_one_no_more() {
+    for (version, codex) in ALL.iter() {
+        let (gone, is_gone) = (Arc::new(Mutex::new(String::new())), Arc::new(AtomicBool::new(false)));
+        let (name, now) = (gone.clone(), is_gone.clone());
+        let service = Service::start(move |question| {
+            let model = question["model"].as_str().unwrap();
+            if now.load(Ordering::Relaxed) && *name.lock().unwrap() == model {
+                let why = format!("The '{model}' model is not supported when using Codex with a ChatGPT account.");
+                return (400, json!({"detail": why}).to_string());
+            }
+            says(&format!("by {model}"))
+        });
+        let home = home(service.port);
+        let config = config(codex, home.path());
+        let choices = choices(&config).await.unwrap_or_else(|e| panic!("{version}: {e}"));
+        let (first, other) = (&choices[0].id, &choices[1].id);
+        gone.lock().unwrap().clone_from(other);
+        let system = Box::new(|_| "SYS".into());
+        let mut talk = conversation(&format!("chatgpt:{other}"), &config, &Http::new(), system).unwrap();
+        for (text, by) in [("one", other), ("two", first), ("three", first)] {
+            talk.ready().await.unwrap_or_else(|e| panic!("{version}: {e}"));
+            let timing = StreamTiming::start();
+            let said: Result<Vec<String>, _> = talk.ask(text, &[], &timing).try_collect().await;
+            assert_eq!(
+                said.unwrap_or_else(|e| panic!("{version}: {e}")).concat(),
+                format!("by {by}")
+            );
+            is_gone.store(true, Ordering::Relaxed);
+        }
+        let asked = service.asked();
+        let last = asked.last().unwrap()["input"].to_string();
+        let all = [
+            "[user]\\none",
+            &format!("[assistant]\\nby {other}"),
+            "[user]\\ntwo",
+            "three",
+        ];
+        assert!(all.iter().all(|text| last.contains(text)), "{version}: {last}");
+        assert!(!last.contains("model_switch"), "{version}: {last}");
+        assert_eq!(config.chosen.instead_of("chatgpt", other).unwrap().id, *first);
+    }
+}
+
+/// What the user reads when `answer` is all that the service says and `spoil` was done to
+/// their folder. On a thread of its own: each has one Codex running.
+fn told(codex: PathBuf, answer: Option<Answer>, spoil: fn(&Path)) -> thread::JoinHandle<String> {
+    thread::spawn(move || {
+        let service = answer.map(|answer| Service::start(move |_| answer.clone()));
+        // Discard, where nobody answers.
+        let home = home(service.map_or(9, |service| service.port));
+        spoil(&home.path().join(".codex"));
+        let config = config(&codex, home.path());
+        let model: Rc<_> = make("chatgpt:default", &config, &Http::new()).unwrap();
+        let messages = [Message::new(Role::User, "go")];
+        let timing = StreamTiming::start();
+        let turn = Turn {
+            messages: &messages,
+            max_tokens: 800,
+            timing: &timing,
+        };
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build_local(<_>::default());
+        let said: Result<Vec<String>, _> = runtime.unwrap().block_on(model.stream(turn).try_collect());
+        match said {
+            Ok(said) => format!("it answered {said:?}"),
+            Err(e) => e.told(ENGLISH),
+        }
+    })
+}
+
+#[test]
+#[ignore = "it fetches Codex from npm"]
+fn what_goes_wrong_is_told_in_plain_words() {
+    let error = |kind: &str, message: &str| json!({"error": {"type": kind, "message": message}}).to_string();
+    let nothing: fn(&Path) = |_| {};
+    let mut each = vec![];
+    for (version, codex) in ALL.iter() {
+        let mut one = |expected: &'static str, answer: Option<Answer>, spoil: fn(&Path)| {
+            each.push((*version, expected, told(codex.clone(), answer, spoil)));
+        };
+        one("Nobody is signed in to ChatGPT.", Some(says("no")), |own| {
+            fs::remove_file(own.join("auth.json")).unwrap();
+        });
+        one(
+            "ChatGPT does not start: its settings on this computer have a mistake. Take another model.",
+            Some(says("no")),
+            |own| fs::write(own.join("config.toml"), "model = \"gpt").unwrap(),
+        );
+        one(
+            "Your ChatGPT plan is too small for Dardo.",
+            Some((403, error("usage_not_included", NO_PLAN))),
+            nothing,
+        );
+        one(
+            "ChatGPT gives you no more for now.",
+            Some((429, error("usage_limit_reached", "The usage limit has been reached"))),
+            nothing,
+        );
+        // An old one tries for longer on Windows than Dardo waits.
+        if *version == "latest" || !cfg!(windows) {
+            one("ChatGPT cannot reach the internet.", None, nothing);
+        }
+    }
+    let wrong: Vec<String> = each
+        .into_iter()
+        .map(|(version, expected, told)| (version, expected, told.join().unwrap()))
+        .filter(|(_, expected, told)| !told.starts_with(expected))
+        .map(|(version, expected, told)| format!("{version}: {told:?} and not {expected:?}"))
+        .collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
