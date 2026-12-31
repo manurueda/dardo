@@ -90,6 +90,9 @@ pub fn windows() -> impl Iterator<Item = &'static str> {
 
 /// Dardo alone is its settings. `None`: it is the name of something else.
 pub fn part_of(name: &str) -> Option<Part> {
+    if is_spoken_to(name) {
+        return known(name);
+    }
     // "Dardo's settings".
     let is_dardo = |name: &str| name.strip_suffix(" s").unwrap_or(name) == NAME;
     let is_called = |words: &[&str]| named(name, words).is_some_and(|name| is_dardo(&name));
@@ -97,19 +100,26 @@ pub fn part_of(name: &str) -> Option<Part> {
         .iter()
         .find(|(words, _)| is_called(words))
         .map(|(_, part)| part.clone());
-    let are_options = || is_called(&["options", "opciones"]) && !is_spoken_to(name);
+    let are_options = || is_called(&["options", "opciones"]);
     let is_settings = || are_options() || is_dardo(&lower_without_marks(strip(name)));
     part.or_else(|| is_settings().then_some(Part::Settings))
         .or_else(|| known(name))
         .or_else(|| by_its_title(name))
 }
-/// "The options, Dardo" are those of the app in front: it is only called by its name there.
+/// "The print settings, Dardo" are those of the app in front: it is only called by its name. "Your settings, Dardo" are
+/// its own.
 fn is_spoken_to(name: &str) -> bool {
+    const YOURS: [&str; 3] = ["your", "tu", "tus"];
     let name = lower_without_marks(name);
+    let is_yours = name
+        .split_whitespace()
+        .next()
+        .is_some_and(|first| YOURS.contains(&first));
     let before = name
         .trim_end_matches(|sign: char| !sign.is_alphanumeric())
         .strip_suffix(NAME);
-    before.is_some_and(|before| before.contains([',', '،', '、', '，']))
+    let is_called = |before: &str| before.contains([',', '،', '、', '，']);
+    !is_yours && before.is_some_and(is_called)
 }
 
 /// "What Dardo knows", and "lo que sabe Dardo de Marta" with her name as it is written. What it
@@ -174,7 +184,7 @@ fn by_its_title(name: &str) -> Option<Part> {
             .all(|word| words(title).contains(word) || len(word) <= LITTLE)
     };
     let is_options = |title: &&str| fits(title, Fit::is_exact) && is_whole(title);
-    let are_options = || !is_another && !is_spoken_to(&name) && OPTIONS.iter().any(is_options);
+    let are_options = || !is_another && OPTIONS.iter().any(is_options);
     titled.or_else(|| are_options().then_some(Part::Settings))
 }
 
@@ -469,6 +479,28 @@ mod tests {
             "die Word-Optionen Dardo",
         ] {
             assert_eq!(part_of(name), None, "{name}");
+        }
+    }
+
+    /// "Open the print settings, Dardo" calls it by its name, and means those of the app in front.
+    #[test]
+    fn what_it_is_asked_for_by_its_name_is_not_its_own() {
+        for name in [
+            "the settings, Dardo",
+            "the print settings, Dardo",
+            "los ajustes de Word, Dardo",
+            "die Einstellungen, Dardo",
+            "设置，Dardo",
+            "the history, Dardo",
+            "el historial, Dardo",
+            "the menu, Dardo",
+            "la lista, Dardo",
+            "the news, Dardo",
+        ] {
+            assert_eq!(part_of(name), None, "{name}");
+        }
+        for name in ["the settings of Dardo", "your settings, Dardo", "tus ajustes, Dardo"] {
+            assert_eq!(part_of(name), Some(Part::Settings), "{name}");
         }
     }
 

@@ -1576,6 +1576,32 @@ fn the_options_of_anything_else_are_for_the_model() {
     assert_eq!(first_step(more, &LIVE), None);
 }
 
+/// Nearly every app has settings, a history and a menu as well. "Your settings" are Dardo's.
+#[test]
+fn the_windows_of_anything_else_are_for_the_model() {
+    let texts = [
+        "Open the settings, Dardo.",
+        "Open the print settings, Dardo.",
+        "Open the system settings, Dardo.",
+        "Open the history, Dardo.",
+        "Open the menu, Dardo.",
+        "Abre los ajustes de Word, Dardo.",
+        "Vuelve a los ajustes, Dardo.",
+        "Abre la lista, Dardo.",
+        "Öffne die Einstellungen, Dardo.",
+        "Ouvre les réglages, Dardo.",
+        "打开设置，Dardo。",
+    ];
+    assert_for_the_model(LIVE, &texts);
+    assert_for_the_model(ASKED, &texts);
+    for said in ["Open your settings, Dardo.", "Abre tus ajustes, Dardo."] {
+        let Some(Intent::Open(name)) = recognize(said, &LIVE) else {
+            panic!("{said}");
+        };
+        assert_eq!(part_of(&name), Some(Part::Settings), "{said}");
+    }
+}
+
 /// The computer knows Safari by no other name, and the ears write it in the letters of the language.
 #[test]
 fn an_app_is_known_in_the_letters_of_their_language() {
