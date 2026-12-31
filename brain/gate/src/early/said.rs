@@ -84,6 +84,12 @@ pub fn of_words(said: &str, step: &str) -> Early {
     begins_with(&normalize(prefix(step, MOST))).unwrap_or(Early::Yes(Way::Looks))
 }
 
+/// Whether the `step` begins with something that Dardo does, in any language of
+/// the table.
+pub fn begins_with_an_act(step: &str) -> bool {
+    begins_with(&normalize(prefix(step, MOST))).is_some()
+}
+
 /// They want something that costs, by the word that a part of it begins with. Only in a language whose requests have no
 /// table of what pays. Those that have one leave out what is something else, too: "reserva espacio", "vire ce bouton".
 pub(crate) fn begins_to_pay(said: &str) -> bool {

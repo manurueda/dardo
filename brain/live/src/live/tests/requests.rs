@@ -381,6 +381,41 @@ async fn an_answer_to_its_question_comes_with_the_screen() {
         .await;
 }
 
+/// People in the room are polite to each other, too.
+#[tokio::test(start_paused = true)]
+async fn a_word_of_courtesy_alone_sends_no_screen() {
+    LocalSet::new()
+        .run_until(async {
+            let (theirs, german) = (Tongue::default(), Tongue::chosen("de", &[]));
+            let mut wrong = Vec::new();
+            for (tongue, said, sees) in [
+                (theirs, "¿Te sientas aquí, por favor?", false),
+                (theirs, "Un café con leche, por favor.", false),
+                (theirs, "Bring a coat for Theo, please.", false),
+                (german, "Komm bitte zum Essen.", false),
+                (german, "Das ist schön.", false),
+                (theirs, "El segundo, por favor.", true),
+                (theirs, "La siguiente, porfa.", true),
+                (theirs, "Bigger, please.", true),
+                (theirs, "I'm late, so please reply to Theo.", true),
+                (german, "Spiel bitte Jazz.", true),
+            ] {
+                let call = Call::told_in(tongue, ScriptedRecognizer::new(ok(&[said])), ["SILENT"]).await;
+                call.say().await;
+                let told = call.model.prompt(0);
+                assert!(
+                    told.contains("[A screenshot") || told.contains("[No screenshot"),
+                    "{told}"
+                );
+                if told.contains("[A screenshot") != sees {
+                    wrong.push(said);
+                }
+            }
+            assert!(wrong.is_empty(), "{wrong:?}");
+        })
+        .await;
+}
+
 #[tokio::test(start_paused = true)]
 async fn what_they_say_is_new_when_nothing_is_under_way_and_nothing_was_asked() {
     LocalSet::new()
