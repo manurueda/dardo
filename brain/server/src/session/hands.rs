@@ -159,7 +159,7 @@ impl RunHands {
 
     /// What the line is on. What it types where a password, a card or a code belongs stays out of the record.
     fn notes(&self, cmd: &Command, verdict: &Verdict) {
-        self.trace.is_on(verdict.target.as_deref());
+        self.trace.is_on(verdict.shown());
         let writes = cmd.typed().is_some() || !cmd.keys().is_empty();
         match verdict.target.as_deref().filter(|_| writes) {
             Some(target) if is_password(target) => self.trace.hides_words(),
