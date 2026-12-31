@@ -116,7 +116,7 @@ impl Ollama {
             return Ok(false);
         }
         // Two may want it at the same moment, and opened twice within a second it comes to the front.
-        if !self.opened.get().is_some_and(|at| at.elapsed() < STARTS) {
+        if self.opened.get().is_none_or(|at| at.elapsed() >= STARTS) {
             self.opened.set(Some(Instant::now()));
             self.app.open();
         }
