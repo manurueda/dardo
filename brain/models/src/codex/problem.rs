@@ -171,6 +171,8 @@ fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
     match meant {
         // OpenAI has one address for all its models, so none of them is missing there.
         Some(Meant::Address) => Some(Trouble::Busy { of }),
+        // Codex has other words for whoever is signed out. This is their company, or their country.
+        Some(Meant::Key) if code == Some(403) => None,
         // Nobody can say which one that is.
         Some(meant) if meant.is_about_the_model() && model.is_empty() => None,
         Some(meant) => Some(meant.trouble(&CHATGPT, model, choose_in)),
@@ -394,6 +396,10 @@ mod tests {
             let is_signed_out = expected == CHATGPT.bad_key();
             assert_eq!(e.cause == Cause::SignedOut, is_signed_out, "{kind} {said}");
         }
+        let no = "unexpected status 403 Forbidden: Your workspace is not authorized to use Codex.";
+        let e = error(json!({"httpConnectionFailed": {"httpStatusCode": 403}}), no);
+        let odd = Trouble::Odd { of, said: no.into() };
+        assert_eq!((e.trouble(), e.cause), (Some(&odd), Cause::Other));
         // The one in their own settings of Codex has no name here.
         let e = problem("Codex error", &json!({"message": NOT_SUPPORTED}), None);
         assert!(matches!(e.trouble(), Some(Trouble::Odd { .. })), "{e}");
