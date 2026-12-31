@@ -12,6 +12,7 @@ use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Process, Window};
 
 use super::Runner;
+use super::awaited::Awaited;
 use super::send::LOOK;
 use crate::address::is_page;
 use crate::brake::Ticket;
@@ -72,6 +73,7 @@ impl Runner {
         let mut since = (!is_drive).then(|| self.begins(None));
         let mut done = Done::since(asked);
         let running = self.desk.apps();
+        let before = is_drive.then(|| self.before_it_opens(&running));
         self.may_come_up(|runner| runner.acts_by_itself(opening), ticket)?;
         let may_open = self.keep_before(opening, ticket)?;
         if let (Some(since), Opening::Link { .. }) = (&mut since, opening) {
@@ -83,6 +85,17 @@ impl Runner {
         // The settings say late that they have a place in the Dock, and each of their pages has a window.
         let will_show = opened.in_dock || matches!(opening, Opening::Place(Place::Page(_)));
         let starts = will_show && !running.iter().any(|app| app.pid == opened.pid);
+        // Of one without a place in the Dock nobody knows whether it takes any keys. A window of
+        // Dardo does.
+        if let Some(before) = before.filter(|_| will_show || opened.window.is_some()) {
+            self.awaited = Some(Awaited {
+                name: opened.name.clone(),
+                app,
+                asked,
+                ticket: ticket.clone(),
+                before,
+            });
+        }
         // An app by itself may have no window. For what lies at a path there is one.
         let has_to_show = opened.in_dock && matches!(opening, Opening::Place(Place::Folder(_) | Place::File(_)));
         let patience = if starts || has_to_show {
@@ -104,7 +117,9 @@ impl Runner {
             Shows::NotYet if ticket.holds() && page.is_some_and(|page| self.shows_another(opened.pid, page)) => {
                 return Err(Refusal::new(NotDone::OpenNotFound).since(asked));
             }
-            Shows::NotYet | Shows::AtOnce => {}
+            // The next keys are for this one.
+            Shows::NotYet => done.at = self.comes_late(ticket).unwrap_or(done.at),
+            Shows::AtOnce => {}
         }
         done.stayed_behind = !is_drive && app.is_none_or(|app| !self.is_front(app));
         match opening {
