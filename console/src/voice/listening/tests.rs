@@ -676,6 +676,36 @@ fn what_the_keys_do_can_be_typed_too() {
     assert_eq!((holds.room.is_open(), holds.news()), (false, vec![BY_THEM]));
 }
 
+/// A desktop can keep to itself that they went up, and nobody types with them down.
+#[test]
+fn what_they_type_counts_more_than_the_keys() {
+    for hears in [false, true] {
+        let mut world = world(true).hears();
+        world.does(&twice(1.0, 0.1));
+        world.room.is_through();
+        world.wait(10).news();
+        world.does(&shortcut(3.0, 1.0)[..1]);
+        world.room.gives(Heard::Hears);
+        world.room.sounds(1);
+        world.wait(5000);
+        assert_eq!(world.news(), [News::Holds, sound(1)]);
+        world.voice.wishes.send(Wish::Hear(hears)).unwrap();
+        world.wait(10);
+        let read = match hears {
+            true => vec![News::OnlyPressed, LISTENS],
+            false => vec![News::OnlyPressed, MUTED, FOR_ANOTHER],
+        };
+        assert_eq!((world.room.is_open(), world.news()), (hears, read));
+        // The next time that they hold them it hears them.
+        world.voice.wishes.send(Wish::Hear(false)).unwrap();
+        world.wait(10);
+        world.room.is_through();
+        world.wait(10).news();
+        world.does(&shortcut(20.0, 1.0)[..1]);
+        assert_eq!((world.room.is_open(), world.news()), (true, vec![News::Holds]));
+    }
+}
+
 #[test]
 fn it_rests_as_long_as_nobody_could_hear_them() {
     let mut world = world(true).hears();
