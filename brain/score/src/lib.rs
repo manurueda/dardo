@@ -18,6 +18,7 @@ mod play;
 mod plays;
 mod promise;
 mod screen;
+mod stages;
 mod voice;
 mod yes;
 
@@ -30,3 +31,4 @@ pub use order::{Order, Times, Typed, read};
 pub use play::Player;
 pub use plays::{Play, without};
 pub use promise::{Found, NotYet, Promise, news};
+pub use stages::Stages;
