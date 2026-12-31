@@ -50,7 +50,7 @@ pub use load::Sources;
 pub use remembered::{Book, Card, MOST_OF_CARDS, Remembered};
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
 pub use to_do::ToDo;
-pub use typed::typed_address;
+pub use typed::{host_typed, typed_address};
 pub use user_file::{Setting, has_its_own_talker, user_file, write_settings};
 pub use words::Words;
 

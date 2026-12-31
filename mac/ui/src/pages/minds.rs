@@ -1,7 +1,7 @@
 //! Who thinks for Dardo, each on a key. Another one thinks at a press, and what is missing for that comes under the keys,
 //! one thing at a time: a sign-in, a key or an address.
 
-use dardo_app::{Thinks, View};
+use dardo_app::{Thinks, View, by_host};
 use dardo_kernel::config::is_loopback_url;
 use dardo_language::{Texts, texts};
 use dardo_providers::{At, Is, Offer, Pick, Provider, Trouble, all, find, near};
@@ -278,7 +278,7 @@ fn under(view: &View, own: &Own, choosing: &Choosing) -> Vec<Row> {
         // Nothing to give: it says itself what can be done.
         _ => {
             let again = on.button(false, all.menu_box.try_again, Own::try_it);
-            vec![line(trouble.told(all)).wrapped().with(again)]
+            vec![line(by_host(&trouble.told(all), &pick.address)).wrapped().with(again)]
         }
     }
 }
@@ -341,7 +341,11 @@ impl On<'_> {
 
     fn key(&self, pick: &Pick, trouble: &Trouble, all: &Texts) -> Vec<Row> {
         let (says, taken) = (&all.who_thinks, self.taken);
-        let name = pick.provider.key.map_or(pick.provider.name, |key| key.of);
+        let name = match pick.provider.key {
+            Some(key) if !pick.provider.is_their_own() => key.of,
+            // Most of those share one key, which has the name of nobody.
+            _ => &by_host(pick.provider.name, &pick.address),
+        };
         let is_wrong = pick.key.is_empty() && !matches!(trouble, Trouble::NoKey { .. });
         let hint = if is_wrong {
             says.wrong_key.to_owned()
@@ -465,6 +469,7 @@ fn found(name: &str) -> Vec<&'static Provider> {
 #[cfg(test)]
 mod tests {
     use dardo_app::{Missing, Taken, Wish};
+    use dardo_language::ENGLISH;
     use dardo_providers::Where;
 
     use super::*;
@@ -762,6 +767,21 @@ mod tests {
         let now = they.view.thinker.as_mut().unwrap();
         (now.can, now.is_here, now.address) = (false, false, there.into());
         assert_eq!(they.words(), "No answer. Check the address");
+    }
+
+    /// They know it by the host that they typed: the way one speaks to it has a name that says nothing to them.
+    #[test]
+    fn a_server_of_theirs_has_the_name_of_its_host() {
+        let (field, there) = ("Address of your server", "http://studio.example:8080/v1");
+        let server = find("openai-compatible").unwrap();
+        let mut they = They::see(ready());
+        they.press("Your server").page().write(field, there, &mut they.own);
+        they.does();
+        they.hears(1, Some(Err(server.no_key(Where::Settings("dardo")))));
+        assert!(they.page().has("Paste your studio.example key"), "{}", they.words());
+        they.hears(1, Some(Err(Trouble::NoMoney { of: server.name })));
+        let told = Trouble::NoMoney { of: "studio.example" }.told(&ENGLISH);
+        assert!(they.words().contains(&told), "{}", they.words());
     }
 
     /// A part of the address of this one is only theirs.

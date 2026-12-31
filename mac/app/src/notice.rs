@@ -45,6 +45,11 @@ impl Notice {
         Notice::failed(failed, why)
     }
 
+    /// The same, in the words that `read` makes of its own.
+    pub fn as_read(&self, read: impl Fn(&str) -> String) -> Notice {
+        Notice::new(&read(&self.short), read(&self.full))
+    }
+
     /// One that says it all in a line.
     pub fn line(text: &str) -> Notice {
         Notice::new(text, text.trim())

@@ -75,6 +75,7 @@ use tokio::time::Instant;
 use bringing::NotHere;
 
 use crate::errands::Errands;
+use crate::host::{SERVER, by_host};
 use crate::light::Light;
 use crate::memory::Memory;
 use crate::microphone::{self, Microphone};
@@ -659,7 +660,7 @@ impl App {
 
     fn give_up(&mut self, why: &Notice) {
         if matches!(self.wants.request, Some(Request::Rehearse(_))) {
-            self.view.rehearsal = Some(Rehearsal::Failed(why.full.clone()));
+            self.view.rehearsal = Some(Rehearsal::Failed(self.as_they_know_it(&why.full)));
         }
         self.wants = Wants::default();
         self.notify(why);
@@ -713,7 +714,14 @@ impl App {
     /// that.
     fn notify(&mut self, notice: &Notice) {
         self.evidence().fails_in_passing(&notice.full);
-        self.mention(notice);
+        self.mention(&notice.as_read(|words| self.as_they_know_it(words)));
+    }
+
+    /// `words` about whoever thinks, for their eyes: see [`by_host`].
+    fn as_they_know_it(&self, words: &str) -> String {
+        let config = self.thinker.as_ref().map(|thinker| &thinker.config);
+        let address = config.map(|config| config.base_url_unchecked(SERVER));
+        by_host(words, &address.unwrap_or_default()).into_owned()
     }
 
     /// The same of what is no failure, or may name something of theirs: no report

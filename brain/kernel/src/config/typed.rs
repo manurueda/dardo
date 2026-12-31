@@ -38,6 +38,21 @@ pub fn typed_address(typed: &str, provider: &Provider) -> String {
     base_of(url.as_str()).to_owned()
 }
 
+/// The host in an address of theirs, as they wrote it: by that they know a server of their own. Without its port and its
+/// path, nor what stands before an @, where a key can be.
+pub fn host_typed(address: &str) -> Option<&str> {
+    let address = address.trim();
+    let behind = address.split_once("://").map_or(address, |(_, behind)| behind);
+    let place = behind.split(['/', '?', '#']).next()?;
+    let host = place.rsplit('@').next()?;
+    // A number of the new kind has colons of its own, inside of brackets.
+    let end = match host.find(']') {
+        Some(at) => at + 1,
+        None => host.find(':').unwrap_or(host.len()),
+    };
+    Some(&host[..end]).filter(|host| !host.is_empty())
+}
+
 /// Some gave only what is theirs in the address: a region, or the name of their account.
 fn with_their_part(form: &str, typed: &str) -> Option<String> {
     let (before, rest) = form.split_once('<')?;
@@ -107,6 +122,22 @@ mod tests {
         ] {
             let server = find("openai-compatible").unwrap();
             assert_eq!(typed_address(typed, server), begins, "{typed}");
+        }
+    }
+
+    #[test]
+    fn a_server_is_known_by_its_host() {
+        for (address, host) in [
+            ("https://studio.example:8443/v1", Some("studio.example")),
+            ("studio.example/v1?a=b#c", Some("studio.example")),
+            ("http://ana:a1B2c3@nas.local:8080", Some("nas.local")),
+            ("192.168.1.20:8080", Some("192.168.1.20")),
+            ("http://[fd00::1]:8080/v1", Some("[fd00::1]")),
+            ("localhost:11434", Some("localhost")),
+            (":8080", None),
+            ("  ", None),
+        ] {
+            assert_eq!(host_typed(address), host, "{address}");
         }
     }
 

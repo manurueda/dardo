@@ -7,6 +7,7 @@ mod app;
 mod choice;
 mod claude;
 mod errands;
+mod host;
 mod light;
 mod limits;
 mod memory;
@@ -39,6 +40,7 @@ pub use dardo_stage::Speed;
 pub use dardo_update::{REPOSITORY, Release, Update, Version};
 /// What those who make Dardo are told, for whoever shows it.
 pub use dardo_usage as usage;
+pub use host::by_host;
 pub use limits::Used;
 pub use notice::Notice;
 pub use ports::{
