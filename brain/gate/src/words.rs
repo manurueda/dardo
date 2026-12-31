@@ -9,7 +9,7 @@ use std::cmp::Reverse;
 use std::ops::Range;
 use std::sync::LazyLock;
 
-use dardo_lines::buttons::{Does, Language, Name, does, plain, words_for};
+use dardo_lines::buttons::{Does, Language, Name, does, does_to, plain, words_for};
 use dardo_text::pattern::Flags;
 use dardo_text::text::len;
 use dardo_text::unicode::without_marks;
@@ -142,7 +142,18 @@ pub(crate) fn speaks_of_money(text: &str) -> bool {
 
 /// What a button does that has just this name, in any language that Dardo hears.
 pub(crate) fn button_does(name: &str) -> Option<Effect> {
-    match does(name) {
+    effect_of(does(name))
+}
+
+/// All that something may do that has this name, once it is pressed: "Usuń wiadomość" as well as "Usuń".
+pub(crate) fn pressed_does(name: &str) -> Effects {
+    // "Quit" ends an app, and "Quit smoking" is something to read.
+    let says_to_what = effect_of(does_to(name)).filter(|effect| *effect != Effect::Closes);
+    effects(name).into_iter().chain(button_does(name)).chain(says_to_what).collect()
+}
+
+fn effect_of(does: Does) -> Option<Effect> {
+    match does {
         // What stands around these says it: see `agrees` and `orders`.
         Does::Nothing | Does::Agrees | Does::Confirms | Does::Orders => None,
         Does::Sends => Some(Effect::Sends),

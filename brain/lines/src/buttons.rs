@@ -111,6 +111,32 @@ pub fn does(name: &str) -> Does {
     meaning.map_or(Does::Nothing, |meaning| NAMES[meaning.row].does)
 }
 
+/// The languages that the gate knows no words of but for these names. In the others each word of a name counts by itself.
+const BY_NAME: [Language; 5] =
+    [Language::Italian, Language::Dutch, Language::Polish, Language::Greek, Language::Vietnamese];
+/// So many words can say what a button does: "Hủy đăng ký", and then from what.
+const LONGEST: usize = 3;
+/// They begin with such a word and are none: "Shopping", which begins with "Buy".
+const THINGS: [&str; 1] = ["Mua sắm"];
+
+/// What a button does whose name says to what, in [one of those languages](BY_NAME): "Usuń wiadomość", "Verwijder bericht".
+pub fn does_to(name: &str) -> Does {
+    let words: Vec<&str> = without_key(name).split_whitespace().collect();
+    let does = |words: &[&str], languages: &[Language]| {
+        let mut meanings = MEANINGS.get(&plain(&words.concat()))?.iter();
+        let is_one = |meaning: &&Meaning| languages.contains(&meaning.language);
+        meanings.find(is_one).map(|meaning| NAMES[meaning.row].does)
+    };
+    if THINGS.iter().any(|thing| plain(name).starts_with(&plain(thing))) {
+        return Does::Nothing;
+    }
+    let mut firsts = (1..=words.len().min(LONGEST)).rev().map(|count| &words[..count]);
+    // In Dutch it stands behind it, too: "Bericht verwijderen". Of a longer text the last word says nothing.
+    let last = || words.last().filter(|word| words.len() < 5 && word.ends_with("en"));
+    let first = firsts.find_map(|words| does(words, &BY_NAME));
+    first.or_else(|| does(&[last()?], &[Language::Dutch])).unwrap_or(Does::Nothing)
+}
+
 /// Whether a button of this name puts one thing into a basket, in any of the languages: also "Add to cart, Ethiopia,
 /// 250 g".
 pub fn fills_a_basket(name: &str) -> bool {
