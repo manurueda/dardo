@@ -377,7 +377,8 @@ mod tests {
     /// The app of Ollama, or none, and how often it was opened.
     struct FakeApp {
         is_here: bool,
-        runs: Cell<bool>,
+        /// Since when macOS lists it among those that run.
+        runs: Cell<Option<Instant>>,
         opened: Cell<u32>,
     }
 
@@ -386,9 +387,11 @@ mod tests {
             self.is_here
         }
 
-        /// One that runs is left alone.
+        /// One that runs is left alone. After its opening that takes a moment.
         fn open(&self) {
-            if !self.runs.replace(true) {
+            let now = Instant::now();
+            if self.runs.get().is_none_or(|at| at > now) {
+                self.runs.set(Some(now + Duration::from_secs(1)));
                 self.opened.set(self.opened.get() + 1);
             }
         }
@@ -409,7 +412,7 @@ mod tests {
         let (home, mut brains) = brains(&[("DARDO_OLLAMA_BASE_URL", &there), ("OLLAMA_HOST", &there)]);
         let app = Rc::new(FakeApp {
             is_here,
-            runs: Cell::new(false),
+            runs: Cell::default(),
             opened: Cell::new(0),
         });
         brains.ollama = Rc::new(Ollama::new(app.clone()));
@@ -551,7 +554,7 @@ mod tests {
             waited.push(start.elapsed().as_secs() / 60);
         }
         assert_eq!((waited, theirs.app.opened.get()), (vec![1, 0, 0], 1));
-        theirs.app.runs.set(false);
+        theirs.app.runs.take();
         assert_eq!(theirs.press().await.1, 2);
     }
 
@@ -565,7 +568,7 @@ mod tests {
             models: Ok(vec![]),
         };
         theirs.brains.ollama.seen(is_here, &theirs.config.env);
-        theirs.app.runs.set(false);
+        theirs.app.runs.take();
         assert_eq!(theirs.wants("ollama:qwen3-vl:4b").await, 2);
     }
 
@@ -575,7 +578,7 @@ mod tests {
         let theirs = theirs(true, []);
         let wants = |seconds| timeout(Duration::from_secs(seconds), theirs.wants("ollama:qwen3-vl:4b"));
         assert!(wants(15).await.is_err());
-        theirs.app.runs.set(false);
+        theirs.app.runs.take();
         assert!(wants(5).await.is_err());
         assert_eq!(theirs.app.opened.get(), 1);
         assert_eq!(wants(70).await, Ok(2));
