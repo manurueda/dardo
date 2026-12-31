@@ -161,15 +161,15 @@ fn outwards(there: Handle) -> (Vec<Found>, Option<Found>) {
 /// `<div onclick>Delete</div>`. The brain hears of it as a button: it asks
 /// before it presses one of this name.
 fn boxed(mut boxes: Vec<Found>) -> Option<Found> {
-    let (nth, title) = name_of(&boxes)?;
+    let Named { nth, name, does } = name_of(&boxes)?;
     let (element, facts) = boxes.swap_remove(nth);
     let button = Facts {
         role: "AXButton".into(),
         subrole: String::new(),
-        title,
+        title: name,
         ..facts
     };
-    Some((element, button))
+    Some((element, that_does(button, does)))
 }
 
 /// A picture on a link can do something else than the link: the bin on the row
@@ -178,24 +178,36 @@ fn with_what_is_on_it(boxes: &[Found], facts: Facts) -> Facts {
     // What is written on it is its name.
     let has_a_picture = boxes.first().is_some_and(|(_, facts)| facts.role != TEXT);
     let on_it = (facts.is_control() && has_a_picture).then(|| name_of(boxes)).flatten();
-    let is_said = |name: &str| {
-        [&facts.title, &facts.label, &facts.help]
-            .iter()
-            .any(|own| own.contains(name))
-    };
-    match on_it.filter(|(_, name)| !is_said(name)) {
-        Some((_, name)) if facts.help.is_empty() => Facts { help: name, ..facts },
-        Some((_, name)) => Facts {
-            help: format!("{}, {name}", facts.help),
-            ..facts
-        },
+    match on_it {
+        Some(Named { does, .. }) => that_does(facts, does),
         None => facts,
     }
 }
 
+/// Goes by this name as well: no button has a placeholder. The brain knows a word
+/// by itself in more languages than in a sentence.
+fn that_does(facts: Facts, does: String) -> Facts {
+    match [&facts.title, &facts.label, &facts.help].contains(&&does) {
+        true => facts,
+        false => Facts {
+            placeholder: does,
+            ..facts
+        },
+    }
+}
+
+/// One of some boxes that goes by the name of a button.
+struct Named {
+    nth: usize,
+    /// "Pay 40 €", "Delete conversation".
+    name: String,
+    /// What it says of what it does: "Pay €", "Delete".
+    does: String,
+}
+
 /// Which of the `boxes` is a button, and what that says. A text to read is none,
 /// nor is the row of a list: there "Delete" is the title of a mail.
-fn name_of(boxes: &[Found]) -> Option<(usize, String)> {
+fn name_of(boxes: &[Found]) -> Option<Named> {
     let is_low = |(_, facts): &&Found| facts.area.is_some_and(|area| area.h <= ROW);
     let low = &boxes[..boxes.iter().take_while(is_low).count()];
     let is_late = after(TIME);
@@ -214,8 +226,8 @@ fn name_of(boxes: &[Found]) -> Option<(usize, String)> {
     let is_a_row = texts.iter().any(|text| is_to_read(text)) || texts.len() == 1 && only_shows(&["AXRow", "AXCell"]);
     // The text that is there, or the only one beside a picture.
     let only = texts.first().filter(|_| texts.len() == 1).cloned();
-    let mut known = there.into_iter().chain(only);
-    let text = known.find(|text| !is_a_row && is_of_a_button(text));
+    let mut read = there.into_iter().chain(only).filter(|_| !is_a_row);
+    let text = read.find_map(|text| does_by_name(&text).map(|does| (text, does)));
     let own = || {
         let mut own = low[..=nth]
             .iter()
@@ -224,10 +236,16 @@ fn name_of(boxes: &[Found]) -> Option<(usize, String)> {
         // picture says what is on it.
         let is_small = low[nth].1.area.is_some_and(|area| area.w <= ROW);
         let is_icon = pressed.is_some() && is_small && texts.is_empty();
-        let says = |name: &str| name.chars().count() <= HELP && name.split_whitespace().any(is_of_a_button);
-        own.find(|name| is_of_a_button(name) || is_icon && says(name)).cloned()
+        own.find_map(|name| {
+            let says_more = is_icon && name.chars().count() <= HELP;
+            let mut words = name.split_whitespace().filter(|_| says_more);
+            let does = does_by_name(name).or_else(|| words.find_map(does_by_name))?;
+            Some((name.clone(), does))
+        })
     };
-    Some((nth, text.or_else(own)?.trim().to_string()))
+    let (name, does) = text.or_else(own)?;
+    let name = name.trim().to_string();
+    Some(Named { nth, name, does })
 }
 
 /// What can be read in a box, but for what stands on a control in it. A sign or
@@ -257,13 +275,15 @@ fn is_to_read(text: &str) -> bool {
     goes_on || words > 3 || text.chars().count() > LABEL
 }
 
-/// All that it says is what a button says that is asked about by its name alone:
-/// "Delete", "Pay 40 €". What an "OK" does nobody knows without its page, and it
-/// stays a thing that nobody knows.
-fn is_of_a_button(name: &str) -> bool {
+/// What a button says that is asked about by its name alone, if that is all of
+/// the name but for numbers: "Delete", "Pay 40 €". What an "OK" does nobody knows
+/// without its page, and it stays a thing that nobody knows.
+fn does_by_name(name: &str) -> Option<String> {
     let words = name.split_whitespace().filter(|word| !word.contains(char::is_numeric));
-    let does = does(&words.collect::<Vec<_>>().join(" "));
-    !matches!(does, Does::Nothing | Does::Agrees | Does::Confirms | Does::Orders)
+    let words = words.collect::<Vec<_>>().join(" ");
+    let does = does(&words);
+    let nobody_asks = matches!(does, Does::Nothing | Does::Agrees | Does::Confirms | Does::Orders);
+    (!nobody_asks).then_some(words)
 }
 
 /// Of a window of Dardo there is an answer wherever it is: the brain asks before
@@ -542,6 +562,9 @@ mod tests {
     fn button(inside: Arc<FakeElement>) -> Option<String> {
         let found = click(page(&[inside]))?;
         assert_eq!(found.role, "AXButton");
+        let names = [found.placeholder, found.title.clone()].into_iter().flatten();
+        let known: Vec<_> = names.filter(|name| does(name) != Does::Nothing).collect();
+        assert!(!known.is_empty(), "the brain knows no word of {:?}", found.title);
         found.title
     }
 
@@ -579,11 +602,17 @@ mod tests {
             }
         }
         // Its app says that this icon can be pressed, and only the help what that does.
-        let help = "Delete conversation";
-        let icon = |side| some("AXGroup", side).around(&[some("AXImage", side)]);
-        let bin = |side| icon(side).with("AXHelp", Attribute::Text(help.into()));
-        let told = [bin(20.0), bin(20.0).doing(&["AXPress"]), bin(300.0).doing(&["AXPress"])].map(button);
-        assert_eq!(told, [None, Some(help.to_string()), None]);
+        for help in [
+            "Delete conversation",
+            "Elimina conversazione",
+            "Nachricht löschen",
+            "Usuń wiadomość",
+        ] {
+            let icon = |side| some("AXGroup", side).around(&[some("AXImage", side)]);
+            let bin = |side| icon(side).with("AXHelp", Attribute::Text(help.into()));
+            let told = [bin(20.0), bin(20.0).doing(&["AXPress"]), bin(300.0).doing(&["AXPress"])].map(button);
+            assert_eq!(told, [None, Some(help.to_string()), None]);
+        }
     }
 
     /// The brain asks more about a thing that nobody knows than about a calm name.
@@ -645,16 +674,15 @@ mod tests {
 
     #[test]
     fn a_bin_on_a_link_is_told_beside_it() {
-        let help = |inside: Arc<FakeElement>, own: &str| {
-            let link = helped("AXLink", own).titled("Report 12");
-            click(link.around(&[inside])).unwrap().help
+        let told = |inside: Arc<FakeElement>, own: &str| {
+            let found = click(low("AXLink").titled(own).around(&[inside])).unwrap();
+            (found.title.unwrap(), found.placeholder)
         };
         let bin = || helped("AXImage", "Delete");
-        assert_eq!(help(bin(), "").as_deref(), Some("Delete"));
-        assert_eq!(help(bin(), "Open").as_deref(), Some("Open, Delete"));
-        assert_eq!(help(bin(), "Delete it").as_deref(), Some("Delete it"));
+        assert_eq!(told(bin(), "Report 12"), ("Report 12".into(), Some("Delete".into())));
+        assert_eq!(told(bin(), "Delete"), ("Delete".into(), None));
         for nothing in [reads("Report 12"), helped("AXImage", "Paper"), low("AXImage")] {
-            assert_eq!(help(nothing, ""), None);
+            assert_eq!(told(nothing, "Report 12").1, None);
         }
     }
 
