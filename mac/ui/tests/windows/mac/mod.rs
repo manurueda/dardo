@@ -107,6 +107,7 @@ const TESTS: &[Test] = tests! {
         the_light_goes_to_whoever_thinks_now
         the_arrows_go_from_key_to_key_and_choose_none
         a_key_that_they_paste_is_tried_and_nobody_reads_it
+        whoever_reads_from_the_right_can_write_at_once_too
         a_page_that_no_browser_opens_is_named_there
         a_model_and_an_effort_are_chosen_from_menus
         each_state_fits_in_every_language_and_is_heard;

@@ -8,7 +8,9 @@ use dardo_ui::testing::choosing::states;
 use dardo_ui::testing::{Shown, Window, Windows, samples};
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
-use objc2_app_kit::{NSAccessibility, NSButton, NSPopUpButton, NSTextField, NSView, NSWorkspace};
+use objc2_app_kit::{
+    NSAccessibility, NSButton, NSPopUpButton, NSTextAlignment, NSTextField, NSTextView, NSView, NSWorkspace,
+};
 use objc2_foundation::{NSNumber, NSSize, NSString};
 
 use super::look;
@@ -132,6 +134,34 @@ pub fn a_key_that_they_paste_is_tried_and_nobody_reads_it(mtm: MainThreadMarker)
     };
     assert_eq!((pick.provider.id, &*pick.key), ("gemini", "an-invented-key"));
     assert!(!stage.has(FIELD), "there is nothing more to do");
+}
+
+/// A field gets its side once it is there, and AppKit ends the writing with that.
+pub fn whoever_reads_from_the_right_can_write_at_once_too(mtm: MainThreadMarker) {
+    let within = |code| View {
+        shown_in: Written::of(code),
+        ..samples::ready()
+    };
+    let writes = |stage: &Stage| {
+        let editor = has_the_keyboard::<NSTextView>(stage)?;
+        let is_at_the_right = editor.alignment() == NSTextAlignment::Right;
+        Some((is_at_the_right, editor.string().to_string()))
+    };
+    for code in ["ar", "he", "en"] {
+        let stage = open(samples::ready(), mtm);
+        stage.app.hear(within(code));
+        stage.press("Gemini");
+        assert_eq!(writes(&stage), Some((code != "en", String::new())), "{code}");
+    }
+    // They choose another language with half of it written.
+    let stage = open(samples::ready(), mtm);
+    stage.press("Your server");
+    let editor = has_the_keyboard::<NSTextView>(&stage).expect("they can write");
+    editor.setAccessibilitySelectedText(Some(&NSString::from_str("localhost")));
+    for code in ["ar", "en"] {
+        stage.app.hear(within(code));
+        assert_eq!(writes(&stage), Some((code != "en", "localhost".into())), "{code}");
+    }
 }
 
 pub fn a_page_that_no_browser_opens_is_named_there(mtm: MainThreadMarker) {
