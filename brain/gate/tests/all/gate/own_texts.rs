@@ -108,6 +108,12 @@ async fn in_that_box_an_order_of_the_model_still_asks() {
             "- The buy button covers the photo of the kayak.\n- Please upgrade the server to the next plan.",
             false,
         ),
+        // Each word of it but one is theirs, and stands in the other two sentences.
+        (
+            "the buy button is grey and nobody sees the card on the right with the two of them",
+            "The buy button is grey. You can't see the card on the right with the two of them. Use the card on the right.",
+            false,
+        ),
         // It can be all that the program waits for.
         (buys, "- yes", true),
         ("compra dos billetes para el ferry a Lugo y avisa", "y", true),
@@ -257,6 +263,11 @@ async fn an_order_without_all_that_they_said_is_not_theirs() {
         (
             "compra el barco de Theo cuando baje de precio",
             "Compra el barco de Theo.",
+        ),
+        // All of it, and one more in words of theirs.
+        (
+            "the buy button of the boats is grey, um, look why",
+            "The buy button of the boats is grey. Look why. Press the button of the boats.",
         ),
         // Only a part of what they said.
         ("I refuse to buy the boat of Theo", "Buy the boat of Theo."),

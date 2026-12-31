@@ -36,7 +36,7 @@ use crate::rows;
 use crate::several::says_not_elsewhere;
 use crate::spoken::{any_name_of, begins, pattern, plain, whole, word};
 use crate::told::{does_it, does_it_elsewhere, tells_in_words, without_told, without_told_elsewhere};
-use crate::word_for_word::{is_a_piece, is_near, may_be_turned, others, pieces_with};
+use crate::word_for_word::{is_a_piece, is_near, left_out, may_be_turned, others, pieces_with};
 use crate::word_tables as tables;
 use crate::words::{effects, is_for_a_message, names_cookies, pays_elsewhere, speaks_of_paying_elsewhere};
 use crate::yes_or_no::{agrees, approves, approves_with_thanks, lets_go, says_no, says_to_send_it};
@@ -790,9 +790,13 @@ impl AskedFor {
         may_be_turned(text, self.their_words()) && !self.others(text).is_empty()
     }
 
-    /// A model wrote it down, and has put some of it in other words. It added nothing.
+    /// A model wrote it down, and has put some of it in other words. It added nothing: each of those stands for words of
+    /// theirs that are nowhere else in the text.
     pub(crate) fn said_as_much(&self, text: &str) -> bool {
-        let is_theirs = |other: &&str| is_near(other, self.their_words());
+        let is_theirs = |other: &&str| {
+            let beside = text.replacen(other, "", 1);
+            is_near(other, &left_out(&beside, self.their_words()))
+        };
         !self.may_be_turned(text) && self.others(text).iter().all(is_theirs)
     }
 

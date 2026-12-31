@@ -2,6 +2,7 @@
 //! down: it puts in the marks, the capitals and the lines, and leaves out the "um". One of theirs has to be there
 //! whole: "buy the boat" is not what "if Nora agrees, buy the boat" says.
 
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use dardo_text::courtesies::{COURTESIES, HESITATIONS, MURMURS, OPENINGS};
@@ -58,6 +59,20 @@ pub(crate) fn others<'a>(text: &'a str, said: &str, tongue: Tongue) -> Vec<&'a s
         those.contains(&false)
     });
     written.into_iter().map(|(part, _)| part).collect()
+}
+
+/// Those of the words that they `said` which this `text` has not.
+pub(crate) fn left_out(text: &str, said: &str) -> String {
+    let mut there: HashMap<String, usize> = HashMap::new();
+    for word in spoken(text) {
+        *there.entry(word).or_default() += 1;
+    }
+    let is_missing = |word: &String| {
+        let left = there.get_mut(word).filter(|left| **left > 0);
+        left.map(|left| *left -= 1).is_none()
+    };
+    let missing: Vec<String> = spoken(said).into_iter().filter(is_missing).collect();
+    missing.join(" ")
 }
 
 /// "Y" is an answer, and so is "a", also after "compra el barco a Theo y avisa".
@@ -273,6 +288,21 @@ mod tests {
             ("move it", "move it", false),
         ] {
             assert_eq!(is_said_again(one, other), is_again, "{one}, {other}");
+        }
+    }
+
+    #[test]
+    fn what_is_left_out_is_counted_word_by_word() {
+        for (text, missing) in [
+            ("", "the photo is dark the link too"),
+            ("The photo is dark.", "the link too"),
+            ("Dark: the photo! The link, too.", "is"),
+        ] {
+            assert_eq!(
+                left_out(text, "the photo is, um, dark and the link too"),
+                missing,
+                "{text}"
+            );
         }
     }
 
