@@ -71,6 +71,14 @@ things are and which rules the code keeps.
   DARDO_MAC=1 cargo test -p dardo-hands --test behind
   ```
 
+  One types after it has opened something: four small apps of its own, of which one
+  only starts another one, and one never shows. It has the front and the keys for
+  some seconds, and nobody may touch the Mac meanwhile:
+
+  ```sh
+  DARDO_MAC=1 cargo test -p dardo-hands --test late
+  ```
+
   One works behind a window of its own that covers the screen and has the keys: in
   an app that it makes for that, and in a Chrome with a profile of its own. It says
   of each thing whether it was done, whether Dardo saw it, and whether the front,
