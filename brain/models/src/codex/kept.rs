@@ -1,23 +1,33 @@
 //! ChatGPT as a conversation: one thread of Codex that takes several turns. What was said
 //! stays in it, so a turn says only what is new.
 
+use std::borrow::Cow;
 use std::rc::Rc;
 
 use async_stream::try_stream;
 use dardo_kernel::model::{Space, System};
-use dardo_kernel::{Conversation, Frame, ModelError, StreamTiming};
+use dardo_kernel::{Conversation, Frame, Message, ModelError, Role, StreamTiming};
 use futures_util::future::LocalBoxFuture;
 use futures_util::stream::LocalBoxStream;
 
 use super::ChatGpt;
 use super::thread::{Input, Said, Thread};
+use crate::prompt::transcript;
 
-/// Before the instructions. Codex tells its models of a computer and of files, too.
+/// Before the instructions.
 const PREAMBLE: &str = "You are running inside Dardo through the Codex CLI. You have no tool here. What you write \
-                        goes to Dardo as it is, so write only what these instructions ask for.\n\n";
+                        goes to Dardo as it is, so write only what your instructions ask for.";
+
+/// The same for a model that Codex gives tools and rules of its own all the same. It went for
+/// those tools in one of two orders, and at the end it had not written a word.
+const IN_AN_OLD_ONE: &str = "\n\nCodex shows you tools such as exec, wait and request_user_input, and maybe rules from \
+                             an AGENTS.md. They are for programming and do nothing here. Never call one of them: answer \
+                             at once, in text.";
 
 /// The thread is kept until it has taken its share of turns, a turn failed, or its
-/// instructions are not the ones it has. Then a new one takes its place.
+/// instructions are not the ones it has. Then a new one takes its place, and so it does
+/// when the plan of the user does not have the model that thinks in it. In the same one
+/// Codex would tell the other model to follow Codex's own instructions.
 pub struct KeptChatGpt {
     codex: ChatGpt,
     space: Space,
@@ -26,6 +36,8 @@ pub struct KeptChatGpt {
     thread: Option<Thread>,
     /// The instructions that it has: it gets them when it starts.
     told: String,
+    /// What was said in it.
+    said: Vec<Message>,
 }
 
 impl KeptChatGpt {
@@ -39,13 +51,15 @@ impl KeptChatGpt {
             share,
             thread: None,
             told: String::new(),
+            said: vec![],
         }
     }
+}
 
-    async fn start(&self) -> Result<Thread, ModelError> {
-        let how = self.codex.thread(PREAMBLE.to_owned() + &self.told, None);
-        Thread::start(self.codex.server().await?, &how).await
-    }
+async fn start(codex: &ChatGpt, told: &str) -> Result<Thread, ModelError> {
+    let is_old = codex.server().await?.is_old();
+    let more = if is_old { IN_AN_OLD_ONE } else { "" };
+    codex.start(&(PREAMBLE.to_owned() + more), told, None).await
 }
 
 impl Conversation for KeptChatGpt {
@@ -76,7 +90,8 @@ impl Conversation for KeptChatGpt {
             let turns = match &self.thread {
                 Some(thread) => thread.turns,
                 None => {
-                    let new = self.start().await?;
+                    let new = start(&self.codex, &self.told).await?;
+                    self.said.clear();
                     self.thread.insert(new).turns
                 }
             };
@@ -90,17 +105,40 @@ impl Conversation for KeptChatGpt {
         images: &'a [Rc<Frame>],
         timing: &'a StreamTiming,
     ) -> LocalBoxStream<'a, Result<String, ModelError>> {
-        let codex = &self.codex;
-        let thread = self.thread.as_mut();
+        let KeptChatGpt {
+            codex,
+            thread,
+            told,
+            said,
+            ..
+        } = self;
         Box::pin(try_stream! {
-            let thread = thread.ok_or_else(|| ModelError::other("the Codex thread has not started"))?;
-            thread.ask(Input::of(images, text), &codex.effort).await?;
+            let mut here = thread
+                .as_mut()
+                .ok_or_else(|| ModelError::other("the Codex thread has not started"))?;
+            said.push(Message::new(Role::User, text));
+            here.ask(Input::of(images, text)).await?;
             timing.mark_headers();
-            let mut is_empty = true;
+            let (mut answer, mut is_other) = (String::new(), false);
             loop {
-                match codex.next(thread, timing).await? {
+                let is_empty = answer.trim().is_empty();
+                let next = match codex.next(here, timing).await {
+                    // Once: with a plan that has none of them it would go on for long.
+                    Err(why) if !is_other && is_empty && codex.takes_another(here, &why) => {
+                        is_other = true;
+                        here = thread.insert(start(codex, told).await?);
+                        let all = match &said[..] {
+                            [_] => Cow::from(text),
+                            all => transcript(all).into(),
+                        };
+                        here.ask(Input::of(images, all)).await?;
+                        continue;
+                    }
+                    next => next?,
+                };
+                match next {
                     Said::Text(text) => {
-                        is_empty &= text.trim().is_empty();
+                        answer += &text;
                         timing.mark_token();
                         yield text;
                     }
@@ -112,9 +150,10 @@ impl Conversation for KeptChatGpt {
                     Said::End => break,
                 }
             }
-            if is_empty {
-                Err(ModelError::refused(None))?;
+            if answer.trim().is_empty() {
+                Err(here.no_words())?;
             }
+            said.push(Message::new(Role::Assistant, answer));
             timing.mark_done();
         })
     }
@@ -131,9 +170,10 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::codex::tests::{asked, model, sent};
+    use crate::codex::problem::odd;
+    use crate::codex::tests::{asked, minds, model, sent};
     use crate::codex::thread::INTERRUPT_LIMIT;
-    use crate::testing::{Stub, frame, stand_still, until};
+    use crate::testing::{Stub, frame, reply_to, stand_still, until};
 
     /// It says in which thread it is, and what is asked with "long" goes on until it is
     /// interrupted.
@@ -164,7 +204,8 @@ mod tests {
         assert!(timing.headers() <= timing.first_token() && timing.first_token() <= timing.done());
 
         let thread = sent(&stub, "thread/start");
-        assert_eq!(thread["baseInstructions"], PREAMBLE.to_owned() + "SYS");
+        assert_eq!(thread["baseInstructions"], PREAMBLE);
+        assert_eq!(thread["developerInstructions"], "SYS");
         assert_eq!(
             (&thread["dynamicTools"], &thread["ephemeral"]),
             (&json!(null), &json!(true))
@@ -187,6 +228,43 @@ mod tests {
         assert_eq!(count(&stub, "thread/start"), 1);
     }
 
+    /// Its model has tools that nobody gave it. They are named to it, and if it goes for them
+    /// all the same the user reads what helps: a new ChatGPT, and no other words.
+    #[tokio::test(flavor = "local")]
+    async fn an_old_codex_is_what_has_to_change() {
+        let too_old = |why: &ModelError| matches!(why.trouble(), Some(Trouble::TooOld { .. }));
+        for (version, is_old) in [("0.178.0", true), ("0.180.0", false)] {
+            let stub = Stub::codex("finish");
+            stub.set(&format!("version='codex-cli {version}'"));
+            let mut kept = kept(&stub, 9);
+            kept.ready().await.unwrap();
+            let why = ask(&mut kept, "go").await.unwrap_err();
+            assert_eq!(too_old(&why), is_old, "{version}: {why}");
+            let thread = sent(&stub, "thread/start");
+            let names_them = thread["baseInstructions"].as_str().unwrap().contains("exec, wait");
+            assert_eq!(names_them, is_old, "{version}");
+            // The planner's threads too.
+            let said = reply_to(&model(&stub, ""), "go", &[], &StreamTiming::start()).await;
+            assert_eq!(said.is_err_and(|why| too_old(&why)), is_old, "{version}");
+        }
+    }
+
+    /// Whoever got a new one has nothing more to do here.
+    #[tokio::test(flavor = "local")]
+    async fn it_goes_on_once_codex_is_new_enough() {
+        let stub = Stub::codex(ANSWER);
+        stub.set("version='codex-cli 0.147.0'");
+        let mut kept = kept(&stub, 9);
+        for _ in 0..2 {
+            let why = kept.ready().await.unwrap_err();
+            assert!(matches!(why.trouble(), Some(Trouble::TooOld { .. })), "{why}");
+        }
+        assert!(stub.seen("pids").is_empty(), "it was not started");
+        stub.set("version='codex-cli 0.180.0'");
+        assert_eq!(kept.ready().await, Ok(true));
+        ask(&mut kept, "go").await.unwrap();
+    }
+
     #[tokio::test(flavor = "local")]
     async fn a_thread_takes_its_share_of_turns() {
         let stub = Stub::codex(ANSWER);
@@ -196,6 +274,30 @@ mod tests {
             assert_eq!(ask(&mut kept, "go").await.unwrap(), thread);
         }
         assert_eq!(stub.seen("pids").len(), 1);
+    }
+
+    /// The model went away between two turns of one task. The next one has to know what
+    /// it is about, and not to hear it as an answer of its own.
+    #[tokio::test(flavor = "local")]
+    async fn another_model_goes_on_with_all_that_was_said() {
+        let gone = "[ -e \"$seen/gone\" ] && [ $model = gpt-5.6-sol ]";
+        let stub = Stub::codex(&format!("if {gone}; then refused; else {ANSWER}; fi"));
+        let codex = model(&stub, "gpt-5.6-sol");
+        let mut kept = KeptChatGpt::new(codex, Space::Pixels, Box::new(|_| "SYS".into()), 9);
+        for (text, begins, answer) in [
+            ("one", true, "thr_1"),
+            ("two", false, "thr_2"),
+            ("three", false, "thr_2"),
+        ] {
+            assert_eq!(kept.ready().await, Ok(begins), "{text}");
+            assert_eq!(ask(&mut kept, text).await.unwrap(), answer);
+            stub.tell("gone");
+        }
+        assert_eq!(minds(&stub), ["gpt-5.6-sol", "gpt-6-luna"]);
+        let turns = stub.messages().into_iter().filter(|m| m["method"] == "turn/start");
+        let texts: Vec<_> = turns.map(|m| m["params"]["input"][0]["text"].clone()).collect();
+        let all = "[user]\none\n\n[assistant]\nthr_1\n\n[user]\ntwo";
+        assert_eq!(texts, ["one", "two", all, "three"]);
     }
 
     #[tokio::test(flavor = "local")]
@@ -211,8 +313,8 @@ mod tests {
             ask(&mut kept, "go").await.unwrap();
         }
         let threads = stub.messages().into_iter().filter(|m| m["method"] == "thread/start");
-        let told: Vec<_> = threads.map(|m| m["params"]["baseInstructions"].clone()).collect();
-        assert_eq!(told, ["SYS", "NEW"].map(|system| json!(PREAMBLE.to_owned() + system)));
+        let told: Vec<_> = threads.map(|m| m["params"]["developerInstructions"].clone()).collect();
+        assert_eq!(told, ["SYS", "NEW"]);
     }
 
     #[tokio::test(flavor = "local")]
@@ -246,8 +348,8 @@ mod tests {
         kept.ready().await.unwrap();
         kept.ask("go", &[], &StreamTiming::start()).next().await;
         let later = async {
-            // The start (5), the thread, the turn.
-            stub.wait_seen("messages", 8).await;
+            // The start (7), the thread, the turn.
+            stub.wait_seen("messages", 10).await;
             tokio::time::advance(2 * INTERRUPT_LIMIT).await;
         };
         assert_eq!(join(kept.ready(), later).await.0, Ok(true));
@@ -261,7 +363,7 @@ mod tests {
             (format!("{again}; chat one; finish"), vec![Ok("one".into())]),
             (
                 format!("chat one; {again}; chat one; finish"),
-                vec![Ok("one".into()), Err(ModelError::other("Codex error: it broke off"))],
+                vec![Ok("one".into()), Err(odd("Codex error: it broke off", "it broke off"))],
             ),
             (
                 "chat ' '; finish".into(),

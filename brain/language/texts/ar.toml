@@ -414,8 +414,8 @@ choose_one = "اختيار"
 
 # en: Needs a paid Claude plan
 needs_claude = "يتطلب اشتراكًا مدفوعًا في Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "يتطلب Codex من OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "يتطلب تطبيق ChatGPT"
 # en: Needs Ollama
 needs_ollama = "يتطلب Ollama"
 # en: Get it
@@ -2349,6 +2349,14 @@ ended = "توقّف {name} قبل أن يقول شيئًا. اكتب {command} �
 no_words = "وصل من {name} رد فارغ. اختر نموذجًا آخر."
 # en: {name} did not answer as it should: {said}
 odd = "لم يكن رد {name} كما ينبغي: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "إصدار {name} على هذا الكمبيوتر قديم جدًا بالنسبة إلى Dardo. احصل على الإصدار الجديد من هنا: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "لا يبدأ تشغيل {name}: في إعداداته على هذا الكمبيوتر خطأ. اختر نموذجًا آخر."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "اشتراكك في {name} أصغر مما يحتاج إليه Dardo. اختر هناك اشتراكًا أكبر، أو اختر نموذجًا آخر."
+# en: {name} closed before it said anything. Try again.
+closed = "توقّف {name} قبل أن يقول شيئًا. أعد المحاولة."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "يصل الرد من {name}، لكن تعذّر على Dardo حفظ هذا الإعداد. {why}"
 

@@ -668,7 +668,7 @@ Claudeのプラン
 ChatGPTのプラン
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex)。サインインしておきます
+[ChatGPTアプリ](https://chatgpt.com/download)または[Codex CLI](https://github.com/openai/codex)。サインインしておきます
 
 ## models.own
 自前のモデル

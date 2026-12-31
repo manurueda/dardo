@@ -668,7 +668,7 @@ Ein Claude-Abo
 Ein ChatGPT-Abo
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), mit angemeldetem Konto
+Die [ChatGPT-App](https://chatgpt.com/download) oder [Codex CLI](https://github.com/openai/codex), mit angemeldetem Konto
 
 ## models.own
 Ein eigenes Modell

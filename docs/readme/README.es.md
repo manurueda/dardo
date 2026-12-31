@@ -253,7 +253,7 @@ La segunda línea te pide la clave y la guarda en el llavero, sin enseñarla. La
 | Tienes | `dardo use` | Hace falta |
 |---|---|---|
 | Un plan de Claude | `claude-code` | [Claude Code](https://code.claude.com), que la app te consigue |
-| Un plan de ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), con la sesión iniciada |
+| Un plan de ChatGPT | `chatgpt` | La [aplicación de ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con la sesión iniciada |
 | Un modelo tuyo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modelo que vea imágenes, con una longitud de contexto de 20.000 o más. Con Ollama se encarga Dardo |
 | Una clave de API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La clave, que te pide Dardo |
 

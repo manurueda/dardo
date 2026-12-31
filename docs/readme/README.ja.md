@@ -253,7 +253,7 @@ dardo use openai
 | お持ちのもの | `dardo use` | 必要なもの |
 |---|---|---|
 | Claudeのプラン | `claude-code` | [Claude Code](https://code.claude.com)。アプリが取ってきます |
-| ChatGPTのプラン | `chatgpt` | [Codex CLI](https://github.com/openai/codex)。サインインしておきます |
+| ChatGPTのプラン | `chatgpt` | [ChatGPTアプリ](https://chatgpt.com/download)または[Codex CLI](https://github.com/openai/codex)。サインインしておきます |
 | 自前のモデル | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 画像を見られて、コンテキスト長が20,000以上のモデル。Ollamaなら、長さはDardoが合わせます |
 | APIキー | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | APIキー。Dardoがたずねます |
 

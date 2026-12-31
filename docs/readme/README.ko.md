@@ -253,7 +253,7 @@ dardo use openai
 | 가진 것 | `dardo use` | 필요한 것 |
 |---|---|---|
 | Claude 요금제 | `claude-code` | [Claude Code](https://code.claude.com). 앱이 받아 와요 |
-| ChatGPT 요금제 | `chatgpt` | [Codex CLI](https://github.com/openai/codex). 로그인해 두세요 |
+| ChatGPT 요금제 | `chatgpt` | [ChatGPT 앱](https://chatgpt.com/download)이나 [Codex CLI](https://github.com/openai/codex). 로그인해 두세요 |
 | 직접 마련한 모델 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 이미지를 볼 수 있고 컨텍스트 길이가 20,000 이상인 모델. Ollama라면 길이는 Dardo가 맞춰요 |
 | API 키 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | API 키. Dardo가 물어봐요 |
 

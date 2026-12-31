@@ -9,9 +9,9 @@ use std::process::Stdio;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use dardo_kernel::redact::redact_provider_text;
 use dardo_kernel::{Job, ModelError};
 use dardo_providers::{SignIn, Trouble};
+use futures_util::future::join4;
 use serde::Serialize;
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -22,8 +22,9 @@ use tokio::sync::{Mutex, oneshot};
 use tokio::time::timeout;
 
 use super::SIGN_IN_HINT;
+use super::choices::Models;
 use super::launch::Launch;
-use super::problem::{Asked, late, more_in, not_ready, not_started, odd, problem, stopped};
+use super::problem::{HAS_TOOLS, last_words, late, more_in, not_ready, not_started, odd, problem, stopped};
 use crate::program::Program;
 
 const START_LIMIT: Duration = Duration::from_secs(30);
@@ -37,7 +38,6 @@ pub const END_LIMIT: Duration = Duration::from_secs(60);
 /// So long its last words may take once it has stopped.
 const WORDS_LIMIT: Duration = Duration::from_secs(2);
 const MAX_PAGES: usize = 50;
-const MAX_ERROR: usize = 400;
 
 thread_local! {
     /// The one that runs. It outlives the models that use it, so the next
@@ -53,6 +53,8 @@ pub struct Server {
     input: UnboundedSender<Vec<u8>>,
     inbox: Rc<Inbox>,
     next_id: Cell<u64>,
+    /// What there is to think with, once it was asked.
+    models: OnceCell<Models>,
 }
 
 /// Who waits for what.
@@ -97,6 +99,15 @@ impl Server {
         !self.has_stopped() && self.program == codex.path() && self.launch == *launch
     }
 
+    pub fn models(&self) -> &Models {
+        self.models.get_or_init(Models::default)
+    }
+
+    /// Whether its models have tools that Dardo did not give them.
+    pub fn is_old(&self) -> bool {
+        self.launch.is_old()
+    }
+
     pub fn has_stopped(&self) -> bool {
         self.inbox.stopped.get().is_some()
     }
@@ -123,6 +134,7 @@ impl Server {
             input,
             inbox,
             next_id: Cell::new(0),
+            models: OnceCell::new(),
         })
     }
 
@@ -134,8 +146,21 @@ impl Server {
         let hello = json!({"clientInfo": client, "capabilities": {"experimentalApi": true}});
         self.request_within("initialize", &hello, START_LIMIT).await?;
         self.send(&json!({"method": "initialized"}));
-        let account = self.request_within("account/read", &json!({}), START_LIMIT).await?;
-        self.check_servers_are_off().await?;
+        // All at once: the services behind Codex are asked for some of it.
+        let ask = |method, params| self.request_within(method, params, START_LIMIT);
+        let (nothing, every, own) = (json!({}), json!({"limit": 100}), json!({"includeLayers": false}));
+        let (account, servers, list, settings) = join4(
+            ask("account/read", &nothing),
+            self.check_servers_are_off(),
+            ask("model/list", &every),
+            ask("config/read", &own),
+        )
+        .await;
+        let account = account?;
+        servers?;
+        // One that cannot say it is asked for whatever its own settings have.
+        let known = Models::read(&list.unwrap_or_default(), &settings.unwrap_or_default());
+        let _ = self.models.set(known);
         // It reads the sign-in once, at its start. A signed-out one is not
         // kept, so that the next request sees a `codex login`.
         if account["account"].is_null() {
@@ -149,9 +174,9 @@ impl Server {
     /// turned off, without tools.
     async fn check_servers_are_off(&self) -> Result<(), ModelError> {
         let unsure = |why: &str| {
-            odd(&format!(
-                "could not confirm that Codex MCP servers are off ({why}), so Dardo will not use this Codex"
-            ))
+            let message =
+                format!("could not confirm that Codex MCP servers are off ({why}), so Dardo will not use this Codex");
+            odd(&message, HAS_TOOLS)
         };
         let mut ask = json!({"detail": "toolsAndAuthOnly"});
         for _ in 0..MAX_PAGES {
@@ -163,10 +188,9 @@ impl Server {
                     .as_object()
                     .map_or(!server["tools"].is_null(), |t| !t.is_empty());
                 if tools || !self.launch.servers_off.iter().any(|off| off == name) {
-                    return Err(ModelError::other(format!(
-                        "the Codex MCP server {name:?} is still on, so Dardo will not use this Codex. Disable it in \
-                         ~/.codex/config.toml"
-                    )));
+                    let message =
+                        format!("the Codex MCP server {name:?} is still on, so Dardo will not use this Codex");
+                    return Err(odd(&message, HAS_TOOLS));
                 }
             }
             match page["nextCursor"].as_str() {
@@ -202,7 +226,7 @@ impl Server {
             .map_err(is_late)?
             .map_err(|_| self.stopped("", false))?;
         match answer.get("error") {
-            Some(error) => Err(problem(&format!("Codex {method} failed"), error, Asked::Unknown)),
+            Some(error) => Err(problem(&format!("Codex {method} failed"), error, None)),
             None => Ok(answer["result"].take()),
         }
     }
@@ -292,10 +316,8 @@ async fn read(output: ChildStdout, errors: ChildStderr, inbox: Rc<Inbox>, replie
         }
         bytes.clear();
     }
-    // Before it is cut: nobody recognizes half of a key.
-    let why = redact_provider_text(&timeout(WORDS_LIMIT, errors).await.unwrap_or_default());
-    let cut = why.chars().count().saturating_sub(MAX_ERROR);
-    let _ = inbox.stopped.set(why.chars().skip(cut).collect());
+    let why = timeout(WORDS_LIMIT, errors).await.unwrap_or_default();
+    let _ = inbox.stopped.set(last_words(&why));
     inbox.answers.take();
     inbox.threads.take();
 }
@@ -344,18 +366,27 @@ async fn last_lines(errors: ChildStderr) -> String {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+    use crate::codex::newest::Version;
+    use crate::codex::problem::MAX_LAST_WORDS;
+    use crate::program::Programs;
     use crate::testing::{Stub, until};
 
     fn launch() -> Launch {
         Launch {
             args: vec!["app-server".into()],
             servers_off: vec![],
+            version: Version::default(),
         }
     }
 
+    fn codex(stub: &Stub) -> Program {
+        let env = stub.env();
+        let chosen = env.get("DARDO_CODEX_BIN");
+        Programs::new(&env).find("codex", chosen).unwrap()
+    }
+
     fn started(stub: &Stub) -> Server {
-        let codex = super::super::find(&stub.env(), "").unwrap();
-        Server::start(&codex, &launch(), &stub.env().home()).unwrap()
+        Server::start(&codex(stub), &launch(), &stub.env().home()).unwrap()
     }
 
     #[tokio::test(flavor = "local")]
@@ -367,8 +398,7 @@ mod tests {
         assert!(server.listen("thr_1").recv().await.is_none());
         let error = server.request("thread/start", &json!({})).await.unwrap_err();
         assert_eq!(error.to_string(), "the Codex CLI stopped");
-        let codex = super::super::find(&stub.env(), "").unwrap();
-        assert!(!server.is_running(&codex, &launch()));
+        assert!(!server.is_running(&codex(&stub), &launch()));
     }
 
     #[tokio::test(flavor = "local")]
@@ -380,7 +410,7 @@ mod tests {
         let server = started(&stub);
         until("it stops", || server.inbox.stopped.get().is_some()).await;
         let why = server.inbox.stopped.get().unwrap();
-        assert_eq!(why.chars().count(), MAX_ERROR);
+        assert_eq!(why.chars().count(), MAX_LAST_WORDS);
         assert!(why.starts_with("[redacted] is no key and so on"), "{why}");
     }
 

@@ -253,7 +253,7 @@ Die zweite Zeile fragt nach deinem Schlüssel und speichert ihn im Schlüsselbun
 | Du hast | `dardo use` | Du brauchst |
 |---|---|---|
 | Ein Claude-Abo | `claude-code` | [Claude Code](https://code.claude.com), das die App für dich holt |
-| Ein ChatGPT-Abo | `chatgpt` | [Codex CLI](https://github.com/openai/codex), mit angemeldetem Konto |
+| Ein ChatGPT-Abo | `chatgpt` | Die [ChatGPT-App](https://chatgpt.com/download) oder [Codex CLI](https://github.com/openai/codex), mit angemeldetem Konto |
 | Ein eigenes Modell | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Ein Modell, das Bilder sieht, mit einer Kontextlänge von mindestens 20.000. Bei Ollama kümmert sich Dardo darum |
 | Einen API-Schlüssel | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | Den Schlüssel, nach dem Dardo dich fragt |
 

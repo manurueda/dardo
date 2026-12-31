@@ -243,6 +243,8 @@ What counts, above all:
   counted or lack a number.
   No report has one. Only you can read these files, and so can a program that runs as
   you.
+- **What Codex keeps.** With a ChatGPT plan, Dardo takes Codex 0.162 or newer. An older one keeps what you
+  said and the picture of the screen in a log of its own, `~/.codex/logs_2.sqlite`, for ten days.
 - **Your recordings.** "Record my voice, for 7 days" in the settings is off until
   you turn it on. Then the sound of what you say lies on your disk, with the words
   that were understood: also a password that you say aloud, and what others say near

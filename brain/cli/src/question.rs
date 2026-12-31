@@ -441,6 +441,10 @@ fn about(trouble: &Trouble, provider: &Provider) -> Option<Part> {
         | Trouble::Unreached { .. }
         | Trouble::Offline { .. }
         | Trouble::Ended { .. }
+        | Trouble::Closed { .. }
+        | Trouble::TooOld { .. }
+        | Trouble::BadSettings { .. }
+        | Trouble::NotInPlan { .. }
         | Trouble::Scripted => return None,
     };
     (!provider.is_a_plan()).then_some(part)

@@ -6,7 +6,7 @@ use std::path::Path;
 
 use dardo_language::{ENGLISH, Texts, unready};
 
-use crate::provider::{At, Program, Provider, Start};
+use crate::provider::{At, Program, Provider, Speaks, Start};
 use crate::table::{all, find};
 
 /// `of` is whose models they are, as people know them: "OpenAI".
@@ -16,6 +16,12 @@ pub enum Trouble {
     NoProgram(Program),
     /// Nobody is signed in to it.
     NoSignIn(Program),
+    /// It is too old for what Dardo asks of it. `page`: where the new one is.
+    TooOld { of: &'static str, page: &'static str },
+    /// Its own settings have a mistake, so it does not start.
+    BadSettings { of: &'static str },
+    /// The plan that they have does not bring this.
+    NotInPlan { of: &'static str },
     /// They gave none. `name`: what it is given under.
     NoKey { of: String, name: String, choose_in: Where },
     /// It is saved, and this is why the system does not hand it out.
@@ -94,6 +100,8 @@ pub enum Trouble {
     /// The program of a plan ended without a word of an answer, and did not say why. `command`:
     /// what starts it in a terminal, where it says more.
     Ended { of: &'static str, command: &'static str },
+    /// The same of one that nobody can start in a terminal.
+    Closed { of: &'static str },
     /// The answer was complete, and nothing stood in it.
     NoWords { of: &'static str },
     /// They answered, and with nothing that anybody could use: this.
@@ -190,7 +198,11 @@ impl Trouble {
         use Helps::{Again, Another, Settings};
         match self {
             Trouble::NoMore { wait: Some(0..=SOON), .. } => &[Again, Another],
-            Trouble::NoMoney { .. } | Trouble::NoMore { .. } | Trouble::NoMemory { .. } => &[Another, Again],
+            Trouble::NoMoney { .. }
+            | Trouble::NoMore { .. }
+            | Trouble::NoMemory { .. }
+            | Trouble::BadSettings { .. }
+            | Trouble::NotInPlan { .. } => &[Another, Again],
             Trouble::Away { .. }
             | Trouble::Unreached { .. }
             | Trouble::Offline { .. }
@@ -198,10 +210,12 @@ impl Trouble {
             | Trouble::Slow { .. }
             | Trouble::BrokeOff { .. }
             | Trouble::Ended { .. }
+            | Trouble::Closed { .. }
             | Trouble::NoWords { .. }
             | Trouble::Odd { .. }
-            // Once they have signed in, or switched it on.
+            // Once they have signed in, switched it on or got the new one.
             | Trouble::NoSignIn(_)
+            | Trouble::TooOld { .. }
             | Trouble::NotOn { .. } => &[Again, Another],
             Trouble::NoModel { .. }
             | Trouble::Blind { .. }
@@ -234,6 +248,9 @@ impl Trouble {
         match self {
             Trouble::NoProgram(Program { name, page, .. }) => says.no_program(name, page),
             Trouble::NoSignIn(Program { name, sign_in, .. }) => says.no_sign_in(&quoted(sign_in), name),
+            Trouble::TooOld { of, page } => says.too_old(of, page),
+            Trouble::BadSettings { of } => says.bad_settings(of),
+            Trouble::NotInPlan { of } => says.not_in_plan(of),
             Trouble::NoKey { of, .. } => says.no_key(of),
             Trouble::KeyIsKept { of, why } => says.key_is_kept(of, &why.told(texts)),
             Trouble::IsNoKey => says.is_no_key.into(),
@@ -265,6 +282,7 @@ impl Trouble {
             Trouble::Slow { of, minutes } => says.slow(*minutes, of),
             Trouble::BrokeOff { of } => says.broke_off(of),
             Trouble::Ended { of, command } => says.ended(&quoted(command), of),
+            Trouble::Closed { of } => says.closed(of),
             Trouble::NoWords { of } => says.no_words(of),
             Trouble::Odd { of, said } => says.odd(of, said),
             Trouble::NotKept { of, why } => says.not_kept(of, &why.told(texts)),
@@ -396,13 +414,26 @@ impl Provider {
 
     /// It ended, and never said why. `has_begun`: some of its answer had come.
     pub fn ended(&self, has_begun: bool) -> Trouble {
+        let of = self.name;
         match self.at {
-            At::Program(Program { name: of, sign_in, .. }) if !has_begun => Trouble::Ended {
+            At::Program(_) if has_begun => Trouble::BrokeOff { of },
+            // Whoever has the app has no command for it.
+            At::Program(_) if self.speaks == Speaks::Codex => Trouble::Closed { of },
+            At::Program(Program { name: of, sign_in, .. }) => Trouble::Ended {
                 of,
                 command: sign_in.split(' ').next().unwrap_or(sign_in),
             },
-            _ => Trouble::BrokeOff { of: self.name },
+            _ => Trouble::BrokeOff { of },
         }
+    }
+
+    /// Its program here does not know what Dardo asks of it.
+    pub fn too_old(&self) -> Trouble {
+        let page = match self.at {
+            At::Program(program) => program.page,
+            _ => "",
+        };
+        Trouble::TooOld { of: self.name, page }
     }
 }
 
@@ -587,7 +618,7 @@ mod tests {
             ),
             (
                 Trouble::NoSignIn(plan("chatgpt")),
-                "Nobody is signed in to Codex CLI. Type “codex login” in a terminal and sign in.",
+                "Nobody is signed in to ChatGPT. Type “codex login” in a terminal and sign in.",
             ),
             (
                 of("openai").bad_key(),
@@ -617,7 +648,11 @@ mod tests {
             ),
             (
                 of("chatgpt").ended(false),
-                "Codex CLI ended before it said anything. Type “codex” in a terminal: it says there what is wrong.",
+                "ChatGPT closed before it said anything. Try again.",
+            ),
+            (
+                of("claude-code").ended(false),
+                "Claude Code ended before it said anything. Type “claude” in a terminal: it says there what is wrong.",
             ),
             (
                 of("chatgpt").ended(true),
