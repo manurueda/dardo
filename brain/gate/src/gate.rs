@@ -685,8 +685,9 @@ impl Gate {
             if !verdict.is_for_an_ai {
                 self.keyboard.follow_way(&asked, cmd, on, &held);
             }
-            // A yes to "Delete" sends nothing, whatever it may do: that still stands there.
-            let is_another = on.is_some_and(|on| on.is_boxed && !says_it_does(on).contains(&Effect::Sends));
+            // A yes to "Delete" sends nothing, whatever it may do: that still stands there. So it does behind "Find and
+            // send", which may only look for something.
+            let is_another = on.is_some_and(|on| on.is_boxed && (is_search(on) || !says_that_it_sends(on)));
             let sent = (asks || asked_for) && !is_another && (verdict.does_send() || may_send(cmd, on));
             self.keyboard
                 .follow_typed(cmd, on, &held, sent, asked.text(), verdict.kept);

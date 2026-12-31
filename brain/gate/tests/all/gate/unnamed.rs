@@ -592,8 +592,9 @@ async fn what_nobody_calls_a_button_asks_no_less_by_its_number() {
 /// Nor behind another one, whatever they said to that, or behind a text.
 #[tokio::test]
 async fn what_nobody_calls_a_button_asks_no_less_later() {
-    let boxes = some_boxes().into_iter().take(2);
-    let ons: Vec<Option<Element>> = boxes.map(Some).chain([None]).collect();
+    let mut boxes = some_boxes();
+    boxes.retain(|on| ["Send", "Delete", "Find and send"].contains(&on.name()));
+    let ons: Vec<Option<Element>> = boxes.into_iter().map(Some).chain([None]).collect();
     let orders = [ORDERS[0], ORDERS[3], ORDERS[6], ORDERS[11]];
     let mut cases = Case::all(&orders, &[None, Some(4.0)]);
     cases.retain(|case| case.who == "they" && case.shown.as_ref().is_none_or(|shown| shown.len() > 3));
