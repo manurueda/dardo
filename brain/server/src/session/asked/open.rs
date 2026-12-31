@@ -10,7 +10,8 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_gate::{
-    Earlier, Effects, Wanted, is_another_try, is_for_the_rest, is_the_same_order, is_yes_or_no, refers_back,
+    Earlier, Effects, Wanted, is_another_try, is_for_the_rest, is_said_again, is_the_same_order, is_yes_or_no,
+    refers_back,
 };
 
 use super::{Asked, Pressed};
@@ -114,7 +115,8 @@ impl Open {
             _ if it.request == self.request && it.nth < self.once_more => Wanted::Again,
             _ if it.request == self.request => Wanted::More,
             Some(wanted) => wanted,
-            None if is_the_same_order(&it.words, &self.words) => Wanted::Again,
+            None if is_said_again(&it.words, &self.words) => Wanted::Same,
+            None if is_the_same_order(&it.words, &self.words) => Wanted::Alike,
             None => Wanted::Else,
         };
         let of_late = self.before.iter().chain(&self.late).filter(|it| it.at.elapsed() < LATE);

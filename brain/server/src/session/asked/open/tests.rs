@@ -150,6 +150,8 @@ fn a_button_has_it_done_once_more() {
     assert_eq!(wanted(&asked), [Wanted::Else; 2]);
     asked.is_said_of(None);
     assert_eq!(wanted(&asked), [Wanted::Again; 2]);
+    asked.hear("Pay the water and the gas, please", true, false);
+    assert_eq!(wanted(&asked), [Wanted::Same; 2]);
 }
 
 /// The card was declined, and then it was tried again.

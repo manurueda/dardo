@@ -1,6 +1,6 @@
 //! What is paid is not paid once more by itself, with "Payments" on, however they come back to it.
 
-use super::paid::with_claude;
+use super::paid::{LISTS, page, with_claude};
 use super::pays::{clicks_yes, shows};
 use super::*;
 
@@ -93,6 +93,35 @@ async fn what_they_buy_next_goes_by_itself_as_ever() {
         world.types(says, false).await;
         let (summary, is_by_itself) = world.waits().unwrap();
         assert!(is_by_itself && !summary.contains("Ya he pulsado"), "{says}: {summary}");
+    }
+}
+
+/// The first shop was sold out, or nobody knows, and the model finds it in another one, where it costs something else.
+/// Nearly the same words can be for another thing.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_same_order_waits_in_another_shop_too() {
+    for came in [
+        "paid\nDONE Comprado.",
+        "DONE No veo si ha ido.",
+        "not paid \"Agotado.\"\nDONE No ha ido.",
+    ] {
+        for (then, goes) in [
+            (TICKET, false),
+            ("compra el billete de tren a Vigo y guarda el justificante", true),
+        ] {
+            let can = json!({"pays": true, "capabilities": LISTS});
+            let (world, _) = with_claude(can, [CLICKS, came, CLICKS, "DONE Comprado."]);
+            for (says, shop, sum, goes) in [(TICKET, "Tostado", "62,50 €", true), (then, "Molido", "64,10 €", goes)]
+            {
+                world.app.shows.replace(page(shop, sum));
+                world.types(says, false).await;
+                sleep(Duration::from_secs(1)).await;
+                let (summary, is_by_itself) = world.waits().unwrap();
+                assert_eq!(is_by_itself, goes, "{came}, {says}: {summary}");
+                clicks_yes(&world).await;
+                sleep(Duration::from_secs(20)).await;
+            }
+        }
     }
 }
 

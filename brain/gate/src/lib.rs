@@ -140,5 +140,5 @@ pub use total::is_worth;
 pub use typed_line::leaves_field_at;
 pub use verdict::{Action, Verdict};
 pub use warm::warm;
-pub use word_for_word::is_the_same_order;
+pub use word_for_word::{is_said_again, is_the_same_order};
 pub use yes_or_no::{agrees, agrees_to_send, approves, is_neither, lets_go, says_escape, says_to_pay, says_to_send_it};

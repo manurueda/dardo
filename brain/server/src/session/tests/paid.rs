@@ -8,6 +8,8 @@ const PRESSES: &str = "click 10 10";
 const GONE: &str = "El pago ya no está en la pantalla.";
 const UNCLEAR: &str = "unknown: No sé si se ha pagado.";
 const TELLS: &str = "[Dardo note] That pays.";
+/// What an app can do that lists all that its windows show.
+pub(super) const LISTS: [&str; 6] = ["payments", "countdown", "cancel", "ax.query", "ax.at", "ax.kept"];
 
 /// Claude does what they ask for.
 pub(super) fn with_claude<R: Into<Reply>>(
@@ -28,6 +30,15 @@ async fn at_the_shop<R: Into<Reply>>(terms: Value, replies: impl IntoIterator<It
     shows(&world, "Pagar 41,20 €");
     world.types("paga la factura", false).await;
     (world, model)
+}
+
+/// The last page of a shop, which says elsewhere in the window who it is and what it costs.
+pub(super) fn page(shop: &str, sum: &str) -> Vec<Value> {
+    let text = |words: &str, x: i64| json!({"role": "AXStaticText", "value": words, "x": x, "y": 60, "w": 40, "h": 10});
+    let (total, sum, tab) = (text("Total", 0), text(sum, 80), text(&format!("{shop} | Pago"), 0));
+    let address = json!({"role": "AXTextField", "title": "Address and search bar",
+        "value": format!("{}.example/pago", shop.to_lowercase()), "x": 0, "y": 80, "w": 40, "h": 10});
+    vec![address, tab, named("AXButton", "Pagar"), total, sum]
 }
 
 /// In front of the same button behind the windows, where another model does it.
@@ -183,19 +194,10 @@ async fn each_price_has_its_own_end() {
 /// The button says only "Pagar", and they put one more in while it asked.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_sum_and_the_shop_can_stand_elsewhere_in_the_window() {
-    let lists = json!({"capabilities": ["payments", "countdown", "cancel", "ax.query", "ax.at", "ax.kept"]});
-    let (world, _) = with_claude(lists, [PRESSES, "paid\nDONE"]);
-    let page = |sum: &str| {
-        let text =
-            |words: &str, x: i64| json!({"role": "AXStaticText", "value": words, "x": x, "y": 60, "w": 40, "h": 10});
-        let (total, sum, tab) = (text("Total", 0), text(sum, 80), text("Tostado | Pago", 0));
-        let address = json!({"role": "AXTextField", "title": "Address and search bar", "value": "tostado.example/pago",
-            "x": 0, "y": 80, "w": 40, "h": 10});
-        vec![address, tab, named("AXButton", "Pagar"), total, sum]
-    };
-    world.app.shows.replace(page("18,40 €"));
+    let (world, _) = with_claude(json!({"capabilities": LISTS}), [PRESSES, "paid\nDONE"]);
+    world.app.shows.replace(page("Tostado", "18,40 €"));
     world.types("paga la factura", false).await;
-    world.app.shows.replace(page("22,40 €"));
+    world.app.shows.replace(page("Tostado", "22,40 €"));
     for (sum, payment) in [
         ("18,40 €", json!({"amount": "18,40 €", "to": "Tostado"})),
         (

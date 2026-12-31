@@ -95,6 +95,12 @@ pub fn is_the_same_order(one: &str, other: &str) -> bool {
     !few.is_empty() && (few.len() < 3 || 2 * in_both > few.len())
 }
 
+/// They gave this order before, in these very words. "Págalo" does not say what.
+pub fn is_said_again(one: &str, other: &str) -> bool {
+    let words = spoken(one);
+    words.len() > 2 && words == spoken(other)
+}
+
 /// Each sentence and each line, without the mark of a list.
 fn parts(text: &str, tongue: Tongue) -> impl Iterator<Item = &str> {
     text.lines()
@@ -214,6 +220,18 @@ mod tests {
             ("", "move the link up", false),
         ] {
             assert_eq!(is_the_same_order(one, other), is_the_same, "{one}, {other}");
+        }
+    }
+
+    #[test]
+    fn an_order_is_said_again_in_the_same_words() {
+        for (one, other, is_again) in [
+            ("move the link up", "Move the link up, please.", true),
+            ("move the link up", "move the photo up", false),
+            // Nobody can say of what.
+            ("move it", "move it", false),
+        ] {
+            assert_eq!(is_said_again(one, other), is_again, "{one}, {other}");
         }
     }
 
