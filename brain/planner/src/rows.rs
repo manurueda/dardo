@@ -25,6 +25,8 @@ pub(crate) const ANOTHER_ROW: &str = "what stands beside that place is another b
 const NEAR: i64 = 8;
 /// A model that tries it once more does so within this, in seconds.
 const TRIES_AGAIN: f64 = 60.0;
+/// So many of such places are kept.
+const MOST: usize = 4;
 /// By then the screen shows all that the line before did.
 const SETTLES: Duration = Duration::from_secs(1);
 /// A picture that comes sooner after a line can have been on its way before it did
@@ -36,8 +38,8 @@ const ON_ITS_WAY: f64 = 0.25;
 #[derive(Default)]
 pub struct Rows {
     reply: RefCell<Reply>,
-    /// The last line that did not go out because of it.
-    tried: RefCell<Option<Tried>>,
+    /// The lines that did not go out because of it: the last one of each place.
+    tried: RefCell<Vec<Tried>>,
 }
 
 /// What the model saw, and what was there when its line went out.
@@ -99,7 +101,7 @@ impl Rows {
         if for_good {
             // A list closes the gap: the next one is compared with what is there then.
             (reply.before, reply.places) = (None, vec![]);
-            self.tried.replace(None);
+            self.tried.take();
             return;
         }
         reply.before = reply.before.take().or(newest);
@@ -128,19 +130,29 @@ impl Rows {
         if looks.is_empty() || places.is_empty() {
             return false;
         }
-        let is_lately = |tried: &Tried| tried.looks[0].0.t > looks[0].0.t - TRIES_AGAIN;
         let compared = Compared {
+            tried: self.moves_beside(&places, looks[0].0.t),
             looks: jpegs(&looks),
             places,
-            tried: self
-                .tried
-                .take()
-                .filter(is_lately)
-                .map(|tried| (tried.place, jpegs(&tried.looks))),
         };
-        let another = off_thread(move || compared.another()).await;
-        self.tried.replace(another.map(|place| Tried { place, looks }));
-        another.is_some()
+        let Some(place) = off_thread(move || compared.another()).await else {
+            return false;
+        };
+        let mut tried = self.tried.borrow_mut();
+        tried.retain(|tried| !is_near(tried.place, place));
+        tried.push(Tried { place, looks });
+        let more = tried.len().saturating_sub(MOST);
+        tried.drain(..more);
+        true
+    }
+    /// The pictures of the lines that did not go out at these places, for one that is
+    /// written now, for a picture of `seen`.
+    fn moves_beside(&self, places: &[Point], seen: f64) -> Vec<(Point, Vec<Jpegs>)> {
+        let mut tried = self.tried.borrow_mut();
+        tried.retain(|tried| tried.looks[0].0.t > seen - TRIES_AGAIN);
+        let is_here = |tried: &&Tried| places.iter().any(|at| is_near(*at, tried.place));
+        let its = |tried: &Tried| (tried.place, jpegs(&tried.looks));
+        tried.iter().filter(is_here).map(its).collect()
     }
 }
 
@@ -158,7 +170,7 @@ fn jpegs(looks: &[Look]) -> Vec<Jpegs> {
 struct Compared {
     looks: Vec<Jpegs>,
     places: Vec<Point>,
-    tried: Option<(Point, Vec<Jpegs>)>,
+    tried: Vec<(Point, Vec<Jpegs>)>,
 }
 
 impl Compared {
@@ -166,15 +178,16 @@ impl Compared {
     fn another(&self) -> Option<Point> {
         let gray = |jpeg: &Arc<[u8]>| Gray::from_jpeg(jpeg).ok();
         // The same place once more: what was another in those pictures moves by itself.
-        let tried = self
+        let others = |looks: &Vec<Jpegs>| looks.iter().flatten().filter_map(gray).collect();
+        let tried: Vec<(Point, Vec<Gray>)> = self
             .tried
-            .as_ref()
-            .filter(|(place, _)| self.places.iter().any(|at| is_near(*at, *place)));
-        let tried = tried.map(|(place, looks)| (*place, looks.iter().flatten().filter_map(gray).collect::<Vec<_>>()));
+            .iter()
+            .map(|(place, looks)| (*place, others(looks)))
+            .collect();
         self.looks.iter().find_map(|[then, now]| {
             let (then, now) = gray(then).zip(gray(now))?;
             let is_another = |at: &Point| {
-                let others = tried.as_ref().filter(|(place, _)| is_near(*at, *place));
+                let others = tried.iter().find(|(place, _)| is_near(*at, *place));
                 is_another_row(&then, &now, *at, others.map_or(&[], |(_, others)| others))
             };
             self.places.iter().copied().find(is_another)

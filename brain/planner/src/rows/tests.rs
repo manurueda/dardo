@@ -208,3 +208,27 @@ async fn what_moves_beside_a_row_costs_one_look() {
         sleep(Duration::from_secs(2)).await;
     }
 }
+
+/// A tick in one row and the button of another: else each of them is a new one in turn.
+#[tokio::test(start_paused = true)]
+async fn two_rows_beside_what_moves_cost_a_look_each() {
+    let mut came = vec![];
+    let world = world("Mail", Asks::Never);
+    for n in 0..4 {
+        world.rows.begin(Some(&mailbox(&world, &THEN, Some(2 * n))));
+        mailbox(&world, &THEN, Some(2 * n + 1));
+        world.hands.there.replace(Some(element("AXButton", "Mail").into()));
+        let ticked = async {
+            sleep(Duration::from_millis(2)).await;
+            world.hands.there.replace(Some(element("AXButton", "Delete").into()));
+        };
+        let lines = ["click 40 30", SECOND];
+        came.push(runs(&world, &lines, ticked).await.len() == lines.len());
+        sleep(Duration::from_secs(2)).await;
+    }
+    assert_eq!(
+        came,
+        [false, false, true, false],
+        "it ran, and from here on all is as new"
+    );
+}
