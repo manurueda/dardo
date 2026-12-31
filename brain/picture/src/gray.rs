@@ -21,7 +21,7 @@ const SQUARE: usize = 16;
 pub struct Gray {
     pub width: usize,
     pub height: usize,
-    levels: Vec<u8>,
+    pub(crate) levels: Vec<u8>,
 }
 
 /// Two pictures of one size, square by square from the left top corner.
