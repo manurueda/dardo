@@ -12,6 +12,7 @@ const SECOND: i32 = 701;
 const HELPER: i32 = 900;
 /// macOS asks in its windows.
 const ASKS: i32 = 901;
+const FINDER: i32 = 902;
 
 type Happens = fn(&FakeDesk);
 
@@ -197,6 +198,23 @@ fn what_was_under_a_panel_gets_nothing_that_is_for_an_app_that_ended() {
     assert!(world.open("Chat", &drive()).is_ok());
     for key in keys() {
         world.refuses(key, "it ended");
+    }
+}
+
+/// macOS gives its place to the one before, or to the Finder. Nobody hands over to that.
+#[test]
+fn the_finder_gets_nothing_that_is_for_an_app_that_broke() {
+    let mut world = with_a_terminal();
+    world.desk.open_app(FINDER, "Finder", "com.apple.finder");
+    world.desk.bring_forward(TERMINAL);
+    let desk = world.desk.clone();
+    world.mac.then(move || {
+        desk.quit(CHAT);
+        desk.bring_forward(FINDER);
+    });
+    assert!(world.open("Chat", &drive()).is_ok());
+    for key in keys() {
+        world.refuses(key, "it broke");
     }
 }
 

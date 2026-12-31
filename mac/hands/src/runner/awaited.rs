@@ -19,6 +19,7 @@ use crate::plan::To;
 
 /// So long after a line asked for it, as on Windows and on Linux.
 const COMES_WITHIN: Duration = Duration::from_secs(10);
+const FINDER: &str = "com.apple.finder";
 
 /// What the last line opened, for the next ones.
 pub(super) struct Awaited {
@@ -131,8 +132,9 @@ impl Runner {
             _ if before.there.contains(&Some(keys)) => false,
             // A panel over it can have the keys, or an app that came because of it.
             Some(app) => self.front() == Some(app) || !before.ran.contains(&keys),
-            // Some only start another app and end, or hand over to one that runs.
-            None => true,
+            // Some only start another app and end, or hand over to one that runs. When one
+            // breaks, macOS can show the Finder.
+            None => self.desk.running(keys).and_then(|app| app.bundle).as_deref() != Some(FINDER),
         };
         if is_there { Goes::There } else { Goes::Elsewhere }
     }
