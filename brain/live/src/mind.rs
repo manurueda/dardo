@@ -93,6 +93,8 @@ pub const WAITED: &str = "[Dardo note] You could not be reached until now, so th
                           screen may be another one by now.";
 /// So long nobody wonders whether they were heard.
 const PATIENCE: Duration = Duration::from_secs(6);
+/// The first line of a picture takes 7 seconds, and up to 13.
+const PATIENCE_FOR_A_PICTURE: Duration = Duration::from_secs(15);
 /// Why it is not done, when parts of its list are left. What they are comes
 /// before that.
 const UNDONE: &str = "Cross off what is done, go on with what is not, and ask the user where you need a word of \
@@ -831,10 +833,10 @@ impl Mind {
         };
         let waiting = async {
             limits.sure.wait().await;
-            sleep(PATIENCE).await;
+            sleep(if draws { PATIENCE_FOR_A_PICTURE } else { PATIENCE }).await;
             tools.until_they_finish().await;
             if !has_begun.get() {
-                tools.say(&self.tongue.texts().meanwhile.slow(&who));
+                tools.say_why_it_waits(&self.tongue.texts().meanwhile.slow(&who));
                 // They can say more, and a noise breaks nothing off.
                 is_late.set(true);
                 gives_time.set(true);

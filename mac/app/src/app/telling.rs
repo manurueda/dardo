@@ -58,6 +58,7 @@ impl App {
                 }
             }
             Told::Ran(line) => {
+                stage.acts();
                 self.goes_on(&line);
                 self.did(Did::Ran(&line.verb));
             }
@@ -116,9 +117,12 @@ impl App {
                     open.session.has_read();
                 }
             }
-            Told::Says(text) => {
-                let text = self.with_what_helps(text);
+            Told::Says(said) => {
+                let text = self.with_what_helps(said.text);
                 self.show.stage.say(&text, now());
+                if said.until_it_acts == Some(true) {
+                    self.show.stage.stays_until_it_acts();
+                }
                 self.behind.said = Some(text.clone());
                 self.may_answer(text);
             }
