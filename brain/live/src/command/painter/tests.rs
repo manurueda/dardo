@@ -248,11 +248,11 @@ async fn a_model_writes_shapes_and_the_rest_is_worked_out() {
             "move 283 173",
             "drag \"M100 50L200 50L200 100L100 100L100 50\"",
             // Only what hangs down from the body, and what stands out of it.
-            "drag \"M140 100L140 150L120 150L120 100\"",
-            "drag \"M201 70L250 70\"",
+            "drag \"M140 98L140 150L120 150L120 98\"",
+            "drag \"M199 70L250 70\"",
             "click 25 90",
             // A color, all that gets it, and the next color.
-            "drag \"M147 229ZM150 75ZM189 215Z\"",
+            "drag \"M147 229ZM151 75ZM189 215Z\"",
             // In the end the black of the lines again.
             "drag \"M130 125ZM105 215Z\"",
         ]
@@ -337,13 +337,13 @@ async fn what_runs_over_the_ground_is_taken_back_and_tried_once_more_alone() {
     assert_eq!(
         poured,
         [
-            "drag \"M147 229ZM150 75ZM250 110ZM189 215Z\"",
+            "drag \"M147 229ZM151 75ZM250 110ZM189 215Z\"",
             "press cmd+z",
             "press cmd+z",
-            "drag \"M147 229ZM150 75ZM189 215Z\"",
+            "drag \"M147 229ZM151 75ZM189 215Z\"",
             "drag \"M147 229ZM250 110ZM189 215Z\"",
             "press cmd+z",
-            "drag \"M130 131ZM105 215Z\"",
+            "drag \"M130 130ZM105 215Z\"",
         ]
     );
     let left_out = "pour (3 places, and 1 left without a color: it ran out of there)";

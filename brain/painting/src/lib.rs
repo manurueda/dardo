@@ -29,8 +29,11 @@ const SHADOW: f64 = 0.7;
 const ALL_OF_IT: f64 = 0.97;
 /// A stroke keeps so far off a tool.
 const AROUND: i64 = 2;
-/// What is shorter than this is no line, in pixels.
-const SHORTEST: usize = 5;
+/// So far a line goes on under what hides the rest of it, in pixels. A thin pen would leave a gap there, and a color would
+/// run out.
+const UNDER: usize = 2;
+/// And of what is seen, this is the least that is a line.
+const SHORTEST: usize = 2;
 /// The least that gets color: so many pixels, and so far from a line.
 const LEAST: usize = 9;
 const DEEPEST: u32 = 2;
@@ -260,12 +263,10 @@ impl Painting {
                 .is_some_and(|shape| covered < ALL_OF_IT && self.is_shadow(shape))
         };
         let is_on_it = covered >= ON_IT && !is_shadow();
-        let is_seen = |mark: &Mark| {
-            is_there(pixel(mark.at))
-                && !self.off.has(mark.at)
-                && (covered == 0.0 || covered == 1.0 || before.has(mark.at) == is_on_it)
-        };
-        let drawn = seen_parts(stroke, &marks, is_seen, is_shape);
+        let is_free = |mark: &Mark| is_there(pixel(mark.at)) && !self.off.has(mark.at);
+        let is_seen =
+            |mark: &Mark| is_free(mark) && (covered == 0.0 || covered == 1.0 || before.has(mark.at) == is_on_it);
+        let drawn = seen_parts(stroke, &marks, is_seen, is_free, is_shape);
         for part in &drawn {
             for mark in part.marks(1.0) {
                 self.ink.dot(mark.at, INK / 2.0);
@@ -466,11 +467,19 @@ fn mean(picture: &Picture, (x, y): Point) -> Option<Color> {
     Some([0, 1, 2].map(|part| (sum(part) / colors.len()) as u8))
 }
 
-/// The parts of a stroke that are seen, each as a stroke of its own.
-fn seen_parts(stroke: &Stroke, marks: &[Mark], is_seen: impl Fn(&Mark) -> bool, is_shape: bool) -> Vec<Stroke> {
+/// The parts of a stroke that are seen, each as a stroke of its own. `is_free`: where a pen may go.
+fn seen_parts(
+    stroke: &Stroke,
+    marks: &[Mark],
+    is_seen: impl Fn(&Mark) -> bool,
+    is_free: impl Fn(&Mark) -> bool,
+    is_shape: bool,
+) -> Vec<Stroke> {
+    let seen: Vec<bool> = marks.iter().map(is_seen).collect();
     let mut runs: Vec<(usize, usize)> = vec![];
     for (n, mark) in marks.iter().enumerate() {
-        match (is_seen(mark), runs.last_mut()) {
+        let is_near = seen[n.saturating_sub(UNDER)..marks.len().min(n + UNDER + 1)].contains(&true);
+        match (is_near && is_free(mark), runs.last_mut()) {
             (true, Some((_, end))) if *end + 1 == n => *end = n,
             (true, _) => runs.push((n, n)),
             (false, _) => {}
@@ -480,7 +489,8 @@ fn seen_parts(stroke: &Stroke, marks: &[Mark], is_seen: impl Fn(&Mark) -> bool, 
         return vec![stroke.clone()];
     }
     let part = |(start, end): (usize, usize)| stroke.part(marks[start], marks[end]);
-    let is_long = |(start, end): &(usize, usize)| end - start + 1 >= SHORTEST;
+    let is_long =
+        |(start, end): &(usize, usize)| seen[*start..=*end].iter().filter(|is_seen| **is_seen).count() >= SHORTEST;
     // Of a shape that begins where it is seen, the last part goes on into the first.
     let goes_around = is_shape && runs.len() > 1 && runs[0].0 == 0 && runs[runs.len() - 1].1 == marks.len() - 1;
     let mut parts = vec![];
@@ -536,9 +546,9 @@ mod tests {
         );
         // A leg: only what hangs down from the body.
         let leg = draw(&mut painting, "M120 80L140 80L140 150L120 150Z", Some(YELLOW));
-        assert_eq!(leg, ["M140 100L140 150L120 150L120 100"]);
+        assert_eq!(leg, ["M140 98L140 150L120 150L120 98"]);
         // One line of a tail, which begins behind it.
-        assert_eq!(draw(&mut painting, "M190 70L250 70", None), ["M201 70L250 70"]);
+        assert_eq!(draw(&mut painting, "M190 70L250 70", None), ["M199 70L250 70"]);
         // Nothing is left of what is all behind.
         assert!(draw(&mut painting, "M198 60L202 60L202 62L198 62Z", None).len() < 2);
         let pours = pours(&painting);
@@ -739,7 +749,7 @@ mod tests {
         assert_eq!(draw(&mut painting, patch, Some(BROWN)), [patch]);
         // One that looks over the edge ends there.
         let over = draw(&mut painting, "M150 42L170 42L170 72L150 72Z", Some(BROWN));
-        assert_eq!(over, ["M170 50L170 72L150 72L150 50"]);
+        assert_eq!(over, ["M170 48L170 72L150 72L150 48"]);
         // An eye without a color stays as the canvas is.
         draw(&mut painting, "M180 60L195 60L195 75L180 75Z", None);
         let pours = pours(&painting);
@@ -757,7 +767,7 @@ mod tests {
         let mut painting = painting();
         draw(&mut painting, BODY, Some(YELLOW));
         let shadow = draw(&mut painting, "M108 56L208 56L208 106L108 106Z", Some(BROWN));
-        assert_eq!(shadow, ["M201 56L208 56L208 106L108 106L108 100"]);
+        assert_eq!(shadow, ["M199 56L208 56L208 106L108 106L108 98"]);
         // A frame in it lies on it, as large as it is.
         let frame = "M104 54L196 54L196 96L104 96L104 54";
         assert_eq!(draw(&mut painting, frame, Some(BROWN)), [frame]);
@@ -769,7 +779,7 @@ mod tests {
         draw(&mut painting, BODY, Some(YELLOW));
         // It begins in the middle of what is seen of it.
         let below = draw(&mut painting, "M160 130L130 130L130 90L190 90L190 130Z", Some(BROWN));
-        assert_eq!(below, ["M190 100L190 130L160 130L130 130L130 100"]);
+        assert_eq!(below, ["M190 98L190 130L160 130L130 130L130 98"]);
     }
 
     #[test]

@@ -31,7 +31,7 @@ async fn who_wants_a_picture_gets_it_line_by_line_and_without_words() {
                 "drag \"M100 50L101 50\"",
                 "move 283 173",
                 "drag \"M100 50L200 50L200 100L100 100L100 50\"",
-                "drag \"M201 70L250 70\"",
+                "drag \"M199 70L250 70\"",
             ];
             assert_eq!(
                 (call.lines(), call.model.turns()),
