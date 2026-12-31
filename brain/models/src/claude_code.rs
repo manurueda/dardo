@@ -15,6 +15,7 @@ use crate::prompt;
 pub struct ClaudeCodeModel {
     name: String,
     model: String,
+    effort: Option<String>,
     claude: ClaudeCode,
     /// Started when the last step ended, for a next one with the same
     /// instructions: a step does not wait for the CLI to start.
@@ -27,11 +28,13 @@ struct Ahead {
 }
 
 impl ClaudeCodeModel {
-    pub fn new(model: &str, claude: ClaudeCode) -> ClaudeCodeModel {
+    /// Without an `effort` it thinks as much as it does by itself.
+    pub fn new(model: &str, effort: Option<&str>, claude: ClaudeCode) -> ClaudeCodeModel {
         let model = or_default(model);
         ClaudeCodeModel {
             name: format!("claude-code:{model}"),
             model: model.into(),
+            effort: effort.map(String::from),
             claude,
             next: RefCell::new(None),
         }
@@ -44,7 +47,7 @@ impl ClaudeCodeModel {
         {
             return Ok(ahead.process);
         }
-        self.claude.start(&self.model, None, system)
+        self.claude.start(&self.model, self.effort.as_deref(), system)
     }
 }
 
@@ -64,7 +67,7 @@ impl Model for ClaudeCodeModel {
             }
             drop(process);
             // Without one the next step starts its own, and says why it cannot.
-            let process = self.claude.start(&self.model, None, &system).ok();
+            let process = self.claude.start(&self.model, self.effort.as_deref(), &system).ok();
             self.next.replace(process.map(|process| Ahead { system, process }));
         })
     }
@@ -117,14 +120,14 @@ mod tests {
     #[tokio::test]
     async fn plans_one_step_with_the_screenshot() {
         let stub = Stub::claude(ANSWER);
-        let model = ClaudeCodeModel::new("claude-haiku-5-5", ClaudeCode::new(&stub.env()));
+        let model = ClaudeCodeModel::new("claude-haiku-5-5", None, ClaudeCode::new(&stub.env()));
         assert_eq!(model.name(), "claude-code:claude-haiku-5-5");
         assert_eq!(text_of(&model, &[frame(10, 10)]).await, "click 1 1");
         assert!(stub.seen("args").ends_with(&["--system-prompt".into(), "SYS".into()]));
         assert_eq!(stub.messages()[0]["message"]["content"][0]["type"], "image");
         assert_eq!(stub.messages()[0]["message"]["content"][1]["text"], "go");
         assert_eq!(
-            ClaudeCodeModel::new("", ClaudeCode::new(&stub.env())).name(),
+            ClaudeCodeModel::new("", None, ClaudeCode::new(&stub.env())).name(),
             "claude-code:claude-sonnet-5-6"
         );
     }
@@ -132,7 +135,7 @@ mod tests {
     #[tokio::test]
     async fn the_next_step_finds_its_process_started() {
         let stub = Stub::claude("start; say \"$n $$\"; stop; result");
-        let model = ClaudeCodeModel::new("m", ClaudeCode::new(&stub.env()));
+        let model = ClaudeCodeModel::new("m", None, ClaudeCode::new(&stub.env()));
         let mut used = vec![];
         for (system, waiting) in [("A", 1), ("A", 2), ("B", 4)] {
             // One process per step, and with "A" it was started before it.
@@ -158,7 +161,7 @@ mod tests {
             env: stub.env(),
             ..Config::default()
         };
-        let model = ClaudeCodeModel::new("m", ClaudeCode::of(&config));
+        let model = ClaudeCodeModel::new("m", None, ClaudeCode::of(&config));
         for (name, waiting) in [("ana", 2), ("nora", 4)] {
             stub.signs_in(name);
             config.limits.forget();
@@ -170,7 +173,7 @@ mod tests {
     #[tokio::test]
     async fn a_dropped_step_stops_its_process() {
         let stub = Stub::claude("start; say 'click 1 1'; interrupted");
-        let model = ClaudeCodeModel::new("m", ClaudeCode::new(&stub.env()));
+        let model = ClaudeCodeModel::new("m", None, ClaudeCode::new(&stub.env()));
         let (messages, timing) = ([Message::new(Role::User, "go")], StreamTiming::start());
         let first = model.stream(turn(&messages, &timing)).next().await;
         assert_eq!(first.unwrap().unwrap(), "click 1 1");
@@ -183,7 +186,7 @@ mod tests {
     #[tokio::test]
     async fn a_failed_step_is_not_followed_by_a_start() {
         let stub = Stub::claude("start; exit 1");
-        let model = ClaudeCodeModel::new("m", ClaudeCode::new(&stub.env()));
+        let model = ClaudeCodeModel::new("m", None, ClaudeCode::new(&stub.env()));
         assert!(
             step(&model, "A")
                 .await

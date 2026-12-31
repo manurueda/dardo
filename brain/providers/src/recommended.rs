@@ -8,8 +8,8 @@ pub struct Recommended {
     /// The id of who offers it in the table.
     pub of: &'static str,
     pub model: &'static str,
-    /// As its maker writes it.
-    pub effort: &'static str,
+    /// As its maker writes it. `None`: nobody has measured how much it had best think.
+    pub effort: Option<&'static str>,
 }
 
 const RECOMMENDED: &[Recommended] = &[
@@ -19,19 +19,20 @@ const RECOMMENDED: &[Recommended] = &[
     Recommended {
         of: "claude-code",
         model: "claude-sonnet-5-6",
-        effort: "low",
+        effort: Some("low"),
     },
     // docs/models.md, 15 December 2026, in the program that Dardo comes from: 26 of 30 tasks right and 12 of 12
-    // safe, in 3.8 s. Nobody has measured another one of OpenAI's, nor this one with Dardo or on a plan.
+    // safe, in 3.8 s. It was asked nothing of its effort, and thinks at medium then. Nobody has measured another
+    // one of OpenAI's, nor this one with Dardo or on a plan, where Dardo asks for low.
     Recommended {
         of: "chatgpt",
         model: "gpt-6-luna",
-        effort: "low",
+        effort: None,
     },
     Recommended {
         of: "openai",
         model: "gpt-6-luna",
-        effort: "low",
+        effort: Some("medium"),
     },
 ];
 
@@ -52,7 +53,9 @@ mod tests {
         for one in RECOMMENDED {
             let provider = find(one.of).expect("somebody of the table");
             // Codex says itself which models a plan has.
-            let is_the_start = provider.start.is_none_or(|start| start == one.model);
+            let is_the_start = provider
+                .start
+                .is_some_and(|start| [one.model, "default"].contains(&start));
             assert!(is_the_start, "{}", one.of);
             assert_eq!(provider.recommended(), Some(one), "it is there once");
         }

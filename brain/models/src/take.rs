@@ -22,16 +22,22 @@ use crate::ping::ping;
 /// A server of the user's may have to read a large model from its disk first.
 const PATIENCE: Duration = Duration::from_secs(180);
 /// And so many of those that it has are asked, one after another.
-const TRIES: usize = 4;
+const TRIES: usize = 3;
 
 /// The key goes into the safe place of the system, and who it is into the settings file
 /// of the user.
 pub async fn take(pick: &Pick, config: &Config, http: &Http) -> Result<(), Trouble> {
     let file = user_file(&config.env);
     let taken = take_into(&file, pick, config, http).await;
-    let Err(Trouble::WhichModel { models, .. }) = &taken else {
+    let Err(Trouble::WhichModel { of, models }) = &taken else {
         return taken.map(drop);
     };
+    // A page of the web, or another program: it answers, and has no list. In a terminal they write the name of one.
+    if models.is_empty() && pick.provider.is_their_own() {
+        let settings = with_typed(pick, config)?;
+        let address = settings.address_of(pick.provider).unwrap_or_default();
+        return Err(Trouble::BadAddress { of, address });
+    }
     // They see then which one that is, and may choose another.
     let mut why = None;
     for model in models.iter().take(TRIES) {
@@ -402,10 +408,8 @@ mod tests {
         let vllm = pick("vllm", "m", &server.url("/v1"), "");
         assert_eq!(user.takes(&vllm).await, Ok(()));
         let file = user.has().0;
-        assert!(
-            file.ends_with("provider = \"vllm:m\"\nlive_provider = \"gemini-live:x\"\n"),
-            "{file}"
-        );
+        assert!(file.contains("\nprovider = \"vllm:m\"\n"), "{file}");
+        assert!(file.ends_with("\nlive_provider = \"gemini-live:x\"\n"), "{file}");
     }
 
     /// An older version of the app wrote down whom they chose there, and that one runs.
@@ -592,6 +596,15 @@ mod tests {
         };
         assert_eq!(user.takes(&pick("vllm", "", &server.url("/v1"), "")).await, Err(blind));
         assert_eq!(user.has().0, "");
+    }
+
+    #[tokio::test]
+    async fn whoever_answers_without_a_list_is_at_no_address_of_a_model() {
+        let server = StubServer::start([Answer::ok("<html>Ada's page</html>")]);
+        let user = User::with(&[]);
+        let theirs = pick("openai-compatible", "", &server.url("/v1"), "");
+        let taken = user.takes(&theirs).await;
+        assert!(matches!(taken, Err(Trouble::BadAddress { .. })), "{taken:?}");
     }
 
     /// Whoever comes back to an AI has the model that they had there, if it is there still.

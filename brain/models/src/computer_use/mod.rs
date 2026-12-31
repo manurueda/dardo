@@ -21,7 +21,7 @@ pub struct ComputerUse(Service);
 
 impl ComputerUse {
     pub fn new(http: &Http, provider: &Provider, model: &str, access: Access<'_>) -> ComputerUse {
-        ComputerUse(Service::new(http, provider, model, access))
+        ComputerUse(Service::new(http, provider, model, access, None))
     }
 }
 

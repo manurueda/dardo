@@ -72,6 +72,9 @@ const WRITES_NOTHING: &[&str] = &[
     "whisper",
 ];
 
+/// Everybody's words for how much a model thinks, the least first.
+const BY_DEPTH: [&str; 7] = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
+
 pub async fn look_at_ollama(config: &Config, http: &Http) -> Found {
     look(find("ollama").expect("it is in the table"), config, http).await
 }
@@ -274,7 +277,24 @@ fn offered(provider: &Provider, words: &Words, model: &Value, twin: Option<&Valu
         names if names.is_empty() => id_of(model).into_iter().collect(),
         names => names,
     };
-    names.into_iter().map(|id| Offered { id: id.into(), sees }).collect()
+    // The least first, as a menu has them.
+    let rank = |effort: &String| BY_DEPTH.iter().position(|one| one == effort).unwrap_or(BY_DEPTH.len());
+    let mut efforts: Vec<_> = said.iter().flat_map(|model| efforts(model)).collect();
+    efforts.sort_by_key(rank);
+    efforts.dedup();
+    let offered = names.into_iter().map(|id| Offered {
+        id: id.into(),
+        sees,
+        efforts: efforts.clone(),
+    });
+    offered.collect()
+}
+
+/// As OpenRouter says it of a model, and whoever writes a list as they do.
+fn efforts(model: &Value) -> Vec<String> {
+    let said = model["reasoning"]["supported_efforts"].as_array();
+    let said = said.into_iter().flatten().filter_map(Value::as_str);
+    said.map(String::from).collect()
 }
 
 fn id_of(model: &Value) -> Option<&str> {
@@ -492,7 +512,11 @@ mod tests {
     }
 
     fn model(id: &str, sees: Option<bool>) -> Offered {
-        Offered { id: id.into(), sees }
+        Offered {
+            id: id.into(),
+            sees,
+            ..Offered::default()
+        }
     }
 
     fn asked(server: &StubServer) -> Vec<String> {

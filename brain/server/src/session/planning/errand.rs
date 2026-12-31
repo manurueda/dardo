@@ -1,6 +1,7 @@
 //! A request that a model does as it does things in Live: it writes the whole
 //! way at once, and looks again only where it has to.
 
+use std::convert::Infallible;
 use std::rc::{Rc, Weak};
 
 use dardo_kernel::job::unless;
@@ -10,7 +11,7 @@ use dardo_live::{Answer, Errand, Past, Reaches, for_ears, for_space, instruction
 use dardo_planner::{Briefing, Outcome};
 use dardo_protocol::{Label, Mode};
 use futures_util::StreamExt;
-use futures_util::future::{LocalBoxFuture, join};
+use futures_util::future::{LocalBoxFuture, join, pending};
 use futures_util::stream::LocalBoxStream;
 use tokio::sync::mpsc::unbounded_channel;
 use tokio::sync::oneshot;
@@ -23,6 +24,18 @@ use crate::session::spoken::Spoken;
 use crate::session::workplace::{Cut, cut};
 
 impl Planning {
+    /// Has one started for as long as the session goes on, and another one as soon as the user chooses that.
+    pub async fn stays_ready(&self) -> Infallible {
+        loop {
+            // Before that one starts, so that nothing they choose meanwhile is missed.
+            let mut news = self.place.config.chosen.follow();
+            self.get_ready().await;
+            if news.changed().await.is_err() {
+                pending().await
+            }
+        }
+    }
+
     /// Has a model started for what the user asks next.
     pub async fn get_ready(&self) {
         if let Some(mut model) = self.for_an_errand(false) {
@@ -48,6 +61,10 @@ impl Planning {
         // The user hears nothing of what another program asked for. The one that is ready was told that they do.
         let is_unheard = is_of_a_program && *aloud.lock();
         let ready = if is_unheard { None } else { self.next.take() };
+        let ready = ready.map(|mut model| {
+            model.renew();
+            model
+        });
         ready.or_else(|| {
             let text = instructions(place.terms.platform, Reaches::AsRequest);
             let text = match place.terms.can("tell") {
@@ -55,7 +72,9 @@ impl Planning {
                 false => text,
             };
             let system = move |space| for_ears(for_space(text.clone(), space), !is_unheard && *aloud.lock());
-            place.services.conversation(&place.config.provider, Box::new(system))
+            place
+                .services
+                .conversation(&place.config.now().provider, Box::new(system))
         })
     }
 
@@ -97,7 +116,7 @@ impl Planning {
         let errand = Errand {
             model: Box::new(Watched { model, begins }),
             finder: desk.finder(None),
-            online: egress::online_for(&place.config.provider, &place.config),
+            online: egress::online_for(&spec, &place.config),
             steps: place.config.most_turns() as usize,
             is_new,
             tongue: place.tongue(),

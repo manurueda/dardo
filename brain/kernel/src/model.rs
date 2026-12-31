@@ -13,7 +13,7 @@ use dardo_protocol::brain::Tokens;
 pub use dardo_providers::Helps;
 use dardo_providers::Trouble;
 use dardo_text::text::prefix;
-use futures_util::future::{LocalBoxFuture, ready};
+use futures_util::future::{LocalBoxFuture, pending, ready};
 use futures_util::stream::LocalBoxStream;
 use tokio::time::Instant;
 
@@ -235,6 +235,17 @@ pub trait Conversation {
     /// dropped ends here, and what has to start starts. True when the model
     /// remembers nothing, so the next turn has to say what happened before.
     fn ready(&mut self) -> LocalBoxFuture<'_, Result<bool, ModelError>>;
+
+    /// Nobody wants anything, or an order begins: what the user has chosen meanwhile holds from now on. True when
+    /// another model goes on, or this one with another effort. It remembers nothing, and `ready` starts it.
+    fn renew(&mut self) -> bool {
+        false
+    }
+
+    /// Until they choose something else, or another one goes on for a model that was refused.
+    fn changed(&self) -> LocalBoxFuture<'static, ()> {
+        Box::pin(pending())
+    }
 
     /// One turn: the text of the reply as it arrives. Dropping the stream
     /// stops the reply; what was asked stays remembered. Call `ready` first.

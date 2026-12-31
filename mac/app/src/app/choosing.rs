@@ -79,11 +79,7 @@ impl App {
         let mut config = Config::clone(&thinker.config);
         config.choose(wanted.provider, &kept);
         if let Err(why) = self.ports.brains.keep(wanted.provider, &kept, &config) {
-            let trouble = Trouble::NotKept {
-                of: wanted.provider.name,
-                why: NotOpen::Says(why),
-            };
-            return self.notify(&Notice::line(&trouble.told(self.shown())));
+            return self.notify(&Notice::failed(self.shown().notices.settings_not_saved, &why));
         }
         config.tell();
         self.thinks_with(config);

@@ -223,6 +223,22 @@ impl Mind {
     /// Have the model ready for the next words, for as long as there are none.
     /// `talks`: the user does, and they are on their way.
     pub async fn rest(&mut self, talks: bool) -> Infallible {
+        loop {
+            self.takes_up_choice();
+            let another = self.model.changed();
+            // Whoever they choose meanwhile starts at once, and the next words do not wait for that.
+            let _ = unless(another, self.gets_ready(talks)).await;
+        }
+    }
+
+    /// What the user has chosen of whoever thinks holds from now on: nothing is under way.
+    fn takes_up_choice(&mut self) {
+        if self.model.renew() {
+            self.tools.are_for(self.model.name(), self.model.space());
+        }
+    }
+
+    async fn gets_ready(&mut self, talks: bool) -> Infallible {
         // Whoever asks it next gets the problem.
         if let Ok(remembers_nothing) = self.model.ready().await
             && talks
@@ -293,6 +309,10 @@ impl Mind {
     ) -> Carried {
         let asked = request.map_or("", |request| request.words.as_str());
         let begins = order.is_none() && request.is_some_and(|request| !request.goes_on);
+        // What goes on ends with the model that it began with.
+        if begins && !self.tools.has_a_job() {
+            self.takes_up_choice();
+        }
         self.turns_to_this();
         let order = match begins {
             true => self.named(asked).await,

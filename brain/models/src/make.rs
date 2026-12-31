@@ -18,6 +18,7 @@ use crate::claude_process::{ClaudeCode, EFFORT, KeptClaude};
 use crate::codex::{ChatGpt, KeptChatGpt};
 use crate::computer_use::ComputerUse;
 use crate::fake::Fake;
+use crate::followed;
 use crate::gemini::Gemini;
 use crate::manners::Manners;
 use crate::ollama::{self, Ollama};
@@ -66,7 +67,10 @@ pub(crate) fn made(
     let access = || config.access(provider);
     let manners = || Manners::new(provider, model, ways(provider, config));
     Ok(match provider.speaks {
-        Speaks::ClaudeCode => Rc::new(ClaudeCodeModel::new(model, ClaudeCode::of(config))),
+        Speaks::ClaudeCode => {
+            let effort = config.effort_of(provider);
+            Rc::new(ClaudeCodeModel::new(model, effort, ClaudeCode::of(config)))
+        }
         Speaks::Codex => Rc::new(ChatGpt::new(model, config)),
         Speaks::Chat(chat) => {
             let access = access()?;
@@ -78,7 +82,10 @@ pub(crate) fn made(
         }
         Speaks::Responses => Rc::new(OpenAiResponses::new(http, provider, manners(), model, access()?)),
         Speaks::Messages => Rc::new(Anthropic::new(http, provider, manners(), model, access()?)),
-        Speaks::Gemini => Rc::new(Gemini::new(http, provider, model, access()?)),
+        Speaks::Gemini => {
+            let effort = config.effort_of(provider);
+            Rc::new(Gemini::new(http, provider, model, access()?, effort))
+        }
         Speaks::GeminiComputer => Rc::new(ComputerUse::new(http, provider, model, access()?)),
         Speaks::Ollama => Rc::new(Ollama::new(http, provider, model, access()?, config)),
     })
@@ -86,9 +93,14 @@ pub(crate) fn made(
 
 /// A conversation with the model of a spec. `None`: this one is asked anew each time,
 /// or nobody can make it, and then [`make`] says why.
+/// It goes on with whatever the user chooses for that meanwhile.
 pub fn conversation(spec: &str, config: &Config, http: &Http, system: System) -> Option<Box<dyn Conversation>> {
-    let (provider, model) = row(spec).ok()?;
-    talk_with(provider, model, config, http, system)
+    let (http, system) = (http.clone(), Rc::new(system));
+    followed::conversation(spec, config, move |spec, config| {
+        let (provider, model) = row(spec).ok()?;
+        let system = system.clone();
+        talk_with(provider, model, config, &http, Box::new(move |space| system(space)))
+    })
 }
 
 /// [`conversation`] for a row of the table, or for one that a test changed.

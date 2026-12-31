@@ -75,8 +75,11 @@ fn models(now: &Thinks, is: Option<&Choice>, of: &[Choice], says: &Texts) -> Con
 }
 
 fn efforts(now: &Thinks, is: &Choice, says: &Texts) -> Control {
+    // Only what somebody has measured.
+    let best = now.provider.recommended().filter(|best| best.model == is.id);
+    let best = best.and_then(|best| best.effort);
     let option = |effort: &String| {
-        let is_recommended = is.recommended && is.effort.as_ref() == Some(effort);
+        let is_recommended = best == Some(effort);
         (effort.clone(), item(&said(effort, says), is_recommended, says))
     };
     let options = is.efforts.iter().map(option).collect();

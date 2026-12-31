@@ -140,7 +140,7 @@ impl Menu {
         // VoiceOver stops at its cell.
         if let Some(cell) = self.cell() {
             // SAFETY: a menu has words for a value.
-            unsafe { cell.setAccessibilityValue(words.as_ref().map(|words| &***words)) };
+            unsafe { cell.setAccessibilityValue(words.as_ref().map(|words| &****words)) };
         }
     }
 

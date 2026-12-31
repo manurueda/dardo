@@ -155,8 +155,9 @@ async fn a_choice_that_cannot_be_kept_changes_nothing() {
     let world = World::choosing().await;
     world.brains.is_shut.replace(Some("the disk is full".into()));
     world.wish(wanted(SONNET, "high")).await;
-    let said = world.failure().await;
-    assert!(said.contains("the disk is full"), "{said}");
+    let said = world.scene();
+    assert_eq!(said.pill, "Could not save your settings");
+    assert!(said.bubble.is_some_and(|why| why.contains("the disk is full")));
     assert_eq!(
         [world.goes_by(), world.page_says()],
         [thinks(OPUS, None), thinks(OPUS, None)]
@@ -170,7 +171,8 @@ async fn of_a_refused_model_they_hear_who_goes_on() {
     world.wish(wanted(OPUS, "high")).await;
     let config = world.brains.started().pop().unwrap();
     config.chosen.refuse("claude-code", OPUS, &choice(SONNET));
-    let said = world.failure().await;
+    settle().await;
+    let said = world.scene().bubble.unwrap_or_default();
     assert!(
         said.contains("CLAUDE-OPUS-5-6") && said.contains("CLAUDE-SONNET-5-6"),
         "{said}"

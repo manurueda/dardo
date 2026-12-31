@@ -190,6 +190,9 @@ impl Config {
 
     /// How much whoever this is is to think, as the user chose it. `None`: as Dardo asks for by itself.
     pub fn effort_of(&self, provider: &Provider) -> Option<&str> {
+        if self.is_quick {
+            return None;
+        }
         let older = match provider.id {
             "chatgpt" if self.codex_effort != USUAL_OF_CODEX => &self.codex_effort,
             _ if provider.is_their_own() => &self.reasoning_effort,

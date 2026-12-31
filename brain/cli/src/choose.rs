@@ -10,10 +10,11 @@ use dardo_kernel::config::{Env, split_spec};
 use dardo_kernel::egress::{Job, is_local, is_off, is_the_same_model, stays_here};
 use dardo_kernel::recipient::recipients;
 use dardo_language::ENGLISH;
-use dardo_models::choose::{Chosen, Unclear, choose};
+use dardo_models::choices::choices;
+use dardo_models::choose::{Chosen, Unclear, choose, keep as keep_choice};
 use dardo_models::offers::look;
 use dardo_models::take::{check_address, is_no_use, why_no_word, with_typed};
-use dardo_providers::{NoList, Pick, Provider, Trouble, Where, find, key_in};
+use dardo_providers::{Kept, NoList, Pick, Provider, Trouble, Wanted, Where, find, key_in};
 
 use crate::access::{Access, access_to};
 use crate::args::{USE_TAKES, Use};
@@ -83,15 +84,57 @@ async fn chosen(
         let stop = if said.ends_with(['.', '!', '?']) { "" } else { "." };
         return Err(Failure::Usage(format!("{said}{stop} {NOTHING_CHANGED}")));
     }
+    let wanted = match &args.effort {
+        Some(effort) => Some(with_effort(effort, &chosen.spec, &config, &http).await?),
+        None => None,
+    };
     // The key first: whoever reads the settings after that has it.
     if let Some(pick) = pick {
         keep_its_key(&pick, &config).await?;
     }
-    chosen.write(&args.settings.of_the_user(&env))?;
+    let file = args.settings.of_the_user(&env);
+    chosen.write(&file)?;
 
-    let config = args.settings.clone().load(env)?;
+    let mut config = args.settings.clone().load(env)?;
+    if let Some((provider, kept)) = wanted {
+        config.choose(provider, &kept);
+        keep_choice(&kept, provider, &config, &file)?;
+    }
     let access = access_to(&chosen.spec, &config, &http).await;
     Ok(Some(said(&chosen, &config, &access, no_word.as_ref())))
+}
+
+/// Who thinks from now on, and how much, for the settings. The error says how much that one can be asked to.
+async fn with_effort(
+    effort: &str,
+    spec: &str,
+    config: &Config,
+    http: &Http,
+) -> Result<(&'static Provider, Kept), Failure> {
+    let (vendor, model) = split_spec(spec);
+    let provider = find(&vendor).ok_or_else(|| Failure::Usage(NOTHING_CHANGED.into()))?;
+    let config = Config {
+        provider: spec.into(),
+        ..config.clone()
+    };
+    let all = choices(&config, http).await;
+    let effort = effort.trim().to_lowercase();
+    let is = all.iter().find(|choice| choice.id == model).or(all.first());
+    // Nobody can list what a server of theirs takes, and it says no by itself.
+    if !provider.is_their_own() && !is.is_some_and(|is| is.takes(&effort)) {
+        let there_are = is.map(|is| is.efforts.join(", ")).unwrap_or_default();
+        let why = match there_are.is_empty() {
+            true => format!("Nobody says how much {spec} can be asked to think. Leave out --effort."),
+            false => format!("--effort takes one of these for {spec}: {there_are}."),
+        };
+        return Err(Failure::Usage(format!("{why} {NOTHING_CHANGED}")));
+    }
+    let wanted = Wanted {
+        provider,
+        model: is.map_or(model, |is| &is.id).to_string(),
+        effort: Some(effort),
+    };
+    Ok((provider, wanted.kept(&all)))
 }
 
 /// Whoever they named, at the address that they typed. If the key that is saved was given
@@ -255,6 +298,9 @@ fn said(chosen: &Chosen, config: &Config, access: &Access, no_word: Option<&Trou
         (None, None) => format!("It is ready: {}.", access.state),
     };
     let mut lines = vec![thinks_now(spec), who_gets_it(spec, config), state];
+    let of = find(&split_spec(spec).0);
+    let effort = of.and_then(|of| config.effort_of(of));
+    lines.extend(effort.map(|effort| format!("You asked for this effort: {effort}.")));
     lines.extend(but(spec));
     lines.extend(who_else_talks(spec, config));
     lines.extend(what_counts_first(chosen, config));
@@ -368,6 +414,7 @@ mod tests {
         let args = Use {
             spec: Some(spec.into()),
             at: at.map(str::to_owned),
+            effort: None,
             settings: Settings::default(),
         };
         let said = chosen(spec, &args, env, None).await;
@@ -408,6 +455,7 @@ mod tests {
             let args = Use {
                 spec: Some(spec.into()),
                 at: at.map(str::to_owned),
+                effort: None,
                 settings: Settings::default(),
             };
             let person = types.map(|typist| typist as &mut dyn Person);
@@ -445,6 +493,37 @@ mod tests {
     fn named(times: usize) -> StubServer {
         let answers = [Answer::words("Yellow"), Answer::models(&["m"])];
         StubServer::start((0..times).flat_map(|_| answers.clone()))
+    }
+
+    /// The same row that the app has under the keys, for whoever has no app.
+    #[tokio::test]
+    async fn how_much_it_is_to_think_is_said_behind_the_name() {
+        let home = tempfile::tempdir().unwrap();
+        let env = config(&[("HOME", home.path().to_str().unwrap()), ("OPENAI_API_KEY", "k")]).env;
+        let place = user_file(&env);
+        let uses = async |spec: &str, effort: &str| {
+            let args = Use {
+                spec: Some(spec.into()),
+                at: None,
+                effort: Some(effort.into()),
+                settings: Settings::default(),
+            };
+            let said = chosen(spec, &args, env.clone(), None).await;
+            let file = fs::read_to_string(&place).unwrap_or_default();
+            (said.map(|lines| lines.expect("nobody was asked anything")), file)
+        };
+        let (said, file) = uses("openai", "wild").await;
+        let there_are = "--effort takes one of these for openai:gpt-6-luna: low, medium, high, xhigh, max.";
+        let why = format!("{there_are} Nothing has changed.");
+        assert_eq!((said, file), (Err(Failure::Usage(why)), String::new()));
+
+        let (said, file) = uses("openai", " High ").await;
+        assert_eq!(said.unwrap()[3], "You asked for this effort: high.");
+        assert!(file.contains("efforts.openai = \"high\""), "{file}");
+        // What Dardo asks for by itself is nothing chosen.
+        let (said, file) = uses("openai", "medium").await;
+        assert!(!said.unwrap().concat().contains("effort"), "{file}");
+        assert!(!file.contains("high"), "{file}");
     }
 
     #[tokio::test]

@@ -9,8 +9,7 @@ use dardo_providers::{Is, Offer, Pick, Provider, Trouble, all, find, near};
 use crate::choosing::{Choosing, Seat, Stage, Whom, brings, lacks, taken};
 use crate::own::{Own, Todo};
 use crate::page::{
-    Badge, Control, How, Logo, Mark, Mind, Row, Service, Sign, bare, button, choice, field, line, minds, pale, primary,
-    search,
+    Badge, Control, How, Logo, Mark, Mind, Row, Service, Sign, bare, button, field, line, minds, pale, primary, search,
 };
 
 /// Its own sign, which only says which service that is. The other way to say it: `Badge::Letters("GPT")`.

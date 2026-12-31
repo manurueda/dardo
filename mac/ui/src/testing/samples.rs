@@ -286,6 +286,7 @@ pub fn with_server(id: &str, model: &str, view: View) -> View {
             models: Ok(vec![Offered {
                 id: model.into(),
                 sees: Some(true),
+                ..Offered::default()
             }]),
         });
     }

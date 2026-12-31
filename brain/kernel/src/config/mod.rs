@@ -43,7 +43,7 @@ pub use access::Access;
 pub(crate) use address::host_of;
 use address::usual_addresses;
 pub use address::{base_of, is_loopback, is_loopback_url};
-pub use chosen::{Chosen, Refused};
+pub use chosen::{Chosen, Now, Refused};
 pub use env::{Env, is_same_name};
 use keys::usual_variables;
 pub use keys::{KeyPlace, MissingKey, key_vendor, whose_key, whose_keys};
@@ -253,6 +253,10 @@ pub struct Config {
     /// brain keeps it: see [`Config::now`].
     #[serde(skip)]
     pub chosen: Chosen,
+    /// Whoever runs with these has a small job beside the one who thinks, and answers at once: it thinks as little
+    /// as Dardo asks for by itself, however much the user wants of the other.
+    #[serde(skip)]
+    pub is_quick: bool,
     /// How much of their plan is used, as the program says that thinks on it.
     #[serde(skip)]
     pub limits: LimitsNow,
@@ -339,6 +343,7 @@ impl Default for Config {
             asked: Arc::default(),
             online: Online::default(),
             chosen: Chosen::default(),
+            is_quick: false,
             limits: LimitsNow::default(),
             tongue: Shared::default(),
             choose_in: Where::default(),

@@ -83,7 +83,10 @@ impl dardo_app::Brains for Brains {
 
     fn keep(&self, provider: &dardo_providers::Provider, kept: &Kept, config: &Config) -> Result<(), String> {
         let file = user_file(&config.env);
-        keep(kept, provider, config, &file).map_err(|why| why.to_string())
+        // Where that is says nothing to whoever pressed a menu.
+        let place = format!("{}: ", file.display());
+        let reason = |said: String| said.split_once(&place).map_or(said.clone(), |(_, why)| why.to_owned());
+        keep(kept, provider, config, &file).map_err(|why| reason(why.to_string()))
     }
 
     fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {
