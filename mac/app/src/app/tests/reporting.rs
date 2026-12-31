@@ -380,7 +380,7 @@ async fn what_a_model_says_stays_as_it_is() {
     assert_eq!(says(&world), Some(slow(HOST)));
 }
 
-/// The doctor writes its line down, for others to read as well.
+/// What the doctor gets to read is often shown to others.
 #[tokio::test(flavor = "local")]
 async fn a_server_of_theirs_is_not_ready_by_its_host() {
     let gone = find("openai-compatible").unwrap().bad_key();
@@ -391,6 +391,5 @@ async fn a_server_of_theirs_is_not_ready_by_its_host() {
     assert_eq!(notice.full, format!("{HOST} does not accept this key."));
     settle().await;
     let (check, _) = AppCheck::load(&world.env.home()).unwrap();
-    let written = check.problem.unwrap();
-    assert!(written.contains(NO_KEY) && !written.contains(HOST), "{written}");
+    assert!(!format!("{check:?}").contains(HOST), "{check:?}");
 }

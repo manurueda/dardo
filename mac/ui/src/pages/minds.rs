@@ -780,7 +780,7 @@ mod tests {
         they.hears(1, Some(Err(server.no_key(Where::Settings("dardo")))));
         assert!(they.page().has("Paste your studio.example key"), "{}", they.words());
         they.hears(1, Some(Err(Trouble::NoMoney { of: server.name })));
-        let told = Trouble::NoMoney { of: "studio.example" }.told(&ENGLISH);
+        let told = Trouble::NoMoney { of: "studio.example" }.told(ENGLISH);
         assert!(they.words().contains(&told), "{}", they.words());
     }
 
