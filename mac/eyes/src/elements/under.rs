@@ -179,12 +179,13 @@ fn outwards(there: Handle) -> (Vec<Found>, Option<Found>) {
 /// `<div onclick>Delete</div>`. The brain hears of it as a button: it asks
 /// before it presses one of this name.
 fn boxed(mut boxes: Vec<Found>) -> Option<Found> {
-    let Named { nth, name, does } = name_of(&boxes)?;
+    let Named { nth, name, does, also } = name_of(&boxes)?;
     let (element, facts) = boxes.swap_remove(nth);
     let button = Facts {
         role: "AXButton".into(),
         subrole: String::new(),
         title: name,
+        label: also.unwrap_or_else(|| facts.label.clone()),
         ..facts
     };
     Some((element, that_does(button, does)))
@@ -630,6 +631,14 @@ mod tests {
             let told = [bin(20.0), bin(20.0).doing(&["AXPress"]), bin(300.0).doing(&["AXPress"])].map(button);
             assert_eq!(told, [None, Some(help.to_string()), None]);
         }
+    }
+
+    /// The picture "Send" in a box "Delete": the brain hears of both.
+    #[test]
+    fn a_picture_in_a_box_of_another_name_says_both() {
+        let around = low("AXGroup").titled("Delete").around(&[helped("AXImage", "Send")]);
+        let found = click(page(&[around])).unwrap();
+        assert_eq!([found.title.as_deref(), found.label.as_deref()], [Some("Send"), Some("Delete")]);
     }
 
     /// The brain asks more about a thing that nobody knows than about a calm name.

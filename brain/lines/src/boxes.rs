@@ -47,6 +47,8 @@ pub struct Named {
     pub name: String,
     /// What it says of what it does: "Pay €", "Delete".
     pub does: String,
+    /// What it says that is something else: the picture "Send" is in a box "Delete".
+    pub also: Option<String>,
 }
 
 /// What is higher holds more than one row, and is no button.
@@ -74,21 +76,24 @@ pub fn name_of(shown: &[Shown], app: &mut dyn App) -> Option<Named> {
     let only = texts.first().filter(|_| texts.len() == 1).cloned();
     let mut read = there.into_iter().chain(only).filter(|_| !is_a_row);
     let text = read.find_map(|text| does_by_name(&text).map(|does| (text, does)));
-    let own = || {
-        let mut own = low[..=nth].iter().flat_map(|shown| &shown.names);
-        // An icon that can be pressed says more: "Delete conversation". A larger picture says what is on it.
-        let is_small = low[nth].size.is_some_and(|[wide, _]| wide <= ROW);
-        let is_icon = pressed.is_some() && is_small && texts.is_empty();
-        own.find_map(|name| {
-            let says_more = is_icon && name.chars().count() <= HELP;
-            let mut words = name.split_whitespace().filter(|_| says_more);
-            let does = does_by_name(name).or_else(|| words.find_map(does_by_name))?;
-            Some((name.clone(), does))
-        })
-    };
-    let (name, does) = text.or_else(own)?;
-    let name = name.trim().to_string();
-    Some(Named { nth, name, does })
+    // An icon that can be pressed says more: "Delete conversation". A larger picture says what is on it.
+    let is_small = low[nth].size.is_some_and(|[wide, _]| wide <= ROW);
+    let is_icon = pressed.is_some() && is_small && texts.is_empty();
+    let own = low[..=nth].iter().flat_map(|shown| &shown.names).filter_map(|name| {
+        let says_more = is_icon && name.chars().count() <= HELP;
+        let mut words = name.split_whitespace().filter(|_| says_more);
+        let does = does_by_name(name).or_else(|| words.find_map(does_by_name))?;
+        Some((name.clone(), does))
+    });
+    let mut said = text.into_iter().chain(own);
+    let (name, words) = said.next()?;
+    let also = said.map(|(_, words)| words).find(|other| does(other) != does(&words));
+    Some(Named {
+        nth,
+        name: name.trim().to_string(),
+        does: words,
+        also,
+    })
 }
 
 /// More than a button has on it, or a part of a sentence: "the old files".
@@ -148,8 +153,12 @@ mod tests {
     }
 
     fn named(nth: usize, name: &str, does: &str) -> Option<Named> {
-        let (name, does) = (name.into(), does.into());
-        Some(Named { nth, name, does })
+        Some(Named {
+            nth,
+            name: name.into(),
+            does: does.into(),
+            also: None,
+        })
     }
 
     #[test]
@@ -202,6 +211,25 @@ mod tests {
         assert_eq!(picture("Delete conversation", Some([200.0, 20.0]), Some(0)), None);
         for no_button in [Some([200.0, 90.0]), None] {
             assert_eq!(picture("Delete", no_button, Some(0)), None, "{no_button:?}");
+        }
+    }
+
+    /// The picture "Send" in a box "Delete": whoever is asked hears of both.
+    #[test]
+    fn a_picture_in_a_box_of_another_name_says_both() {
+        let told = |picture: &str, around: &str| {
+            let mut page = Page {
+                texts: vec![vec![]; 2],
+                pressed: None,
+            };
+            let boxes = [picture, around].map(|name| shown(Kind::Other, name));
+            name_of(&boxes, &mut page).map(|named| (named.does, named.also))
+        };
+        let both = |does: &str, also: Option<&str>| Some((does.to_string(), also.map(String::from)));
+        assert_eq!(told("Send", "Delete"), both("Send", Some("Delete")));
+        // The same in other words, and a name that says nothing.
+        for (picture, around) in [("Delete", "Eliminar"), ("Delete", "Report 12"), ("Report 12", "Delete")] {
+            assert_eq!(told(picture, around), both("Delete", None), "{picture} in {around}");
         }
     }
 }

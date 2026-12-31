@@ -62,11 +62,12 @@ fn boxed(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Opti
         },
     };
     let shown: Vec<Shown> = named.iter().map(shown).collect();
-    let Named { nth, name, does } = boxes::name_of(&shown, &mut Asked { around, named: &named })?;
+    let mut app = Asked { around, named: &named };
+    let Named { nth, name, does, also } = boxes::name_of(&shown, &mut app)?;
     let node = tell(around, nth, start_time)?;
     Some(AxNode {
         role: "button".into(),
-        label: node.label.filter(|label| *label != name),
+        label: also.or(node.label.filter(|label| *label != name)),
         // It knows a word by itself in more languages than in a sentence.
         placeholder: (does != name).then_some(does),
         title: Some(name),
@@ -388,6 +389,13 @@ mod tests {
         }
         // A button says itself that it is one.
         assert!(!App::new([some(BUTTON, "Delete")]).clicked().unwrap().boxed);
+    }
+
+    /// The picture "Send" in a box "Delete": the brain hears of both.
+    #[test]
+    fn a_picture_in_a_box_of_another_name_says_both() {
+        let node = App::new([some(IMAGE, "Send"), some(GROUP, "Delete")]).clicked().unwrap();
+        assert_eq!([node.title.as_deref(), node.label.as_deref()], [Some("Send"), Some("Delete")]);
     }
 
     #[test]

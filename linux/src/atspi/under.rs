@@ -120,7 +120,7 @@ pub fn under(
 
 /// The brain hears of a box as a button: it asks before it presses one of this
 /// name. Of a button it hears both names, its own and the one of the picture.
-fn goes_by(Named { name, does, .. }: Named, node: AxNode, is_a_control: bool) -> AxNode {
+fn goes_by(Named { name, does, also, .. }: Named, node: AxNode, is_a_control: bool) -> AxNode {
     let node = match is_a_control {
         true => AxNode {
             boxed: node.title.is_none(),
@@ -129,6 +129,7 @@ fn goes_by(Named { name, does, .. }: Named, node: AxNode, is_a_control: bool) ->
         false => AxNode {
             role: "button".into(),
             title: Some(name),
+            label: also.or(node.label),
             boxed: true,
             ..node
         },
@@ -395,6 +396,17 @@ mod tests {
                 assert_eq!(told(found), boxed(name, does), "{name} at {place:?}");
             }
         }
+    }
+
+    /// The picture "Send" in a box "Delete": the brain hears of both.
+    #[test]
+    fn a_picture_in_a_box_of_another_name_says_both() {
+        let mut bus = FakeBus::fixture();
+        bus.put("/it", IMAGE, "Send", [300, 250, 40, 20], &[]);
+        bus.put("/box", SECTION, "Delete", [280, 240, 100, 40], &["/it"]);
+        bus.show("/box");
+        let node = click(&mut bus, [310, 260]).unwrap();
+        assert_eq!([node.title.as_deref(), node.label.as_deref()], [Some("Send"), Some("Delete")]);
     }
 
     /// Firefox lists no text: the box around it says what is written there.
