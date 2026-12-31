@@ -4,7 +4,7 @@
 use dardo_ui::testing::samples;
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
-use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType, NSScroller, NSTextField, NSView};
+use objc2_app_kit::{NSButton, NSEvent, NSEventModifierFlags, NSEventType, NSScroller, NSTextField, NSView};
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
 use super::look;
@@ -47,32 +47,24 @@ fn at(stage: &Stage) -> Option<Retained<NSTextField>> {
     fields.into_iter().find(|field| field.currentEditor().is_some())
 }
 
-/// The window is lower than the card that they write on.
+/// The lowest window that they can make shows this control only once they go down. With the usual
+/// keyboard Tab stays there, and else it comes to the last one, further down.
 pub fn the_page_goes_with_tab(mtm: MainThreadMarker) {
-    let stage = open(samples::with_cards(&[["Marta", "", "", ""]], 0), mtm);
-    stage.press("What it knows");
-    stage.press("New");
+    let stage = open(samples::ready(), mtm);
     let window = stage.window();
-    let size = NSSize::new(window.frame().size.width, 200.0);
-    window.setFrame_display(NSRect::new(window.frame().origin, size), false);
+    let low = NSSize::new(window.frame().size.width, 476.0);
+    window.setFrame_display(NSRect::new(window.frame().origin, low), false);
     window.layoutIfNeeded();
-    let ends = window.frame().size.height;
-    let first = at(&stage).expect("they can write at once");
-    let mut fields = 0;
-    loop {
-        let field = at(&stage).expect("the next field");
-        let [_, top, _, high] = place(&field);
-        assert!(
-            top >= 0.0 && top + high <= ends,
-            "{fields}: from {top}, {high} high, of {ends}"
-        );
-        fields += 1;
-        tab(&stage, ON);
-        if at(&stage).as_ref() == Some(&first) {
-            break;
-        }
-    }
-    assert!(fields > 3, "{fields} fields");
+    let is_seen = |view: &NSView| {
+        let [_, top, _, high] = place(view);
+        top >= 0.0 && top + high <= low.height
+    };
+    let from = stage.named::<NSButton>("Show my list in the corner");
+    assert!(window.makeFirstResponder(Some(&from)) && !is_seen(&from));
+    tab(&stage, ON);
+    let writer = window.firstResponder().expect("at least the window");
+    let there = writer.downcast::<NSView>().expect("one of the controls");
+    assert!(is_seen(&there), "{:?}", place(&there));
 }
 
 /// It has no name, and whoever is there does not know where.
