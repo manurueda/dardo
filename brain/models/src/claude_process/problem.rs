@@ -14,8 +14,9 @@ use crate::meant::{Meant, is_against_their_rules};
 
 pub const SIGN_IN_HINT: &str = "Run `claude` once in Terminal and sign in with your Claude account.";
 const MAX_ERROR: usize = 300;
-/// What it says when it is older than what this program asks of it.
-const UNKNOWN: &str = "unknown option";
+/// What it says when it is older than what this program asks of it. The second one is of 2.1.90, which has no
+/// `xhigh`.
+const UNKNOWN: [&str; 2] = ["unknown option", "option '--effort"];
 
 // In the words of Claude Code 2.1.356 and of code.claude.com/docs/en/errors, and in small
 // letters. What services say as well is in `meant`.
@@ -98,7 +99,8 @@ pub fn exit_error(said: &str, known: &Known, has_begun: bool) -> ModelError {
 
 /// With what helps, which nobody would think of. `None`: it is as new as it has to be.
 fn too_old(said: &str) -> Option<String> {
-    let option = said[said.find(UNKNOWN)?..].lines().next()?;
+    let at = UNKNOWN.iter().find_map(|unknown| said.find(unknown))?;
+    let option = said[at..].lines().next()?.trim_end_matches('.');
     Some(format!("{option}. Run `claude update` in Terminal."))
 }
 
@@ -294,18 +296,25 @@ mod tests {
     /// As Claude Code 2.1.358 says it.
     #[test]
     fn whoever_has_an_old_one_hears_how_to_get_a_new_one() {
-        let said = "error: unknown option '--effort'\n(Did you mean --model?)";
-        let what_to_do = "unknown option '--effort'. Run `claude update` in Terminal.";
-        let e = exit_error(said, &asked(), false);
-        assert_eq!(
-            e.to_string(),
-            format!("Claude Code ended without an answer: {what_to_do}")
-        );
-        let odd = Trouble::Odd {
-            of: OF,
-            said: what_to_do.into(),
-        };
-        assert_eq!(e.trouble(), Some(&odd));
+        let no_effort = "unknown option '--effort'";
+        let no_such =
+            "option '--effort <level>' argument 'xhigh' is invalid. It must be one of: low, medium, high, max";
+        for (said, option) in [
+            (format!("error: {no_effort}\n(Did you mean --model?)"), no_effort),
+            (format!("error: {no_such}\n"), no_such),
+        ] {
+            let what_to_do = format!("{option}. Run `claude update` in Terminal.");
+            let e = exit_error(&said, &asked(), false);
+            assert_eq!(
+                e.to_string(),
+                format!("Claude Code ended without an answer: {what_to_do}")
+            );
+            let odd = Trouble::Odd {
+                of: OF,
+                said: what_to_do,
+            };
+            assert_eq!(e.trouble(), Some(&odd));
+        }
     }
 
     /// In the words of Claude Code 2.1.356 and of its page, or in such words.

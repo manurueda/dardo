@@ -427,7 +427,7 @@ mod tests {
         }
     }
 
-    /// The clients of the makers wait for ten minutes, and what is broken off is paid for all the same.
+    /// The clients of OpenAI and of Anthropic wait for ten minutes. What was thought until then is paid for.
     #[cfg(unix)]
     #[tokio::test(start_paused = true)]
     async fn a_service_that_is_to_think_much_may_be_silent_for_five_minutes() {
