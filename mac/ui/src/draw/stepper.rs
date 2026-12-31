@@ -14,7 +14,7 @@ use objc2_app_kit::{
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
 use super::arrows::{Arrow, arrow};
-use super::button::watch_closely;
+use super::button::{has_keyboard, watch_closely};
 use super::faces::{HEIGHT, pill};
 use super::look::{DISABLED, INK, PRESSED, Theme};
 use super::mirror::right;
@@ -135,6 +135,12 @@ define_class!(
         fn value(&self) -> Option<Retained<AnyObject>> {
             let words = NSString::from_str(&self.ivars().seconds.get().spoken());
             Some(words.into_super().into())
+        }
+
+        /// macOS says no of a control that draws itself.
+        #[unsafe(method(isAccessibilityFocused))]
+        fn has_the_keyboard(&self) -> bool {
+            has_keyboard(self)
         }
 
         #[unsafe(method(accessibilityPerformIncrement))]

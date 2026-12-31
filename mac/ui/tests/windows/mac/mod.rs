@@ -60,6 +60,7 @@ const TESTS: &[Test] = tests! {
         a_click_on_a_sign_takes_a_second_away_or_adds_one
         the_arrows_set_the_seconds_and_other_keys_go_on
         voice_over_says_the_seconds_and_sets_them
+        voice_over_hears_that_tab_is_there
         who_reads_from_the_right_has_more_at_the_left
         a_sign_that_leads_nowhere_is_grey
         both_signs_are_sharp_also_with_few_pixels

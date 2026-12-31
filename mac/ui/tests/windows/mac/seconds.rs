@@ -156,6 +156,13 @@ pub fn voice_over_says_the_seconds_and_sets_them(mtm: MainThreadMarker) {
     assert_eq!((&*stepper.says(), &*stepper.did()), ("9 seconds", "10 9 "));
 }
 
+pub fn voice_over_hears_that_tab_is_there(mtm: MainThreadMarker) {
+    let stepper = Stepper::new(3, mtm);
+    assert!(!stepper.view.isAccessibilityFocused());
+    assert!(stepper.shown.window.window.makeFirstResponder(Some(&stepper.view)));
+    assert!(stepper.view.isAccessibilityFocused());
+}
+
 pub fn who_reads_from_the_right_has_more_at_the_left(mtm: MainThreadMarker) {
     let stepper = Stepper::new(3, mtm);
     stepper.is_read_from_the_right();
