@@ -137,6 +137,16 @@ impl Painting {
         self.ink.is_empty()
     }
 
+    /// `now`: the dot of this trial is there, and no line yet. The pointer lay on the canvas when the picture began, and is
+    /// aside by now. Else a line that goes there later looks as if nothing had changed, and bare paper as if something had.
+    pub fn sees_behind_the_pointer(&mut self, trial: &Trial, now: &Picture) {
+        if self.fits(now)
+            && let Some(canvas) = &mut self.canvas
+        {
+            canvas.uncovers(trial.rest(), now);
+        }
+    }
+
     /// The canvas that all of the outline is drawn on. `None`: none that anybody sees is there.
     pub fn canvas_of(&mut self, outline: &Outline) -> Option<Area> {
         let marks: Vec<Mark> = outline.0.iter().flat_map(|stroke| stroke.marks(1.0)).collect();
@@ -995,7 +1005,9 @@ mod tests {
         cover(&mut now, [123, 68, 19, 14], dark);
         assert_eq!(painting.went_wrong([&before, &now], dark), Some(false));
         // It falls on a line of the body.
-        [[98, 48, 105, 5], [98, 98, 105, 5], [198, 48, 5, 55]].map(|side| cover(&mut now, side, dark));
+        for side in [[98, 48, 105, 5], [98, 98, 105, 5], [198, 48, 5, 55]] {
+            cover(&mut now, side, dark);
+        }
         assert_eq!(painting.went_wrong([&before, &now], dark), Some(true));
     }
 
@@ -1070,6 +1082,49 @@ mod tests {
         for y in top..top + high {
             screen.rgb[3 * (y * 300 + left)..][..3 * wide].copy_from_slice(&color.repeat(wide));
         }
+    }
+
+    /// A body behind a line, on a sheet where the pointer lay when the picture began. And two pictures from when it had
+    /// left: with the dot of the trial, and with all lines.
+    fn began_under_a_pointer(pointer: [usize; 4]) -> (Painting, Trial, [Picture; 2]) {
+        const LINE: &str = "M120 75L180 75";
+        let sheet = ([50, 20, 200, 160], [255; 3]);
+        let mut clean = window(&[sheet]);
+        let line = Outline::read(LINE, Scale::Pixels(300, 200)).unwrap();
+        let area = clean.canvas_of(&line).unwrap();
+        let mut dot = clean.canvas.as_ref().unwrap().picture().clone();
+        let trial = Trial::of(&line, area, &dot).unwrap();
+        let mut painting = window(&[sheet, (pointer, [0; 3])]);
+        for painting in [&mut clean, &mut painting] {
+            draw(painting, LINE, None);
+            draw(painting, BODY, Some(YELLOW));
+        }
+        let mut lines = dot.clone();
+        cover(&mut dot, [118, 73, 5, 5], [0; 3]);
+        for pixel in (0..300 * 200).filter(|pixel| clean.ink.is_on(*pixel)) {
+            lines.rgb[3 * pixel..][..3].fill(0);
+        }
+        (painting, trial, [dot, lines])
+    }
+
+    /// Dark then and dark now: the line looked like a place where nothing was drawn.
+    #[test]
+    fn no_color_goes_on_a_line_where_the_pointer_lay() {
+        let (mut painting, trial, [dot, lines]) = began_under_a_pointer([155, 66, 12, 18]);
+        let places = |painting: &Painting| painting.pours(&lines, |color| color)[0].at.len();
+        assert_eq!(places(&painting), 2);
+        painting.sees_behind_the_pointer(&trial, &dot);
+        assert_eq!(places(&painting), 1);
+    }
+
+    /// Dark then and white now: it looked as if a window had come.
+    #[test]
+    fn a_line_begins_where_the_pointer_lay() {
+        let (mut painting, trial, [dot, lines]) = began_under_a_pointer([220, 60, 12, 20]);
+        let next = Outline::read("M226 70L240 100", Scale::Pixels(300, 200)).unwrap();
+        assert!(!painting.takes(&next, &lines));
+        painting.sees_behind_the_pointer(&trial, &dot);
+        assert!(painting.takes(&next, &lines));
     }
 
     #[test]

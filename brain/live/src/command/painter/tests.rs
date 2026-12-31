@@ -16,6 +16,8 @@ use crate::desk::News;
 use crate::testing::{World, button};
 use crate::tools::Tools;
 
+mod page;
+
 const WIDTH: usize = 320;
 const HEIGHT: usize = 240;
 const GROUND: Color = [192; 3];
@@ -51,8 +53,6 @@ struct Program {
     poured: Cell<usize>,
     /// These two are one shape for its bucket, by a gap that no picture shows.
     joins: [(usize, usize); 2],
-    /// A picture is taken before the last place of a line is poured on, too.
-    is_seen_early: bool,
     /// Its brush leaves this out: x, y, w and h.
     gap: [usize; 4],
     /// Where the last line has left the pointer. It is in the pictures, too.
@@ -84,7 +84,6 @@ impl Program {
             slips: &[],
             poured: Cell::default(),
             joins: [(0, 0); 2],
-            is_seen_early: false,
             gap,
             pointer: Cell::default(),
             scrolls_after: None,
@@ -223,14 +222,8 @@ async fn paints_in(world: &World, program: Program, space: Space, lines: &[&str]
     world.desk.shows(tools);
     world.ring.push(program.frame(world.clock.now()));
     let program = Rc::new(program);
-    let tools = world.tools(unbounded_channel().0);
-    world.desk.draws.set(true);
-    assert!(tools.is_to_draw("Draw me a giraffe"));
-    tools.are_for("a model", space);
-    tools.looks_at(world.ring.newest().as_ref());
-    let works = LocalSet::new();
     let (desk, ring, clock, its) = (world.desk.clone(), world.ring.clone(), world.clock, program.clone());
-    works.spawn_local(async move {
+    let acts = async move {
         let mut done = 0;
         loop {
             sleep(Duration::from_millis(1)).await;
@@ -239,11 +232,11 @@ async fn paints_in(world: &World, program: Program, space: Space, lines: &[&str]
             let poured = its.poured.get();
             new.iter().for_each(|line| its.does(line));
             if !new.is_empty() {
-                let is_early = its.is_seen_early && its.poured.get() > poured;
+                // One is taken before the last place is poured on, too. They come a little later.
                 let before = its.before.borrow();
-                let early = before.last().filter(|_| is_early).map(|screen| its.shown(screen));
+                let early = before.last().filter(|_| its.poured.get() > poured);
+                let early = early.map(|screen| its.shown(screen));
                 let shown = its.shown(&its.screen.borrow());
-                // A picture comes a little later than it was taken.
                 let (ring, its) = (ring.clone(), its.clone());
                 spawn_local(async move {
                     sleep(Duration::from_millis(150)).await;
@@ -261,14 +254,31 @@ async fn paints_in(world: &World, program: Program, space: Space, lines: &[&str]
                 });
             }
         }
-    });
+    };
+    let outcomes = does_while(world, space, lines, acts).await;
+    (program, outcomes)
+}
+
+/// What came of these lines while a program does what it hears.
+async fn does_while(
+    world: &World,
+    space: Space,
+    lines: &[&str],
+    program: impl Future<Output = ()> + 'static,
+) -> Vec<Outcome> {
+    let tools = world.tools(unbounded_channel().0);
+    world.desk.draws.set(true);
+    assert!(tools.is_to_draw("Draw me a giraffe"));
+    tools.are_for("a model", space);
+    tools.looks_at(world.ring.newest().as_ref());
+    let works = LocalSet::new();
+    works.spawn_local(program);
     let works_until_then = async {
         let outcomes = does(world, &tools, lines).await;
         sleep(Duration::from_millis(5)).await;
         outcomes
     };
-    let outcomes = works.run_until(works_until_then).await;
-    (program, outcomes)
+    works.run_until(works_until_then).await
 }
 
 async fn does(world: &World, tools: &Tools, lines: &[&str]) -> Vec<Outcome> {
@@ -504,7 +514,6 @@ async fn a_color_is_looked_at_when_the_last_place_is_poured_on() {
     let program = Program {
         slips: &[2],
         joins: [(225, 75), (85, 75)],
-        is_seen_early: true,
         ..Program::new()
     };
     let lines = [BRUSH, BODY, ears[0], ears[1], FILL, POUR];
