@@ -23,14 +23,19 @@ pub fn note(space: Space) -> String {
     }
 }
 
+/// A model draws as far as it is told that the canvas goes, and a little farther, so one part in so many is kept back at
+/// each side.
+const AIR: i64 = 40;
+
 /// Where the canvas may be. A model that is told so paints inside of it, and not beside it: what goes
 /// beside is not drawn.
 pub async fn areas(frame: &Frame, scale: Scale) -> Option<String> {
     let jpeg = frame.jpeg.clone();
-    let areas = off_thread(move || Some(plain_areas(Picture::from_jpeg(&jpeg).ok()?))).await?;
+    let areas = off_thread(move || Some(plain_areas(&Picture::from_jpeg(&jpeg).ok()?))).await?;
     let told = areas.iter().map(|(area, [red, green, blue])| {
-        let (left, top) = scale.written((area.x, area.y));
-        let (right, bottom) = scale.written((area.x + area.w, area.y + area.h));
+        let (across, down) = (area.w / AIR, area.h / AIR);
+        let (left, top) = scale.written((area.x + across, area.y + down));
+        let (right, bottom) = scale.written((area.x + area.w - across, area.y + area.h - down));
         format!("x {left} to {right}, y {top} to {bottom} in #{red:02X}{green:02X}{blue:02X}")
     });
     let told: Vec<String> = told.collect();
@@ -247,10 +252,11 @@ mod tests {
         let frame = Frame::new(screen.to_jpeg(91), 600, 400, 0.0);
         let told = areas(&frame, Scale::Pixels(600, 400)).await.unwrap();
         // What is around it is plain as well, and larger.
-        assert!(told.contains("if it is there: x 1 to 599, y 1 to 399 in #"), "{told}");
-        assert!(told.ends_with("; x 201 to 499, y 101 to 299 in #FFFFFF."), "{told}");
+        assert!(told.contains("if it is there: x 15 to 585, y 10 to 390 in #"), "{told}");
+        // The ear of a cat goes over the edge that it is told, and not over that of the canvas.
+        assert!(told.ends_with("; x 208 to 492, y 105 to 295 in #FFFFFF."), "{told}");
         let told = areas(&frame, Scale::Grid(600, 400)).await.unwrap();
-        assert!(told.contains("; x 335 to 832, y 25"), "{told}");
+        assert!(told.contains("; x 347 to 820, y 26"), "{told}");
     }
 
     /// It is not made for one of them.

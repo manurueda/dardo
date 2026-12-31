@@ -1,11 +1,11 @@
 //! The colors that a program offers: small plain squares or rounds, side by side.
 
-use dardo_lines::{Element, Point};
+use dardo_lines::{Area, Element, Point};
 use dardo_picture::Picture;
 use dardo_text::text::lower;
 
-use crate::colors::{Color, difference, mistake, named};
-use crate::{color_at, mean};
+use crate::colors::{Color, difference, may_look_like, mistake, named};
+use crate::{color_at, mean, middle};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Palette(Vec<Swatch>);
@@ -22,6 +22,8 @@ const SMALLEST: usize = 5;
 const LARGEST: usize = 48;
 /// In the same plain area, each of red, green and blue is this alike. A compressed picture is never quite plain.
 const PLAIN: u8 = 26;
+/// And where one begins, a pixel is this much like those beside it. In the shade between two colors it is not.
+const FLAT: u8 = 14;
 /// Fewer than this are no palette, but the buttons of a window or a chart.
 const LEAST: usize = 6;
 /// So many of them are more than a gray.
@@ -29,20 +31,22 @@ const LEAST_BRIGHT: usize = 3;
 const BRIGHT: u8 = 80;
 /// Two colors of a palette differ by this at least, or they count once.
 const ANOTHER: f64 = 45.0;
-/// From one to the next, in sizes of one.
-const APART: f64 = 2.6;
+/// From one to the next, in sizes of one. The one between them may not be seen: what is chosen has a mark on it.
+const APART: f64 = 3.4;
 
 impl Palette {
-    /// By the names that the program gives them: `Yellow`, `Color: #ffcc00`.
-    pub fn told<'a>(elements: impl IntoIterator<Item = &'a Element>) -> Option<Palette> {
+    /// By the names that the program gives them: `Yellow`, `Color: #ffcc00`. The yellow of one is the orange of another one,
+    /// so what `picture` shows there counts, unless that is only the word on a button.
+    pub fn told<'a>(elements: impl IntoIterator<Item = &'a Element>, picture: &Picture) -> Option<Palette> {
         let swatch = |element: &Element| {
             let area = element.area;
             let side = 2 * LARGEST as i64;
             let is_small = area.w > 0 && area.h > 0 && area.w <= side && area.h <= side;
             let names = [&element.title, &element.label, &element.help, &element.value];
-            let color = names.into_iter().find_map(|name| said(name)).filter(|_| is_small)?;
+            let told = names.into_iter().find_map(|name| said(name)).filter(|_| is_small)?;
+            let shown = inside(picture, area).filter(|shown| may_look_like(told, *shown));
             Some(Swatch {
-                color,
+                color: shown.unwrap_or(told),
                 at: area.center(),
             })
         };
@@ -98,6 +102,13 @@ impl Palette {
 fn spread(color: &Color) -> u8 {
     let (least, most) = (color.iter().min(), color.iter().max());
     most.unwrap_or(&0) - least.unwrap_or(&0)
+}
+
+/// The color of most of its middle part: not that of its edge, nor of a mark on it.
+fn inside(picture: &Picture, Area { x, y, w, h }: Area) -> Option<Color> {
+    let across = |from: i64, long: i64| from + long / 5..=from + long - long / 5;
+    let places = across(y, h).flat_map(|y| across(x, w).map(move |x| (x, y)));
+    middle(places.filter_map(|at| color_at(picture, at)).collect())
 }
 
 /// The color that a name is of, when it is of nothing else.
@@ -156,6 +167,17 @@ impl Plain {
 fn plain_areas(picture: &Picture) -> Vec<Plain> {
     let (width, height) = (picture.width, picture.height);
     let color = |pixel: usize| [0, 1, 2].map(|part| picture.rgb[3 * pixel + part]);
+    let beside = |pixel: usize| {
+        let (x, y) = (pixel % width, pixel / width);
+        let sides = [
+            (x > 0).then(|| pixel - 1),
+            (x + 1 < width).then(|| pixel + 1),
+            (y > 0).then(|| pixel - width),
+            (y + 1 < height).then(|| pixel + width),
+        ];
+        sides.into_iter().flatten()
+    };
+    let is_alike = |pixel: usize, of: Color, most: u8| (0..3).all(|part| color(pixel)[part].abs_diff(of[part]) <= most);
     let mut is_left = vec![true; width * height];
     let mut areas = vec![];
     let mut pixels = vec![];
@@ -164,7 +186,10 @@ fn plain_areas(picture: &Picture) -> Vec<Plain> {
             continue;
         }
         let of = color(first);
-        let is_like = |pixel: usize| (0..3).all(|part| color(pixel)[part].abs_diff(of[part]) <= PLAIN);
+        // One that begins at the edge of a square takes in the lines around it, and is no square any more.
+        if !beside(first).all(|pixel| is_alike(pixel, of, FLAT)) {
+            continue;
+        }
         is_left[first] = false;
         pixels.clear();
         pixels.push(first);
@@ -180,17 +205,12 @@ fn plain_areas(picture: &Picture) -> Vec<Plain> {
             area.size += 1;
             area.left = area.left.min(x);
             area.right = area.right.max(x);
+            area.top = area.top.min(y);
             area.bottom = area.bottom.max(y);
-            let sides = [
-                (x > 0).then(|| pixel - 1),
-                (x + 1 < width).then(|| pixel + 1),
-                (y > 0).then(|| pixel - width),
-                (y + 1 < height).then(|| pixel + width),
-            ];
-            for beside in sides.into_iter().flatten() {
-                if is_left[beside] && is_like(beside) {
-                    is_left[beside] = false;
-                    pixels.push(beside);
+            for pixel in beside(pixel) {
+                if is_left[pixel] && is_alike(pixel, of, PLAIN) {
+                    is_left[pixel] = false;
+                    pixels.push(pixel);
                 }
             }
         }
@@ -330,6 +350,73 @@ mod tests {
         }
     }
 
+    /// As old paint programs have them, with two pixels for a point: each color lies in a frame that is dark above it and
+    /// light below, so black and white run together with theirs.
+    fn in_frames() -> Picture {
+        let mut picture = canvas(600, 100, GROUND);
+        for (row, colors) in [OLD, BRIGHT_ONES].into_iter().enumerate() {
+            for (column, name) in colors.into_iter().enumerate() {
+                let (x, y) = (40 + 16 * column, 9 + 16 * row);
+                let mut put =
+                    |[x, y, w, h]: [usize; 4], color| square(&mut picture, [2 * x, 2 * y, 2 * w, 2 * h], color);
+                put([x, y, 16, 16], [255; 3]);
+                put([x, y, 15, 15], [128; 3]);
+                put([x + 1, y + 1, 14, 14], GROUND);
+                put([x + 1, y + 1, 13, 13], [0; 3]);
+                put([x + 2, y + 2, 12, 12], named(name).unwrap());
+            }
+        }
+        picture
+    }
+
+    /// What a picture with `share` as many pixels shows of it, when all of it lies so much farther to the left and up.
+    fn smaller(picture: &Picture, share: f64, [left, up]: [f64; 2]) -> Picture {
+        let [width, height] = [picture.width, picture.height].map(|side| (side as f64 * share) as usize - 2);
+        let step = 1.0 / share;
+        let covers = |from: f64| {
+            let part = move |at: usize| (from + step).min(at as f64 + 1.0) - from.max(at as f64);
+            (from as usize..(from + step).ceil() as usize).map(move |at| (at, part(at) / step))
+        };
+        let pixel = |x: usize, y: usize| {
+            let mut sum = [0.0; 3];
+            for (row, high) in covers(up + y as f64 * step) {
+                for (column, wide) in covers(left + x as f64 * step) {
+                    let color = color_at(picture, (column as i64, row as i64)).unwrap();
+                    (0..3).for_each(|part| sum[part] += f64::from(color[part]) * high * wide);
+                }
+            }
+            sum.map(|part| part.round() as u8)
+        };
+        let places = (0..height).flat_map(|y| (0..width).map(move |x| (x, y)));
+        let rgb = places.flat_map(|(x, y)| pixel(x, y)).collect();
+        Picture { width, height, rgb }
+    }
+
+    /// The brain gets a picture of 1,280 pixels, however many points a screen has.
+    #[test]
+    fn no_color_is_missing_at_any_size() {
+        let screen = in_frames();
+        let asides = [0.0, 0.5, 1.0, 1.5];
+        let asides = || asides.into_iter().flat_map(|x| asides.map(|y| [x, y]));
+        for points in [1024.0, 1280.0, 1440.0, 1512.0, 1728.0, 1920.0] {
+            for aside in asides() {
+                let share = 1280.0 / points / 2.0;
+                let picture = compressed(&smaller(&screen, share, aside));
+                let palette = Palette::seen(&picture).unwrap_or_else(|| panic!("none on {points} points"));
+                for (row, colors) in [OLD, BRIGHT_ONES].into_iter().enumerate() {
+                    for (column, name) in colors.into_iter().enumerate() {
+                        let at = palette.nearest(named(name).unwrap()).at;
+                        let is_in = |at: i64, aside: f64, start: usize| {
+                            (at as f64 / share + aside - 2.0 * start as f64 - 16.0).abs() < 10.0
+                        };
+                        let is_it = is_in(at.0, aside[0], 40 + 16 * column) && is_in(at.1, aside[1], 9 + 16 * row);
+                        assert!(is_it, "{name} on {points} points, {aside:?} aside: {at:?}");
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn rounds_are_one_as_well() {
         let mut picture = canvas(600, 200, [243; 3]);
@@ -403,11 +490,12 @@ mod tests {
             ..element("AXButton", name)
         };
         let elements: Vec<Element> = names.into_iter().enumerate().map(button).collect();
-        let palette = Palette::told(&elements).unwrap();
+        let screen = canvas(400, 100, GROUND);
+        let palette = Palette::told(&elements, &screen).unwrap();
         for (name, x) in [("red", 40), ("yellow", 100), ("lime", 130), ("white", 190)] {
             assert_eq!(palette.nearest(named(name).unwrap()).at, (x, 20), "{name}");
         }
-        assert_eq!(Palette::told(&elements[..5]), None, "too few");
+        assert_eq!(Palette::told(&elements[..5], &screen), None, "too few");
         let others = [
             "Pencil",
             "Brush",
@@ -418,11 +506,58 @@ mod tests {
             "Mint",
         ];
         let others: Vec<Element> = others.into_iter().enumerate().map(button).collect();
-        assert_eq!(Palette::told(&others), None);
+        assert_eq!(Palette::told(&others, &screen), None);
         let wide = elements.iter().map(|element| Element {
             area: Area { w: 300, ..element.area },
             ..element.clone()
         });
-        assert_eq!(Palette::told(&wide.collect::<Vec<_>>()), None);
+        assert_eq!(Palette::told(&wide.collect::<Vec<_>>(), &screen), None);
+    }
+
+    /// Its own black and yellow are what it paints with. The one that is chosen has a mark on it.
+    #[test]
+    fn a_name_is_the_color_that_is_seen_there() {
+        let colors: [(&str, Color); 8] = [
+            ("Black", [0x1d, 0x1d, 0x1f]),
+            ("White", [255; 3]),
+            ("Red", [0xf0, 0x44, 0x3a]),
+            ("Orange", [0xff, 0x9a, 0x1f]),
+            ("Yellow", [0xff, 0xd2, 0x3f]),
+            ("Green", [0x3d, 0xbb, 0x61]),
+            ("Purple", [0x9a, 0x5c, 0xf0]),
+            ("Pink", [0xff, 0x9f, 0xc0]),
+        ];
+        let mut screen = canvas(400, 100, GROUND);
+        let mut elements = vec![];
+        for (n, (name, color)) in colors.into_iter().enumerate() {
+            let area = Area {
+                x: 20 + 30 * n as i64,
+                y: 40,
+                w: 20,
+                h: 20,
+            };
+            square(&mut screen, [20 + 30 * n, 40, 20, 20], color);
+            elements.push(Element {
+                area,
+                ..element("AXButton", name)
+            });
+        }
+        square(&mut screen, [27, 49, 6, 2], [255; 3]);
+        // Only the word is on it.
+        elements.push(Element {
+            area: Area {
+                x: 300,
+                y: 40,
+                w: 40,
+                h: 20,
+            },
+            ..element("AXButton", "Blue")
+        });
+        let palette = Palette::told(&elements, &compressed(&screen)).unwrap();
+        for (name, color) in colors {
+            let taken = palette.nearest(named(name).unwrap()).color;
+            assert!(difference(taken, color) < 12.0, "{name}: {taken:?}");
+        }
+        assert_eq!(palette.nearest([0, 0, 255]).color, [0, 0, 255]);
     }
 }

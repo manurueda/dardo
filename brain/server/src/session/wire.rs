@@ -61,8 +61,8 @@ impl Wire {
     }
 
     /// A few words for the user.
-    pub fn say(&self, text: impl Into<String>) {
-        self.tell(ev::SAY, &Say { text: text.into() });
+    pub fn say(&self, said: impl Into<Say>) {
+        self.tell(ev::SAY, &said.into());
     }
 
     pub fn error(&self, code: &str, message: impl Into<String>) {

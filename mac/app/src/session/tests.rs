@@ -1924,9 +1924,9 @@ async fn the_app_hears_the_voice_and_when_the_brain_is_gone() {
     let sound = media::encode(MediaKind::VoiceOut, 0.0, 1, &[1, 0, 254, 255]);
     world.brain.told.send(Message::Media(sound)).unwrap();
     world.brain.told.send(Message::Text("nonsense".into())).unwrap();
-    world.says(ev::SAY, json!(Say { text: "hello".into() }));
+    world.says(ev::SAY, json!(Say::from("hello")));
     assert_eq!(told!(world, Told::Voice(samples) => samples), [1, -2]);
-    assert_eq!(told!(world, Told::Says(text) => text), "hello");
+    assert_eq!(told!(world, Told::Says(said) => said.text), "hello");
     world.brain.told = unbounded_channel().0;
     told!(world, Told::Ended => ());
     soon(&mut world.work).await;
