@@ -18,7 +18,7 @@ pub const CHATGPT: Provider = Provider {
         } else {
             "https://chatgpt.com/download"
         },
-        sign_in: "codex login",
+        sign_in: Some("codex login"),
     }),
     speaks: Speaks::Codex,
     start: Some("default"),
@@ -34,7 +34,7 @@ pub const PLANS: &[Provider] = &[
         at: At::Program(Program {
             name: "Claude Code",
             page: "https://claude.com/claude-code",
-            sign_in: "claude auth login",
+            sign_in: Some("claude auth login"),
         }),
         speaks: Speaks::ClaudeCode,
         start: Some("claude-sonnet-5-6"),

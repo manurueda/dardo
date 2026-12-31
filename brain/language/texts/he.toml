@@ -2043,6 +2043,8 @@ only_a_script = "המודל הזה רק חוזר על טקסט מוכן, וגם 
 no_program = "התוכנה {name} לא נמצאה במחשב הזה. אפשר להוריד אותה מכאן: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "אף אחד לא מחובר ל-{name}. יש להקליד {command} במסוף ולהתחבר."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "אף אחד לא מחובר ל-{name}. יש לפתוח את אפליקציית {name} ולהתחבר."
 
 # en: {name} needs a key.
 no_key = "ל-{name} דרוש מפתח API."
@@ -2183,6 +2185,8 @@ bad_settings = "התוכנה {name} לא נפתחת: יש טעות בהגדרו�
 not_in_plan = "מינוי {name} שלך קטן מדי בשביל Dardo. אפשר לבחור שם מינוי גדול יותר, או מודל אחר."
 # en: {name} closed before it said anything. Try again.
 closed = "התוכנה {name} נסגרה לפני שאמרה משהו. כדאי לנסות שוב."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "הגרסה של {name} במחשב הזה ישנה מדי בשביל Dardo. יש להקליד {command} במסוף."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "יש תשובה מ-{name}, אבל ל-Dardo לא הייתה אפשרות לשמור את ההגדרה הזאת. {why}"
 

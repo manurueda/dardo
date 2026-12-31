@@ -16,6 +16,8 @@ use futures_util::TryStreamExt;
 use serde_json::Value;
 
 use crate::endpoint::Ending;
+#[cfg(unix)]
+use crate::program::{Program, Programs};
 use crate::thoughts::answered;
 
 pub fn env(vars: &[(&str, &str)]) -> Env {
@@ -249,6 +251,20 @@ impl Stub {
     /// next start on.
     pub fn set(&self, variables: &str) {
         std::fs::write(self.0.path().join("settings"), variables).unwrap();
+    }
+
+    /// The same Codex, as the ChatGPT app has it inside.
+    pub fn in_the_app(&self) -> Program {
+        let apps = self.0.path().join("apps");
+        let inside = match cfg!(target_os = "macos") {
+            true => apps.join("ChatGPT.app/Contents/Resources/codex-cli/bin"),
+            false => apps.join("chatgpt/resources"),
+        };
+        std::fs::create_dir_all(&inside).unwrap();
+        let codex = self.0.path().join("bin").join("codex");
+        std::os::unix::fs::symlink(codex, inside.join("codex")).unwrap();
+        let programs = Programs::only(&self.env(), vec![]).with_apps(vec![apps]);
+        programs.find("codex", None).unwrap()
     }
 
     /// The brain's environment, with this program chosen and a key in it.

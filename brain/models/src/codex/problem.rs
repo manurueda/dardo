@@ -239,7 +239,7 @@ fn inner(raw: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use dardo_language::{ENGLISH, Written};
-    use dardo_providers::At;
+    use dardo_providers::{At, Newer};
     use serde_json::json;
 
     use super::*;
@@ -437,6 +437,11 @@ mod tests {
                 "Nadie ha iniciado sesión en ChatGPT. Escribe «codex login» en un terminal e inicia sesión.".into(),
             ),
             (
+                not_ready("x", SignIn::NoInItsApp),
+                "Nobody is signed in to ChatGPT. Open the ChatGPT app and sign in.".into(),
+                "Nadie ha iniciado sesión en ChatGPT. Abre la aplicación de ChatGPT e inicia sesión.".into(),
+            ),
+            (
                 stopped("", NO_TOML, false),
                 "ChatGPT does not start: its settings on this computer have a mistake. Take another model.".into(),
                 "ChatGPT no arranca: sus ajustes en este ordenador tienen un error. Elige otro modelo.".into(),
@@ -496,6 +501,22 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// Whoever has it without the app put it there by this name.
+    #[test]
+    fn who_installed_codex_reads_of_codex() {
+        let e = ModelError::other("x").means(Trouble::TooOld {
+            of: "Codex",
+            newer: Newer::Command("codex update"),
+        });
+        assert_eq!(
+            [ENGLISH, Written::of("es").unwrap().texts()].map(|texts| e.told(texts)),
+            [
+                "Codex on this computer is too old for Dardo. Type “codex update” in a terminal.",
+                "Codex es demasiado antiguo en este ordenador para Dardo. Escribe «codex update» en un terminal.",
+            ]
+        );
     }
 
     #[test]

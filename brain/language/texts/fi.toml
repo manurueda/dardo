@@ -1991,6 +1991,8 @@ only_a_script = "Tämä malli vain toistaa käsikirjoitusta, ja senkin vain koea
 no_program = "Dardo ei löydä ohjelmaa {name} tältä tietokoneelta. Saat sen täältä: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Ohjelmaan {name} ei ole kirjauduttu sisään. Kirjoita {command} päätteeseen ja kirjaudu sisään."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Ohjelmaan {name} ei ole kirjauduttu sisään. Avaa {name}-sovellus ja kirjaudu sisään."
 
 # en: {name} needs a key.
 no_key = "{name} vaatii API-avaimen."
@@ -2121,6 +2123,8 @@ bad_settings = "{name} ei käynnisty: sen asetuksissa tällä tietokoneella on v
 not_in_plan = "{name}-tilauksesi ei riitä Dardolle. Valitse siellä suurempi tilaus tai valitse toinen malli."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} sulkeutui sanomatta mitään. Yritä uudelleen."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Tämän tietokoneen {name} on liian vanha Dardolle. Kirjoita {command} päätteeseen."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} vastaa, mutta Dardo ei voinut tallentaa asetusta. {why}"
 

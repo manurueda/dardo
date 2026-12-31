@@ -44,16 +44,19 @@ static ALL: LazyLock<Vec<(&str, PathBuf)>> = LazyLock::new(|| {
 
 fn fetched(version: &str) -> PathBuf {
     let folder = env::temp_dir().join(format!("dardo-tries-codex-{version}"));
+    // With one cache for all, two of them wrote the same file at once on Windows, and one gave up.
+    install(version, &folder.join("npm"), &folder.join("cache"));
+    folder
+}
+
+fn install(version: &str, prefix: &Path, cache: &Path) {
     let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
-    fs::create_dir_all(folder.join("npm")).unwrap();
+    fs::create_dir_all(prefix).unwrap();
     let mut npm = Command::new(npm);
     npm.args(["install", "--global", "--no-audit", "--no-fund", "--loglevel=error"]);
-    npm.arg("--prefix").arg(folder.join("npm"));
-    // With one cache for all, two of them wrote the same file at once on Windows, and one gave up.
-    npm.arg("--cache").arg(folder.join("cache"));
+    npm.arg("--prefix").arg(prefix).arg("--cache").arg(cache);
     npm.arg(format!("@openai/codex@{version}"));
     assert!(npm.status().expect("npm is there").success(), "{version}");
-    folder
 }
 
 /// Of Codex npm starts a script. This is the program behind it.
@@ -351,8 +354,7 @@ fn home(port: u16) -> TempDir {
     let home = tempfile::tempdir().unwrap();
     let codex = home.path().join(".codex");
     fs::create_dir(&codex).unwrap();
-    let node = Command::new("node").args(["-p", "process.execPath"]).output().unwrap();
-    let node = json!(String::from_utf8(node.stdout).unwrap().trim());
+    let node = json!(node());
     let leaves = json!(home.path().join("started"));
     let leaves = json!(format!("require('fs').writeFileSync({leaves}, '')"));
     let tells = json!(format!(
@@ -399,6 +401,11 @@ fn home(port: u16) -> TempDir {
         "last_refresh": "2096-01-01T00:00:00Z"});
     fs::write(codex.join("auth.json"), signed_in.to_string()).unwrap();
     home
+}
+
+fn node() -> String {
+    let node = Command::new("node").args(["-p", "process.execPath"]).output();
+    String::from_utf8(node.unwrap().stdout).unwrap().trim().to_owned()
 }
 
 fn base64url(text: &str) -> String {
@@ -722,6 +729,40 @@ async fn another_model_goes_on_when_the_plan_has_that_one_no_more() {
         assert!(!last.contains("model_switch"), "{version}: {last}");
         assert_eq!(config.chosen.instead_of("chatgpt", other).unwrap().id, *first);
     }
+}
+
+/// Whoever has it from npm types what Dardo says of an old one, and goes on where they were.
+#[tokio::test(flavor = "local")]
+#[ignore = "it fetches Codex from npm"]
+async fn what_dardo_says_of_an_old_one_brings_the_new_one() {
+    let service = Service::start(|_| says("ok"));
+    let home = home(service.port);
+    let (home, cache) = (home.path(), home.path().join("cache"));
+    // Dardo looks there by itself.
+    let prefix = home.join(if cfg!(windows) { "npm" } else { ".npm-global" });
+    install("0.146.0", &prefix, &cache);
+    // GitHub has its own in a folder where everybody may write, and Dardo starts nothing from there.
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(node(), prefix.join("bin/node")).unwrap();
+    let config = Config {
+        codex_bin: String::new(),
+        ..config(home, home)
+    };
+    let mut talk = conversation("chatgpt:default", &config, &Http::new(), Box::new(|_| "SYS".into())).unwrap();
+    let why = talk.ready().await.unwrap_err();
+    assert_eq!(
+        why.told(ENGLISH),
+        "Codex on this computer is too old for Dardo. Type “codex update” in a terminal."
+    );
+    let theirs = prefix.join(if cfg!(windows) { "codex.cmd" } else { "bin/codex" });
+    let mut update = Command::new(theirs);
+    update.arg("update").envs(config.env.iter());
+    update.env("npm_config_prefix", &prefix).env("npm_config_cache", &cache);
+    assert!(update.status().unwrap().success());
+    talk.ready().await.unwrap();
+    let timing = StreamTiming::start();
+    let said: Vec<String> = talk.ask("go", &[], &timing).try_collect().await.unwrap();
+    assert_eq!(said.concat(), "ok");
 }
 
 /// What the user reads when `answer` is all that the service says and `spoil` was done to

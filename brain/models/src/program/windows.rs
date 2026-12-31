@@ -360,6 +360,26 @@ mod tests {
         }
     }
 
+    /// Their folders have almost the same name.
+    #[test]
+    fn the_one_of_the_app_is_not_that_of_the_installer() {
+        let home = tempfile::tempdir().unwrap();
+        let local = home.path().join("Local");
+        let vars = [
+            ("USERPROFILE", home.path().to_str().unwrap()),
+            ("LOCALAPPDATA", local.to_str().unwrap()),
+        ];
+        // The second one is found before the first.
+        for (folder, expected) in [
+            (r"OpenAI\Codex\bin\0.180.0", true),
+            (r"Programs\OpenAI\Codex\bin", false),
+        ] {
+            tool(&local.join(folder), "codex.exe");
+            let codex = Programs::new(&env(&vars)).find("codex", None).unwrap();
+            assert_eq!(codex.is_from_an_app(), expected, "{folder}");
+        }
+    }
+
     #[test]
     fn only_a_program_can_run() {
         let home = tempfile::tempdir().unwrap();

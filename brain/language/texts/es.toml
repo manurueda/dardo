@@ -2035,6 +2035,8 @@ only_a_script = "Este modelo solo repite un guion, y lo hace en un ensayo. Pon u
 no_program = "Dardo no encuentra {name} en este ordenador. Consíguelo aquí: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nadie ha iniciado sesión en {name}. Escribe {command} en un terminal e inicia sesión."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nadie ha iniciado sesión en {name}. Abre la aplicación de {name} e inicia sesión."
 
 # en: {name} needs a key.
 no_key = "{name} necesita una clave."
@@ -2165,6 +2167,8 @@ bad_settings = "{name} no arranca: sus ajustes en este ordenador tienen un error
 not_in_plan = "Tu plan de {name} se queda corto para Dardo. Elige allí uno mayor, u otro modelo."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} se ha cerrado sin decir nada. Inténtalo otra vez."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} es demasiado antiguo en este ordenador para Dardo. Escribe {command} en un terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} contesta, pero Dardo no ha podido guardar tu elección. {why}"
 
