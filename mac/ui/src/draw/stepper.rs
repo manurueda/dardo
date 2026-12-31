@@ -6,7 +6,7 @@ use std::cell::Cell;
 use dardo_stage::lettering::Weight;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
-use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
+use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_class, msg_send, sel};
 use objc2_app_kit::{
     NSAccessibility, NSAccessibilityIncrementorRole, NSAccessibilityPostNotification,
     NSAccessibilityValueChangedNotification, NSBezierPath, NSControl, NSEvent, NSLineCapStyle, NSView,
@@ -141,6 +141,12 @@ define_class!(
         #[unsafe(method(isAccessibilityFocused))]
         fn has_the_keyboard(&self) -> bool {
             has_keyboard(self)
+        }
+
+        /// macOS 27 asks this instead, of the one that has it, and got nobody.
+        #[unsafe(method_id(accessibilityFocusedUIElement))]
+        fn who_has_the_keyboard(&self) -> Option<Retained<AnyObject>> {
+            Some(self.retain().into())
         }
 
         #[unsafe(method(accessibilityPerformIncrement))]
