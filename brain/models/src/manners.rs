@@ -29,6 +29,8 @@ const LONGEST_NOW: &str = "max_completion_tokens";
 pub struct Manners {
     /// To ask for little thinking. None: nothing is said of it.
     ways: Vec<Way>,
+    /// Any server at all: nobody knows whether it takes the first of these, nor in which words it refuses.
+    is_unknown: bool,
     /// Asks it to keep what it read. Nothing: nobody has to.
     keeps: Map<String, Value>,
     takes: Cell<Takes>,
@@ -84,6 +86,7 @@ impl Manners {
         };
         Manners {
             ways,
+            is_unknown: provider.id == "openai-compatible",
             keeps,
             takes: takes.into(),
         }
@@ -190,7 +193,8 @@ impl Manners {
             // The router of vLLM. Of a picture others say the same, with another word.
             "unknown variant `none`",
         ];
-        let about_thinking = names(&ABOUT_THINKING) || has(&self.ways.get(takes.way)?.fields);
+        let is_named = names(&ABOUT_THINKING) || has(&self.ways.get(takes.way)?.fields);
+        let about_thinking = is_named || self.is_unknown;
         let way = takes.way + 1;
         (about_thinking && way < self.ways.len()).then_some(Takes { way, ..takes })
     }

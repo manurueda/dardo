@@ -913,6 +913,28 @@ mod tests {
         );
     }
 
+    /// It never asked for that word, and nobody knows how it says no.
+    #[tokio::test]
+    async fn a_server_that_nobody_knows_is_asked_without_the_word_whatever_it_says() {
+        let value = "Invalid value: 'none'. Supported values are: 'low', 'medium', and 'high'.";
+        for (code, said) in [
+            (400, json!({"error": {"message": value, "param": "reasoning_effort"}}).to_string()),
+            (422, json!({"message": "The request could not be read."}).to_string()),
+            (400, String::new()),
+        ] {
+            let server = StubServer::start([Answer::status(code, said.clone()), events(&[text("wait 1")])]);
+            let model = made("openai-compatible:m", server.url("/v1"), &[]);
+            assert_eq!(text_of(&*model, &[]).await, "wait 1", "{said}");
+            let words: Vec<_> = sent(&server).iter().map(|asked| asked["reasoning_effort"].clone()).collect();
+            assert_eq!(words, [json!("none"), Value::Null], "{said}");
+        }
+        // Without that word in it there is nothing left to leave out.
+        let server = StubServer::start([Answer::status(400, "Bad Request"), Answer::status(400, "Bad Request")]);
+        let model = made("openai-compatible:m", server.url("/v1"), &[]);
+        let reply = reply_to(&*model, "go", &[], &StreamTiming::start()).await;
+        assert_eq!((reply.is_err(), sent(&server).len()), (true, 2));
+    }
+
     #[test]
     fn some_models_point_on_the_grid_whoever_serves_them() {
         let grid = "qwen3.5:4b qwen3.5:9b-q4_K_M Qwen/Qwen3.5-9B qwen3.5 qwen/qwen3-vl-8b qwen3.6:27b \
