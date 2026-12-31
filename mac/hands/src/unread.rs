@@ -19,6 +19,8 @@ const PROMPT: char = '❯';
 const ANSWER: char = '⏺';
 /// What it shows in an empty box while something waits. More may stand after it.
 const EMPTY: &str = "Pressuptoeditqueuedmessages";
+/// What stands in its box once Ctrl-Z has put it away. The shell has the keys then.
+const PUT_AWAY: &str = "ClaudeCodeissuspended.Run`fg`";
 /// There a Return sends what waits.
 const RETURN_HURRIES: &str = "Entertosendthemnow";
 /// Under the last text that waits. One that is long has lost its end there.
@@ -133,7 +135,8 @@ pub fn boxed(shown: &str) -> Option<&str> {
     let (above, _) = shown.rsplit_once(LINE)?;
     let (_, written) = above.trim_end_matches(LINE).rsplit_once(LINE)?;
     let text = written.strip_prefix(PROMPT)?;
-    Some(if text.starts_with(EMPTY) { "" } else { text })
+    let is_there = !text.contains(PUT_AWAY);
+    is_there.then(|| if text.starts_with(EMPTY) { "" } else { text })
 }
 
 /// Whether what is typed now stays unsent until a Return: the program in this terminal shows its box, and asks nothing.
@@ -292,6 +295,13 @@ mod tests {
    2. No
 ────────────────────────────────────────
  Esc to cancel";
+    const PUT_AWAY: &str = "
+────────────────────────────────────────
+❯\u{a0}
+Claude Code is suspended. Run `fg` to bring it back · ctrl+_ to undo typing─────
+  ⏸ manual mode on · ? for shortcuts
+zsh: suspended  claude
+ada@mac work %";
     const SHELL: &str = "$ git status";
     const VIM: &str = "
 Let me say hello
@@ -353,7 +363,15 @@ hello.txt                    1,1  All";
             // A page can show the same.
             assert!(!is_there(shown, "com.apple.Safari"), "{shown}");
         }
-        for shown in [ASKS, ASKS_WHILE_IT_WAITS, SHELL, VIM, "Overwrite hello.txt? (y/n) ", ""] {
+        for shown in [
+            ASKS,
+            ASKS_WHILE_IT_WAITS,
+            PUT_AWAY,
+            SHELL,
+            VIM,
+            "Overwrite hello.txt? (y/n) ",
+            "",
+        ] {
             assert!(!is_there(shown, "com.apple.Terminal"), "{shown}");
         }
     }
