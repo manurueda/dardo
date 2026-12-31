@@ -2053,7 +2053,7 @@ no_words = "Jawapan {name} kosong. Pilih model lain."
 # en: {name} did not answer as it should: {said}
 odd = "{name} tidak menjawab seperti yang sepatutnya: {said}"
 # en: {name} on this computer is too old for Dardo. Get the new one here: {page}
-too_old = "{name} pada komputer ini terlalu lama untuk Dardo. Dapatkan yang baharu di sini: {page}"
+too_old = "Versi {name} pada komputer ini terlalu lama untuk Dardo. Dapatkan yang baharu di sini: {page}"
 # en: {name} does not start: its settings on this computer have a mistake. Take another model.
 bad_settings = "{name} tidak dapat dibuka: ada kesilapan dalam setingnya pada komputer ini. Pilih model lain."
 # en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.

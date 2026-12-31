@@ -2118,7 +2118,7 @@ too_old = "Ezen a számítógépen a {name} túl régi a Dardóhoz. Az újat inn
 # en: {name} does not start: its settings on this computer have a mistake. Take another model.
 bad_settings = "{name} nem indul el: hiba van a beállításaiban ezen a számítógépen. Válasszon másik modellt."
 # en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
-not_in_plan = "A {name}-előfizetése túl kicsi a Dardóhoz. Válasszon ott nagyobbat, vagy válasszon másik modellt."
+not_in_plan = "A {name}-előfizetése nem elég a Dardóhoz. Válasszon ott nagyobbat, vagy válasszon másik modellt."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} kilépett, mielőtt bármit mondott volna. Próbálja újra."
 # en: {name} answers, but Dardo could not save your choice. {why}

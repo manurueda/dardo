@@ -2177,7 +2177,7 @@ too_old = "Программа {name} на этом компьютере слиш
 # en: {name} does not start: its settings on this computer have a mistake. Take another model.
 bad_settings = "Программа {name} не запускается: в ее настройках на этом компьютере есть ошибка. Выберите другую модель."
 # en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
-not_in_plan = "Ваша подписка {name} слишком мала для Dardo. Выберите там подписку побольше или другую модель."
+not_in_plan = "Вашей подписки {name} не хватает для Dardo. Выберите там подписку побольше или другую модель."
 # en: {name} closed before it said anything. Try again.
 closed = "Программа {name} завершила работу, ничего не ответив. Попробуйте еще раз."
 # en: {name} answers, but Dardo could not save your choice. {why}

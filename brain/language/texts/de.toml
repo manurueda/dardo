@@ -2119,7 +2119,7 @@ too_old = "{name} auf diesem Computer ist zu alt für Dardo. Das neue gibt es hi
 # en: {name} does not start: its settings on this computer have a mistake. Take another model.
 bad_settings = "{name} startet nicht: In seinen Einstellungen auf diesem Computer steckt ein Fehler. Wähl ein anderes Modell."
 # en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
-not_in_plan = "Dein {name}-Abo ist zu klein für Dardo. Wähl dort ein größeres, oder ein anderes Modell."
+not_in_plan = "Dein {name}-Abo reicht nicht für Dardo. Wähl dort ein größeres Abo oder ein anderes Modell."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} hat sich beendet, ohne etwas zu sagen. Versuch es noch einmal."
 # en: {name} answers, but Dardo could not save your choice. {why}

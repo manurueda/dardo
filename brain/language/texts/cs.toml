@@ -2177,7 +2177,7 @@ too_old = "Program {name} je na tomto počítači pro Dardo příliš starý. No
 # en: {name} does not start: its settings on this computer have a mistake. Take another model.
 bad_settings = "Program {name} se nespustil: v jeho nastavení na tomto počítači je chyba. Vyberte jiný model."
 # en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
-not_in_plan = "Váš tarif {name} je pro Dardo příliš malý. Vyberte si tam větší, nebo jiný model."
+not_in_plan = "Váš tarif {name} na Dardo nestačí. Vyberte si tam vyšší tarif, nebo jiný model."
 # en: {name} closed before it said anything. Try again.
 closed = "Program {name} skončil dřív, než stihl cokoli odpovědět. Zkuste to znovu."
 # en: {name} answers, but Dardo could not save your choice. {why}
