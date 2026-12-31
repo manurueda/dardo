@@ -2040,6 +2040,8 @@ only_a_script = "Ovaj model samo reproducira scenarij, i to samo za probu. Upiš
 no_program = "Dardo na ovom računalu ne nalazi program {name}. Preuzmite ga ovdje: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nitko nije prijavljen u program {name}. Upišite {command} u terminal i prijavite se."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nitko nije prijavljen u program {name}. Otvorite aplikaciju {name} i prijavite se."
 
 # en: {name} needs a key.
 no_key = "{name} traži API ključ."
@@ -2180,6 +2182,8 @@ bad_settings = "Program {name} ne pokreće se: u njegovim je postavkama na ovom 
 not_in_plan = "Vaš {name} plan nije dovoljan za Dardo. Ondje odaberite veći plan ili odaberite drugi model."
 # en: {name} closed before it said anything. Try again.
 closed = "Program {name} završio je prije nego što je išta odgovorio. Pokušajte ponovno."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Program {name} na ovom je računalu prestar za Dardo. Upišite {command} u terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} odgovara, ali Dardo nije mogao spremiti vaš odabir. {why}"
 

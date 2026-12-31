@@ -2040,6 +2040,8 @@ only_a_script = "Эта модель лишь повторяет сценари�
 no_program = "Dardo не находит на этом компьютере программу {name}. Скачайте ее здесь: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Никто не вошел в программу {name}. Введите {command} в терминале и войдите."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Никто не вошел в программу {name}. Откройте приложение {name} и войдите."
 
 # en: {name} needs a key.
 no_key = "Для {name} нужен ключ API."
@@ -2180,6 +2182,8 @@ bad_settings = "Программа {name} не запускается: в ее �
 not_in_plan = "Вашей подписки {name} не хватает для Dardo. Выберите там подписку побольше или другую модель."
 # en: {name} closed before it said anything. Try again.
 closed = "Программа {name} завершила работу, ничего не ответив. Попробуйте еще раз."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Программа {name} на этом компьютере слишком старая для Dardo. Введите {command} в терминале."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} отвечает, но Dardo не удалось сохранить ваш выбор. {why}"
 

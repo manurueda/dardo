@@ -1940,6 +1940,8 @@ only_a_script = "このモデルは、試し実行で台本を再生するだけ
 no_program = "このコンピュータに{name}が見つかりません。ここから入手してください：{page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name}にサインインされていません。ターミナルで{command}と入力して、サインインしてください。"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name}にサインインされていません。{name}アプリを開いて、サインインしてください。"
 
 # en: {name} needs a key.
 no_key = "{name}を使うにはAPIキーが必要です。"
@@ -2060,6 +2062,8 @@ bad_settings = "{name}が起動しません。このコンピュータでの設�
 not_in_plan = "お使いの{name}のプランは、Dardoには足りません。もっと大きいプランにするか、別のモデルを選んでください。"
 # en: {name} closed before it said anything. Try again.
 closed = "{name}が何も答えないまま終了しました。もう一度試してください。"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "このコンピュータの{name}は、Dardoには古すぎます。ターミナルで{command}と入力してください。"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name}は答えていますが、Dardoはこの設定を保存できませんでした。{why}"
 

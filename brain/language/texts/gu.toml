@@ -1991,6 +1991,8 @@ only_a_script = "આ મૉડલ ફક્ત એક સ્ક્રિપ્�
 no_program = "Dardo ને આ કમ્પ્યુટર પર {name} મળતું નથી. તેને અહીંથી ઇન્સ્ટૉલ કરો: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "કોઈએ {name} માં સાઇન ઇન કર્યું નથી. ટર્મિનલમાં {command} ટાઇપ કરો અને સાઇન ઇન કરો."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "કોઈએ {name} માં સાઇન ઇન કર્યું નથી. {name} ઍપ ખોલો અને સાઇન ઇન કરો."
 
 # en: {name} needs a key.
 no_key = "{name} માટે API key જોઈએ."
@@ -2121,6 +2123,8 @@ bad_settings = "{name} ચાલુ થતું નથી: આ કમ્પ્�
 not_in_plan = "તમારો {name} પ્લાન Dardo માટે પૂરતો નથી. ત્યાં મોટો પ્લાન લો, અથવા બીજું મૉડલ પસંદ કરો."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} કંઈ કહ્યા વિના બંધ થઈ ગયું. ફરી પ્રયાસ કરો."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "આ કમ્પ્યુટર પરનું {name} Dardo માટે ઘણું જૂનું છે. ટર્મિનલમાં {command} ટાઇપ કરો."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} તરફથી જવાબ આવે છે, પણ Dardo આ સેટિંગ સેવ ન કરી શક્યું. {why}"
 

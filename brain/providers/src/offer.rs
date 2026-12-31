@@ -36,6 +36,8 @@ pub enum SignIn {
     Yes,
     WithApiKey,
     No,
+    /// The same, and they have it from its app: there they sign in.
+    NoInItsApp,
     #[default]
     Unknown,
     NoAnswer,
@@ -88,6 +90,7 @@ impl Offer {
         match (&self.is, provider.at) {
             (Is::Plan(SignIn::NotInstalled), At::Program(program)) => Some(Trouble::NoProgram(program)),
             (Is::Plan(SignIn::No), At::Program(program)) => Some(Trouble::NoSignIn(program)),
+            (Is::Plan(SignIn::NoInItsApp), At::Program(program)) => Some(Trouble::NoSignIn(program.in_its_app())),
             // Whoever gave no clear answer may be signed in.
             (Is::Plan(_), _) => None,
             (Is::Service { address: Err(why), .. }, _) => Some(provider.no_address(*why, choose_in)),
@@ -163,7 +166,7 @@ impl SignIn {
         match self {
             SignIn::Yes => "signed in",
             SignIn::WithApiKey => "signed in with an API key (not a ChatGPT plan)",
-            SignIn::No => "not signed in",
+            SignIn::No | SignIn::NoInItsApp => "not signed in",
             SignIn::Unknown | SignIn::NoAnswer => "sign-in state unknown",
             SignIn::NotInstalled => "not found",
         }
@@ -296,6 +299,7 @@ mod tests {
         for (sign_in, expected) in [
             (SignIn::NotInstalled, Some(Trouble::NoProgram(codex))),
             (SignIn::No, Some(Trouble::NoSignIn(codex))),
+            (SignIn::NoInItsApp, Some(Trouble::NoSignIn(codex.in_its_app()))),
             (SignIn::Yes, None),
             (SignIn::WithApiKey, None),
             (SignIn::Unknown, None),

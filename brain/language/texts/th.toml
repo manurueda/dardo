@@ -1940,6 +1940,8 @@ only_a_script = "โมเดลนี้แค่เล่นตามสคร
 no_program = "ไม่พบ {name} ในคอมพิวเตอร์เครื่องนี้ ดาวน์โหลดได้ที่นี่: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "ยังไม่มีใครลงชื่อเข้า {name} ให้พิมพ์ {command} ในเทอร์มินัล แล้วลงชื่อเข้า"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "ยังไม่มีใครลงชื่อเข้า {name} ให้เปิดแอป {name} แล้วลงชื่อเข้า"
 
 # en: {name} needs a key.
 no_key = "{name} ต้องใช้คีย์ API"
@@ -2060,6 +2062,8 @@ bad_settings = "{name} เปิดไม่ขึ้น เพราะกา�
 not_in_plan = "แพ็กเกจ {name} ของคุณเล็กเกินไปสำหรับ Dardo ให้เลือกแพ็กเกจที่ใหญ่กว่าที่นั่น หรือเลือกโมเดลอื่น"
 # en: {name} closed before it said anything. Try again.
 closed = "{name} ปิดไปก่อนที่จะตอบอะไร ลองอีกครั้ง"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} ในคอมพิวเตอร์เครื่องนี้เก่าเกินไปสำหรับ Dardo ให้พิมพ์ {command} ในเทอร์มินัล"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} ตอบกลับมาแล้ว แต่ Dardo บันทึกการตั้งค่านี้ไม่สำเร็จ {why}"
 

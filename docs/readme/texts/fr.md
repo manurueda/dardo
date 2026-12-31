@@ -161,6 +161,9 @@ Regarde tout seul, et vous prévient dès qu’elle a écrit
 ## say.again.2.does
 Attend, et vous dit comment ça s’est passé
 
+## say.draw
+« Dessine-moi une girafe »
+
 ## say.keep
 Retenir
 
@@ -549,6 +552,9 @@ Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Dis à Ana qu
 
 ## cart.shows
 Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Mets dans mon panier le moins cher qui arrive demain », et 1,7 seconde après le dernier mot, la bonne bouilloire parmi six est dans le panier. Dardo répond : ajoutée au panier, c’est la moins chère qui arrive demain
+
+## giraffe.shows
+Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Dessine-moi une girafe ». Le pointeur prend le pinceau de JS Paint, trace la girafe ligne par ligne et verse les couleurs. Les 7,6 secondes de réflexion de Claude, au début, sont coupées
 
 ## speed.clock
 À vitesse réelle, en une seule prise chacun, sur un MacBook avec M3 Max. Du dernier mot à la fin : 1,5 et 1,7 seconde. Une voix d’ordinateur parle anglais, et la messagerie et la boutique sont inventées.

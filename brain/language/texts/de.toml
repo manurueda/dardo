@@ -1992,6 +1992,8 @@ only_a_script = "Dieses Modell spielt nur ein Skript ab, und das nur im Probelau
 no_program = "Dardo findet {name} nicht auf diesem Computer. Das Programm gibt es hier: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Niemand ist bei {name} angemeldet. Tippe {command} im Terminal ein und melde dich an."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Niemand ist bei {name} angemeldet. Öffne die {name}-App und melde dich an."
 
 # en: {name} needs a key.
 no_key = "Für {name} brauchst du einen API-Schlüssel."
@@ -2122,6 +2124,8 @@ bad_settings = "{name} startet nicht: In seinen Einstellungen auf diesem Compute
 not_in_plan = "Dein {name}-Abo reicht nicht für Dardo. Wähl dort ein größeres Abo oder ein anderes Modell."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} hat sich beendet, ohne etwas zu sagen. Versuch es noch einmal."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} auf diesem Computer ist zu alt für Dardo. Tippe {command} im Terminal ein."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} antwortet, aber Dardo konnte die Einstellung nicht speichern. {why}"
 

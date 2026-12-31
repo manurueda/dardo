@@ -78,7 +78,7 @@ pub async fn check(config: &Config) -> Report {
                 "provider claude-code: (runs your own Claude Code CLI, no API key)",
             ),
         ],
-        chatgpt: plan("Codex CLI", codex, with_codex, codex::SIGN_IN_HINT),
+        chatgpt: plan("Codex CLI", codex, with_codex, codex::sign_in_hint(with_codex)),
         claude: Plan {
             account,
             ..plan("Claude Code", claude, with_claude, claude_process::SIGN_IN_HINT)
@@ -110,12 +110,16 @@ async fn status(program: Option<&Program>, args: &[&str], read: fn(&str) -> Foun
     };
     // Claude Code may renew their login first. Stopped in the middle of that, it would sign
     // them out.
-    match program.run_to_its_end(args, LIMIT).await {
+    let found = match program.run_to_its_end(args, LIMIT).await {
         Ok(output) if output.status.success() => read(&text_of(&output)),
         // Somebody ended it before it could say so.
         Ok(output) if output.status.code().is_none() => (SignIn::Unknown, None),
         Ok(_) => (SignIn::No, None),
         Err(_) => (SignIn::NoAnswer, None),
+    };
+    match found {
+        (SignIn::No, _) => (program.signed_out(), None),
+        found => found,
     }
 }
 
@@ -170,7 +174,7 @@ fn plan(name: &str, program: Result<Program, String>, state: SignIn, sign_in: &s
         Ok(program) => Plan {
             state: format!("{name} at {}, {words}", program.path().display()),
             fix: match state {
-                SignIn::No => Some(format!("{name}: {words}. {sign_in}")),
+                SignIn::No | SignIn::NoInItsApp => Some(format!("{name}: {words}. {sign_in}")),
                 _ => None,
             },
             sign_in: state,
@@ -188,7 +192,7 @@ fn plan(name: &str, program: Result<Program, String>, state: SignIn, sign_in: &s
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use crate::testing::{env, script, stand_still, until};
+    use crate::testing::{Stub, env, script, stand_still, until};
     use dardo_providers::find;
     use futures_util::FutureExt;
     use tempfile::TempDir;
@@ -412,6 +416,26 @@ mod tests {
             let _clock = stand_still();
             std::fs::write(home.path().join("renewed"), "").unwrap();
             until("it is saved", || home.path().join("saved").exists()).await;
+        }
+    }
+
+    /// Theirs is inside the ChatGPT app, and `codex login` is no word for their terminal.
+    #[tokio::test]
+    async fn whoever_has_only_the_app_is_sent_to_it() {
+        let stub = Stub::codex("");
+        let codex = stub.in_the_app();
+        let terminal = "Codex CLI: not signed in. Run `codex login` in Terminal and choose Sign in with ChatGPT.";
+        for settings in ["login='Not logged in'; login_fail=1", "login='Not logged in'"] {
+            stub.set(settings);
+            let of = async |codex: Program| {
+                let (sign_in, _) = status(Some(&codex), &["login", "status"], of_codex).await;
+                let hint = codex::sign_in_hint(sign_in);
+                plan("Codex CLI", Ok(codex), sign_in, hint).fix.unwrap()
+            };
+            let alone = codex::find(&stub.env(), "").await.unwrap();
+            assert_eq!(of(alone).await, terminal);
+            let app = "Codex CLI: not signed in. Open the ChatGPT app and sign in.";
+            assert_eq!(of(codex.clone()).await, app);
         }
     }
 
