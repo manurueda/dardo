@@ -27,7 +27,7 @@ const QUICKLY: [&str; 1] = ["--fast-startup"];
 
 /// After that something is the matter with it.
 const PATIENCE: Duration = Duration::from_secs(60);
-/// So long after it was opened it may be only starting.
+/// So long it may take to start, or to start anew by itself.
 const STARTS: Duration = Duration::from_secs(10);
 const BETWEEN: Duration = Duration::from_millis(500);
 
@@ -115,13 +115,17 @@ impl Ollama {
         if closed().await.is_none() {
             return Ok(false);
         }
-        // Two may want it at the same moment, and opened twice within a second it comes to the front.
-        if self.opened.get().is_none_or(|at| at.elapsed() >= STARTS) {
-            self.opened.set(Some(Instant::now()));
-            self.app.open();
-        }
-        let until = Instant::now() + PATIENCE;
+        // Two may want it at the same moment, and macOS starts it a second time at its first start ever.
+        // Opened once more just then it comes to the front.
+        let is_new = self.opened.get().is_some_and(|at| at.elapsed() < PATIENCE);
+        let now = Instant::now();
+        let mut opens = Some(if is_new { now + STARTS } else { now });
+        let until = now + PATIENCE;
         loop {
+            if opens.take_if(|at| *at <= Instant::now()).is_some() {
+                self.opened.set(Some(Instant::now()));
+                self.app.open();
+            }
             sleep(BETWEEN).await;
             match closed().await {
                 Some(trouble) if Instant::now() >= until => {

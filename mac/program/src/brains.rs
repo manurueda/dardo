@@ -116,7 +116,7 @@ impl dardo_app::Brains for Brains {
         let take = async move {
             let was_closed = ollama.opens(&pick, &config, &http).await?;
             let end = take(&pick, &config, &http).await;
-            // It was seen to cut off its first question right after the first start of its app ever.
+            // At its first start ever macOS starts it a second time, and that one stops the first with its question.
             let is_cut = matches!(
                 end,
                 Err(Trouble::Odd { .. } | Trouble::Away { .. } | Trouble::BrokeOff { .. })
@@ -251,7 +251,7 @@ mod tests {
     use serde_json::json;
     use tempfile::TempDir;
     use tokio::task::yield_now;
-    use tokio::time::{Instant, sleep};
+    use tokio::time::{Instant, sleep, timeout};
 
     use super::*;
     use crate::ollama::App;
@@ -377,6 +377,7 @@ mod tests {
     /// The app of Ollama, or none, and how often it was opened.
     struct FakeApp {
         is_here: bool,
+        runs: Cell<bool>,
         opened: Cell<u32>,
     }
 
@@ -385,8 +386,11 @@ mod tests {
             self.is_here
         }
 
+        /// One that runs is left alone.
         fn open(&self) {
-            self.opened.set(self.opened.get() + 1);
+            if !self.runs.replace(true) {
+                self.opened.set(self.opened.get() + 1);
+            }
         }
     }
 
@@ -405,6 +409,7 @@ mod tests {
         let (home, mut brains) = brains(&[("DARDO_OLLAMA_BASE_URL", &there), ("OLLAMA_HOST", &there)]);
         let app = Rc::new(FakeApp {
             is_here,
+            runs: Cell::new(false),
             opened: Cell::new(0),
         });
         brains.ollama = Rc::new(Ollama::new(app.clone()));
@@ -546,6 +551,7 @@ mod tests {
             waited.push(start.elapsed().as_secs() / 60);
         }
         assert_eq!((waited, theirs.app.opened.get()), (vec![1, 0, 0], 1));
+        theirs.app.runs.set(false);
         assert_eq!(theirs.press().await.1, 2);
     }
 
@@ -559,7 +565,20 @@ mod tests {
             models: Ok(vec![]),
         };
         theirs.brains.ollama.seen(is_here, &theirs.config.env);
+        theirs.app.runs.set(false);
         assert_eq!(theirs.wants("ollama:qwen3-vl:4b").await, 2);
+    }
+
+    /// It may be starting anew by itself, and otherwise nobody waits a minute for what is gone.
+    #[tokio::test(start_paused = true)]
+    async fn an_ollama_that_went_away_soon_is_opened_again_after_a_while() {
+        let theirs = theirs(true, []);
+        let wants = |seconds| timeout(Duration::from_secs(seconds), theirs.wants("ollama:qwen3-vl:4b"));
+        assert!(wants(15).await.is_err());
+        theirs.app.runs.set(false);
+        assert!(wants(5).await.is_err());
+        assert_eq!(theirs.app.opened.get(), 1);
+        assert_eq!(wants(70).await, Ok(2));
     }
 
     /// Such as Live, and something that repeats, when Dardo starts.
