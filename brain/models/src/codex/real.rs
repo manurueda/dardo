@@ -549,6 +549,8 @@ async fn turns(version: &str, codex: &Path, home: &Path) {
             "{version}"
         );
     }
+    // Codex sends telemetry once a second.
+    tokio::time::sleep(Duration::from_secs(3)).await;
     let mut theirs = Command::new(program(codex).unwrap());
     theirs.args(["exec", "--skip-git-repo-check", "one of theirs"]);
     theirs.env("HOME", home).env("USERPROFILE", home);
