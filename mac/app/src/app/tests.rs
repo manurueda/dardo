@@ -3410,6 +3410,36 @@ async fn money_always_counts_down() {
     }
 }
 
+/// Whoever turns off meanwhile what lets it go by itself does not have to say "cancel", too.
+#[tokio::test(flavor = "local")]
+async fn what_they_turn_off_while_it_counts_down_does_not_go() {
+    let turns_off: [fn(&mut Settings); 3] = [
+        |settings| settings.pays = false,
+        |settings| settings.act(crate::Before::Asks),
+        |settings| settings.sends = false,
+    ];
+    for turns_off in turns_off {
+        let world = World::ready().await;
+        world
+            .change(|settings| (settings.pays, settings.countdown) = (true, 10))
+            .await;
+        let about = json!({"confirm_id": "q1", "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
+        world.say("confirm.request", about).await;
+        let card = || world.scene().payment;
+        // They let more go, or change something else.
+        world
+            .change(|settings| (settings.signs_in, settings.countdown) = (true, 5))
+            .await;
+        after(1.0).await;
+        assert_eq!((answers(&world), card()), (vec![], Some("counts")));
+        world.change(turns_off).await;
+        assert_eq!(
+            (answers(&world), world.scene().notice, card()),
+            (vec![("q1".into(), false)], None, Some("cancelled"))
+        );
+    }
+}
+
 /// They said "sí" and no more. What to say is on its card already, and it goes on waiting.
 #[tokio::test(flavor = "local")]
 async fn a_yes_that_says_too_little_pays_nothing() {

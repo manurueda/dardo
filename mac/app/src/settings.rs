@@ -220,6 +220,12 @@ impl Settings {
         self.ask_first = before == Before::Asks;
         self.ultra_fast = before == Before::AtOnce;
     }
+    /// Something asks now that went by itself before.
+    pub fn asks_more_than(&self, before: &Settings) -> bool {
+        let goes = |settings: &Settings| [!settings.ask_first, settings.sends, settings.pays, settings.signs_in];
+        let mut each = goes(before).into_iter().zip(goes(self));
+        each.any(|(went, goes)| went && !goes)
+    }
 
     /// Or it hears them all the time, also when they had muted it.
     pub fn hold_to_talk(&mut self, holds: bool) {

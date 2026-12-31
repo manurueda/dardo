@@ -153,3 +153,35 @@ async fn what_they_change_meanwhile_ends_nothing() {
     }
     assert!(ended.is_empty(), "{ended:#?}");
 }
+
+/// They let it go by itself, and take that back before it does.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_they_turn_off_while_it_counts_does_not_go() {
+    let texts = &ENGLISH.window;
+    let bill = ["Pagar 41,20 €", "Paga la factura."];
+    let delete = ["Delete account", "Pulsa ese botón de ahí."];
+    for ([button, said], asks) in [(bill, false), (bill, true), (delete, true)] {
+        let replies = [
+            lines(0.6, 0.0, ["click 40 20", "DONE It is done."]),
+            lines(0.6, 0.0, ["DONE I leave it."]),
+        ];
+        let settings = Settings {
+            pays: true,
+            countdown: 10,
+            ..at_home()
+        };
+        let mut windows = Windows::with(button, settings, replies).await;
+        windows.opens(Window::BeforeItActs).await;
+        windows.says(said).await;
+        windows
+            .sees(|read| read.notice.is_some() || read.payment == Some("counts"))
+            .await;
+        match asks {
+            true => windows.choose(texts.when_it_acts, texts.ask_me).await,
+            false => windows.turn(texts.pays, false).await,
+        }
+        windows.pass(30.0).await;
+        assert!(windows.did().is_empty(), "{said} It asks for all: {asks}");
+        assert_eq!(windows.read().notice, None);
+    }
+}

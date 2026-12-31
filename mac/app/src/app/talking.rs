@@ -388,6 +388,11 @@ impl App {
     /// about to happen.
     pub(super) fn misheard(&mut self) {
         self.is_unheard = false;
+        self.holds_back();
+    }
+
+    /// What goes by itself in a moment, unless somebody says no, does not go.
+    pub(super) fn holds_back(&mut self) {
         let stage = &mut self.show.stage;
         if stage.in_silence() == Touch::Yes {
             stage.answered(false, now());
