@@ -226,7 +226,7 @@ mod tests {
     use dardo_app::{Brains as _, Missing};
     use dardo_http::testing::{Answer, StubServer};
     use dardo_kernel::config::Sources;
-    use dardo_providers::Start;
+    use dardo_providers::{Found, Start};
     use dardo_server::{answering, ask};
     use serde_json::json;
     use tempfile::TempDir;
@@ -498,6 +498,33 @@ mod tests {
         assert_eq!(theirs.wants(theirs_now).await, 1);
         let told = theirs.hears(theirs_now).await.unwrap();
         assert!(told.ends_with("Is it running?"), "{told}");
+    }
+
+    /// They wait a whole minute for it once, and again when they press its key.
+    #[tokio::test(start_paused = true)]
+    async fn an_ollama_that_stays_silent_holds_up_one_order() {
+        let theirs = theirs(true, []);
+        let mut waited = vec![];
+        for _ in 0..3 {
+            let start = Instant::now();
+            theirs.wants("ollama:qwen3-vl:4b").await;
+            waited.push(start.elapsed().as_secs() / 60);
+        }
+        assert_eq!((waited, theirs.app.opened.get()), (vec![1, 0, 0], 1));
+        assert_eq!(theirs.press().await.1, 2);
+    }
+
+    /// It has answered since: whatever they close after that is opened again.
+    #[tokio::test(start_paused = true)]
+    async fn an_ollama_that_came_after_all_is_opened_again() {
+        let theirs = theirs(true, []);
+        theirs.wants("ollama:qwen3-vl:4b").await;
+        let is_here = Found {
+            address: "http://localhost:11434/v1".into(),
+            models: Ok(vec![]),
+        };
+        theirs.brains.ollama.seen(is_here, &theirs.config.env);
+        assert_eq!(theirs.wants("ollama:qwen3-vl:4b").await, 2);
     }
 
     /// On the page of who thinks, and where the app says why nothing goes on.

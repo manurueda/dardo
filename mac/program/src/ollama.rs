@@ -11,7 +11,7 @@ use dardo_http::Http;
 use dardo_kernel::config::{ConfigError, Env, is_loopback_url};
 use dardo_kernel::model::System;
 use dardo_kernel::{Config, Conversation, Model, Recognizer, split_spec};
-use dardo_models::offers::{has_ollama, look, opens_at};
+use dardo_models::offers::{has_ollama, look, look_at_ollama, opens_at};
 use dardo_models::take::with_typed;
 use dardo_providers::{Found, NoList, Pick, Trouble, Where, find};
 use dardo_system::{has_app, open_out_of_sight};
@@ -85,6 +85,14 @@ impl Ollama {
         found.models == Err(NoList::Closed { is_app: true }) && !self.is_silent.get()
     }
 
+    /// They were told that it does not answer, and it says nothing since: whoever wants something does not wait for it again.
+    async fn stays_silent(&self, config: &Config, http: &Http) -> bool {
+        if self.is_silent.get() {
+            self.seen(look_at_ollama(config, http).await, &config.env);
+        }
+        self.is_silent.get()
+    }
+
     /// Before whom they took is asked for a word, or for what they want done: a closed Ollama is
     /// opened. An error: it is open, and does not answer.
     pub async fn opens(&self, pick: &Pick, config: &Config, http: &Http) -> Result<(), Trouble> {
@@ -135,7 +143,9 @@ impl Outside for Opening {
 
     fn opens<'a>(&'a self, spec: &'a str, config: &'a Config, http: &'a Http) -> LocalBoxFuture<'a, ()> {
         Box::pin(async move {
-            if let Some(provider) = find(&split_spec(spec).0) {
+            if let Some(provider) = find(&split_spec(spec).0)
+                && !self.ollama.stays_silent(config, http).await
+            {
                 // Whoever asks it gets the problem.
                 let _ = self.ollama.opens(&Pick::of(provider), config, http).await;
             }
