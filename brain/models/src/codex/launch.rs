@@ -57,6 +57,9 @@ const SHELL: &str = "shell_tool";
 /// From this one on a thread can be started with nothing of Codex's own in it. The models of
 /// an older one have tools that nothing turns off.
 const ALONE_SINCE: &str = "0.179.0";
+/// The oldest that Dardo runs. One before it keeps what was said and the picture of the screen in
+/// a log of its own, for ten days.
+const OLDEST: &str = "0.162.0";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Launch {
@@ -69,7 +72,11 @@ pub struct Launch {
 
 impl Launch {
     pub async fn locked_down(codex: &Program) -> Result<Launch, ModelError> {
-        let (known, version) = join(features(codex), version(codex)).await;
+        let (known, version) = join(features(codex), version(codex, LIMIT)).await;
+        let version = version.map_err(not_started)?;
+        if is_before(&version, OLDEST) {
+            return Err(too_old(&format!("Dardo runs no Codex older than {OLDEST}")));
+        }
         let known = known?;
         if !known.contains(SHELL) {
             return Err(cannot_be_locked());
@@ -86,6 +93,12 @@ impl Launch {
         let mut args = vec!["app-server".to_owned()];
         args.extend(off.iter().map(|&a| a.to_owned()));
         args.extend(["-c".into(), "web_search=\"disabled\"".into()]);
+        // The program that the user has Codex start after a turn is for turns of their own.
+        args.extend(["-c".into(), "notify=[]".into()]);
+        // So is the telemetry that they collect themselves: its events hold what was said and done.
+        args.extend(["-c".into(), "otel.exporter=\"none\"".into()]);
+        // Each version puts its own skills in the place of those of another that they are at work with.
+        args.extend(["-c".into(), "skills.bundled.enabled=false".into()]);
         if !servers_off.is_empty() {
             args.extend(["-c".into(), turned_off(&servers_off)]);
         }
@@ -98,9 +111,14 @@ impl Launch {
 
     /// It said its version, and that is one that gives its models tools of its own.
     pub fn is_old(&self) -> bool {
-        let since = Version::of(ALONE_SINCE).expect("a test reads it");
-        self.version != Version::default() && self.version < since
+        is_before(&self.version, ALONE_SINCE)
     }
+}
+
+/// Whether it said its version, and that is an older one.
+fn is_before(version: &Version, since: &str) -> bool {
+    let since = Version::of(since).expect("a test reads it");
+    *version != Version::default() && *version < since
 }
 
 fn cannot_be_locked() -> ModelError {
@@ -157,7 +175,7 @@ fn turned_off(servers: &[String]) -> String {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use crate::testing::{Stub, env};
+    use crate::testing::{Stub, env, stand_still, until};
 
     async fn launch(settings: &str) -> (Result<Launch, String>, Stub) {
         let stub = Stub::codex("");
@@ -173,6 +191,7 @@ mod tests {
         // "fast_mode" is no tool, and the plugin's server is gone with the plugins.
         let expected = "app-server -c agents.enabled=false --disable shell_tool --disable plugins \
                         --disable web_search_request --disable unbounded_connection_retries -c web_search=\"disabled\" \
+                        -c notify=[] -c otel.exporter=\"none\" -c skills.bundled.enabled=false \
                         -c mcp_servers={\"demo-server\"={enabled=false},\"already_off\"={enabled=false}}";
         assert_eq!(launch.args.join(" "), expected);
         assert_eq!(launch.servers_off, ["demo-server", "already_off"]);
@@ -235,10 +254,46 @@ mod tests {
         }
     }
 
+    /// Else a busy computer would run one that is too old.
+    #[tokio::test(start_paused = true)]
+    async fn one_that_does_not_say_its_version_in_time_is_not_run() {
+        let stub = Stub::codex("");
+        stub.set("[ \"$*\" = --version ] && sleep 60");
+        let codex = super::super::find(&stub.env(), "").await.unwrap();
+        let clock = stand_still();
+        let says_the_rest = async {
+            until("it lists its tools", || !stub.seen("runs").is_empty()).await;
+            // Until Dardo has read them.
+            let pause = || std::thread::sleep(Duration::from_millis(200));
+            tokio::task::spawn_blocking(pause).await.unwrap();
+            drop(clock);
+        };
+        let (launch, ()) = join(Launch::locked_down(&codex), says_the_rest).await;
+        assert_eq!(
+            launch.unwrap_err().to_string(),
+            "could not start the Codex CLI (timed out)"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_oldest_that_is_run_is_known_by_its_version() {
+        for (version, is_run) in [
+            ("codex-cli 0.161.0", false),
+            ("codex-cli 0.162.0-alpha.9", false),
+            ("codex-cli 0.162.0", true),
+            // Nobody is sent for a new one because of what is not known.
+            ("no such option", true),
+        ] {
+            let launch = launch(&format!("version='{version}'")).await.0;
+            let is_too_old = launch.is_err_and(|why| why.starts_with("Dardo runs no Codex older than 0.162.0. Update"));
+            assert_eq!(is_too_old, !is_run, "{version}");
+        }
+    }
+
     #[tokio::test]
     async fn an_old_one_is_known_by_its_version() {
         for (version, is_old) in [
-            ("codex-cli 0.154.0", true),
+            ("codex-cli 0.178.0", true),
             ("codex-cli 0.179.0-alpha.2", true),
             ("codex-cli 0.179.0", false),
             ("codex-cli 0.180.0-alpha.5.1", false),

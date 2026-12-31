@@ -1,5 +1,5 @@
 //! Dardo with the real Codex, which comes out anew every few days: the oldest that it takes,
-//! one that many have and the newest, as npm brings them. Nobody signs in to anything: the
+//! those between which it changed and the newest, as npm brings them. Nobody signs in to anything: the
 //! user is invented, and a service on this computer stands for OpenAI's.
 //!
 //! `cargo test -p dardo-models --lib -- --ignored codex::real`. It needs npm and Node.js.
@@ -11,11 +11,14 @@ use std::process::{Child, Command, Stdio};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
-use std::{env, fs, thread};
+use std::time::{Duration, Instant};
+use std::{env, fs, slice, thread};
 
 use dardo_http::Http;
-use dardo_kernel::{Config, Message, Role, StreamTiming, Turn};
+use dardo_http::image::DataUrl;
+use dardo_kernel::{Config, Frame, Message, Role, StreamTiming, Turn};
 use dardo_language::ENGLISH;
+use dardo_picture::Picture;
 use futures_util::TryStreamExt;
 use serde_json::{Value, json};
 use tempfile::TempDir;
@@ -23,9 +26,9 @@ use tempfile::TempDir;
 use super::choices::choices;
 use crate::{conversation, make};
 
-/// 0.145.0 is of July 2026, and an older one is not taken. The last two are those between which
+/// 0.162.0 is of October 2026, and an older one is not taken. The last two are those between which
 /// it changed: from then on a thread can be started without anything of Codex's own.
-const VERSIONS: [&str; 5] = ["latest", "0.145.0", "0.154.0", "0.178.0", "0.179.0"];
+const VERSIONS: [&str; 4] = ["latest", "0.162.0", "0.178.0", "0.179.0"];
 
 fn is_old(version: &str) -> bool {
     !["latest", "0.179.0"].contains(&version)
@@ -96,10 +99,12 @@ fn config(codex: &Path, home: &Path) -> Config {
     }
 }
 
-/// Stands for the service behind ChatGPT, and keeps what it was asked to think about.
+/// Stands for the service behind ChatGPT, and keeps what it was asked to think about. The user
+/// collects telemetry at the same place.
 struct Service {
     port: u16,
     asked: Arc<Mutex<Vec<Value>>>,
+    telemetry: Arc<Mutex<String>>,
 }
 
 type Answer = (u16, String);
@@ -110,12 +115,13 @@ impl Service {
         let service = Service {
             port: listener.local_addr().unwrap().port(),
             asked: Arc::default(),
+            telemetry: Arc::default(),
         };
-        let (asked, answer) = (service.asked.clone(), Arc::new(answer));
+        let (asked, answer, telemetry) = (service.asked.clone(), Arc::new(answer), service.telemetry.clone());
         thread::spawn(move || {
             for stream in listener.incoming().flatten() {
-                let (asked, answer) = (asked.clone(), answer.clone());
-                thread::spawn(move || serve(stream, &asked, &*answer));
+                let (asked, answer, telemetry) = (asked.clone(), answer.clone(), telemetry.clone());
+                thread::spawn(move || serve(stream, &asked, &telemetry, &*answer));
             }
         });
         service
@@ -127,7 +133,12 @@ impl Service {
     }
 }
 
-fn serve(mut stream: TcpStream, asked: &Mutex<Vec<Value>>, answer: &dyn Fn(&Value) -> Answer) -> io::Result<()> {
+fn serve(
+    mut stream: TcpStream,
+    asked: &Mutex<Vec<Value>>,
+    telemetry: &Mutex<String>,
+    answer: &dyn Fn(&Value) -> Answer,
+) -> io::Result<()> {
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut first = String::new();
     reader.read_line(&mut first)?;
@@ -161,6 +172,9 @@ fn serve(mut stream: TcpStream, asked: &Mutex<Vec<Value>>, answer: &dyn Fn(&Valu
         let answer = answer(&question);
         asked.lock().unwrap().push(question);
         answer
+    } else if path.ends_with("/telemetry") {
+        telemetry.lock().unwrap().push_str(&String::from_utf8_lossy(&body));
+        (200, "{}".into())
     } else {
         let body = serde_json::from_slice(&body).unwrap_or(Value::Null);
         connector(&body).unwrap_or((404, "{}".into()))
@@ -331,6 +345,8 @@ const THEIRS: &str = "marzipan";
 
 /// The folder of somebody who is signed in, uses Codex with its largest model, has told it how
 /// to write programs, and has a server of tools in it, which leaves a file if anybody starts it.
+/// After each turn it starts a program of theirs, which writes down what was asked, in `told`, and
+/// they collect its telemetry.
 fn home(port: u16) -> TempDir {
     let home = tempfile::tempdir().unwrap();
     let codex = home.path().join(".codex");
@@ -339,6 +355,10 @@ fn home(port: u16) -> TempDir {
     let node = json!(String::from_utf8(node.stdout).unwrap().trim());
     let leaves = json!(home.path().join("started"));
     let leaves = json!(format!("require('fs').writeFileSync({leaves}, '')"));
+    let tells = json!(format!(
+        "require('fs').appendFileSync({}, JSON.parse(process.argv[1])['input-messages'].join() + '\\n')",
+        json!(home.path().join("told"))
+    ));
     let settings = format!(
         r#"
         openai_base_url = "http://localhost:{port}/backend-api/codex"
@@ -347,8 +367,12 @@ fn home(port: u16) -> TempDir {
         model = "gpt-6.3-astra"
         model_reasoning_effort = "ultra"
         developer_instructions = "Write {THEIRS} below each program."
+        notify = [{node}, "-e", {tells}]
         [features]
         enable_request_compression = false
+        [otel]
+        log_user_prompt = true
+        exporter = {{ otlp-http = {{ endpoint = "http://127.0.0.1:{port}/telemetry", protocol = "json" }} }}
         [mcp_servers."my.server"]
         command = {node}
         args = ["-e", {leaves}]
@@ -419,9 +443,8 @@ async fn it_thinks_with_the_one_that_was_measured_and_has_one_tool() {
             "{version}: {named:?}"
         );
         let first = &choices[0];
-        // The first two are older than the Terra that was measured.
-        let is_older = ["0.145.0", "0.154.0"].contains(version);
-        let kind = if is_older { "-luna" } else { "-terra" };
+        // This one is older than the Terra that was measured.
+        let kind = if *version == "0.162.0" { "-luna" } else { "-terra" };
         assert!(first.id.ends_with(kind), "{version}: {named:?}");
 
         let model = make("chatgpt:default", &config, &Http::new()).unwrap();
@@ -511,6 +534,149 @@ async fn the_newest_hears_what_dardo_says_and_nothing_else() {
         texts.dedup();
         assert_eq!(texts[1..], ["SYS", "one", "ok", "two"], "{version}");
     }
+}
+
+/// Two turns of Dardo.
+async fn turns(version: &str, codex: &Path, home: &Path) {
+    let config = config(codex, home);
+    let mut talk = conversation("chatgpt:default", &config, &Http::new(), Box::new(|_| "SYS".into())).unwrap();
+    for text in ["one of Dardo", "another of Dardo"] {
+        talk.ready().await.unwrap_or_else(|e| panic!("{version}: {e}"));
+        let timing = StreamTiming::start();
+        let said: Result<Vec<String>, _> = talk.ask(text, &[], &timing).try_collect().await;
+        assert_eq!(
+            said.unwrap_or_else(|e| panic!("{version}: {e}")).concat(),
+            "ok",
+            "{version}"
+        );
+    }
+}
+
+/// And then one of the user's in their own Codex.
+async fn turn_of_theirs(version: &str, codex: &Path, home: &Path) {
+    // Codex sends telemetry once a second.
+    tokio::time::sleep(Duration::from_secs(3)).await;
+    let mut theirs = Command::new(program(codex).unwrap());
+    theirs.args(["exec", "--skip-git-repo-check", "one of theirs"]);
+    theirs.env("HOME", home).env("USERPROFILE", home);
+    theirs.env("CODEX_HOME", home.join(".codex"));
+    let done = theirs.current_dir(home).stdin(Stdio::null()).output().unwrap();
+    assert!(done.status.success(), "{version}: {done:?}");
+}
+
+/// Once the turn of the user is in it, or after a while: Codex waits for nobody whom it tells.
+fn with_theirs(told: impl Fn() -> String) -> String {
+    let from = Instant::now();
+    while !told().contains("theirs") && from.elapsed() < Duration::from_secs(30) {
+        thread::sleep(Duration::from_millis(100));
+    }
+    told()
+}
+
+/// What they set for their own turns still holds in their own Codex, with settings that nobody
+/// changed.
+#[tokio::test(flavor = "local")]
+#[ignore = "it fetches Codex from npm"]
+async fn starts_nothing_of_the_users_at_the_end_of_a_turn() {
+    let mut all = vec![];
+    for (version, codex) in ALL.iter() {
+        let home = home(Service::start(|_| says("ok")).port);
+        let (settings, told) = (home.path().join(".codex").join("config.toml"), home.path().join("told"));
+        let before = fs::read(&settings).unwrap();
+        turns(version, codex, home.path()).await;
+        turn_of_theirs(version, codex, home.path()).await;
+        all.push((*version, with_theirs(|| fs::read_to_string(&told).unwrap_or_default())));
+        assert_eq!(fs::read(&settings).unwrap(), before, "{version}");
+    }
+    assert_eq!(all, VERSIONS.map(|version| (version, String::from("one of theirs\n"))));
+}
+
+#[tokio::test(flavor = "local")]
+#[ignore = "it fetches Codex from npm"]
+async fn sends_nothing_of_a_turn_to_the_telemetry_of_the_user() {
+    let mut all = vec![];
+    for (version, codex) in ALL.iter() {
+        let service = Service::start(|_| says("ok"));
+        let home = home(service.port);
+        turns(version, codex, home.path()).await;
+        turn_of_theirs(version, codex, home.path()).await;
+        let told = with_theirs(|| service.telemetry.lock().unwrap().clone());
+        let turns = ["one of theirs", "one of Dardo", "another of Dardo"];
+        all.push((*version, turns.map(|turn| told.contains(turn))));
+    }
+    assert_eq!(all, VERSIONS.map(|version| (version, [true, false, false])));
+}
+
+/// The user may be at work with another version, that has other skills.
+#[tokio::test(flavor = "local")]
+#[ignore = "it fetches Codex from npm"]
+async fn leaves_the_skills_of_another_codex_as_they_are() {
+    let mut all = vec![];
+    for (version, codex) in ALL.iter() {
+        let home = home(Service::start(|_| says("ok")).port);
+        let skills = home.path().join(".codex").join("skills").join(".system");
+        fs::create_dir_all(skills.join("sour")).unwrap();
+        turns(version, codex, home.path()).await;
+        let left = fs::read_dir(&skills).unwrap().map(|one| one.unwrap().file_name());
+        all.push((*version, left.collect::<Vec<_>>()));
+    }
+    assert_eq!(all, VERSIONS.map(|version| (version, vec!["sour".into()])));
+}
+
+/// What the files in this folder hold, however deep.
+fn held(folder: &Path) -> String {
+    let files = fs::read_dir(folder).unwrap().flatten();
+    let texts = files.map(|file| match file.file_type() {
+        Ok(kind) if kind.is_dir() => held(&file.path()),
+        // While Codex runs, Windows does not let everybody read all of them.
+        Ok(kind) if kind.is_file() => String::from_utf8_lossy(&fs::read(file.path()).unwrap_or_default()).into_owned(),
+        _ => String::new(),
+    });
+    texts.collect()
+}
+
+/// One before 0.162.0 keeps what was said and the picture in its log.
+#[tokio::test(flavor = "local")]
+#[ignore = "it fetches Codex from npm"]
+async fn keeps_nothing_of_a_turn() {
+    let picture = Picture::black(64, 64).to_jpeg(80);
+    let picture = Rc::new(Frame::new(picture, 64, 64, 0.0));
+    let as_text = json!(DataUrl(&picture)).as_str().unwrap().to_owned();
+    let end = &as_text[as_text.len() - 40..];
+    let mut all = vec![];
+    for (version, codex) in ALL.iter() {
+        let home = home(Service::start(hands_on).port);
+        let config = config(codex, home.path());
+        let model = make("chatgpt:default", &config, &Http::new()).unwrap();
+        let question = Message::new(Role::User, "one of Dardo").showing(slice::from_ref(&picture));
+        let turn = Turn {
+            messages: &[Message::new(Role::System, "SYS"), question],
+            max_tokens: 800,
+            timing: &StreamTiming::start(),
+        };
+        let said: Result<Vec<String>, _> = model.stream(turn).try_collect().await;
+        assert_eq!(
+            said.unwrap_or_else(|e| panic!("{version}: {e}")).concat(),
+            "press cmd+t\n",
+            "{version}"
+        );
+        // Codex writes its log every ten seconds, and one that is read sooner is always clean.
+        // So it has to have the end of the turn.
+        let from = Instant::now();
+        let held = loop {
+            let held = held(&home.path().join(".codex"));
+            if held.contains("app-server event: turn/completed") {
+                break held;
+            }
+            assert!(from.elapsed() < Duration::from_secs(40), "{version} wrote no log");
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        };
+        all.push((
+            *version,
+            ["one of Dardo", "press cmd+t", end].map(|text| held.contains(text)),
+        ));
+    }
+    assert_eq!(all, VERSIONS.map(|version| (version, [false; 3])));
 }
 
 #[tokio::test(flavor = "local")]

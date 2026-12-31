@@ -2,6 +2,7 @@
 //! and keeps it up to date. One that somebody installed for a terminal once grows old
 //! beside it, and OpenAI shows an old one fewer models and refuses it the others.
 
+use std::io;
 use std::time::Duration;
 
 use futures_util::future::join_all;
@@ -61,18 +62,19 @@ pub async fn newest(programs: &Programs, chosen: Option<&str>) -> Option<Program
     if there.len() < 2 {
         return there.pop();
     }
-    let versions = join_all(there.iter().map(version)).await;
-    let all = versions.into_iter().zip(there);
+    let versions = join_all(there.iter().map(|codex| version(codex, LIMIT))).await;
+    let all = versions.into_iter().map(Result::unwrap_or_default).zip(there);
     // Of two that are as new, the one that is found first.
     let newest = all.reduce(|best, other| if other.0 > best.0 { other } else { best })?;
     Some(newest.1)
 }
 
-pub async fn version(codex: &Program) -> Version {
-    let output = codex.run(&["--version"], LIMIT).await.ok();
-    let said = output.filter(|output| output.status.success());
-    let version = said.and_then(|said| Version::of(&String::from_utf8_lossy(&said.stdout)));
-    version.unwrap_or_default()
+/// An error: it did not start, or said nothing in time. What it said may be no version.
+pub async fn version(codex: &Program, limit: Duration) -> io::Result<Version> {
+    let output = codex.run(&["--version"], limit).await?;
+    let said = String::from_utf8_lossy(&output.stdout);
+    let version = output.status.success().then(|| Version::of(&said));
+    Ok(version.flatten().unwrap_or_default())
 }
 
 #[cfg(test)]

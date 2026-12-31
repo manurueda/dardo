@@ -35,6 +35,8 @@ const NO_WAY_THERE: &[&str] = &[
     "error sending request",
 ];
 const BROKE_OFF: &[&str] = &["stream disconnected"];
+/// For a browser, and from somebody on the way: the network of a hotel or of a company.
+const PAGE: &[&str] = &["<!doctype html", "<html"];
 /// The file is `~/.codex/config.toml`. The ChatGPT app writes there, too.
 const BAD_SETTINGS: &[&str] = &["config.toml", "load configuration", "loading configuration"];
 /// The model does not answer to that. Another question may be all right.
@@ -128,6 +130,14 @@ pub fn problem(what: &str, error: &Value, asked: Asked) -> ModelError {
 /// What stands in the way of the user, if the kind of the error says it, or its words.
 fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
     let of = CHATGPT.name;
+    if says(said, PAGE) {
+        let is_theirs = number(said).is_some_and(|number| number >= 500);
+        return Some(if is_theirs {
+            Trouble::Busy { of }
+        } else {
+            CHATGPT.away("")
+        });
+    }
     if says(said, NOT_IN_PLAN) {
         return Some(Trouble::NotInPlan { of });
     }
@@ -148,7 +158,7 @@ fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
         Some((name, of)) => (name.as_str(), of["httpStatusCode"].as_u64()),
         None => (kind.as_str().unwrap_or_default(), None),
     };
-    let code = code.and_then(|code| u16::try_from(code).ok());
+    let code = code.and_then(|code| u16::try_from(code).ok()).or_else(|| number(said));
     let name = in_words(name);
     let meant = if says(said, MONEY) {
         Some(Meant::Money)
@@ -159,12 +169,23 @@ fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
     };
     let (model, choose_in) = asked.unwrap_or_default();
     match meant {
+        // OpenAI has one address for all its models, so none of them is missing there.
+        Some(Meant::Address) => Some(Trouble::Busy { of }),
+        // Codex has other words for whoever is signed out. This is their company, or their country.
+        Some(Meant::Key) if code == Some(403) => None,
         // Nobody can say which one that is.
         Some(meant) if meant.is_about_the_model() && model.is_empty() => None,
         Some(meant) => Some(meant.trouble(&CHATGPT, model, choose_in)),
+        None if name == "response stream disconnected" && code.is_none() => Some(CHATGPT.ended(true)),
         // The connection broke, and nobody answered it. With a number somebody did.
         None => (kind.is_object() && code.is_none()).then(|| CHATGPT.away("")),
     }
+}
+
+/// An older Codex gives the number of the answer only in its words.
+fn number(said: &str) -> Option<u16> {
+    let (_, after) = said.split_once("unexpected status ")?;
+    after.get(..3)?.parse().ok()
 }
 
 fn unknown(said: &str) -> Trouble {
@@ -302,6 +323,7 @@ mod tests {
         };
         let no_more = Trouble::NoMore { of, wait: None };
         let detail = json!({"detail": NOT_SUPPORTED}).to_string();
+        let not_found = "unexpected status 404 Not Found: Unknown error, url: https://chatgpt.com/x";
         for (kind, said, expected) in [
             (json!("usageLimitExceeded"), "Try again at 3 PM.", no_more.clone()),
             (json!(null), "You've hit your usage limit.", no_more),
@@ -315,11 +337,33 @@ mod tests {
             (json!("badRequest"), NOT_SUPPORTED, no_model.clone()),
             // As the service of OpenAI writes it.
             (json!("other"), &detail, no_model.clone()),
+            // That one says it of each model, for as long as something is wrong at OpenAI.
+            (
+                json!({"httpConnectionFailed": {"httpStatusCode": 404}}),
+                not_found,
+                Trouble::Busy { of },
+            ),
+            (json!("other"), not_found, Trouble::Busy { of }),
+            (
+                json!({"httpConnectionFailed": {"httpStatusCode": 403}}),
+                "unexpected status 403 Forbidden: <!DOCTYPE html><html><h1>Sign in again to get a token</h1>",
+                Trouble::Offline { of },
+            ),
+            (
+                json!("other"),
+                "unexpected status 502 Bad Gateway: <html><h1>502</h1></html>",
+                Trouble::Busy { of },
+            ),
             (json!(null), "The model gpt-x does not exist", no_model),
             (
                 json!({"responseStreamDisconnected": {"httpStatusCode": 503}}),
                 "",
                 Trouble::Busy { of },
+            ),
+            (
+                json!({"responseStreamDisconnected": {"httpStatusCode": null}}),
+                "Reconnecting... 1/5",
+                Trouble::BrokeOff { of },
             ),
             (
                 json!({"httpConnectionFailed": {"httpStatusCode": null}}),
@@ -358,6 +402,10 @@ mod tests {
             let is_signed_out = expected == CHATGPT.bad_key();
             assert_eq!(e.cause == Cause::SignedOut, is_signed_out, "{kind} {said}");
         }
+        let no = "unexpected status 403 Forbidden: Your workspace is not authorized to use Codex.";
+        let e = error(json!({"httpConnectionFailed": {"httpStatusCode": 403}}), no);
+        let odd = Trouble::Odd { of, said: no.into() };
+        assert_eq!((e.trouble(), e.cause), (Some(&odd), Cause::Other));
         // The one in their own settings of Codex has no name here.
         let e = problem("Codex error", &json!({"message": NOT_SUPPORTED}), None);
         assert!(matches!(e.trouble(), Some(Trouble::Odd { .. })), "{e}");

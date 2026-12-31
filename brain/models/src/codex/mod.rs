@@ -902,9 +902,14 @@ mod tests {
 
     #[tokio::test(flavor = "local")]
     async fn a_turn_that_is_given_up_or_late_is_interrupted() {
-        for late in [false, true] {
+        let late = |seconds, minutes| Some((format!("the Codex turn took longer than {seconds} s"), minutes));
+        for (effort, late) in [("", None), ("", late(90, 2)), ("high", late(300, 5))] {
             let stub = Stub::codex(r#"lines 7 c1 '["press cmd+t"]'"#);
-            let codex = model(&stub, "");
+            let config = Config {
+                codex_effort: effort.into(),
+                ..config(&stub)
+            };
+            let codex = ChatGpt::new("default", &config);
             let (timing, messages) = (StreamTiming::start(), [Message::new(User, "go")]);
             let turn = Turn {
                 messages: &messages,
@@ -913,14 +918,11 @@ mod tests {
             };
             let mut reply = codex.stream(turn);
             assert_eq!(reply.next().await.unwrap().unwrap(), "press cmd+t\n");
-            if late {
+            if let Some((why, minutes)) = late {
                 tokio::time::pause();
                 let error = reply.next().await.unwrap().unwrap_err();
-                assert_eq!(error.to_string(), "the Codex turn took longer than 90 s");
-                let slow = Trouble::Slow {
-                    of: "ChatGPT",
-                    minutes: 2,
-                };
+                assert_eq!(error.to_string(), why);
+                let slow = Trouble::Slow { of: "ChatGPT", minutes };
                 assert_eq!(error.trouble(), Some(&slow));
                 tokio::time::resume();
             }

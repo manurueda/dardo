@@ -233,7 +233,7 @@ mod tests {
     #[tokio::test(flavor = "local")]
     async fn an_old_codex_is_what_has_to_change() {
         let too_old = |why: &ModelError| matches!(why.trouble(), Some(Trouble::TooOld { .. }));
-        for (version, is_old) in [("0.154.0", true), ("0.180.0", false)] {
+        for (version, is_old) in [("0.178.0", true), ("0.180.0", false)] {
             let stub = Stub::codex("finish");
             stub.set(&format!("version='codex-cli {version}'"));
             let mut kept = kept(&stub, 9);
@@ -247,6 +247,22 @@ mod tests {
             let said = reply_to(&model(&stub, ""), "go", &[], &StreamTiming::start()).await;
             assert_eq!(said.is_err_and(|why| too_old(&why)), is_old, "{version}");
         }
+    }
+
+    /// Whoever got a new one has nothing more to do here.
+    #[tokio::test(flavor = "local")]
+    async fn it_goes_on_once_codex_is_new_enough() {
+        let stub = Stub::codex(ANSWER);
+        stub.set("version='codex-cli 0.147.0'");
+        let mut kept = kept(&stub, 9);
+        for _ in 0..2 {
+            let why = kept.ready().await.unwrap_err();
+            assert!(matches!(why.trouble(), Some(Trouble::TooOld { .. })), "{why}");
+        }
+        assert!(stub.seen("pids").is_empty(), "it was not started");
+        stub.set("version='codex-cli 0.180.0'");
+        assert_eq!(kept.ready().await, Ok(true));
+        ask(&mut kept, "go").await.unwrap();
     }
 
     #[tokio::test(flavor = "local")]
