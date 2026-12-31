@@ -35,6 +35,8 @@ const NO_WAY_THERE: &[&str] = &[
     "error sending request",
 ];
 const BROKE_OFF: &[&str] = &["stream disconnected"];
+/// For a browser, and from somebody on the way: the network of a hotel or of a company.
+const PAGE: &[&str] = &["<!doctype html", "<html"];
 /// The file is `~/.codex/config.toml`. The ChatGPT app writes there, too.
 const BAD_SETTINGS: &[&str] = &["config.toml", "load configuration", "loading configuration"];
 /// The model does not answer to that. Another question may be all right.
@@ -128,6 +130,14 @@ pub fn problem(what: &str, error: &Value, asked: Asked) -> ModelError {
 /// What stands in the way of the user, if the kind of the error says it, or its words.
 fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
     let of = CHATGPT.name;
+    if says(said, PAGE) {
+        let is_theirs = number(said).is_some_and(|number| number >= 500);
+        return Some(if is_theirs {
+            Trouble::Busy { of }
+        } else {
+            CHATGPT.away("")
+        });
+    }
     if says(said, NOT_IN_PLAN) {
         return Some(Trouble::NotInPlan { of });
     }
@@ -331,6 +341,16 @@ mod tests {
                 Trouble::Busy { of },
             ),
             (json!("other"), not_found, Trouble::Busy { of }),
+            (
+                json!({"httpConnectionFailed": {"httpStatusCode": 403}}),
+                "unexpected status 403 Forbidden: <!DOCTYPE html><html><h1>Sign in again to get a token</h1>",
+                Trouble::Offline { of },
+            ),
+            (
+                json!("other"),
+                "unexpected status 502 Bad Gateway: <html><h1>502</h1></html>",
+                Trouble::Busy { of },
+            ),
             (json!(null), "The model gpt-x does not exist", no_model),
             (
                 json!({"responseStreamDisconnected": {"httpStatusCode": 503}}),
