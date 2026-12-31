@@ -5,7 +5,7 @@ use std::cmp::Reverse;
 use std::collections::HashSet;
 
 use dardo_lines::apps::in_latin_letters;
-use dardo_lines::itself::NAME;
+use dardo_lines::itself::{NAME, part_of};
 use dardo_text::answers::Answers;
 
 use super::rows::Row;
@@ -163,17 +163,20 @@ impl Named {
             (said, around) = self.without_one(said, around)?;
         };
         let (name, around) = self.bare(name, way, around);
+        let called = &text[name.first()?.from..name.last()?.to];
         // "Com" is no word of its own in "example.com".
         let words = || name.chunk_by(|_, next| !next.is_apart);
-        if words().any(|word| self.is_no_name(word)) || words().all(|word| is_one_of(word, &self.no_whole_name)) {
+        let is_no_name =
+            || words().any(|word| self.is_no_name(word)) || words().all(|word| is_one_of(word, &self.no_whole_name));
+        // "Die Optionen von Dardo" are a window, whatever else "von" may be.
+        if is_no_name() && part_of(called).is_none() {
             return None;
         }
-        let name = &text[name.first()?.from..name.last()?.to];
         // "Reviens dans 5".
-        if !name.contains(char::is_alphabetic) {
+        if !called.contains(char::is_alphabetic) {
             return None;
         }
-        let name = in_latin_letters(name).unwrap_or(name);
+        let name = in_latin_letters(called).unwrap_or(called);
         Some(around.told(&way.order.replace('_', name)))
     }
 

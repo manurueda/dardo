@@ -220,8 +220,8 @@ tried_for.other = "Ho riprovato per {count} secondi, e continuo"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Non ti sento: lo schermo è chiuso"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Con lo schermo chiuso, questo Mac spegne il suo microfono. Collega delle cuffie con microfono, scegli un altro microfono nelle impostazioni, o apri lo schermo."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Con lo schermo chiuso, questo Mac spegne il suo microfono. Collega delle cuffie con microfono, scegli un altro microfono in “Vedi opzioni”, o apri lo schermo."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Il Mac non ha microfono: collegane uno"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -250,6 +250,10 @@ waits_for_speech_model.short = "Aspetto ancora il mio modello vocale"
 waits_for_speech_model.full = "Il modello vocale sta arrivando. Questo Mac lo usa per scrivere quello che dici."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Il modello vocale non è arrivato: {why}. Riprovo da solo."
+# en: No speech model
+speech_model_stopped.short = "Manca il modello vocale"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Il modello vocale non è arrivato: {why}. Ho smesso di provarci, per non scaricarlo di continuo."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ha bisogno di {gigabytes} GB di spazio libero sul disco"
 # en: the connection broke
@@ -390,8 +394,8 @@ choose_one = "Scegli"
 
 # en: Needs a paid Claude plan
 needs_claude = "Serve un abbonamento a Claude a pagamento"
-# en: Needs Codex, from OpenAI
-needs_codex = "Serve Codex, di OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Serve l’app di ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Serve Ollama"
 # en: Get it
@@ -411,8 +415,31 @@ make_key = "Creane una"
 address = "Indirizzo del tuo server"
 # en: No answer. Check the address
 no_answer = "Nessuna risposta. Controlla l’indirizzo"
-# en: Which model?
-which_model = "Quale modello?"
+
+# en: Model and effort
+model_and_effort = "Modello e impegno"
+# en: Model
+model = "Modello"
+# en: Effort
+effort = "Impegno"
+# en: None
+not_at_all = "Nessuno"
+# en: Minimal
+minimal = "Minimo"
+# en: Low
+low = "Basso"
+# en: Medium
+medium = "Medio"
+# en: High
+high = "Alto"
+# en: Very high
+very_high = "Molto alto"
+# en: Highest
+highest = "Massimo"
+# en: {name} (recommended)
+recommended = "{name} (consigliato)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} non è disponibile per te, quindi continua {other}."
 
 # en: Find another
 find_another = "Cercane un altro"
@@ -518,8 +545,8 @@ to_talk = "Premi {drawn_keys} per parlare"
 asks = "Invia dati di utilizzo anonimi, senza voce, schermo o testo"
 # en: Done
 done = "Fine"
-# en: Thank you. Change it in **Settings**.
-thanks = "Grazie. Puoi cambiarlo nelle **Impostazioni**."
+# en: Thank you. Change it under **See options**.
+thanks = "Grazie. Puoi cambiarlo in **Vedi opzioni**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1607,6 +1634,10 @@ nothing_paid = "Non ho pagato nulla: il pagamento non è più sullo schermo."
 may_be_paid = "Ho già premuto {it}, e non so se il pagamento è andato a buon fine."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ho già premuto qualcosa, e non so se il pagamento è andato a buon fine."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ho già premuto {it}, e sembra che il pagamento sia andato a buon fine."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Ho già premuto qualcosa, e sembra che il pagamento sia andato a buon fine."
 # en: This may run {command}.
 may_run = "Questo potrebbe eseguire {command}."
 # en: This was hidden in codes.
@@ -1954,6 +1985,8 @@ read_the_report = "È pubblico. Leggilo, poi premi Create."
 send_to_dardo = "Invia a Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Inviato. Grazie."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Qui non posso riempirlo di colore, quindi lo lascio a linee."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2120,6 +2153,14 @@ ended = "{name} si è chiuso senza dire nulla. Scrivi {command} in un terminale:
 no_words = "{name} ha dato una risposta vuota. Scegli un altro modello."
 # en: {name} did not answer as it should: {said}
 odd = "{name} non ha risposto come doveva: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} su questo computer è troppo vecchio per Dardo. Scarica quello nuovo qui: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} non si avvia: nelle sue impostazioni su questo computer c’è un errore. Scegli un altro modello."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Il tuo abbonamento a {name} non basta per Dardo. Scegline lì uno più grande, o un altro modello."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} si è chiuso senza dire nulla. Riprova."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} risponde, ma Dardo non è riuscito a salvare la tua scelta. {why}"
 
@@ -2490,6 +2531,13 @@ press_a_button.says = "Premi Salva"
 press_a_button.first = "dove ce n’è uno"
 # en: works for any button or menu, by its name
 press_a_button.does = "vale per qualsiasi pulsante o menu, con il suo nome"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Disegnami una giraffa"
+# en: with a paint program open
+draw_a_picture.first = "con un programma di disegno aperto"
+# en: draws it there with the pointer
+draw_a_picture.does = "la disegna lì con il puntatore"
 
 [learn.messages]
 # en: Messages

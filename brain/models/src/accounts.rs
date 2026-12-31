@@ -59,7 +59,8 @@ impl Report {
 
 /// Asks both at once.
 pub async fn check(config: &Config) -> Report {
-    let codex = codex::find(&config.env, &config.codex_bin).ok_or(codex::MISSING.to_owned());
+    let codex = codex::find(&config.env, &config.codex_bin).await;
+    let codex = codex.ok_or(codex::MISSING.to_owned());
     let claude = ClaudeCode::new(&config.env).find().map_err(|e| e.to_string());
     // A login that only their settings know of, such as a key, is none here: it runs without them.
     let of_the_run = ["--setting-sources", "", "auth", "status"];
@@ -90,7 +91,8 @@ pub async fn sign_in(provider: &Provider, config: &Config) -> Result<(), SetupEr
     match provider.speaks {
         Speaks::ClaudeCode => ClaudeCode::new(&config.env).sign_in().await,
         Speaks::Codex => {
-            let codex = codex::find(&config.env, &config.codex_bin).ok_or(SetupError::NotFound)?;
+            let codex = codex::find(&config.env, &config.codex_bin).await;
+            let codex = codex.ok_or(SetupError::NotFound)?;
             signs_in(&codex, &["login"]).await
         }
         _ => Err(SetupError::NotFound),
@@ -322,7 +324,7 @@ mod tests {
                 "(not a ChatGPT plan)",
                 "",
             ),
-            (None, "Codex CLI not found", "Dardo could not find a trusted Codex CLI."),
+            (None, "Codex CLI not found", "Dardo found no Codex that it can trust."),
         ] {
             let programs: Vec<_> = codex.map(|body| ("codex", body)).into_iter().collect();
             let (_home, config) = home(&programs);

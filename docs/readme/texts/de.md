@@ -597,7 +597,7 @@ Seine Grenzen
 
 **Er ist für Claude gemacht.** Was du oben gesehen hast, hat er alles mit Claude gemacht, und worum du ihn bittest, wird auf die Limits deines Abos angerechnet. Das Denken kann auch [ein anderes Modell](#models) übernehmen, aber mit einem echten Konto oder Schlüssel wurde noch keins ausprobiert. Ein kleines eigenes Modell auf einem Rechner ohne Grafikkarte hat einen Auftrag mit drei Schritten geschafft und keinen von fünf anderen.
 
-**Du kannst nur mit ihm reden.** Ein Feld zum Tippen gibt es nicht. Unter Windows und Linux ist es umgekehrt.
+**Du kannst nur mit ihm reden.** Ein Feld zum Tippen gibt es nicht. Unter Windows und Linux geht beides.
 
 ## install.title
 Installieren
@@ -668,7 +668,7 @@ Ein Claude-Abo
 Ein ChatGPT-Abo
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), mit angemeldetem Konto
+Die [ChatGPT-App](https://chatgpt.com/download) oder [Codex CLI](https://github.com/openai/codex), mit angemeldetem Konto
 
 ## models.own
 Ein eigenes Modell
@@ -715,7 +715,7 @@ Fragen
 
 **Warum läuft meinem Mauszeiger ein zweiter Pfeil hinterher?** Das ist Dardo. Sein Licht zeigt, ob er dich hört. Wenn er sich verstecken soll, bis er etwas zu sagen hat, schalte in den Einstellungen **Den Pfeil neben meiner Maus zeigen** aus.
 
-**Gibt es ihn auch für Windows oder Linux?** Für beide gibt es eine erste Vorschau, in einem Terminal: Du tippst, denn hören und sprechen kann sie noch nicht. Bisher hat uns niemand erzählt, wie sie sich auf dem eigenen Rechner macht. [Den Anfang könntest du machen]({root}docs/preview.md) (auf Englisch).
+**Gibt es ihn auch für Windows oder Linux?** Für beide gibt es eine erste Vorschau, in einem Terminal: Du sprichst oder tippst, und sie antwortet schriftlich. Bisher hat uns niemand erzählt, wie sie sich auf dem eigenen Rechner macht. [Den Anfang könntest du machen]({root}docs/preview.md) (auf Englisch).
 
 ## privacy.title
 Datenschutz

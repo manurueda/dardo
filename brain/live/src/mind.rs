@@ -33,6 +33,7 @@ use crate::eyes::{Act, DID_NOTHING, Eyes};
 use crate::failure::Failure;
 use crate::history::History;
 use crate::kept::Kept;
+use crate::picture;
 use crate::plan::still_on_it;
 use crate::reply::{BROKEN_OFF, Halt, Limits, NoEnd, Reply, asks_beside, read, run};
 use crate::sight::Sight;
@@ -136,6 +137,8 @@ pub struct Mind {
     pub is_seen: bool,
     /// What they are told in.
     pub tongue: Tongue,
+    /// They want a picture, which the app draws.
+    draws: bool,
     sight: Sight,
 }
 
@@ -212,6 +215,7 @@ impl Mind {
             begun: Rc::default(),
             is_seen: true,
             tongue: Tongue::default(),
+            draws: false,
             sight: Sight::default(),
         }
     }
@@ -219,6 +223,22 @@ impl Mind {
     /// Have the model ready for the next words, for as long as there are none.
     /// `talks`: the user does, and they are on their way.
     pub async fn rest(&mut self, talks: bool) -> Infallible {
+        loop {
+            self.takes_up_choice();
+            let another = self.model.changed();
+            // Whoever they choose meanwhile starts at once, and the next words do not wait for that.
+            let _ = unless(another, self.gets_ready(talks)).await;
+        }
+    }
+
+    /// What the user has chosen of whoever thinks holds from now on: nothing is under way.
+    fn takes_up_choice(&mut self) {
+        if self.model.renew() {
+            self.tools.are_for(self.model.name(), self.model.space());
+        }
+    }
+
+    async fn gets_ready(&mut self, talks: bool) -> Infallible {
         // Whoever asks it next gets the problem.
         if let Ok(remembers_nothing) = self.model.ready().await
             && talks
@@ -289,6 +309,10 @@ impl Mind {
     ) -> Carried {
         let asked = request.map_or("", |request| request.words.as_str());
         let begins = order.is_none() && request.is_some_and(|request| !request.goes_on);
+        // What goes on ends with the model that it began with.
+        if begins && !self.tools.has_a_job() {
+            self.takes_up_choice();
+        }
         self.turns_to_this();
         let order = match begins {
             true => self.named(asked).await,
@@ -387,8 +411,9 @@ impl Mind {
             sure.wait().await;
             self.takes_up_the_last().await;
         }
-        // The model does the rest on what that opens.
-        let look = look || first.is_some() || goes_on;
+        self.draws = self.tools.is_to_draw(asked);
+        // The model does the rest on what that opens, and a picture is as large as the screen lets it be.
+        let look = look || first.is_some() || goes_on || self.draws;
         let answer = match self.steps(first, asked, look, sure).await {
             Ok(answer) => answer,
             Err(problem) => {
@@ -772,6 +797,7 @@ impl Mind {
         let (model, history, eyes, reply) = (&mut self.model, &mut self.history, &self.eyes, &self.reply);
         let (sight, kept) = (&mut self.sight, &mut self.kept);
         let (tools, space, who) = (&self.tools, model.space(), thinker(model.name()));
+        let draws = self.draws;
         let reading = async {
             let remembers_nothing = model.ready().await.map_err(Halt::Failed)?;
             // What was said longer ago does not have it.
@@ -793,7 +819,15 @@ impl Mind {
                 sight.gets(eyes, picture);
             }
             let screen = about_the_screen(eyes, &limits, is_known, space);
-            let about = [Some(news), procedure, waited, Some(screen), given];
+            let how_to_draw = kept.picture(draws, space);
+            // Nobody else waits for this look at it. The model may have the screenshot already: it goes
+            // there as soon as they begin to talk.
+            let areas = match limits.shown.filter(|_| draws) {
+                Some(frame) => picture::areas(frame, tools.scale()).await,
+                None => None,
+            };
+            let areas = kept.areas(areas);
+            let about = [how_to_draw, Some(news), procedure, waited, Some(screen), areas, given];
             let message = about.into_iter().flatten().collect::<Vec<_>>().join("\n\n");
             let timing = StreamTiming::start();
             tools.note(Note::Asks(limits.shown));

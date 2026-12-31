@@ -730,6 +730,27 @@ async fn the_app_is_asked_only_what_a_line_needs() {
     }
 }
 
+/// The app lists what is on the screen a moment after each picture, and a pen changes it all the time.
+#[tokio::test(start_paused = true)]
+async fn a_stroke_waits_for_no_list_and_asks_what_is_there() {
+    for (line, waits_ms, there) in [
+        ("click 300 300", 300, 1),
+        (r#"drag "M300 300C310 340 320 360 400 400""#, 0, 2),
+        (r#"drag "M300 300ZM340 300Z""#, 0, 2),
+    ] {
+        let world = World {
+            elements: Rc::new(ElementStore::expecting()),
+            ..World::new(settings())
+        };
+        let start = Instant::now();
+        let log = on(&world, &[line]).await;
+        assert!(log[0].ends_with("(ok)"), "{log:?}");
+        let waited = (start.elapsed() - LINE_TAKES).as_millis() as u64;
+        assert!((waits_ms..waits_ms + 10).contains(&waited), "{line}: {waited}");
+        assert_eq!(world.hands.asked_there.get(), there, "{line}");
+    }
+}
+
 /// Then it also says what is there in the turn of a line: once, and never for one that lands on
 /// nothing.
 #[tokio::test(start_paused = true)]

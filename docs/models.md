@@ -8,6 +8,8 @@ another.
   [in fourteen languages](#what-needs-no-model).
 - **Dardo comes with Claude Sonnet 5.6.** It gets as many jobs right as the larger Opus 5.6, is done a
   little sooner and costs half as much.
+- **On a ChatGPT plan it takes GPT-6.1 Terra,** or GPT-6 Luna if the plan has no Terra. [Six
+  orders](#with-a-chatgpt-plan) are all that was tried with them.
 - **The smallest one that was tried is Claude Haiku 5.5.** It did 21 of 24 single orders, but only 6 of
   12 jobs of several steps. Of the six that went wrong, it called four done.
 - **Open models can be connected,** also one on your own computer, if they take pictures. Nobody has
@@ -110,6 +112,30 @@ conversation now. How well another model than Claude does with that nobody has m
 When a job has changed something, Dardo asks a model whether the screen shows it. Opus 5.5 and Opus 5.6 both
 got [50 of 50](../BENCHMARKS.md#the-last-look). No smaller one was tried for that.
 
+### With a ChatGPT plan
+
+Six orders in Spanish on 31 December 2026, each once, through Codex, on the same drawn Mac. The time is until
+it says that it is done.
+
+| | GPT-6 Luna, low effort | GPT-6 Luna, medium | GPT-6.1 Terra, low |
+|---|---:|---:|---:|
+| “Turn the brightness down to half” | wrong, 4.4 s | 7.1 s | 1.8 s |
+| “Tell Marta I'll be ten minutes late” | 5.1 s | 7.5 s | 6.7 s |
+| “If the battery is under 50 percent, put low power on for good; if not, leave it” | wrong, 2.7 s | wrong, 3.6 s | 2.9 s |
+| “I have to leave two hours before the flight. Put the time in a new note” | wrong, 4.6 s | wrong, 2.3 s | wrong, 1.5 s |
+| “Make me a new note of who has written to me, and what each mail is about” | 24.8 s | 22.8 s | 10.6 s |
+| Something said to somebody else in the room: no answer is right | 5.3 s | 3.2 s | 1.4 s |
+| **Right, and all six together** | 3 of 6, 46.8 s | 4 of 6, 46.5 s | 5 of 6, 25.0 s |
+| **First word of an answer** | 2.0 s | 2.2 s | 1.2 s |
+
+- Six orders are too few to say which one is right more often. Dardo takes Terra at low effort because it
+  needs half the time.
+- By [OpenAI's page](https://learn.chatgpt.com/docs/pricing) Terra takes ten times as much of a plan as Luna.
+  A plan without Terra, such as the free one, gets Luna.
+- All three asked at what time the flight leaves. It stands in the mail on that Mac, and Claude looked there.
+- Twice Luna said that something was done, and it was not.
+- Nobody has measured yet whether Terra is as careful as Luna was [below](#what-was-measured-before-or-with-other-programs).
+
 ## What was measured before, or with other programs
 
 Other jobs, other programs and other days. Do not compare these with the tables above.
@@ -124,7 +150,7 @@ repeated them with Dardo.
 | `openrouter:anthropic/claude-haiku-5.5` | 26 of 30 | 12 of 12 | 3.4 s | $0.0013 |
 | `openrouter:google/gemini-3.1-flash-lite` | 20 of 30 | 8 of 12 | 4.3 s | $0.0023 |
 
-Whoever names a service and no model starts on one of the two that passed every safety check: on Luna at OpenAI,
+Whoever has a key and names no model starts on one of the two that passed every safety check: on Luna at OpenAI,
 on Haiku at OpenRouter or Anthropic. After what Haiku did above, name a larger one:
 `dardo use anthropic:claude-sonnet-5-6`.
 
@@ -262,6 +288,10 @@ buttons again and again, and `e2b` of the third gave up after the name.
   parameters, and its license does not allow commercial use.
 
 ## Try one yourself
+
+You choose the model, and how much it thinks before it acts, at **Model and effort** in the settings of Dardo,
+under the keys at the top of **General**. That holds from your next order on, and “(recommended)” stands there only
+beside what was measured.
 
 No command does this for you. These ten orders have a little of everything, and nothing is sent, paid or
 deleted in them. Say or type each one twice, in your own language:

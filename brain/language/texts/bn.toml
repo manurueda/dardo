@@ -218,8 +218,8 @@ tried_for.other = "{count} সেকেন্ড ধরে আবার চে�
 
 # en: I can't hear you: the lid is closed
 lid.short = "আমি শুনতে পাচ্ছি না: ঢাকনা বন্ধ আছে"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ঢাকনা বন্ধ থাকলে এই Mac নিজের মাইক্রোফোন বন্ধ করে দেয়। একটি হেডসেট কানেক্ট করুন, সেটিংসে অন্য মাইক্রোফোন বেছে নিন, অথবা ঢাকনা খুলুন।"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ঢাকনা বন্ধ থাকলে এই Mac নিজের মাইক্রোফোন বন্ধ করে দেয়। একটি হেডসেট কানেক্ট করুন, “অপশন দেখুন”-এ অন্য মাইক্রোফোন বেছে নিন, অথবা ঢাকনা খুলুন।"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "এই Mac-এ মাইক্রোফোন নেই: একটি লাগান"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -248,6 +248,10 @@ waits_for_speech_model.short = "শোনার জন্য স্পিচ ম
 waits_for_speech_model.full = "স্পিচ মডেল ডাউনলোড হচ্ছে। সেটি দিয়েই এই Mac আপনার কথা লিখে নেয়।"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "স্পিচ মডেল ডাউনলোড হয়নি: {why}। আমি নিজে থেকেই আবার চেষ্টা করব।"
+# en: No speech model
+speech_model_stopped.short = "স্পিচ মডেল নেই"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "স্পিচ মডেল ডাউনলোড হয়নি: {why}। আমি আর চেষ্টা করছি না, যাতে এটি বারবার ডাউনলোড না হয়।"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ডিস্কে {gigabytes} GB খালি জায়গা দরকার"
 # en: the connection broke
@@ -388,8 +392,8 @@ choose_one = "বেছে নিন"
 
 # en: Needs a paid Claude plan
 needs_claude = "Claude-এর পেইড প্ল্যান লাগে"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI-এর Codex লাগে"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT অ্যাপ লাগে"
 # en: Needs Ollama
 needs_ollama = "Ollama লাগে"
 # en: Get it
@@ -409,8 +413,31 @@ make_key = "তৈরি করুন"
 address = "আপনার সার্ভারের ঠিকানা"
 # en: No answer. Check the address
 no_answer = "উত্তর নেই। ঠিকানাটি দেখে নিন"
-# en: Which model?
-which_model = "কোন মডেল?"
+
+# en: Model and effort
+model_and_effort = "মডেল ও প্রচেষ্টা"
+# en: Model
+model = "মডেল"
+# en: Effort
+effort = "প্রচেষ্টা"
+# en: None
+not_at_all = "একদম না"
+# en: Minimal
+minimal = "ন্যূনতম"
+# en: Low
+low = "কম"
+# en: Medium
+medium = "মাঝারি"
+# en: High
+high = "বেশি"
+# en: Very high
+very_high = "খুব বেশি"
+# en: Highest
+highest = "সর্বোচ্চ"
+# en: {name} (recommended)
+recommended = "{name} (প্রস্তাবিত)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "আপনি {model} ব্যবহার করতে পারছেন না, তাই {other} কাজ চালিয়ে যাচ্ছে।"
 
 # en: Find another
 find_another = "অন্য কিছু খুঁজুন"
@@ -516,8 +543,8 @@ to_talk = "কথা বলতে {drawn_keys} চাপুন"
 asks = "বেনামে ব্যবহারের ডেটা পাঠান, ভয়েস, স্ক্রিন বা লেখা ছাড়া"
 # en: Done
 done = "হয়ে গেছে"
-# en: Thank you. Change it in **Settings**.
-thanks = "ধন্যবাদ। **সেটিংস**-এ এটি বদলাতে পারেন।"
+# en: Thank you. Change it under **See options**.
+thanks = "ধন্যবাদ। **অপশন দেখুন**-এ এটি বদলাতে পারেন।"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1567,6 +1594,10 @@ nothing_paid = "আমি কোনো পেমেন্ট করিনি: �
 may_be_paid = "আমি {it} আগেই চেপেছি, আর পেমেন্ট হয়েছে কি না তা বুঝতে পারছি না।"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "আমি আগেই কিছু একটা চেপেছি, আর পেমেন্ট হয়েছে কি না তা বুঝতে পারছি না।"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "আমি {it} আগেই চেপেছি, আর মনে হচ্ছে পেমেন্ট হয়ে গেছে।"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "আমি আগেই কিছু একটা চেপেছি, আর মনে হচ্ছে পেমেন্ট হয়ে গেছে।"
 # en: This may run {command}.
 may_run = "এতে {command} চলতে পারে।"
 # en: This was hidden in codes.
@@ -1914,6 +1945,8 @@ read_the_report = "এটি সবাই দেখতে পাবে। আগ
 send_to_dardo = "Dardo-কে পাঠান"
 # en: Sent. Thanks.
 sent_to_dardo = "পাঠানো হয়েছে। ধন্যবাদ।"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "এখানে এতে রং ভরতে পারছি না, তাই শুধু রেখাতেই রেখে দিচ্ছি।"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2080,6 +2113,14 @@ ended = "{name} কিছু বলার আগেই বন্ধ হয়ে
 no_words = "{name} থেকে ফাঁকা উত্তর এসেছে। অন্য মডেল বেছে নিন।"
 # en: {name} did not answer as it should: {said}
 odd = "{name} যেমন উত্তর দেওয়ার কথা তেমন দেয়নি: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "এই কম্পিউটারের {name} Dardo-র জন্য বেশি পুরোনো। নতুনটি এখান থেকে ইনস্টল করুন: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} চালু হচ্ছে না: এই কম্পিউটারে এর সেটিংসে ভুল আছে। অন্য মডেল বেছে নিন।"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "আপনার {name} প্ল্যান Dardo-র জন্য যথেষ্ট নয়। সেখানে আরও বড় প্ল্যান নিন, অথবা অন্য মডেল বেছে নিন।"
+# en: {name} closed before it said anything. Try again.
+closed = "{name} কিছু বলার আগেই বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} থেকে উত্তর আসছে, কিন্তু Dardo এই সেটিং সেভ করতে পারেনি। {why}"
 
@@ -2396,6 +2437,11 @@ other_window.first = "অ্যাপের দুটি উইন্ডো খ�
 
 # en: where there is one
 press_a_button.first = "যেখানে বাটনটি আছে"
+
+# en: with a paint program open
+draw_a_picture.first = "ছবি আঁকার অ্যাপ খোলা থাকলে"
+# en: draws it there with the pointer
+draw_a_picture.does = "সেখানে পয়েন্টার দিয়ে একটি জিরাফ আঁকে"
 
 [learn.messages]
 # en: Messages

@@ -353,7 +353,7 @@ impl Operator {
         let order = self.desk.order(words);
         self.tells(mind, &new);
         mind.tells_what_is_left(words);
-        let look = order.is_some() || needs_screen(words);
+        let look = order.is_some() || needs_screen(words, mind.tongue);
         let request = Request {
             words: words.to_owned(),
             goes_on: false,

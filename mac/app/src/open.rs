@@ -273,7 +273,7 @@ async fn watch(mac: Rc<dyn Mac>, sight: Sight, seen: UnboundedSender<Seen>) {
 mod tests {
     use dardo_eyes::{Hold, Lost, Shot};
     use dardo_protocol::NackScope;
-    use dardo_protocol::brain::ClientEvent;
+    use dardo_protocol::brain::{ClientEvent, Incoming};
     use dardo_system::{Mapping, Point, Rect};
     use futures_util::future::join;
 
@@ -507,6 +507,35 @@ mod tests {
         for other in [one_app, drive.clone().rehearsed()] {
             assert!(!open.follow(&other) && open.plan == drive, "{other:?}");
         }
+    }
+
+    /// They let it use their mouse for the first time while it works. The brain hears so before it is to work with it.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn it_goes_on_with_their_mouse_once_it_may() {
+        let mac = Rc::new(FakeMac::with_two_displays());
+        let behind = Plan {
+            drive: false,
+            ..plan(Mode::Background)
+        };
+        let (mut open, brain) = open(behind.clone(), &mac);
+        let drive = plan(Mode::Drive);
+        assert!(open.follow(&drive) && open.plan == drive);
+        let told = brain
+            .texts()
+            .into_iter()
+            .filter_map(|text| match Incoming::parse(&text).unwrap().event {
+                ClientEvent::ClientState(state) => Some((state.drive_consent, None)),
+                ClientEvent::SessionUpdate(changed) => changed.mode.map(|mode| (None, Some(mode))),
+                _ => None,
+            });
+        assert_eq!(
+            told.collect::<Vec<_>>(),
+            [(Some(true), None), (None, Some(Mode::Drive))]
+        );
+        assert!(
+            !open.follow(&behind),
+            "not without a new session when they take it away"
+        );
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]

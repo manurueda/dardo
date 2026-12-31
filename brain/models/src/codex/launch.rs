@@ -2,16 +2,16 @@
 //! and MCP server it could turn on is off, or it is not run.
 
 use std::collections::HashSet;
-use std::sync::LazyLock;
 use std::time::Duration;
 
 use dardo_kernel::ModelError;
+use dardo_providers::CHATGPT;
 use dardo_text::text::squash;
-use regex::Regex;
-use serde_json::Value;
+use futures_util::future::join;
+use serde_json::{Value, json};
 
-use super::problem::{not_started, stopped};
-use crate::endpoint::shown;
+use super::newest::{Version, version};
+use super::problem::{HAS_TOOLS, last_words, not_started, odd, stopped};
 use crate::program::Program;
 
 const LIMIT: Duration = Duration::from_secs(15);
@@ -54,40 +54,62 @@ const FEATURES: [&str; 25] = [
 /// A Codex that cannot turn this off is not run.
 const SHELL: &str = "shell_tool";
 
+/// From this one on a thread can be started with nothing of Codex's own in it. The models of
+/// an older one have tools that nothing turns off.
+const ALONE_SINCE: &str = "0.179.0";
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Launch {
     pub args: Vec<String>,
     /// The user's MCP servers, all turned off.
     pub servers_off: Vec<String>,
+    /// The app puts a newer one at the same path while Dardo runs.
+    pub version: Version,
 }
 
 impl Launch {
     pub async fn locked_down(codex: &Program) -> Result<Launch, ModelError> {
-        let known = features(codex).await?;
+        let (known, version) = join(features(codex), version(codex)).await;
+        let known = known?;
         if !known.contains(SHELL) {
-            return Err(too_old());
+            return Err(cannot_be_locked());
         }
         let switches = FEATURES.iter().filter(|f| known.contains(**f));
         let switches = switches.flat_map(|f| ["--disable", *f]);
         let off: Vec<&str> = NO_AGENTS.into_iter().chain(switches).collect();
-        let servers_off = mcp_servers(codex, &off)
-            .await
-            .ok_or_else(|| ModelError::other("could not list Codex MCP servers, so Dardo cannot turn them off"))?;
+        let servers_off = mcp_servers(codex, &off).await.ok_or_else(|| {
+            odd(
+                "could not list Codex MCP servers, so Dardo cannot turn them off",
+                HAS_TOOLS,
+            )
+        })?;
         let mut args = vec!["app-server".to_owned()];
         args.extend(off.iter().map(|&a| a.to_owned()));
         args.extend(["-c".into(), "web_search=\"disabled\"".into()]);
-        for name in &servers_off {
-            args.extend(["-c".into(), turned_off(name)?]);
+        if !servers_off.is_empty() {
+            args.extend(["-c".into(), turned_off(&servers_off)]);
         }
-        Ok(Launch { args, servers_off })
+        Ok(Launch {
+            args,
+            servers_off,
+            version,
+        })
+    }
+
+    /// It said its version, and that is one that gives its models tools of its own.
+    pub fn is_old(&self) -> bool {
+        let since = Version::of(ALONE_SINCE).expect("a test reads it");
+        self.version != Version::default() && self.version < since
     }
 }
 
-fn too_old() -> ModelError {
-    ModelError::other(
-        "this Codex CLI cannot turn off all its tools, so Dardo will not run it. Update Codex (`codex --version`) and \
-         try again.",
-    )
+fn cannot_be_locked() -> ModelError {
+    too_old("this Codex CLI cannot turn off all its tools, so Dardo will not run it")
+}
+
+/// `why` is for the diary.
+pub fn too_old(why: &str) -> ModelError {
+    ModelError::other(format!("{why}. Update Codex (`codex --version`) and try again.")).means(CHATGPT.too_old())
 }
 
 /// What this version can turn off. One that ends with an error says why itself, such as a
@@ -98,10 +120,10 @@ async fn features(codex: &Program) -> Result<HashSet<String>, ModelError> {
     let output = list(&NO_AGENTS).await.map_err(not_started)?;
     if !output.status.success() {
         if list(&[]).await.is_ok_and(|output| output.status.success()) {
-            return Err(too_old());
+            return Err(cannot_be_locked());
         }
         let said = squash(&String::from_utf8_lossy(&output.stderr));
-        return Err(stopped("", &shown(&said), false));
+        return Err(stopped("", &last_words(&said), false));
     }
     let text = String::from_utf8_lossy(&output.stdout);
     let names = text.lines().filter_map(|l| l.split_whitespace().next());
@@ -126,14 +148,10 @@ fn names(json: &[u8]) -> Option<Vec<String>> {
         .collect()
 }
 
-fn turned_off(server: &str) -> Result<String, ModelError> {
-    static BARE_KEY: LazyLock<Regex> = LazyLock::new(|| Regex::new("^[A-Za-z0-9_-]+$").expect("a constant"));
-    if BARE_KEY.is_match(server) {
-        return Ok(format!("mcp_servers.{server}.enabled=false"));
-    }
-    Err(ModelError::other(format!(
-        "cannot turn off the Codex MCP server {server:?} for Dardo; rename or disable it in ~/.codex/config.toml"
-    )))
+/// All of them in one table: only there a name can have a dot or a space in it.
+fn turned_off(servers: &[String]) -> String {
+    let off = servers.iter().map(|name| format!("{}={{enabled=false}}", json!(name)));
+    format!("mcp_servers={{{}}}", off.collect::<Vec<_>>().join(","))
 }
 
 #[cfg(all(test, unix))]
@@ -144,7 +162,7 @@ mod tests {
     async fn launch(settings: &str) -> (Result<Launch, String>, Stub) {
         let stub = Stub::codex("");
         stub.set(settings);
-        let codex = super::super::find(&stub.env(), "").unwrap();
+        let codex = super::super::find(&stub.env(), "").await.unwrap();
         (Launch::locked_down(&codex).await.map_err(|e| e.to_string()), stub)
     }
 
@@ -155,7 +173,7 @@ mod tests {
         // "fast_mode" is no tool, and the plugin's server is gone with the plugins.
         let expected = "app-server -c agents.enabled=false --disable shell_tool --disable plugins \
                         --disable web_search_request --disable unbounded_connection_retries -c web_search=\"disabled\" \
-                        -c mcp_servers.demo-server.enabled=false -c mcp_servers.already_off.enabled=false";
+                        -c mcp_servers={\"demo-server\"={enabled=false},\"already_off\"={enabled=false}}";
         assert_eq!(launch.args.join(" "), expected);
         assert_eq!(launch.servers_off, ["demo-server", "already_off"]);
         let list = "-c agents.enabled=false --disable shell_tool --disable plugins --disable web_search_request \
@@ -175,10 +193,6 @@ mod tests {
             (knows_no_agents, old),
             ("servers='Name  Command'", unreadable),
             ("servers_fail=1", unreadable),
-            (
-                r#"servers='[{"name": "my.server"}]'"#,
-                r#"cannot turn off the Codex MCP server "my.server" for Dardo"#,
-            ),
         ] {
             let error = launch(settings).await.0.unwrap_err();
             assert!(error.starts_with(expected), "{settings}: {error}");
@@ -215,10 +229,34 @@ mod tests {
             (stub.env(), "timed out"),
             (homeless, "No such file or directory (os error 2)"),
         ] {
-            let codex = super::super::find(&env, "").unwrap();
+            let codex = super::super::find(&env, "").await.unwrap();
             let error = Launch::locked_down(&codex).await.unwrap_err();
             assert_eq!(error.to_string(), format!("could not start the Codex CLI ({why})"));
         }
+    }
+
+    #[tokio::test]
+    async fn an_old_one_is_known_by_its_version() {
+        for (version, is_old) in [
+            ("codex-cli 0.154.0", true),
+            ("codex-cli 0.179.0-alpha.2", true),
+            ("codex-cli 0.179.0", false),
+            ("codex-cli 0.180.0-alpha.5.1", false),
+            // Nobody is sent for a new one because of what is not known.
+            ("no such option", false),
+        ] {
+            let launch = launch(&format!("version='{version}'")).await.0.unwrap();
+            assert_eq!(launch.is_old(), is_old, "{version}");
+        }
+    }
+
+    /// As people name them in the settings of Codex.
+    #[test]
+    fn a_server_of_any_name_is_turned_off() {
+        let names = ["plain", "my.server", "with \"quotes\""].map(String::from);
+        let off =
+            r#"mcp_servers={"plain"={enabled=false},"my.server"={enabled=false},"with \"quotes\""={enabled=false}}"#;
+        assert_eq!(turned_off(&names), off);
     }
 
     #[test]

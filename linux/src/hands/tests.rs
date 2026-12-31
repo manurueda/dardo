@@ -1,7 +1,9 @@
+use std::ops::Range;
+
 use dardo_console::plan::{Mapping, plan};
 use dardo_lines::testing::line;
 
-use super::fake::{ES, Fake, RU, SHIFT, State, US, Window, keyboard};
+use super::fake::{ALT, CONTROL, ES, Fake, RIGHT_CONTROL, RU, SHIFT, State, US, Window, keyboard};
 use super::*;
 
 /// Of the three windows, by where they are: the editor from 0 on, another app
@@ -165,6 +167,192 @@ fn a_text_ends_when_the_user_or_another_window_comes_in_between() {
         assert_eq!(desk.text(OTHER), "");
         assert!(desk.0.borrow().down.is_empty());
     }
+}
+
+const TEXT: &str = "type \"abcdefgh\"";
+/// Three letters of it are out by then, and the fourth is not.
+const AFTER_THREE: Duration = Duration::from_millis(17);
+const SECOND: Duration = Duration::from_secs(1);
+
+/// The user holds a key for the voice, and maybe another one.
+fn holding(holds: &[(u8, Range<Duration>)]) -> Fake {
+    let desk = desk();
+    desk.0.borrow_mut().holds = holds.to_vec();
+    desk
+}
+
+/// They say stop, and somebody has to hear that before the text is over.
+#[test]
+fn a_text_ends_between_two_letters_or_while_it_waits_once_nobody_wants_it() {
+    for (holds, typed) in [(vec![], "abcd"), (vec![(CONTROL, Duration::ZERO..SECOND * 5)], "")] {
+        let desk = holding(&holds);
+        let (mut asked, text) = (
+            0,
+            PlannedEvent::Unicode {
+                text: "abcdefgh".into(),
+            },
+        );
+        let end = hands(&desk).post_while(&[text], Mode::Drive, None, &mut || {
+            asked += 1;
+            (asked < 5).then_some(()).ok_or("nobody wants it".into())
+        });
+        assert_eq!((end, desk.text(EDITOR)), (Err("nobody wants it".into()), typed.into()));
+        let state = desk.0.borrow();
+        assert!(state.down.is_empty() && state.clock < SECOND, "{:?}", state.clock);
+    }
+}
+
+#[test]
+fn a_line_waits_while_the_user_holds_control() {
+    for keys in [&[CONTROL][..], &[RIGHT_CONTROL], &[CONTROL, RIGHT_CONTROL]] {
+        for down in [Duration::ZERO..SECOND * 5, AFTER_THREE..SECOND * 5] {
+            let holds: Vec<_> = keys.iter().map(|key| (*key, down.clone())).collect();
+            let desk = holding(&holds);
+            assert_eq!(post(&mut hands(&desk), TEXT), Ok(()));
+            assert_eq!(desk.text(EDITOR), "abcdefgh");
+            assert_eq!(
+                desk.0.borrow().with_control,
+                [""; 0],
+                "none of it goes out as a shortcut"
+            );
+            let over = desk.0.borrow().clock - down.end;
+            assert!(over < SETTLES * 2, "and it goes on at once: {over:?}");
+        }
+    }
+    // Control that the agent itself holds is nothing to wait for.
+    let desk = desk();
+    let mut hands = hands(&desk);
+    assert_eq!(post(&mut hands, "hold control"), Ok(()));
+    assert_eq!(post(&mut hands, "press a"), Ok(()));
+    assert_eq!(desk.0.borrow().clock, Duration::ZERO);
+}
+
+/// Three keys are free here, so the fourth letter has to wait for one of them.
+#[test]
+fn control_that_comes_while_a_key_is_lent_is_waited_for_too() {
+    let desk = holding(&[(CONTROL, BETWEEN_CHARACTERS * 3 + MILLISECOND..SECOND)]);
+    assert_eq!(post(&mut hands(&desk), "type \"€ñ😀ü\""), Ok(()));
+    assert_eq!(desk.text(EDITOR), "€ñ😀ü");
+    assert_eq!(desk.0.borrow().with_control, [""; 0]);
+}
+
+#[test]
+fn a_drag_waits_too_and_drops_it_where_it_was_to_go() {
+    let steps = STEP * u32::from(STEPS);
+    // In the second step, and when all that is left is to let go.
+    for from in [STEP, steps + TAKES_THE_DROP / 2] {
+        let desk = holding(&[(CONTROL, from..SECOND * 5)]);
+        // Nobody keeps their hand still meanwhile.
+        desk.0.borrow_mut().then = vec![(SECOND, |state| state.pointer = (3, 3))];
+        assert_eq!(post(&mut hands(&desk), "drag 10 10 90 50"), Ok(()));
+        let state = desk.0.borrow();
+        assert_eq!((state.pointer, state.clock > SECOND * 5), ((90, 50), true));
+        assert_eq!(state.with_control, [""; 0], "with it the drop makes a copy");
+        assert!(state.buttons.is_empty());
+    }
+}
+
+#[test]
+fn a_line_waits_ten_seconds_in_all() {
+    let desk = holding(&[(CONTROL, Duration::ZERO..WAITS - LOOKS)]);
+    assert_eq!(post(&mut hands(&desk), TEXT), Ok(()));
+    // Three times of four seconds: before it begins, and in the middle of it.
+    let times = [
+        Duration::ZERO..SECOND * 4,
+        SECOND * 4 + AFTER_THREE..SECOND * 8,
+        SECOND * 8 + AFTER_THREE..SECOND * 12,
+    ];
+    let desk = holding(&times.map(|time| (CONTROL, time)));
+    let mut hands = hands(&desk);
+    assert_eq!(post(&mut hands, TEXT), Err(format!("bad_command: {RELEASE}")));
+    let (text, clock) = (desk.text(EDITOR), desk.0.borrow().clock);
+    assert!("abcdefgh".starts_with(&text) && text.len() < 8, "{text}");
+    assert!((WAITS..WAITS + SECOND).contains(&clock), "{clock:?}");
+    // The next line has its own.
+    desk.0.borrow_mut().holds = vec![(CONTROL, clock..clock + SECOND * 9)];
+    assert_eq!(post(&mut hands, "press i"), Ok(()));
+}
+
+#[test]
+fn whatever_else_the_user_does_ends_a_line_that_waits() {
+    for (from, typed) in [(Duration::ZERO, ""), (AFTER_THREE, "abc")] {
+        let desk = holding(&[(CONTROL, from..SECOND * 5)]);
+        desk.0.borrow_mut().user = vec![SECOND];
+        assert_eq!(code(&post(&mut hands(&desk), TEXT)), Some(NotDone::Interrupted));
+        assert!(desk.0.borrow().clock < SECOND + SETTLES, "at once");
+        assert_eq!(desk.text(EDITOR), typed);
+    }
+}
+
+#[test]
+fn with_another_modifier_nothing_waits() {
+    for other in [SHIFT, ALT] {
+        // From the start, in the middle of the text, and while it waits
+        // already.
+        for (from, typed) in [(Duration::ZERO, ""), (AFTER_THREE, "abc"), (SECOND, "abc")] {
+            let control = (CONTROL, from.min(AFTER_THREE)..SECOND * 5);
+            let desk = holding(&[control, (other, from..SECOND * 5)]);
+            assert_eq!(post(&mut hands(&desk), TEXT), Err(format!("bad_command: {RELEASE}")));
+            assert!(desk.0.borrow().clock < from + SETTLES, "{other} {from:?}");
+            assert_eq!(desk.text(EDITOR), typed);
+        }
+    }
+}
+
+#[test]
+fn what_was_written_for_one_window_goes_to_no_other_after_a_wait() {
+    for (line, from, typed) in [
+        (TEXT, Duration::ZERO, ""),
+        (TEXT, AFTER_THREE, "abc"),
+        ("click 10 10", Duration::ZERO, ""),
+        ("drag 10 10 90 50", STEP, ""),
+    ] {
+        let desk = holding(&[(CONTROL, from..SECOND * 5)]);
+        desk.0.borrow_mut().comes = vec![(SECOND, OTHER)];
+        let refused = Err(format!("off_target_window: {ANOTHER_WINDOW}"));
+        assert_eq!(post(&mut hands(&desk), line), refused, "{line}");
+        assert_eq!((desk.text(EDITOR), desk.text(OTHER)), (typed.into(), "".into()));
+        assert!(desk.0.borrow().buttons.is_empty());
+    }
+    // One that the agent itself has clicked is no other one.
+    let desk = holding(&[(CONTROL, MILLISECOND..SECOND)]);
+    desk.0.borrow_mut().comes_after = SETTLES / 2;
+    let mut hands = hands(&desk);
+    assert_eq!(post(&mut hands, "click 110 10"), Ok(()));
+    desk.0.borrow_mut().clock = MILLISECOND;
+    assert_eq!(post(&mut hands, "click 120 20"), Ok(()));
+}
+
+/// What was under it before the wait can be somewhere else after it.
+#[test]
+fn a_click_that_waited_does_not_go_to_the_own_terminal_either() {
+    let desk = holding(&[(CONTROL, Duration::ZERO..SECOND * 5)]);
+    let change_places = |state: &mut State| {
+        for (window, left) in [(EDITOR, 200), (TERMINAL, 0)] {
+            state.windows.get_mut(&window).unwrap().area[0] = left;
+        }
+    };
+    desk.0.borrow_mut().then = vec![(SECOND, change_places)];
+    let refused = Err(format!("off_target_window: {NO_CLICKS}"));
+    assert_eq!(post(&mut hands(&desk), "click 10 10"), refused);
+    assert!(desk.0.borrow().clicks.is_empty());
+}
+
+#[test]
+fn a_button_is_not_pressed_where_the_user_has_moved_the_pointer() {
+    let moved = "interrupted: the user moved the pointer while Dardo waited";
+    for (line, ends) in [
+        ("hold mouse", Err(moved.into())),
+        ("click 10 10", Ok(())),
+        (TEXT, Ok(())),
+    ] {
+        let desk = holding(&[(CONTROL, Duration::ZERO..SECOND * 5)]);
+        desk.0.borrow_mut().then = vec![(SECOND, |state| state.pointer = (50, 50))];
+        assert_eq!(post(&mut hands(&desk), line), ends, "{line}");
+        assert!(!desk.0.borrow().clicks.contains(&(1, (50, 50))));
+    }
+    let desk = holding(&[(CONTROL, Duration::ZERO..SECOND * 5)]);
+    assert_eq!(post(&mut hands(&desk), "hold mouse"), Ok(()), "it stayed there");
 }
 
 #[test]

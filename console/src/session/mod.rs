@@ -5,10 +5,12 @@
 //! the user and the next picture are all heeded between two messages.
 
 mod asking;
+mod coming_back;
 mod doing;
 mod looking;
 mod opening;
 mod shown;
+mod talking;
 #[cfg(test)]
 mod tests;
 
@@ -17,20 +19,24 @@ use std::mem;
 use std::time::{Duration, Instant};
 
 use dardo_picture::Picture;
-use dardo_protocol::brain::{CommandResult, CommandResults, InputNack, Platform, SessionCreate};
-use dardo_protocol::{BrainEvent, CAPABILITIES, Label, Mode, NackScope, NotDone, WireCommand, ev};
+use dardo_protocol::brain::{AxElement, CommandResult, CommandResults, InputNack, Platform, SessionCreate};
+use dardo_protocol::{AxPlace, BrainEvent, CAPABILITIES, Label, Mode, NackScope, NotDone, WireCommand, ev};
 use dardo_text::tongue::Tongue;
 use serde_json::{Map, Value};
 
 use self::asking::Asked;
 pub use self::asking::Standing;
+use self::coming_back::{Agreed, ComingBack};
 use self::looking::Silent;
 use self::opening::Opening;
 use self::shown::Shown;
+use self::talking::Talk;
 use crate::backend::Backends;
 use crate::link::{Link, Over};
 use crate::privacy::{CaptureScope, TargetBinding};
+use crate::runner::without_stars;
 use crate::safety::{Decision, InputArbiter, UserEvent, UserEventKind};
+use crate::voice::listening::News;
 
 /// What the user agreed to.
 #[derive(Debug, Clone)]
@@ -47,17 +53,22 @@ pub struct Terms {
     pub answers: bool,
     /// They want to be asked about what is otherwise only announced.
     pub asks_first: bool,
+    /// They can say what they would type.
+    pub talks: bool,
     /// What they are told things in, until their words are in another one.
     pub tongue: Tongue,
 }
 
 /// What the user did with the mouse and the keyboard since it was last asked.
 /// An error, [`UNSEEN`], once nobody sees that any more.
-pub type UserMonitor = Box<dyn FnMut() -> Result<Vec<UserEvent>, String>>;
+pub type UserMonitor = Box<dyn FnMut() -> Result<Vec<UserEvent>, String> + Send>;
 
 /// So long after they sent something from the terminal, a key can still be the
 /// Return of that.
 const SEEN_LATE: Duration = Duration::from_millis(500);
+
+/// So long after a stop at rest, a line can still be on its way.
+const STOPS: Duration = Duration::from_millis(500);
 
 /// Why the session ends then.
 pub const UNSEEN: &str = "Dardo would not notice any more if you stopped it, so it ends here. Start it again.";
@@ -73,6 +84,8 @@ pub struct Client {
     due: Instant,
     /// Something was done, and until then a change may still come of it.
     expects: Option<Instant>,
+    /// When it looked last, and they are shown that it does.
+    looked: Option<Instant>,
     /// The last picture the brain has.
     seen: Option<Picture>,
     /// The app had no window to show.
@@ -85,21 +98,33 @@ pub struct Client {
     queue: VecDeque<WireCommand>,
     /// When the `wait` that is the first of them is over.
     wake: Option<Instant>,
+    /// What became of the last one, until the brain is told.
+    done: Option<(String, Result<(), String>)>,
+    /// What the brain has said since somebody looked for a stop, until it is obeyed.
+    said: VecDeque<BrainEvent>,
     /// What the brain is at. It thinks from the moment that something is asked for.
     label: Label,
     /// When they last sent something from the terminal.
     sent: Instant,
-    /// The user stopped the task: lines on their way are not done any more.
-    stopping: bool,
+    /// When the user stopped it: lines on their way are not done any more.
+    stopped: Option<Instant>,
     /// The window of the terminal, where they read and type.
     terminal: Option<u64>,
     /// The line that waits for them.
     asked: Option<Asked>,
+    /// The window that it works in, on its way back from behind a question.
+    back: Option<ComingBack>,
+    /// The line that the brain has heard a yes to.
+    agreed: Option<Agreed>,
+    /// The last place that the brain has asked about, and what is there.
+    told: Option<(AxPlace, AxElement)>,
     /// The line that has opened something which is not there yet.
     opening: Option<Opening>,
     /// The last picture from before something came to the front that nobody can
     /// name.
     unknown: Option<u32>,
+    /// `None`: they only type.
+    talk: Option<Talk>,
     /// What they are told in.
     tongue: Tongue,
     words: Vec<String>,
@@ -119,18 +144,25 @@ impl Client {
             arbiter: InputArbiter::default(),
             shown: Shown::default(),
             expects: None,
+            looked: None,
             seen: None,
             hidden: false,
             form: None,
             silent: vec![],
             queue: VecDeque::new(),
             wake: None,
+            done: None,
+            said: VecDeque::new(),
             label: Label::Listening,
-            stopping: false,
+            stopped: None,
             terminal: None,
             asked: None,
+            back: None,
+            agreed: None,
+            told: None,
             opening: None,
             unknown: None,
+            talk: None,
             words: vec![],
         }
     }
@@ -142,7 +174,7 @@ impl Client {
         while self.hear(Duration::ZERO)?.is_some() {}
         (self.user)()?;
         self.arbiter = InputArbiter::default();
-        self.stopping = false;
+        self.stopped = None;
         self.label = Label::Thinking;
         self.sent = self.link.now();
         // With `--text` they typed this some time ago, and may be elsewhere by now.
@@ -157,11 +189,17 @@ impl Client {
     /// that long. An error ends the session.
     pub fn pump(&mut self, within: Duration) -> Result<Option<BrainEvent>, String> {
         self.heed_the_user()?;
+        self.heed_the_silence()?;
         self.heed_the_question()?;
-        let shows = !self.covers_the_screen();
-        if shows && self.due <= self.link.now() {
-            self.show()?;
+        self.heed_the_return()?;
+        let shows = self.is_at_it() && !self.covers_the_screen();
+        if shows
+            && self.due <= self.link.now()
+            && let Err(why) = self.show()
+        {
+            self.sees_nothing(why)?;
         }
+        self.looks_away_in_time();
         self.heed_the_opening()?;
         let picture = shows.then_some(self.due);
         let opens = self.opening.as_ref().map(|opening| opening.next);
@@ -174,32 +212,55 @@ impl Client {
     /// What there is to tell the user since it was last asked: what was done,
     /// what was not and why, and what the agent says.
     pub fn words(&mut self) -> Vec<String> {
+        // Whoever goes on has said nothing before that, and may cost them more.
+        if let Some(refused) = self.link.refused() {
+            let texts = &self.tongue.texts().who_thinks;
+            let told = texts.goes_on_with(&refused.name(), &refused.instead.name);
+            self.words.insert(0, told);
+        }
         mem::take(&mut self.words)
     }
 
     fn hear(&mut self, within: Duration) -> Result<Option<BrainEvent>, String> {
         loop {
-            return match self.link.hear(within) {
-                Ok(Some(text)) => {
+            let event = match self.said.pop_front() {
+                Some(event) => event,
+                None => match self.link.hear(within) {
                     // What it does not know is not for it.
-                    let Ok(event) = BrainEvent::parse(&text) else { continue };
-                    self.obey(&event)?;
-                    Ok(Some(event))
-                }
-                // Only now: a stop the brain has sent comes before the next line.
-                Ok(None) => {
-                    self.work()?;
-                    Ok(None)
-                }
-                Err(Over) => {
-                    self.let_go();
-                    Err(self.link.why_over())
-                }
+                    Ok(Some(text)) => match BrainEvent::parse(&text) {
+                        Ok(event) => event,
+                        Err(_) => continue,
+                    },
+                    // Only now: a stop the brain has sent comes before the next line.
+                    Ok(None) => {
+                        self.work()?;
+                        return Ok(None);
+                    }
+                    Err(Over) => {
+                        self.let_go();
+                        return Err(self.link.why_over());
+                    }
+                },
             };
+            self.obey(&event)?;
+            return Ok(Some(event));
+        }
+    }
+
+    /// Whether the brain has said by now that nothing is wanted any more. It is obeyed when
+    /// it is its turn.
+    fn is_told_to_stop(&mut self) -> bool {
+        loop {
+            match self.link.hear(Duration::ZERO) {
+                Ok(Some(text)) => self.said.extend(BrainEvent::parse(&text)),
+                Ok(None) => return self.said.iter().any(is_a_stop),
+                Err(Over) => return true,
+            }
         }
     }
 
     fn obey(&mut self, event: &BrainEvent) -> Result<(), String> {
+        self.heed_the_talk(event)?;
         match event {
             BrainEvent::Commands(lines) => {
                 self.queue.extend(lines.cmds.iter().cloned());
@@ -209,6 +270,9 @@ impl Client {
                 let Some(label) = Label::parse(&label.label) else {
                     return Ok(());
                 };
+                if !self.is_stopping() {
+                    self.stopped = None;
+                }
                 self.label = label;
                 match label {
                     label if label.is_rest() => self.rest(),
@@ -217,7 +281,7 @@ impl Client {
                     _ => self.leave_the_question(),
                 }
             }
-            BrainEvent::Say(say) => self.words.push(say.text.clone()),
+            BrainEvent::Say(say) => self.words.push(without_stars(&say.text)),
             BrainEvent::PlanUpdated(plan) if plan.is_asked_about() => self.words.extend_from_slice(&plan.steps),
             BrainEvent::ConfirmRequest(question) => self.asks(question),
             BrainEvent::AxQuery(query) => self.list(query)?,
@@ -230,8 +294,8 @@ impl Client {
     fn rest(&mut self) {
         self.queue.clear();
         self.wake = None;
-        self.stopping = false;
-        self.asked = None;
+        self.stopped = None;
+        self.drop_the_question();
         self.opening = None;
         self.let_go();
     }
@@ -239,17 +303,27 @@ impl Client {
     /// Does the lines of the queue, up to a `wait` that is not over.
     fn work(&mut self) -> Result<(), String> {
         while !self.queue.is_empty() {
-            // The user goes first.
-            if self.heed_the_user()? != Decision::Ignore || self.must_wait() {
+            // The user goes first, and what the brain has stopped for them is not begun.
+            if self.heed_the_user()? != Decision::Ignore || self.must_wait() || self.is_told_to_stop() {
                 break;
             }
             if let Some(line) = self.queue.pop_front()
                 && let Some(done) = self.carry_out(&line)
             {
-                self.report(line.cmd_id, done, Map::new());
+                self.done = Some((line.cmd_id, done));
+                // What they said while it typed was to nothing that the brain asks after this.
+                self.heed_the_user()?;
+                self.report_the_last();
             }
         }
         Ok(())
+    }
+
+    /// If the brain does not know yet what became of it.
+    fn report_the_last(&mut self) {
+        if let Some((cmd_id, done)) = self.done.take() {
+            self.report(cmd_id, done, Map::new());
+        }
     }
 
     fn report(&self, cmd_id: String, done: Result<(), String>, observed: Map<String, Value>) {
@@ -264,28 +338,43 @@ impl Client {
         self.link.wire.tell(ev::COMMAND_RESULTS, &CommandResults { results });
     }
 
-    /// Esc twice stops the agent in every mode. Where both would use the same
-    /// mouse and keyboard, any other use of them does too.
+    /// What they do with the mouse and the keyboard, and what they say, in the order in
+    /// which it happened.
     fn heed_the_user(&mut self) -> Result<Decision, String> {
         let mut all = Decision::Ignore;
         for event in (self.user)()? {
-            self.heed_the_key(event);
-            let shared = self.is_in_the_way(event.kind);
-            let decision = self.arbiter.observe(event, shared);
-            match decision {
-                Decision::Ignore => {}
-                Decision::Interrupt => {
-                    // Whoever presses Esc knows. Many only meant to look at another window.
-                    if event.kind != (UserEventKind::KeyDown { escape: true }) {
-                        self.words.push(self.tongue.texts().terminal.took_over.into());
-                    }
-                    self.stop(NackScope::UserInput);
-                }
-                Decision::StopAll => self.stop(NackScope::Escape),
+            all = all.max(self.heed(event));
+        }
+        while let Some(news) = self.news()? {
+            match news {
+                News::User(event) => all = all.max(self.heed(event?)),
+                news => self.heed_the_voice(news)?,
             }
-            all = all.max(decision);
         }
         Ok(all)
+    }
+
+    /// Esc twice stops the agent in every mode. Where both would use the same
+    /// mouse and keyboard, any other use of them does too.
+    fn heed(&mut self, event: UserEvent) -> Decision {
+        self.heed_the_key(event);
+        let shared = self.is_in_the_way(event.kind);
+        let decision = self.arbiter.observe(event, shared);
+        match decision {
+            Decision::Ignore => {}
+            Decision::Interrupt => {
+                // Whoever presses Esc knows. Many only meant to look at another window.
+                if event.kind != (UserEventKind::KeyDown { escape: true }) {
+                    self.words.push(self.tongue.texts().terminal.took_over.into());
+                    if let Some(talk) = &mut self.talk {
+                        talk.is_told = true;
+                    }
+                }
+                self.stop(NackScope::UserInput);
+            }
+            Decision::StopAll => self.stop(NackScope::Escape),
+        }
+        decision
     }
 
     /// Whether both would use the mouse and the keyboard now, from the request to
@@ -293,7 +382,8 @@ impl Client {
     /// what it does next would go to whatever they have just clicked.
     fn is_in_the_way(&self, kind: UserEventKind) -> bool {
         // What they type is for the question, or it has stopped already.
-        if self.terms.mode != Mode::Drive || self.asked.is_some() || self.stopping {
+        let is_asked = self.asked.is_some() || self.back.is_some();
+        if self.terms.mode != Mode::Drive || is_asked || self.is_stopping() {
             return false;
         }
         if !self.queue.is_empty() || !self.backends.input.held().is_empty() {
@@ -308,14 +398,22 @@ impl Client {
         is_meant && matches!(self.label, Label::Thinking | Label::Working)
     }
 
+    /// Until the brain has stopped, too. At rest it does not say so.
+    fn is_stopping(&self) -> bool {
+        let still = |stopped: Instant| !self.label.is_rest() || self.link.now() < stopped + STOPS;
+        self.stopped.is_some_and(still)
+    }
+
     fn stop(&mut self, scope: NackScope) {
+        // Else the brain would do it again.
+        self.report_the_last();
         let released = self.let_go();
         let opening = self.opening.take().map(|opening| opening.cmd_id);
         let left = mem::take(&mut self.queue).into_iter().map(|line| line.cmd_id);
         let left: Vec<String> = opening.into_iter().chain(left).collect();
         self.wake = None;
-        self.asked = None;
-        self.stopping = true;
+        self.drop_the_question();
+        self.stopped = Some(self.link.now());
         let stopped = InputNack {
             scope,
             cmd_ids: left.clone(),
@@ -338,6 +436,10 @@ impl Client {
             vec![]
         })
     }
+}
+
+fn is_a_stop(event: &BrainEvent) -> bool {
+    matches!(event, BrainEvent::Label(label) if Label::parse(&label.label).is_some_and(Label::is_rest))
 }
 
 /// However it ends, nothing stays down.
@@ -367,7 +469,9 @@ impl Terms {
             .chain(clicks.then_some("ax.at"))
             .chain((!has_app).then_some("ax.focus"))
             .chain(opens.then_some("ax.app"))
-            .chain(acts.then_some("countdown"));
+            .chain(acts.then_some("countdown"))
+            // What was understood of what they said with the keys down.
+            .chain(self.talks.then_some("orders"));
         SessionCreate {
             client: Some(self.client.clone()),
             modes,

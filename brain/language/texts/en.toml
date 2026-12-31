@@ -51,6 +51,7 @@ one = "n = 1"
 "claude.is_missing" = 40
 "claude.is_signed_out" = 40
 "claude.was_not_told" = 40
+"notices.speech_model_stopped.short" = 26
 "notices.*.short" = 40
 "notices.cannot_be_stopped" = 40
 "notices.settings_file" = 40
@@ -64,6 +65,9 @@ one = "n = 1"
 "notices.still_starting" = 40
 "notices.not_all_deleted" = 40
 "notices.cannot_update" = 40
+"went_wrong.repeat" = 24
+"went_wrong.another_ai" = 24
+"went_wrong.open_settings" = 24
 "went_wrong.*" = 40
 "hearing.*" = 40
 "menu_box.see_options" = 24
@@ -254,7 +258,7 @@ tried_for.other = "I tried it again for {count} seconds, and I go on"
 
 # Dardo does not hear them.
 lid.short = "I can't hear you: the lid is closed"
-lid.full = "With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid."
+lid.full = "With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid."
 no_microphone.short = "This Mac has no microphone: connect one"
 no_microphone.full = "This Mac has no microphone. Connect one, or a headset that has one."
 no_sound = "No microphone audio"
@@ -271,6 +275,10 @@ waits_for_microphone.full = "The microphone stopped: {why}. Live goes on when it
 waits_for_speech_model.short = "Live waits for its speech model"
 waits_for_speech_model.full = "The speech model is on its way. With it this Mac writes down what you say."
 speech_model_failed = "The speech model did not come: {why}. I try again by myself."
+# What came was for nothing too often, so it comes again only when they ask for
+# it. The short one stands beside "Try again".
+speech_model_stopped.short = "No speech model"
+speech_model_stopped.full = "The speech model did not come: {why}. I stopped trying, so that I do not download it again and again."
 # Why it did not come.
 speech_model_needs_room = "it needs {gigabytes} GB of free space on the disk"
 speech_model_was_cut_off = "the connection broke"
@@ -365,13 +373,12 @@ your_server = "Your server"
 others = "Others"
 # In the first window, for as long as nobody thinks.
 choose = "Choose who thinks."
-# On a button in the box under the menu bar, beside "Who thinks": it opens the window with the keys. And in the menu of
-# "Which model?" as long as they have taken none.
+# On a button in the box under the menu bar, beside "Who thinks": it opens the window with the keys.
 choose_one = "Choose"
 
 # What is missing for one of them comes under the keys, one thing at a time. A few words, with a button beside them.
 needs_claude = "Needs a paid Claude plan"
-needs_codex = "Needs Codex, from OpenAI"
+needs_chatgpt = "Needs the ChatGPT app"
 needs_ollama = "Needs Ollama"
 # On the button: it opens the page where one gets that.
 get_it = "Get it"
@@ -389,8 +396,29 @@ make_key = "Create one"
 address = "Address of your server"
 # Under the field, when nobody answers there.
 no_answer = "No answer. Check the address"
-# Whoever has several models there takes one from a menu beside this.
-which_model = "Which model?"
+
+# The row under the keys, once somebody thinks: beside it are two small menus, one with the models of that AI
+# and one with how much the model is to think, as "Sonnet 5.6" and "Low". Call it as the apps of ChatGPT,
+# Claude and Gemini do in your language.
+model_and_effort = "Model and effort"
+# The same row where there is no effort to choose. It is also what VoiceOver calls the first menu.
+model = "Model"
+# What VoiceOver calls the second menu, before one of the words below it.
+effort = "Effort"
+# How much the model is to think before it does something, from the least on. Each stands alone in that menu.
+not_at_all = "None"
+minimal = "Minimal"
+low = "Low"
+medium = "Medium"
+high = "High"
+very_high = "Very high"
+highest = "Highest"
+# In the open menus, for the one that did best with Dardo. "name" is a model or one of those words, and what is
+# around it is paler.
+recommended = "{name} (recommended)"
+# On a card, when an AI does not give this user the model that they chose. "other" thinks instead, at once.
+# Both are names of models, such as "Opus 5.6" and "Sonnet 5.6".
+goes_on_with = "{model} is not available to you, so {other} goes on."
 
 # In a field to look for somebody else, and under it when nobody has that name.
 find_another = "Find another"
@@ -473,7 +501,7 @@ to_talk = "Press {drawn_keys} to talk"
 [usage]
 asks = "Send anonymous usage data, without voice, screen or text"
 done = "Done"
-thanks = "Thank you. Change it in **Settings**."
+thanks = "Thank you. Change it under **See options**."
 
 # Who gets what Dardo sees and hears. They agree to these words, so they say all of it.
 [sharing]
@@ -1226,6 +1254,10 @@ nothing_paid = "I paid nothing: the payment is no longer on the screen."
 may_be_paid = "I have pressed {it} already, and I can't tell whether it was paid."
 # The same where the button has no name.
 may_be_paid_unnamed = "I have pressed something already, and I can't tell whether it was paid."
+# The same, and the page has said that it is paid, as the model has read. That can be wrong, and they may want one more.
+seems_paid = "I have pressed {it} already, and it seems to be paid."
+# The same where the button has no name.
+seems_paid_unnamed = "I have pressed something already, and it seems to be paid."
 # With their yes Dardo has written a command that destroys something into a file, such as “rm -rf old”. What it is about to
 # press or open now can be what runs that file, and nobody knows whether it is. The question whether to press it stands behind
 # this.
@@ -1500,6 +1532,8 @@ read_the_report = "It’s public. Read it, then press Create."
 # computer until they press it. Then, once it has arrived, the second one.
 send_to_dardo = "Send to Dardo"
 sent_to_dardo = "Sent. Thanks."
+# They asked for a picture in a paint program, and it has no colors or no bucket.
+no_colors = "I can't fill it with color here, so I leave it in lines."
 
 # What went wrong, in one line beside the companion. All of it is in the history.
 [went_wrong]
@@ -1629,6 +1663,11 @@ ended = "{name} ended before it said anything. Type {command} in a terminal: it 
 no_words = "{name} answered without a word. Take another model."
 # "said" is what came instead, mostly in English.
 odd = "{name} did not answer as it should: {said}"
+# "name" is a program of theirs, "page" is where one gets it: the four are of ChatGPT.
+too_old = "{name} on this computer is too old for Dardo. Get the new one here: {page}"
+bad_settings = "{name} does not start: its settings on this computer have a mistake. Take another model."
+not_in_plan = "Your {name} plan is too small for Dardo. Take a larger one there, or another model."
+closed = "{name} closed before it said anything. Try again."
 not_kept = "{name} answers, but Dardo could not save your choice. {why}"
 
 # This one is no reason why not: whoever is about to take one of them reads it before. They pay for each word that is read.
@@ -1920,6 +1959,11 @@ other_window.does = "switches between them"
 press_a_button.says = "Press Save"
 press_a_button.first = "where there is one"
 press_a_button.does = "works for any button or menu, by its name"
+
+# Draws it with the pointer in the paint program that is open.
+draw_a_picture.says = "Draw me a giraffe"
+draw_a_picture.first = "with a paint program open"
+draw_a_picture.does = "draws it there with the pointer"
 
 # Writing to people.
 [learn.messages]
@@ -2405,6 +2449,10 @@ older = "Older"
 today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
+
+[news."0.7.0"]
+date = 2026-12-31
+new.apps.draw_a_picture = true
 
 [news."0.6.0"]
 date = 2026-12-30

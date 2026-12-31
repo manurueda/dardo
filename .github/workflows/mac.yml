@@ -1,0 +1,40 @@
+# One question to Macs of GitHub. mac-ask.sh puts this into the commit that it
+# sends, and no branch of ours holds it.
+name: Mac
+
+on:
+  push:
+    branches: ["mac/**"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  mac:
+    name: ${{ matrix.on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [xcode-27, macos-26]
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ask
+        run: |
+          sw_vers -productVersion
+          .github/mac/ask.sh 2>&1 | sed 's/^/ask: /'
+          code=${PIPESTATUS[0]}
+          [ "$code" = 0 ] && echo "test result: ok. 1 passed; 0 failed; 0 ignored"
+          exit "$code"

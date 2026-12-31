@@ -173,7 +173,7 @@ From your last word until it says that it is done. On pages of our own: nobody g
 
 **It is made for Claude.** What you saw above was all done with it, and what you ask counts toward the limits of your plan. [Another model](#models) can do the thinking, but none was tried with a real account or key yet. A small one of your own, on a computer without a graphics card, did an order of three steps and none of five others.
 
-**You can only talk to it.** There is no place to type. On Windows and Linux it is the other way round.
+**You can only talk to it.** There is no place to type. On Windows and Linux you can do both.
 
 <a id="install"></a>
 
@@ -253,7 +253,7 @@ The second line asks for your key and saves it in the Keychain, without showing 
 | You have | `dardo use` | Needs |
 |---|---|---|
 | A Claude plan | `claude-code` | [Claude Code](https://code.claude.com), which the app gets for you |
-| A ChatGPT plan | `chatgpt` | [Codex CLI](https://github.com/openai/codex), signed in |
+| A ChatGPT plan | `chatgpt` | The [ChatGPT app](https://chatgpt.com/download) or [Codex CLI](https://github.com/openai/codex), signed in |
 | A model of your own | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | A model that sees pictures, with a context length of 20,000 or more. With Ollama, Dardo sees to that |
 | An API key | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | The key, which Dardo asks you for |
 
@@ -354,7 +354,7 @@ That is Dardo. Its light shows whether it hears you. To hide it until it has som
 <details>
 <summary><b>Is there one for Windows or Linux?</b></summary>
 
-There is a first preview of both, in a terminal: you type, and it has no voice yet. Nobody has told us yet how it does on a desktop of their own. [You could be the first](docs/preview.md).
+There is a first preview of both, in a terminal: you talk to it or type, and it answers in writing. Nobody has told us yet how it does on a desktop of their own. [You could be the first](docs/preview.md).
 
 </details>
 

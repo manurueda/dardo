@@ -61,6 +61,10 @@ impl D3d {
         .map_err(err("D3D11 device"))?;
         let device = device.ok_or("capture: no D3D11 device")?;
         let context = context.ok_or("capture: no D3D11 context")?;
+        D3d::of(device, context)
+    }
+
+    fn of(device: ID3D11Device, context: ID3D11DeviceContext) -> Result<D3d, String> {
         // The frame pools are free-threaded: Windows uses this device from its
         // capture thread while ours copies and maps on the immediate context.
         // The immediate context is not thread-safe on its own.
@@ -73,6 +77,13 @@ impl D3d {
             .and_then(|i| i.cast())
             .map_err(err("WinRT device"))?;
         Ok(D3d { device, context, winrt })
+    }
+
+    /// Windows has taken it away for good: with a new driver, after one that hung, or as
+    /// another graphics card took over.
+    pub(super) fn is_lost(&self) -> bool {
+        // SAFETY: a valid device; the call only asks.
+        unsafe { self.device.GetDeviceRemovedReason() }.is_err()
     }
 
     fn read(&self, texture: &ID3D11Texture2D, size: SizeInt32) -> Result<Picture, String> {
@@ -233,5 +244,34 @@ impl Drop for Stream {
             let _ = unread.Close();
         }
         let _ = self.pool.Close();
+    }
+}
+
+#[cfg(test)]
+pub(super) mod tests {
+    use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_11_0;
+    use windows::Win32::Graphics::Direct3D11on12::D3D11On12CreateDevice;
+    use windows::Win32::Graphics::Direct3D12::{D3D12CreateDevice, ID3D12Device5};
+    use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory1, IDXGIAdapter, IDXGIFactory4};
+
+    use super::*;
+
+    /// One that Windows has taken away. It draws without a graphics card, on a device that lets
+    /// itself be taken away.
+    pub fn a_lost_one() -> D3d {
+        let (mut below, mut device, mut context) = (None::<ID3D12Device5>, None, None);
+        // SAFETY: every pointer is valid for its call, and nobody else uses the devices.
+        unsafe {
+            let factory: IDXGIFactory4 = CreateDXGIFactory1().unwrap();
+            let card: IDXGIAdapter = factory.EnumWarpAdapter().unwrap();
+            D3D12CreateDevice(&card, D3D_FEATURE_LEVEL_11_0, &mut below).unwrap();
+            let below = below.unwrap();
+            let flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT.0 as u32;
+            let (one, its) = (Some(&raw mut device), Some(&raw mut context));
+            D3D11On12CreateDevice(&below, flags, None, None, 0, one, its, None).unwrap();
+            let d3d = D3d::of(device.unwrap(), context.unwrap()).unwrap();
+            below.RemoveDevice();
+            d3d
+        }
     }
 }

@@ -12,7 +12,7 @@ use dardo_eyes::{Seen, Sight};
 use dardo_hands::testing::{FakePoster, FakeWorkspace};
 use dardo_hands::{Hands, Runner, Scope, Stops, Stroke, Takeover, Tolerance, names_open_now};
 use dardo_kernel::Config;
-use dardo_kernel::config::Env;
+use dardo_kernel::config::{Env, Refused};
 use dardo_kernel::connection::{Connection, Message};
 use dardo_kernel::job::{Job, unless};
 use dardo_language::Texts;
@@ -20,7 +20,7 @@ use dardo_protocol::Mode;
 use dardo_protocol::brain::{ClientEvent, Incoming, encode_brain};
 use dardo_protocol::ends::{Sign, Works};
 use dardo_protocol::media::{self, MediaKind};
-use dardo_providers::{Offer, Pick, Trouble};
+use dardo_providers::{Choice, Kept, Offer, Pick, Trouble};
 use dardo_system::testing::FakeDesk;
 use dardo_system::{Desk, Display, OwnWindows, Rect};
 use dardo_voice::{Access, Heard, Permission, Reading, Whom};
@@ -33,7 +33,9 @@ use tokio::task::{spawn_blocking, yield_now};
 use tokio::time::{sleep, timeout};
 
 use crate::claude::Missing;
-use crate::ports::{Brain, Brains, Diary, Guard, Mac, Provider, Running, Sound, SpeechModel, TellSign, Why};
+use crate::ports::{
+    Brain, Brains, Diary, Guard, Mac, NotFetched, Provider, Running, Sound, SpeechModel, TellSign, Why,
+};
 
 /// The display where the pointer is, and the one next to it.
 pub const LEFT: u32 = 1;
@@ -538,8 +540,12 @@ pub struct FakeBrains {
     broken: RefCell<Option<String>>,
     pub providers: RefCell<Vec<Provider>>,
     pub offers: RefCell<Vec<Offer>>,
-    /// The names of the models that anybody has.
-    pub models: RefCell<Vec<&'static str>>,
+    /// What there is to choose of anybody.
+    pub choices: RefCell<Vec<Choice>>,
+    /// What was written into their settings: of whom, which model and which effort.
+    pub kept: RefCell<Vec<(&'static str, Kept)>>,
+    /// Why nothing can be written there.
+    pub is_shut: RefCell<Option<String>>,
     pub takes: FakeTakes,
     /// Whose keys were forgotten.
     pub forgotten: RefCell<Vec<&'static str>>,
@@ -558,6 +564,8 @@ pub struct FakeBrains {
 #[derive(Default)]
 pub struct FakeTakes {
     pub wanted: RefCell<Vec<Pick>>,
+    /// The model that they had of that one, and who goes on in its place.
+    pub refused: RefCell<Option<Refused>>,
     end: RefCell<Option<oneshot::Sender<Result<(), Trouble>>>>,
 }
 
@@ -606,7 +614,7 @@ fn why(says: &str) -> Why {
 
 pub struct FakeDownload {
     tell: Box<dyn Fn(f64)>,
-    end: oneshot::Sender<Result<(), Why>>,
+    end: oneshot::Sender<Result<(), NotFetched>>,
 }
 
 impl FakeDownload {
@@ -615,7 +623,20 @@ impl FakeDownload {
     }
 
     pub fn end(self, how: Result<(), &str>) {
-        assert!(self.end.send(how.map_err(why)).is_ok(), "nobody waits for it");
+        self.ends(how, false);
+    }
+
+    /// It came for nothing too often, and says why.
+    pub fn gives_up(self, says: &str) {
+        self.ends(Err(says), true);
+    }
+
+    fn ends(self, how: Result<(), &str>, is_over: bool) {
+        let how = how.map_err(|says| NotFetched {
+            why: why(says),
+            is_over,
+        });
+        assert!(self.end.send(how).is_ok(), "nobody waits for it");
     }
 
     pub fn is_given_up(&self) -> bool {
@@ -659,16 +680,28 @@ impl Brains for FakeBrains {
         Box::pin(ready(self.offers.borrow().clone()))
     }
 
-    fn models(&self, _pick: Pick, _config: Rc<Config>) -> LocalBoxFuture<'static, Result<Vec<String>, Trouble>> {
-        let models = self.models.borrow().iter().map(|id| id.to_string()).collect();
-        Box::pin(ready(Ok(models)))
+    fn choices(&self, _config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Choice>> {
+        Box::pin(ready(self.choices.borrow().clone()))
     }
 
-    fn take(&self, pick: Pick, _config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {
+    fn keep(&self, provider: &dardo_providers::Provider, kept: &Kept, _config: &Config) -> Result<(), String> {
+        if let Some(why) = self.is_shut.borrow().clone() {
+            return Err(why);
+        }
+        self.kept.borrow_mut().push((provider.id, kept.clone()));
+        Ok(())
+    }
+
+    fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {
         let (end, ended) = oneshot::channel();
         self.takes.wanted.borrow_mut().push(pick);
         self.takes.end.replace(Some(end));
-        Box::pin(async move { ended.await.unwrap() })
+        let refused = self.takes.refused.take();
+        Box::pin(async move {
+            let end = ended.await.unwrap();
+            refused.into_iter().for_each(|refused| config.chosen.gives_way(refused));
+            end
+        })
     }
 
     fn forget_key(&self, provider: &'static dardo_providers::Provider) -> LocalBoxFuture<'static, Result<(), String>> {
@@ -680,7 +713,7 @@ impl Brains for FakeBrains {
         self.speech_models.borrow().clone()
     }
 
-    fn download(&self, _spec: &str, tell: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), Why>> {
+    fn download(&self, _spec: &str, tell: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), NotFetched>> {
         let (end, ended) = oneshot::channel();
         self.download.replace(Some(FakeDownload { tell, end }));
         Box::pin(async move { ended.await.unwrap() })

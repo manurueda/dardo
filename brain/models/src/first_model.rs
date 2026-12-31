@@ -149,6 +149,7 @@ mod tests {
         let offered = |(id, sees): &(&str, Option<bool>)| Offered {
             id: id.to_string(),
             sees: *sees,
+            ..Offered::default()
         };
         Found {
             address: String::new(),

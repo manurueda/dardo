@@ -597,7 +597,7 @@ Its limits
 
 **It is made for Claude.** What you saw above was all done with it, and what you ask counts toward the limits of your plan. [Another model](#models) can do the thinking, but none was tried with a real account or key yet. A small one of your own, on a computer without a graphics card, did an order of three steps and none of five others.
 
-**You can only talk to it.** There is no place to type. On Windows and Linux it is the other way round.
+**You can only talk to it.** There is no place to type. On Windows and Linux you can do both.
 
 ## install.title
 Install
@@ -668,7 +668,7 @@ A Claude plan
 A ChatGPT plan
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), signed in
+The [ChatGPT app](https://chatgpt.com/download) or [Codex CLI](https://github.com/openai/codex), signed in
 
 ## models.own
 A model of your own
@@ -715,7 +715,7 @@ Questions
 
 **Why does a second arrow follow my pointer?** That is Dardo. Its light shows whether it hears you. To hide it until it has something to say, turn off **Show the arrow beside my mouse** in the settings.
 
-**Is there one for Windows or Linux?** There is a first preview of both, in a terminal: you type, and it has no voice yet. Nobody has told us yet how it does on a desktop of their own. [You could be the first]({root}docs/preview.md).
+**Is there one for Windows or Linux?** There is a first preview of both, in a terminal: you talk to it or type, and it answers in writing. Nobody has told us yet how it does on a desktop of their own. [You could be the first]({root}docs/preview.md).
 
 ## privacy.title
 Privacy

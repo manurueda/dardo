@@ -5,8 +5,13 @@ use std::cell::{Cell, RefCell};
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, Sel};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
-use objc2_app_kit::{NSEvent, NSMenuItem, NSPopUpButton, NSView};
-use objc2_foundation::{NSEdgeInsets, NSRect, NSSize, NSString};
+use objc2_app_kit::{
+    NSAccessibility, NSColor, NSEvent, NSFont, NSFontAttributeName, NSForegroundColorAttributeName, NSMenuItem,
+    NSPopUpButton, NSView,
+};
+use objc2_foundation::{
+    NSAttributedString, NSEdgeInsets, NSMutableAttributedString, NSRange, NSRect, NSSize, NSString,
+};
 
 use super::button::watch;
 use super::faces::{Face, On, State};
@@ -91,6 +96,7 @@ define_class!(
         fn send(&self, action: Option<Sel>, target: Option<&AnyObject>) -> bool {
             // It shows another one, which is as wide as it is.
             self.invalidateIntrinsicContentSize();
+            self.is_heard();
             // SAFETY: with what it was called with.
             unsafe { msg_send![super(self), sendAction: action, to: target] }
         }
@@ -104,7 +110,7 @@ impl Menu {
         let menu: Retained<Menu> = unsafe { msg_send![super(menu), init] };
         menu.setBordered(false);
         // Of what opens.
-        menu.setFont(Some(&Setting::of(Style::Body).font()));
+        menu.setFont(Some(&font()));
         // SAFETY: whoever has the menu has the target too.
         unsafe {
             menu.setTarget(Some(target));
@@ -121,8 +127,21 @@ impl Menu {
             self.fill(options);
         }
         self.selectItemAtIndex(chosen.map_or(-1, |place| place as isize));
+        self.is_heard();
         self.invalidateIntrinsicContentSize();
         NSView::setNeedsDisplay(self, true);
+    }
+
+    /// Closed, it says the name alone of what is chosen, as one sees it, and not what is around that in the menu.
+    fn is_heard(&self) {
+        let options = self.ivars().options.borrow();
+        let on = options.get(self.indexOfSelectedItem().try_into().unwrap_or(usize::MAX));
+        let words = on.map(|item| NSString::from_str(&item.words));
+        // VoiceOver stops at its cell.
+        if let Some(cell) = self.cell() {
+            // SAFETY: a menu has words for a value.
+            unsafe { cell.setAccessibilityValue(words.as_ref().map(|words| &****words)) };
+        }
     }
 
     /// Two options may have the same name, which `addItemWithTitle` of the
@@ -131,10 +150,14 @@ impl Menu {
         self.removeAllItems();
         let Some(items) = self.menu() else { return };
         items.setUserInterfaceLayoutDirection(self.userInterfaceLayoutDirection());
-        for Item { words, keys } in options {
+        for Item { words, around, keys } in options {
             let item = NSMenuItem::new(self.mtm());
             if let Some(keys) = keys {
                 item.setAttributedTitle(Some(&keys::picture(keys, is_from_right(self))));
+            }
+            if let Some(around) = around {
+                item.setAttributedTitle(Some(&within(words, around, &font())));
+                item.setAccessibilityLabel(Some(&NSString::from_str(around)));
             }
             // After the picture, which would take their place: they are what
             // one hears.
@@ -163,7 +186,7 @@ impl Menu {
         // None is no place in any list.
         let place = self.indexOfSelectedItem().try_into().unwrap_or(usize::MAX);
         let of_none = || self.ivars().name.borrow().clone().into();
-        let Item { words, keys } = options.get(place).cloned().unwrap_or_else(of_none);
+        let Item { words, keys, .. } = options.get(place).cloned().unwrap_or_else(of_none);
         let (words, keys) = match keys {
             Some(press) if !keys::fit(&press) => (press.short, None),
             keys => (words, keys),
@@ -179,4 +202,26 @@ impl Menu {
         self.ivars().is_near.set(is_near);
         NSView::setNeedsDisplay(self, true);
     }
+}
+
+/// Of what opens.
+fn font() -> Retained<NSFont> {
+    Setting::of(Style::Body).font()
+}
+
+/// `words`, and what is around them is paler.
+fn within(words: &str, around: &str, font: &NSFont) -> Retained<NSAttributedString> {
+    let set = NSMutableAttributedString::from_nsstring(&NSString::from_str(around));
+    let long = |words: &str| words.encode_utf16().count();
+    let (before, after) = around.split_once(words).unwrap_or((around, ""));
+    let (from, to) = (long(before), long(around) - long(after));
+    let paler = NSColor::secondaryLabelColor();
+    // SAFETY: each has the value that AppKit wants for it.
+    unsafe {
+        set.addAttribute_value_range(NSFontAttributeName, font, NSRange::new(0, set.length()));
+        for part in [NSRange::new(0, from), NSRange::new(to, long(after))] {
+            set.addAttribute_value_range(NSForegroundColorAttributeName, &paler, part);
+        }
+    }
+    set.into_super()
 }

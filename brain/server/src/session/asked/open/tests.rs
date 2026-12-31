@@ -1,6 +1,6 @@
 use std::slice;
 
-use dardo_gate::AskedFor;
+use dardo_gate::{AskedFor, Came};
 use dardo_lines::testing::element;
 
 use super::*;
@@ -19,6 +19,11 @@ fn known(asked: &Asked) -> Vec<String> {
     let open = asked.leaves_open();
     let name = |it: &Pressed| it.button.as_ref().unwrap().name().to_owned();
     open.pressed.iter().map(name).collect()
+}
+
+/// What came of those that are no longer open for what they want now.
+fn came(asked: &Asked) -> Vec<Came> {
+    asked.earlier().iter().map(|it| it.came).collect()
 }
 
 /// Two copies side by side, after one payment that both know.
@@ -103,6 +108,50 @@ fn what_the_page_said_stays_said() {
     first.was_not_pressed();
     second.takes_up(&first.leaves_open());
     assert_eq!(known(&second), ["Pay water"]);
+}
+
+/// It is behind them for good, and a second one of it is known by that, whichever copy heard it.
+#[test]
+fn what_is_paid_is_known_to_both() {
+    let [first, second] = side_by_side();
+    second.hear("what time is it?", true, false);
+    assert_eq!((came(&first), came(&second)), (vec![], vec![Came::Unknown]));
+    first.is_answered(true);
+    second.takes_up(&first.leaves_open());
+    first.takes_up(&second.leaves_open());
+    assert_eq!((came(&first), came(&second)), (vec![Came::Paid], vec![Came::Paid]));
+    // The app says that it did not press the next one.
+    let [first, second] = side_by_side();
+    for words in ["what time is it?", "open the notes"] {
+        second.hear(words, true, false);
+        second.acts();
+    }
+    assert_eq!(came(&second), [Came::Unknown]);
+    first.was_not_pressed();
+    second.takes_up(&first.leaves_open());
+    assert_eq!(came(&second), []);
+}
+
+/// What is paid for it stays paid when they press "Repeat", or say what stands on such a button.
+#[test]
+fn a_button_has_it_done_once_more() {
+    let wanted = |asked: &Asked| -> Vec<Wanted> { asked.earlier().iter().map(|it| it.wanted).collect() };
+    let asked = Asked::default();
+    asked.hear("pay the water and the gas", true, false);
+    presses(&asked, &["Pay water"]);
+    asked.is_answered(true);
+    assert_eq!(wanted(&asked), [Wanted::More]);
+    asked.is_pressed();
+    assert_eq!(wanted(&asked), [Wanted::Again]);
+    presses(&asked, &["Pay gas"]);
+    asked.is_answered(true);
+    assert_eq!(wanted(&asked), [Wanted::Again, Wanted::More]);
+    asked.hear("look in another shop", true, false);
+    assert_eq!(wanted(&asked), [Wanted::Else; 2]);
+    asked.is_said_of(None);
+    assert_eq!(wanted(&asked), [Wanted::Again; 2]);
+    asked.hear("Pay the water and the gas, please", true, false);
+    assert_eq!(wanted(&asked), [Wanted::Same; 2]);
 }
 
 /// The card was declined, and then it was tried again.

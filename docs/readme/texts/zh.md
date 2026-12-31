@@ -597,7 +597,7 @@ Claude Sonnet 5.6，通过你自己的 Claude Code。整条路线一次写完，
 
 **它是照着 Claude 做的**。你在上面看到的，全都是用 Claude 做的；你让它做的事，都算进你那份订阅的用量。[别的模型](#models)也可以来思考，只是到目前为止，还没有一个用真实的账号或密钥试过。拿一个自己跑的小模型，在一台没有显卡的电脑上试，一个三步的指令做成了，另外五个一个都没做成。
 
-**你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上正好反过来。
+**你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上，说话和打字都行。
 
 ## install.title
 安装
@@ -668,7 +668,7 @@ Claude 订阅
 ChatGPT 订阅
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex)，并且已经登录
+[ChatGPT 应用](https://chatgpt.com/download)或 [Codex CLI](https://github.com/openai/codex)，并且已经登录
 
 ## models.own
 你自己的模型
@@ -715,7 +715,7 @@ Ollama 的开源模型里，Dardo 优先用 `qwen3-vl:4b-instruct`。这种大�
 
 **为什么有第二个箭头跟着我的指针？** 那就是 Dardo。看它的光，就知道它听不听得见你。想让它有话说的时候才出来，就在设置里关掉**在鼠标旁边显示箭头**。
 
-**有 Windows 或 Linux 版吗？** 两个都有了第一个预览版，在终端里用：你打字，语音还没有。放到自己的电脑上用起来怎么样，还没有人告诉过我们。[你可以来当第一个]({root}docs/preview.md)（英文）。
+**有 Windows 或 Linux 版吗？** 两个都有了第一个预览版，在终端里用：你说话或者打字，它用文字回答。放到自己的电脑上用起来怎么样，还没有人告诉过我们。[你可以来当第一个]({root}docs/preview.md)（英文）。
 
 ## privacy.title
 隐私

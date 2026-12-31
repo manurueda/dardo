@@ -236,7 +236,7 @@ impl Rules {
             return false;
         }
         match &cmd.verb {
-            Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } => true,
+            Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Trace(_) => true,
             Verb::Open { name, .. } => !only_shows(name),
             Verb::Type(_) | Verb::Use(_, Deed::Press | Deed::Type(_)) | Verb::Choose(_) => true,
             // Same risk as a click: a button fires where it is let go.

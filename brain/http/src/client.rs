@@ -1,12 +1,13 @@
 //! Requests over pooled connections.
 
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use async_stream::try_stream;
 use dardo_kernel::config::is_loopback_url;
 use dardo_kernel::model::StreamTiming;
 use futures_util::{Stream, TryStreamExt, pin_mut};
-use reqwest::{Client, RequestBuilder, Response, redirect::Policy};
+use reqwest::{Client, ClientBuilder, RequestBuilder, Response, redirect::Policy};
 use serde::Serialize;
 use serde_json::Value;
 use tokio::time::{Instant, timeout_at};
@@ -57,6 +58,9 @@ pub fn bearer(key: &str) -> String {
 #[derive(Debug, Clone)]
 pub struct Http {
     services: Client,
+    /// The same with the patience of `local`. It is made for the first model that is to think much.
+    patient: Arc<OnceLock<Client>>,
+    is_patient: bool,
     /// For servers on this computer: more patience, and never through a proxy.
     local: Client,
     /// Without HTTP/2, which shares a connection between requests and so can
@@ -64,18 +68,21 @@ pub struct Http {
     upgrades: Client,
 }
 
+fn client(read: Duration) -> ClientBuilder {
+    Client::builder()
+        .user_agent(USER_AGENT)
+        .connect_timeout(CONNECT_TIMEOUT)
+        .read_timeout(read)
+        // A redirect could carry a key or a screenshot to another host.
+        .redirect(Policy::none())
+}
+
 impl Http {
     pub fn new() -> Http {
-        let client = |read| {
-            Client::builder()
-                .user_agent(USER_AGENT)
-                .connect_timeout(CONNECT_TIMEOUT)
-                .read_timeout(read)
-                // A redirect could carry a key or a screenshot to another host.
-                .redirect(Policy::none())
-        };
         Http {
             services: client(READ_TIMEOUT).build().expect("the TLS library starts"),
+            patient: Arc::default(),
+            is_patient: false,
             upgrades: client(READ_TIMEOUT)
                 .http1_only()
                 .build()
@@ -84,6 +91,16 @@ impl Http {
                 .no_proxy()
                 .build()
                 .expect("the TLS library starts"),
+        }
+    }
+
+    /// For a model that is to think much: its service may say nothing for minutes meanwhile.
+    pub fn patient(&self) -> Http {
+        let patient = || client(LOCAL_READ_TIMEOUT).build().expect("the TLS library starts");
+        Http {
+            services: self.patient.get_or_init(patient).clone(),
+            is_patient: true,
+            ..self.clone()
         }
     }
 
@@ -97,8 +114,8 @@ impl Http {
 
     /// How long it waits for the next piece of an answer from there, the first one
     /// included.
-    pub fn patience(url: &str) -> Duration {
-        if is_loopback_url(url) {
+    pub fn patience(&self, url: &str) -> Duration {
+        if self.is_patient || is_loopback_url(url) {
             LOCAL_READ_TIMEOUT
         } else {
             READ_TIMEOUT
@@ -479,9 +496,12 @@ mod tests {
 
     #[test]
     fn a_server_on_this_computer_gets_more_patience() {
-        let minutes = |url| Http::patience(url).as_secs() / 60;
-        let waits = ["http://localhost:8000/v1", "https://api.example/v1"].map(minutes);
-        assert_eq!(waits, [5, 1]);
+        let http = Http::new();
+        for (http, expected) in [(http.patient(), [5, 5]), (http, [5, 1])] {
+            let minutes = |url| http.patience(url).as_secs() / 60;
+            let waits = ["http://localhost:8000/v1", "https://api.example/v1"].map(minutes);
+            assert_eq!(waits, expected);
+        }
     }
 
     #[tokio::test]

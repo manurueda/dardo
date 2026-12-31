@@ -1,6 +1,7 @@
 //! The buttons under what did not work. A press is the order that failed once more, and a yes to nothing.
 
 use dardo_kernel::ModelError;
+use dardo_live::Way;
 use dardo_providers::{Trouble, Where};
 
 use super::pays::shows;
@@ -156,6 +157,35 @@ async fn what_went_out_does_not_go_again_by_a_button() {
         let waits_for_them = world.waits().is_some_and(|(_, by_itself)| !by_itself);
         assert!(waits_for_them, "{asked}: {:?}", world.waits());
         assert_eq!(world.app.lines(), once, "{asked}");
+    }
+}
+
+/// A dry run only says what it would do. So nothing went out for it yet, and what they want then is as new.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_a_dry_run_said_is_not_done_already() {
+    for (asked, button) in [
+        ("envía la foto a Ana y busca la factura", "Enviar"),
+        ("borra la foto de Ana y busca la factura", "Eliminar"),
+    ] {
+        let can = json!({
+            "mode": "dry-run", "sends": true,
+            "capabilities": ["payments", "countdown", "cancel", "ax.at", "ax.kept"],
+        });
+        let lost = ModelError::network("reset").means(Trouble::Unreached { of: "OpenAI" });
+        let mut replies: Vec<Reply> = vec![CLICKS.into()];
+        replies.extend((0..12).map(|_| lost.clone().into()));
+        let world = World::with(can, ScriptedModel::new(replies), judged_by_words());
+        let model = ScriptedModel::new([&*format!("{CLICKS}DONE Hecho.")]);
+        world.services.kept.replace(Some(model.clone()));
+        shows(&world, button);
+        world.types(asked, false).await;
+        sleep(Duration::from_secs(600)).await;
+        assert_eq!((world.app.lines().len(), says(&world)), (1, vec!["Repetir".into()]));
+        world.say("session.update", json!({"mode": "drive"})).await;
+        world.presses(0).await;
+        let told = model.prompt(0);
+        assert!(!told.contains("for it already"), "{told}");
+        assert_eq!((world.waits(), world.app.lines().len()), (None, 2), "{asked}");
     }
 }
 
@@ -334,5 +364,43 @@ async fn what_they_said_not_to_do_waits_behind_a_button() {
             world.waits()
         );
         assert!(world.app.lines().is_empty(), "{says:?}: {:?}", world.app.lines());
+    }
+}
+
+/// A model wrote the same under two requests. "Don't push" was said for the one, and the other is done as they chose.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn the_same_button_on_two_cards_is_for_the_request_above_it() {
+    let at_once = json!({
+        "confirmations": false, "ultra_fast": true, "capabilities": ["countdown", "ax.focus", "ax.at", "ax.kept"],
+    });
+    for (nth, waits) in [(0, true), (1, false)] {
+        let (world, model) = paid::with_claude(at_once.clone(), ["type \"git push\\n\"\nDONE Pushed."; 3]);
+        let mut terminal = named("AXTextArea", "Terminal content area");
+        terminal["app"] = json!("com.mitchellh.ghostty");
+        world.app.there.replace(Some(terminal.clone()));
+        world.app.focused.replace(Some(terminal));
+        // The app counts down what does not wait for them.
+        world.app.says_yes.set(!waits);
+        let requests = ["fix the title, but don't push", "fix the footer"];
+        let orders = requests.map(|request| {
+            let another = Way::Written {
+                says: "Scroll down".into(),
+                order: "Scroll down".into(),
+                icon: String::new(),
+            };
+            let (place, asked) = (&world.place, Asked::once(Cause::request(request.into())));
+            let buttons = place.client.ways.offers(vec![another], "It is gone.", &asked, place);
+            buttons[0].order.clone()
+        });
+        let press = json!({"text": orders[nth], "replay": true});
+        world.say("input.text.append", press).await;
+        sleep(Duration::from_secs(1)).await;
+        let told = model.prompt(0);
+        assert!(
+            told.contains(requests[nth]) && !told.contains(requests[1 - nth]),
+            "{told}"
+        );
+        assert_eq!(world.waits().is_some_and(|(_, by_itself)| !by_itself), waits, "{told}");
+        assert_eq!(world.app.lines().is_empty(), waits, "{:?}", world.app.lines());
     }
 }

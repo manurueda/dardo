@@ -8,7 +8,7 @@ use dardo_text::pattern::{IGNORE_CASE, Pattern, group};
 use dardo_text::text::{len, strip};
 use dardo_text::unicode::{casefold, lower_without_marks};
 
-use crate::called::{fit, plain};
+use crate::called::{Fit, fit, plain, words};
 use crate::kind::named;
 use crate::links::decoded;
 use crate::settings::SETTINGS;
@@ -71,6 +71,17 @@ static PARTS: [(&[&str], Part); 10] = [
     (&["sign"], Part::SignIn),
 ];
 
+/// What the blue key under the icon calls the settings, in every language that it has, and how that is said beside a name
+/// where it is another form. Only `open` goes by it: the gate reads [`windows`], and asks no less for it.
+#[rustfmt::skip]
+const OPTIONS: &[&str] = &[
+    "options", "opciones", "Optionen", "opzioni", "opções", "opcions", "opties", "opcje", "opcije", "opțiuni",
+    "opțiunile", "možnosti", "alternativ", "alternativer", "muligheder", "valinnat", "opciók", "seçenekler",
+    "seçenekleri", "opsi", "pilihan", "tùy chọn", "επιλογές", "επιλογών", "параметры", "опції", "خيارات", "الخيارات",
+    "אפשרויות", "آپشنز", "विकल्प", "पर्याय", "অপশন", "ਵਿਕਲਪ", "વિકલ્પો", "ବିକଳ୍ପ", "விருப்பங்கள்", "விருப்பங்களைக்",
+    "ఆప్షన్‌లు", "ಆಯ್ಕೆಗಳು", "ಆಯ್ಕೆಗಳನ್ನು", "ഓപ്ഷനുകൾ", "ตัวเลือก", "オプション", "옵션", "选项", "選項",
+];
+
 /// The words of its windows. In what is none, nothing can be changed.
 pub fn windows() -> impl Iterator<Item = &'static str> {
     let windows = PARTS.iter().filter(|(_, part)| !part.is_no_window());
@@ -79,6 +90,9 @@ pub fn windows() -> impl Iterator<Item = &'static str> {
 
 /// Dardo alone is its settings. `None`: it is the name of something else.
 pub fn part_of(name: &str) -> Option<Part> {
+    if is_spoken_to(name) {
+        return known(name);
+    }
     // "Dardo's settings".
     let is_dardo = |name: &str| name.strip_suffix(" s").unwrap_or(name) == NAME;
     let is_called = |words: &[&str]| named(name, words).is_some_and(|name| is_dardo(&name));
@@ -86,9 +100,26 @@ pub fn part_of(name: &str) -> Option<Part> {
         .iter()
         .find(|(words, _)| is_called(words))
         .map(|(_, part)| part.clone());
-    part.or_else(|| is_dardo(&lower_without_marks(strip(name))).then_some(Part::Settings))
+    let are_options = || is_called(&["options", "opciones"]);
+    let is_settings = || are_options() || is_dardo(&lower_without_marks(strip(name)));
+    part.or_else(|| is_settings().then_some(Part::Settings))
         .or_else(|| known(name))
         .or_else(|| by_its_title(name))
+}
+/// "The print settings, Dardo" are those of the app in front: it is only called by its name. "Your settings, Dardo" are
+/// its own.
+fn is_spoken_to(name: &str) -> bool {
+    const YOURS: [&str; 3] = ["your", "tu", "tus"];
+    let name = lower_without_marks(name);
+    let is_yours = name
+        .split_whitespace()
+        .next()
+        .is_some_and(|first| YOURS.contains(&first));
+    let before = name
+        .trim_end_matches(|sign: char| !sign.is_alphanumeric())
+        .strip_suffix(NAME);
+    let is_called = |before: &str| before.contains([',', '،', '、', '，']);
+    !is_yours && before.is_some_and(is_called)
 }
 
 /// "What Dardo knows", and "lo que sabe Dardo de Marta" with her name as it is written. What it
@@ -118,6 +149,8 @@ fn by_its_title(name: &str) -> Option<Part> {
     const OF: [char; 3] = ['の', '的', '의'];
     /// The letters of "τις" and "του" together. Whoever says more means something else.
     const BESIDE: usize = 6;
+    /// And no "the" or "of" has more than these.
+    const LITTLE: usize = 3;
     let name = lower_without_marks(name);
     let (before, after) = name.split_once(NAME)?;
     let is_part_of_a_word = |letter: Option<char>| letter.is_some_and(|letter| letter.is_ascii_alphanumeric());
@@ -132,17 +165,27 @@ fn by_its_title(name: &str) -> Option<Part> {
         ),
         _ => return None,
     };
-    let is_it = |title: &str| {
+    let fits = |title: &str, is_right: fn(Fit) -> bool| {
         // In Arabic a name has no article when it says whose it is.
         let bare = lower_without_marks(title);
         let bare = bare.strip_prefix("ال").unwrap_or(&bare);
-        let fits = |title: &str| fit(title, said).is_some() && len(&plain(said)) <= len(&plain(title)) + beside;
+        let fits =
+            |title: &str| fit(title, said).is_some_and(is_right) && len(&plain(said)) <= len(&plain(title)) + beside;
         fits(title) || fits(bare)
     };
-    Written::all().find_map(|language| {
-        let titles = titles(language.texts());
-        titles.into_iter().find(|(title, _)| is_it(title)).map(|(_, part)| part)
-    })
+    let mut titles = Written::all().flat_map(|language| titles(language.texts()));
+    let titled = titles.find(|(title, _)| fits(title, |_| true)).map(|(_, part)| part);
+    // One letter from "alternativ" is "una alternativa a Dardo", and "alternativ till Dardo" is another app, too.
+    let is_another = before.split_whitespace().any(|word| matches!(word, "til" | "till"));
+    // Nearly every app has some: "the options of Word" have a word too many, whoever is asked for them.
+    let is_whole = |title: &str| {
+        words(said)
+            .iter()
+            .all(|word| words(title).contains(word) || len(word) <= LITTLE)
+    };
+    let is_options = |title: &&str| fits(title, Fit::is_exact) && is_whole(title);
+    let are_options = || !is_another && OPTIONS.iter().any(is_options);
+    titled.or_else(|| are_options().then_some(Part::Settings))
 }
 
 fn titles(texts: &Texts) -> [(&'static str, Part); 7] {
@@ -348,6 +391,123 @@ mod tests {
                 assert_eq!(part_of(name).as_ref(), Some(&part), "{name}");
             }
         }
+    }
+
+    /// The button that opens them calls them so.
+    #[test]
+    fn its_options_are_its_settings_in_every_language_of_the_button() {
+        for name in [
+            "Dardo options",
+            "Dardo's options",
+            "Dardo’s options",
+            "the options of Dardo",
+            "the Dardo options",
+            "my Dardo options",
+            "opciones de Dardo",
+            "las opciones de Dardo",
+            "mis opciones de Dardo",
+            "la página de opciones de Dardo",
+            "les options de Dardo",
+            "die Optionen von Dardo",
+            "Dardo-Optionen",
+            "le opzioni di Dardo",
+            "as opções do Dardo",
+            "de opties van Dardo",
+            "opcje Dardo",
+            "τις επιλογές του Dardo",
+            "خيارات Dardo",
+            "các tùy chọn của Dardo",
+            "alternativ för Dardo",
+            "Dardo 的选项",
+            "Dardo的選項",
+            "Dardoのオプション",
+            "Dardo의 옵션",
+        ] {
+            assert_eq!(part_of(name), Some(Part::Settings), "{name}");
+        }
+        for language in Written::all() {
+            let button = plain(language.texts().menu_box.see_options);
+            let mut its = OPTIONS.iter().filter(|word| button.contains(&plain(word)));
+            assert!(its.next().is_some(), "{button}");
+        }
+        for word in OPTIONS {
+            assert_eq!(part_of(&format!("Dardo {word}")), Some(Part::Settings), "{word}");
+            assert_eq!(part_of(word), None, "{word}");
+        }
+    }
+
+    #[test]
+    fn the_options_of_anything_else_are_not_its_own() {
+        for name in [
+            "the options",
+            "las opciones",
+            "Figma options",
+            "Mail's options",
+            "las opciones de Figma",
+            "die Optionen von Mail",
+            "System options",
+            "las opciones del sistema",
+            "the options of this Mac",
+            "Dardo Pro options",
+            "the options of Dardo Pro",
+            "Dardos options",
+            "the options of the Dardo folder",
+            "an option for Dardo",
+            // Somebody looks for another app.
+            "an alternative to Dardo",
+            "Dardo alternatives",
+            "una alternativa a Dardo",
+            "eine Alternative zu Dardo",
+            "alternativ till Dardo",
+            "alternativer til Dardo",
+            // It is only called by its name, and nearly every app, page and shop has some.
+            "the options, Dardo",
+            "print options, Dardo",
+            "System options, Dardo",
+            "las opciones de la página, Dardo",
+            "opciones de pago, Dardo",
+            "options de Word, Dardo",
+            "die Optionen, Dardo",
+            "τις επιλογές, Dardo",
+            "الخيارات، Dardo",
+            "选项，Dardo",
+            "options, please Dardo",
+            "opciones, oye Dardo",
+            // A speech model leaves out some of these commas.
+            "print options Dardo",
+            "opciones de Word Dardo",
+            "die Word-Optionen Dardo",
+        ] {
+            assert_eq!(part_of(name), None, "{name}");
+        }
+    }
+
+    /// "Open the print settings, Dardo" calls it by its name, and means those of the app in front.
+    #[test]
+    fn what_it_is_asked_for_by_its_name_is_not_its_own() {
+        for name in [
+            "the settings, Dardo",
+            "the print settings, Dardo",
+            "los ajustes de Word, Dardo",
+            "die Einstellungen, Dardo",
+            "设置，Dardo",
+            "the history, Dardo",
+            "el historial, Dardo",
+            "the menu, Dardo",
+            "la lista, Dardo",
+            "the news, Dardo",
+        ] {
+            assert_eq!(part_of(name), None, "{name}");
+        }
+        for name in ["the settings of Dardo", "your settings, Dardo", "tus ajustes, Dardo"] {
+            assert_eq!(part_of(name), Some(Part::Settings), "{name}");
+        }
+    }
+
+    /// The gate asks as much as before.
+    #[test]
+    fn the_word_of_the_button_is_none_of_a_window() {
+        assert!(!windows().any(|word| OPTIONS.contains(&word)));
     }
 
     #[test]

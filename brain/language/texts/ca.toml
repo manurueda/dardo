@@ -218,8 +218,8 @@ tried_for.other = "Ho he tornat a provar durant {count} segons, i continuo"
 
 # en: I can't hear you: the lid is closed
 lid.short = "No et sento: la tapa està tancada"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Amb la tapa tancada, aquest Mac desactiva el seu micròfon. Connecta uns auriculars amb micròfon, tria un altre micròfon a la configuració, o obre la tapa."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Amb la tapa tancada, aquest Mac desactiva el seu micròfon. Connecta uns auriculars amb micròfon, tria un altre micròfon a «Mostra les opcions», o obre la tapa."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "El Mac no té micròfon: connecta’n un"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -248,6 +248,10 @@ waits_for_speech_model.short = "Encara espero el meu model de veu"
 waits_for_speech_model.full = "El model de veu ve de camí. Aquest Mac el fa servir per escriure el que dius."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "El model de veu no ha arribat: {why}. Ho torno a provar tot sol."
+# en: No speech model
+speech_model_stopped.short = "Falta el model de veu"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "El model de veu no ha arribat: {why}. Ja no ho provo més, per no baixar-lo una vegada i una altra."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "necessita {gigabytes} GB d’espai lliure al disc"
 # en: the connection broke
@@ -388,8 +392,8 @@ choose_one = "Tria"
 
 # en: Needs a paid Claude plan
 needs_claude = "Cal una subscripció de pagament al Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "Cal el Codex, d’OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Cal l’app de ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Cal l’Ollama"
 # en: Get it
@@ -409,8 +413,31 @@ make_key = "Crea’n una"
 address = "Adreça del teu servidor"
 # en: No answer. Check the address
 no_answer = "No respon. Comprova l’adreça"
-# en: Which model?
-which_model = "Quin model?"
+
+# en: Model and effort
+model_and_effort = "Model i esforç"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Esforç"
+# en: None
+not_at_all = "Cap"
+# en: Minimal
+minimal = "Mínim"
+# en: Low
+low = "Baix"
+# en: Medium
+medium = "Mitjà"
+# en: High
+high = "Alt"
+# en: Very high
+very_high = "Molt alt"
+# en: Highest
+highest = "Màxim"
+# en: {name} (recommended)
+recommended = "{name} (recomanat)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} no està disponible per a tu, així que continua {other}."
 
 # en: Find another
 find_another = "Cerca’n un altre"
@@ -516,8 +543,8 @@ to_talk = "Prem {drawn_keys} per parlar"
 asks = "Envia dades d’ús anònimes, sense veu, pantalla ni text"
 # en: Done
 done = "Fet"
-# en: Thank you. Change it in **Settings**.
-thanks = "Gràcies. Ho canvies a **Configuració**."
+# en: Thank you. Change it under **See options**.
+thanks = "Gràcies. Ho canvies a **Mostra les opcions**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1605,6 +1632,10 @@ nothing_paid = "No he pagat res: el pagament ja no és a la pantalla."
 may_be_paid = "Ja he premut {it}, i no sé si s’ha pagat."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ja he premut alguna cosa, i no sé si s’ha pagat."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ja he premut {it}, i sembla que s’ha pagat."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Ja he premut alguna cosa, i sembla que s’ha pagat."
 # en: This may run {command}.
 may_run = "Això pot executar {command}."
 # en: This was hidden in codes.
@@ -1952,6 +1983,8 @@ read_the_report = "És públic. Llegeix-lo i després prem Create."
 send_to_dardo = "Envia-ho al Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Enviat. Gràcies."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Aquí no ho puc omplir de color, així que ho deixo en línies."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2118,6 +2151,14 @@ ended = "{name} s’ha tancat sense dir res. Escriu {command} en un terminal i h
 no_words = "{name} ha donat una resposta buida. Tria un altre model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} no ha respost com calia: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "El {name} d’aquest ordinador és massa antic per al Dardo. Aconsegueix el nou aquí: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} no s’obre: la seva configuració en aquest ordinador té un error. Tria un altre model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "La teva subscripció al {name} es queda curta per al Dardo. Tria-hi una de més gran, o un altre model."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} s’ha tancat sense dir res. Torna-ho a provar."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} respon, però el Dardo no ha pogut desar la teva tria. {why}"
 
@@ -2488,6 +2529,13 @@ press_a_button.says = "Pulsa Guardar"
 press_a_button.first = "on n’hi hagi un"
 # en: works for any button or menu, by its name
 press_a_button.does = "val per a qualsevol botó o menú, pel seu nom"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Dibújame una jirafa"
+# en: with a paint program open
+draw_a_picture.first = "amb un programa de dibuix obert"
+# en: draws it there with the pointer
+draw_a_picture.does = "la dibuixa allà amb el punter"
 
 [learn.messages]
 # en: Messages

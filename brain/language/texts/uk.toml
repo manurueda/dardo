@@ -223,8 +223,8 @@ tried_for.other = "Я пробував ще раз {count} секунд і пр�
 
 # en: I can't hear you: the lid is closed
 lid.short = "Не чую вас: кришку закрито"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Коли кришку закрито, цей Mac вимикає свій мікрофон. Підʼєднайте гарнітуру, виберіть інший мікрофон у параметрах Dardo або відкрийте кришку."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Коли кришку закрито, цей Mac вимикає свій мікрофон. Підʼєднайте гарнітуру, виберіть інший мікрофон через «Переглянути опції» або відкрийте кришку."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "У Mac немає мікрофона: підʼєднайте його"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -253,6 +253,10 @@ waits_for_speech_model.short = "Чекаю на модель розпізнав�
 waits_for_speech_model.full = "Модель розпізнавання мовлення завантажується. З нею цей Mac перетворює ваші слова на текст."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Модель розпізнавання мовлення не завантажилася: {why}. Я сам спробую ще раз."
+# en: No speech model
+speech_model_stopped.short = "Немає моделі мовлення"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Модель розпізнавання мовлення не завантажилася: {why}. Я більше не пробую, щоб не завантажувати її знову й знову."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "на диску потрібно {gigabytes} ГБ вільного місця"
 # en: the connection broke
@@ -393,8 +397,8 @@ choose_one = "Вибрати"
 
 # en: Needs a paid Claude plan
 needs_claude = "Потрібна платна підписка Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "Потрібен Codex від OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Потрібен застосунок ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Потрібна програма Ollama"
 # en: Get it
@@ -414,8 +418,31 @@ make_key = "Створити"
 address = "Адреса вашого сервера"
 # en: No answer. Check the address
 no_answer = "Немає відповіді. Перевірте адресу"
-# en: Which model?
-which_model = "Яка модель?"
+
+# en: Model and effort
+model_and_effort = "Модель і зусилля"
+# en: Model
+model = "Модель"
+# en: Effort
+effort = "Зусилля"
+# en: None
+not_at_all = "Немає"
+# en: Minimal
+minimal = "Мінімальне"
+# en: Low
+low = "Низьке"
+# en: Medium
+medium = "Середнє"
+# en: High
+high = "Високе"
+# en: Very high
+very_high = "Дуже високе"
+# en: Highest
+highest = "Максимальне"
+# en: {name} (recommended)
+recommended = "{name} (рекомендовано)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "Модель {model} вам недоступна, тому продовжує {other}."
 
 # en: Find another
 find_another = "Знайти інший"
@@ -523,8 +550,8 @@ to_talk = "Щоб говорити, натисніть {drawn_keys}"
 asks = "Надсилати анонімні дані про використання, без голосу, екрана й тексту"
 # en: Done
 done = "Готово"
-# en: Thank you. Change it in **Settings**.
-thanks = "Дякуємо. Це змінюється в **Параметрах**."
+# en: Thank you. Change it under **See options**.
+thanks = "Дякуємо. Змінити: **Переглянути опції**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1594,6 +1621,10 @@ nothing_paid = "Нічого не сплачено: платежу на екра
 may_be_paid = "Я вже натиснув {it} і не знаю, чи пройшла оплата."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Я вже щось натиснув і не знаю, чи пройшла оплата."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Я вже натиснув {it}, і, схоже, оплата пройшла."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Я вже щось натиснув, і, схоже, оплата пройшла."
 # en: This may run {command}.
 may_run = "Це може запустити {command}."
 # en: This was hidden in codes.
@@ -1963,6 +1994,8 @@ read_the_report = "Звіт побачать усі. Прочитайте йог
 send_to_dardo = "Надіслати авторам Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Надіслано. Дякуємо."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Залити це кольором тут не вийде, тому залишаю лише лінії."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2139,6 +2172,14 @@ ended = "Програма {name} завершила роботу, нічого �
 no_words = "{name} надсилає порожню відповідь. Виберіть іншу модель."
 # en: {name} did not answer as it should: {said}
 odd = "{name} відповідає не так, як слід: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Програма {name} на цьому компʼютері застара для Dardo. Завантажте нову тут: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "Програма {name} не запускається: у її параметрах на цьому компʼютері є помилка. Виберіть іншу модель."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Вашої підписки {name} не вистачає для Dardo. Виберіть там більшу підписку або іншу модель."
+# en: {name} closed before it said anything. Try again.
+closed = "Програма {name} завершила роботу, нічого не відповівши. Спробуйте ще раз."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} відповідає, але Dardo не вдалося зберегти ваш вибір. {why}"
 
@@ -2457,6 +2498,11 @@ other_window.first = "коли в програми два вікна"
 
 # en: where there is one
 press_a_button.first = "там, де є така кнопка"
+
+# en: with a paint program open
+draw_a_picture.first = "коли відкрита програма для малювання"
+# en: draws it there with the pointer
+draw_a_picture.does = "малює там жирафа вказівником"
 
 [learn.messages]
 # en: Messages

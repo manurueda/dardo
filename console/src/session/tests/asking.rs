@@ -1,6 +1,7 @@
 //! What waits for the user, on the clock of the test.
 
-use super::super::asking::{ANNOUNCED, ANNOUNCED_UNSEEN, COMES_BACK, GO_BACK, SHOWN};
+use super::super::asking::{ANNOUNCED, ANNOUNCED_UNSEEN, GO_BACK};
+use super::super::coming_back::{COMES_BACK, SHOWN};
 use super::*;
 use crate::fakes::FAKE_TERMINAL;
 
@@ -19,12 +20,12 @@ fn asked(mode: Mode, by_itself: bool) -> World {
 }
 
 /// The answers that the brain has got.
-fn answers(world: &mut World) -> Vec<bool> {
+pub(super) fn answers(world: &mut World) -> Vec<bool> {
     let replies = world.brain.told("confirm.reply");
     replies.iter().map(|reply| reply["approved"] == true).collect()
 }
 
-fn line(world: &World) -> Option<String> {
+pub(super) fn line(world: &World) -> Option<String> {
     world.client.standing().map(|stands| stands.line)
 }
 
@@ -169,7 +170,7 @@ fn what_only_they_can_do_waits_behind_the_window_that_they_do_it_in() {
     assert!(brought(&world).is_empty(), "they are there already");
 }
 
-fn theirs() -> serde_json::Value {
+pub(super) fn theirs() -> serde_json::Value {
     json!({"confirm_id": "c", "summary": "Tick the box", "countdown_s": 3, "theirs": true})
 }
 
@@ -493,7 +494,7 @@ fn where_nobody_is_the_answer_is_no() {
 }
 
 /// It works in the window of an app, over the terminal that they typed in.
-fn over_the_terminal(mode: Mode) -> World {
+pub(super) fn over_the_terminal(mode: Mode) -> World {
     let world = world(mode, (mode == Mode::Background).then_some("Notes")).at_work();
     let mut desk = world.fakes.desk.borrow_mut();
     desk.shows(7, "app", "");
@@ -502,7 +503,7 @@ fn over_the_terminal(mode: Mode) -> World {
     world
 }
 
-fn brought(world: &World) -> Vec<u64> {
+pub(super) fn brought(world: &World) -> Vec<u64> {
     std::mem::take(&mut world.fakes.desk.borrow_mut().brought)
 }
 

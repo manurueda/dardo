@@ -173,7 +173,7 @@ O [Glide](https://github.com/wrong-nebula/glide) é outro agente aberto para o M
 
 **Ele foi feito para funcionar com o Claude.** Tudo o que você viu acima foi feito com o Claude, e o que você pede conta para os limites do seu plano. [Outro modelo](#models) pode pensar no lugar dele, mas nenhum foi testado ainda com uma conta ou uma chave de verdade. Um modelo local pequeno, em um computador sem placa de vídeo, terminou um pedido de três passos e nenhum dos outros cinco.
 
-**Você só pode falar com ele.** Não há onde digitar. No Windows e no Linux é o contrário.
+**Você só pode falar com ele.** Não há onde digitar. No Windows e no Linux dá para fazer as duas coisas.
 
 <a id="install"></a>
 
@@ -253,7 +253,7 @@ A segunda linha pede a sua chave e a guarda nas Chaves do Mac, sem mostrá-la. A
 | Você tem | `dardo use` | Você precisa de |
 |---|---|---|
 | Um plano do Claude | `claude-code` | [Claude Code](https://code.claude.com), que o app baixa para você |
-| Um plano do ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), com a sua conta conectada |
+| Um plano do ChatGPT | `chatgpt` | O [app do ChatGPT](https://chatgpt.com/download) ou [Codex CLI](https://github.com/openai/codex), com a sua conta conectada |
 | Um modelo seu | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Um modelo que veja imagens, com um tamanho de contexto de 20.000 ou mais. Com o Ollama, o Dardo cuida disso |
 | Uma chave de API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | A chave, que o Dardo pede a você |
 
@@ -354,7 +354,7 @@ Do que você pedir: “lembra que o meu terminal é o Ghostty”. Quando algo pa
 <details>
 <summary><b>Existe para Windows ou Linux?</b></summary>
 
-Existe uma primeira prévia para os dois, em um terminal: você digita, e ela ainda não tem voz. Até agora ninguém nos contou como ela se sai no próprio computador. [Você pode ser a primeira pessoa](../../docs/preview.md) (em inglês).
+Existe uma primeira prévia para os dois, em um terminal: você fala ou digita, e ela responde por escrito. Até agora ninguém nos contou como ela se sai no próprio computador. [Você pode ser a primeira pessoa](../../docs/preview.md) (em inglês).
 
 </details>
 

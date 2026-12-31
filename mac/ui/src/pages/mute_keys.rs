@@ -69,6 +69,7 @@ fn to_press(key: &TalkKey, own: &Own, all: &dardo_language::Texts) -> Item {
             short: key.shown(texts),
             has_light: *key == TalkKey::ControlTwice && own.keyboard.trouble(key, texts).is_none(),
         }),
+        ..Item::default()
     }
 }
 

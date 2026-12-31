@@ -211,8 +211,8 @@ tried_for.other = "ลองใหม่อยู่ {count} วินาที 
 
 # en: I can't hear you: the lid is closed
 lid.short = "ไม่ได้ยินเสียงคุณ เพราะปิดฝาอยู่"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "เมื่อปิดฝา Mac เครื่องนี้จะปิดไมโครโฟนในตัวเครื่อง ให้ต่อชุดหูฟัง เลือกไมโครโฟนอื่นในการตั้งค่า หรือเปิดฝา"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "เมื่อปิดฝา Mac เครื่องนี้จะปิดไมโครโฟนในตัวเครื่อง ให้ต่อชุดหูฟัง เลือกไมโครโฟนอื่นใน “ดูตัวเลือก” หรือเปิดฝา"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Mac นี้ไม่มีไมโครโฟน ให้ต่อไมโครโฟน"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -241,6 +241,10 @@ waits_for_speech_model.short = "กำลังรอโมเดลเสีย
 waits_for_speech_model.full = "กำลังดาวน์โหลดโมเดลเสียงพูด Mac เครื่องนี้ใช้โมเดลนี้เปลี่ยนสิ่งที่คุณพูดเป็นข้อความ"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "ดาวน์โหลดโมเดลเสียงพูดไม่สำเร็จ: {why} Dardo จะลองใหม่เอง"
+# en: No speech model
+speech_model_stopped.short = "ไม่มีโมเดลเสียงพูด"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "ดาวน์โหลดโมเดลเสียงพูดไม่สำเร็จ: {why} Dardo หยุดลองแล้ว เพื่อไม่ให้ดาวน์โหลดซ้ำไปเรื่อยๆ"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ต้องมีพื้นที่ว่างในดิสก์ {gigabytes} GB"
 # en: the connection broke
@@ -381,8 +385,8 @@ choose_one = "เลือก"
 
 # en: Needs a paid Claude plan
 needs_claude = "ต้องมีแพ็กเกจ Claude แบบเสียเงิน"
-# en: Needs Codex, from OpenAI
-needs_codex = "ต้องมี Codex จาก OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ต้องมีแอป ChatGPT"
 # en: Needs Ollama
 needs_ollama = "ต้องมี Ollama"
 # en: Get it
@@ -402,8 +406,31 @@ make_key = "สร้างคีย์"
 address = "ที่อยู่เซิร์ฟเวอร์ของคุณ"
 # en: No answer. Check the address
 no_answer = "ไม่มีคำตอบ ตรวจสอบที่อยู่อีกครั้ง"
-# en: Which model?
-which_model = "โมเดลไหน"
+
+# en: Model and effort
+model_and_effort = "โมเดลและความพยายาม"
+# en: Model
+model = "โมเดล"
+# en: Effort
+effort = "ความพยายาม"
+# en: None
+not_at_all = "ไม่มี"
+# en: Minimal
+minimal = "น้อยที่สุด"
+# en: Low
+low = "ต่ำ"
+# en: Medium
+medium = "ปานกลาง"
+# en: High
+high = "สูง"
+# en: Very high
+very_high = "สูงมาก"
+# en: Highest
+highest = "สูงสุด"
+# en: {name} (recommended)
+recommended = "{name} (แนะนำ)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "คุณใช้ {model} ไม่ได้ {other} จึงทำต่อ"
 
 # en: Find another
 find_another = "ค้นหาบริการอื่น"
@@ -507,8 +534,8 @@ to_talk = "กด {drawn_keys} เพื่อพูด"
 asks = "ส่งข้อมูลการใช้งานแบบไม่ระบุชื่อ โดยไม่มีเสียง หน้าจอ หรือข้อความ"
 # en: Done
 done = "เสร็จ"
-# en: Thank you. Change it in **Settings**.
-thanks = "ขอบคุณ เปลี่ยนได้ใน**การตั้งค่า**"
+# en: Thank you. Change it under **See options**.
+thanks = "ขอบคุณ เปลี่ยนได้ที่**ดูตัวเลือก**"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1538,6 +1565,10 @@ nothing_paid = "ไม่ได้จ่ายเงิน เพราะหน
 may_be_paid = "Dardo กด {it} ไปแล้ว แต่บอกไม่ได้ว่าจ่ายเงินสำเร็จหรือไม่"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Dardo กดบางอย่างไปแล้ว แต่บอกไม่ได้ว่าจ่ายเงินสำเร็จหรือไม่"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Dardo กด {it} ไปแล้ว และดูเหมือนว่าจ่ายเงินแล้ว"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Dardo กดบางอย่างไปแล้ว และดูเหมือนว่าจ่ายเงินแล้ว"
 # en: This may run {command}.
 may_run = "สิ่งนี้อาจเรียกใช้ {command}"
 # en: This was hidden in codes.
@@ -1863,6 +1894,8 @@ read_the_report = "ใครๆ ก็เห็นได้ อ่านก่�
 send_to_dardo = "ส่งถึง Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "ส่งแล้ว ขอบคุณ"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ตรงนี้เติมสีไม่ได้ เลยขอทิ้งไว้เป็นลายเส้น"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2019,6 +2052,14 @@ ended = "{name} ปิดไปก่อนที่จะตอบอะไร 
 no_words = "คำตอบของ {name} ว่างเปล่า ให้เลือกโมเดลอื่น"
 # en: {name} did not answer as it should: {said}
 odd = "{name} ไม่ได้ตอบอย่างที่ควร: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} ในคอมพิวเตอร์เครื่องนี้เก่าเกินไปสำหรับ Dardo ดาวน์โหลดตัวใหม่ได้ที่นี่: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} เปิดไม่ขึ้น เพราะการตั้งค่าของโปรแกรมนี้ในคอมพิวเตอร์มีข้อผิดพลาด ให้เลือกโมเดลอื่น"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "แพ็กเกจ {name} ของคุณเล็กเกินไปสำหรับ Dardo ให้เลือกแพ็กเกจที่ใหญ่กว่าที่นั่น หรือเลือกโมเดลอื่น"
+# en: {name} closed before it said anything. Try again.
+closed = "{name} ปิดไปก่อนที่จะตอบอะไร ลองอีกครั้ง"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} ตอบกลับมาแล้ว แต่ Dardo บันทึกการตั้งค่านี้ไม่สำเร็จ {why}"
 
@@ -2333,6 +2374,11 @@ other_window.first = "เมื่อแอปหนึ่งมีสองห�
 
 # en: where there is one
 press_a_button.first = "เมื่อมีปุ่มนี้บนหน้าจอ"
+
+# en: with a paint program open
+draw_a_picture.first = "เมื่อเปิดแอปวาดรูปอยู่"
+# en: draws it there with the pointer
+draw_a_picture.does = "วาดยีราฟลงไปด้วยตัวชี้"
 
 [learn.messages]
 # en: Messages

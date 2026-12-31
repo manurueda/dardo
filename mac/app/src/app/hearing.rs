@@ -5,27 +5,46 @@ use std::time::Duration;
 
 use dardo_kernel::egress::gets_words;
 use dardo_kernel::{Config, Job};
-use dardo_language::ENGLISH;
+use dardo_language::{ENGLISH, Texts};
 use futures_util::StreamExt;
 use futures_util::stream::{once, poll_fn};
 use tokio::sync::mpsc::unbounded_channel;
+use tokio::time::Instant;
 
 use super::{App, Errand, then};
-use crate::ports::{SpeechModel, Why};
+use crate::notice::Notice;
+use crate::ports::{NotFetched, SpeechModel};
 use crate::view::Download;
 
-/// Before one that did not come is fetched again. It goes on where it was.
+/// Before one that did not come is fetched again, at least and at most. It
+/// goes on where it was.
 const PAUSE: Duration = Duration::from_secs(10);
+const LONGEST: Duration = Duration::from_secs(60);
 
 impl App {
     /// Once they have agreed, whatever else is missing: nothing takes so long.
     pub(super) fn fetch_speech_model(&mut self) {
         let is_missing = self.missing_speech_model().is_some() && !self.errands.is_under_way(&Errand::Download);
-        let failed = self.why_it_did_not_come().is_some();
-        if is_missing && !failed {
+        let failed = self.failed_download().map(|download| download.is_over);
+        if is_missing && failed.is_none() {
             self.fetch();
         }
-        self.look_while(is_missing && failed, Errand::SpeechModel, PAUSE, App::fetch);
+        let goes_on = is_missing && failed == Some(false);
+        self.look_while(goes_on, Errand::SpeechModel, self.fetches_after, App::fetch);
+    }
+
+    /// They want it now, also if it was fetched for nothing too often.
+    pub(super) fn fetch_again(&mut self) {
+        if self.why_it_did_not_come().is_some() && !self.errands.is_under_way(&Errand::Download) {
+            self.view.download = None;
+        }
+    }
+
+    /// The internet is back, and it may have waited for that.
+    pub(super) fn fetch_at_once(&mut self) {
+        if self.errands.is_under_way(&Errand::SpeechModel) {
+            self.fetch();
+        }
     }
 
     /// The one that the settings name, for the talk keys or for Live. If they
@@ -50,6 +69,13 @@ impl App {
         gets_words(&config.live_provider) && !self.view.speech.iter().any(|model| model.is_here)
     }
 
+    /// The one that is missing now, if it did not come the last time.
+    fn failed_download(&self) -> Option<&Download> {
+        let missing = self.missing_speech_model()?;
+        let failed = |download: &&Download| download.share.is_err() && download.spec == missing.spec;
+        self.view.download.as_ref().filter(failed)
+    }
+
     pub(super) fn why_it_did_not_come(&self) -> Option<&String> {
         self.view.download.as_ref()?.share.as_ref().err()
     }
@@ -65,9 +91,18 @@ impl App {
         };
         // What it told is heard before its end, which closes the channel.
         let download = Job::spawn(self.ports.brains.download(&spec, Box::new(tell)));
-        let at = |spec: String, share| then(move |app| app.view.download = Some(Download { spec, share: Ok(share) }));
+        let at = |spec: String, share| {
+            let share = Ok(share);
+            then(move |app| {
+                app.view.download = Some(Download {
+                    spec,
+                    share,
+                    is_over: false,
+                })
+            })
+        };
         // Why it did not come stays until something comes.
-        if self.why_it_did_not_come().is_none() {
+        if self.failed_download().is_none() {
             at(spec.clone(), 0.0)(self);
         }
         let shares = poll_fn(move |cx| shares.poll_recv(cx));
@@ -83,21 +118,38 @@ impl App {
     }
 
     /// The brain looks for it each time that it needs one.
-    fn downloaded(&mut self, spec: String, done: Result<(), Why>) {
+    fn downloaded(&mut self, spec: String, done: Result<(), NotFetched>) {
         self.errands.cancel(&Errand::Download);
         self.view.speech = self.ports.brains.speech_models();
-        let failed = done.err();
-        self.not_fetched = failed
-            .as_ref()
-            .map(|why| ENGLISH.notices.speech_model_failed(&why(ENGLISH)));
-        let why = failed.map(|why| match self.mind.online.is() {
-            true => self.shown().notices.speech_model_failed(&why(self.shown())),
+        let Err(NotFetched { why, is_over }) = done else {
+            (self.not_fetched, self.view.download) = (None, None);
+            return;
+        };
+        self.fetches_after = PAUSE.max(self.fetch_patience.failed(Instant::now(), LONGEST));
+        let says = |texts: &Texts| match is_over {
+            true => texts.notices.speech_model_stopped.full(&why(texts)),
+            false => texts.notices.speech_model_failed(&why(texts)),
+        };
+        self.not_fetched = Some(says(ENGLISH));
+        let shown = self.shown();
+        let why = match is_over || self.mind.online.is() {
+            true => says(shown),
             false => self.offline().into(),
-        });
-        // It is tried again and again, and the same reason is no news.
-        if let Some(why) = why.as_ref().filter(|why| self.why_it_did_not_come() != Some(*why)) {
-            self.evidence().fails_in_passing(why);
+        };
+        if is_over {
+            // Another one may hear them all the same.
+            let is_deaf = !self.view.speech.iter().any(|model| model.is_here);
+            let short = if is_deaf {
+                shown.notices.speech_model_stopped.short
+            } else {
+                &why
+            };
+            self.notify(&Notice::new(short, &*why));
+        } else if self.why_it_did_not_come() != Some(&why) {
+            // It is tried again and again, and the same reason is no news.
+            self.evidence().fails_in_passing(&why);
         }
-        self.view.download = why.map(|why| Download { spec, share: Err(why) });
+        let share = Err(why);
+        self.view.download = Some(Download { spec, share, is_over });
     }
 }

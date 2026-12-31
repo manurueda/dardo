@@ -218,8 +218,8 @@ tried_for.other = "{count} வினாடிகள் மீண்டும் 
 
 # en: I can't hear you: the lid is closed
 lid.short = "Mac மூடியுள்ளது: எனக்குக் கேட்கவில்லை"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "மூடியிருக்கும்போது இந்த Mac தன் மைக்கை அணைத்துவிடும். நீங்கள் ஒரு ஹெட்செட்டை இணைக்கலாம், Dardo அமைப்புகளில் வேறு மைக்கைத் தேர்ந்தெடுக்கலாம், அல்லது Mac-ஐத் திறக்கலாம்."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "மூடியிருக்கும்போது இந்த Mac தன் மைக்கை அணைத்துவிடும். நீங்கள் ஒரு ஹெட்செட்டை இணைக்கலாம், “விருப்பங்களைக் காண்க” பகுதியில் வேறு மைக்கைத் தேர்ந்தெடுக்கலாம், அல்லது Mac-ஐத் திறக்கலாம்."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Mac-இல் மைக் இல்லை: ஒன்றை இணைக்கவும்"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -248,6 +248,10 @@ waits_for_speech_model.short = "பேச்சு மாடலுக்கா�
 waits_for_speech_model.full = "பேச்சு மாடல் வந்துகொண்டிருக்கிறது. அதை வைத்து இந்த Mac நீங்கள் சொல்வதை எழுத்தாக மாற்றும்."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "பேச்சு மாடல் வந்து சேரவில்லை: {why}. நானே மீண்டும் முயற்சி செய்கிறேன்."
+# en: No speech model
+speech_model_stopped.short = "பேச்சு மாடல் இல்லை"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "பேச்சு மாடல் வந்து சேரவில்லை: {why}. மீண்டும் மீண்டும் பதிவிறக்காமல் இருக்க, முயற்சியை நிறுத்திவிட்டேன்."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "அதற்கு டிஸ்கில் {gigabytes} GB காலி இடம் தேவை"
 # en: the connection broke
@@ -388,8 +392,8 @@ choose_one = "தேர்ந்தெடு"
 
 # en: Needs a paid Claude plan
 needs_claude = "கட்டணம் செலுத்தும் Claude பிளான் தேவை"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI-இன் Codex தேவை"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT செயலி தேவை"
 # en: Needs Ollama
 needs_ollama = "Ollama தேவை"
 # en: Get it
@@ -409,8 +413,31 @@ make_key = "கீ உருவாக்கு"
 address = "உங்கள் சர்வரின் முகவரி"
 # en: No answer. Check the address
 no_answer = "பதில் இல்லை. முகவரியைச் சரிபாருங்கள்"
-# en: Which model?
-which_model = "எந்த AI மாடல்?"
+
+# en: Model and effort
+model_and_effort = "மாடல் மற்றும் முயற்சி"
+# en: Model
+model = "மாடல்"
+# en: Effort
+effort = "முயற்சி"
+# en: None
+not_at_all = "இல்லை"
+# en: Minimal
+minimal = "மிகக் குறைவு"
+# en: Low
+low = "குறைவு"
+# en: Medium
+medium = "நடுத்தரம்"
+# en: High
+high = "அதிகம்"
+# en: Very high
+very_high = "மிக அதிகம்"
+# en: Highest
+highest = "அதிகபட்சம்"
+# en: {name} (recommended)
+recommended = "{name} (பரிந்துரை)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} உங்களுக்குக் கிடைக்கவில்லை, எனவே {other} தொடர்கிறது."
 
 # en: Find another
 find_another = "வேறொன்றைத் தேடு"
@@ -516,8 +543,8 @@ to_talk = "பேச {drawn_keys} அழுத்துங்கள்"
 asks = "அநாமதேயப் பயன்பாட்டுத் தரவை அனுப்பு, குரல், திரை, டெக்ஸ்ட் இல்லாமல்"
 # en: Done
 done = "முடிந்தது"
-# en: Thank you. Change it in **Settings**.
-thanks = "நன்றி. இதை **அமைப்புகள்** பகுதியில் மாற்றலாம்."
+# en: Thank you. Change it under **See options**.
+thanks = "நன்றி. **விருப்பங்களைக் காண்க**-இல் மாற்றலாம்."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1567,6 +1594,10 @@ nothing_paid = "நான் எதுவும் செலுத்தவி�
 may_be_paid = "{it} என்பதை ஏற்கனவே அழுத்திவிட்டேன், ஆனால் பணம் செலுத்தப்பட்டதா இல்லையா என்று எனக்குத் தெரியவில்லை."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ஏற்கனவே ஒன்றை அழுத்திவிட்டேன், ஆனால் பணம் செலுத்தப்பட்டதா இல்லையா என்று எனக்குத் தெரியவில்லை."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "{it} என்பதை ஏற்கனவே அழுத்திவிட்டேன், பணம் செலுத்தப்பட்டதாகத் தெரிகிறது."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "ஏற்கனவே ஒன்றை அழுத்திவிட்டேன், பணம் செலுத்தப்பட்டதாகத் தெரிகிறது."
 # en: This may run {command}.
 may_run = "இது {command} கட்டளையை இயக்கக்கூடும்."
 # en: This was hidden in codes.
@@ -1914,6 +1945,8 @@ read_the_report = "இதை எல்லோரும் பார்க்க �
 send_to_dardo = "Dardo-வுக்கு அனுப்பு"
 # en: Sent. Thanks.
 sent_to_dardo = "அனுப்பப்பட்டது. நன்றி."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "இங்கே இதில் வண்ணம் நிரப்ப முடியவில்லை, அதனால் கோடுகளாகவே விடுகிறேன்."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2080,6 +2113,14 @@ ended = "{name} எதுவும் சொல்லாமலே முடி�
 no_words = "{name} தந்த பதில் காலியாக உள்ளது. வேறு AI மாடலைத் தேர்ந்தெடுங்கள்."
 # en: {name} did not answer as it should: {said}
 odd = "{name} சரியான பதில் தரவில்லை: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "இந்தக் கம்ப்யூட்டரில் உள்ள {name} Dardo-வுக்கு மிகவும் பழையது. புதியதை இங்கே பெறுங்கள்: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} தொடங்கவில்லை: இந்தக் கம்ப்யூட்டரில் அதன் அமைப்புகளில் ஒரு தவறு உள்ளது. வேறு AI மாடலைத் தேர்ந்தெடுங்கள்."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "உங்கள் {name} பிளான் Dardo-வுக்குப் போதாது. அங்கே பெரிய பிளானை அல்லது வேறு AI மாடலைத் தேர்ந்தெடுங்கள்."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} எதுவும் சொல்லாமலே முடிந்துவிட்டது. மீண்டும் முயற்சி செய்யுங்கள்."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} பதில் தருகிறது, ஆனால் இந்த அமைப்பை Dardo-வால் சேமிக்க முடியவில்லை. {why}"
 
@@ -2396,6 +2437,11 @@ other_window.first = "இரண்டு விண்டோக்கள் இ�
 
 # en: where there is one
 press_a_button.first = "அந்த பட்டன் உள்ள இடத்தில்"
+
+# en: with a paint program open
+draw_a_picture.first = "வரையும் ஆப் திறந்திருந்தால்"
+# en: draws it there with the pointer
+draw_a_picture.does = "அங்கே கர்சரால் ஒட்டகச்சிவிங்கியை வரையும்"
 
 [learn.messages]
 # en: Messages

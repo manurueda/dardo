@@ -173,7 +173,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 **它是照着 Claude 做的**。你在上面看到的，全都是用 Claude 做的；你让它做的事，都算进你那份订阅的用量。[别的模型](#models)也可以来思考，只是到目前为止，还没有一个用真实的账号或密钥试过。拿一个自己跑的小模型，在一台没有显卡的电脑上试，一个三步的指令做成了，另外五个一个都没做成。
 
-**你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上正好反过来。
+**你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上，说话和打字都行。
 
 <a id="install"></a>
 
@@ -253,7 +253,7 @@ dardo use openai
 | 你有 | `dardo use` | 还需要 |
 |---|---|---|
 | Claude 订阅 | `claude-code` | [Claude Code](https://code.claude.com)，应用会替你装好 |
-| ChatGPT 订阅 | `chatgpt` | [Codex CLI](https://github.com/openai/codex)，并且已经登录 |
+| ChatGPT 订阅 | `chatgpt` | [ChatGPT 应用](https://chatgpt.com/download)或 [Codex CLI](https://github.com/openai/codex)，并且已经登录 |
 | 你自己的模型 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 能看图、上下文长度至少 20,000 的模型。用 Ollama 的话，这个长度 Dardo 会替你设好 |
 | API 密钥 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | 密钥，Dardo 会问你要 |
 
@@ -354,7 +354,7 @@ Dardo 在你的 Mac 上启动的，就是 Anthropic 原装的 `claude` 程序，
 <details>
 <summary><b>有 Windows 或 Linux 版吗？</b></summary>
 
-两个都有了第一个预览版，在终端里用：你打字，语音还没有。放到自己的电脑上用起来怎么样，还没有人告诉过我们。[你可以来当第一个](../../docs/preview.md)（英文）。
+两个都有了第一个预览版，在终端里用：你说话或者打字，它用文字回答。放到自己的电脑上用起来怎么样，还没有人告诉过我们。[你可以来当第一个](../../docs/preview.md)（英文）。
 
 </details>
 

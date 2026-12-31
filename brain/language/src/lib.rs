@@ -26,7 +26,7 @@ pub use told::{Around, Failed, Told};
 pub use written::{
     Texts, asks, claude, clock, counts, first_steps, gave_up, hearing, light, limits, list, meanwhile, menu, menu_box,
     not_done, notices, on_screen, orders, repeats, shortcuts, spoken, terminal, theirs, unready, unseen, welcome,
-    went_wrong, whats_new, window,
+    went_wrong, whats_new, who_thinks, window,
 };
 
 /// For who makes Dardo and for a terminal, whatever its user reads: the diary, what

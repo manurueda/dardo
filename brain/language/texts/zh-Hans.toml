@@ -213,8 +213,8 @@ tried_for.other = "我又试了 {count} 秒，还会接着试"
 
 # en: I can't hear you: the lid is closed
 lid.short = "听不见你说话：盖子合上了"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "盖子合上时，这台 Mac 会关掉自带的麦克风。请接上带麦克风的耳机，在设置里选另一个麦克风，或者把盖子打开。"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "盖子合上时，这台 Mac 会关掉自带的麦克风。请接上带麦克风的耳机，在“查看选项”里选另一个麦克风，或者把盖子打开。"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "这台 Mac 没有麦克风：请接上一个"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -243,6 +243,10 @@ waits_for_speech_model.short = "正在等语音模型下载完"
 waits_for_speech_model.full = "语音模型正在下载。有了它，这台 Mac 就能把你说的话写成文字。"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "语音模型没有下载成功：{why}。我会自己再试。"
+# en: No speech model
+speech_model_stopped.short = "没有语音模型"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "语音模型没有下载成功：{why}。为了不反复下载，我不再尝试了。"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "磁盘上需要有 {gigabytes} GB 可用空间"
 # en: the connection broke
@@ -383,8 +387,8 @@ choose_one = "选择"
 
 # en: Needs a paid Claude plan
 needs_claude = "需要 Claude 付费订阅"
-# en: Needs Codex, from OpenAI
-needs_codex = "需要 OpenAI 的 Codex"
+# en: Needs the ChatGPT app
+needs_chatgpt = "需要 ChatGPT 应用"
 # en: Needs Ollama
 needs_ollama = "需要 Ollama"
 # en: Get it
@@ -404,8 +408,31 @@ make_key = "创建密钥"
 address = "你的服务器地址"
 # en: No answer. Check the address
 no_answer = "没有回应。请检查地址"
-# en: Which model?
-which_model = "用哪个模型？"
+
+# en: Model and effort
+model_and_effort = "模型和思考强度"
+# en: Model
+model = "模型"
+# en: Effort
+effort = "思考强度"
+# en: None
+not_at_all = "无"
+# en: Minimal
+minimal = "极低"
+# en: Low
+low = "低"
+# en: Medium
+medium = "中"
+# en: High
+high = "高"
+# en: Very high
+very_high = "很高"
+# en: Highest
+highest = "最高"
+# en: {name} (recommended)
+recommended = "{name}（推荐）"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "你无法使用 {model}，因此由 {other} 继续。"
 
 # en: Find another
 find_another = "查找其他 AI"
@@ -509,8 +536,8 @@ to_talk = "按 {drawn_keys} 就能说话"
 asks = "发送匿名使用数据，不含声音、屏幕内容和文字"
 # en: Done
 done = "完成"
-# en: Thank you. Change it in **Settings**.
-thanks = "谢谢。可以在**设置**里更改。"
+# en: Thank you. Change it under **See options**.
+thanks = "谢谢。可以在**查看选项**里更改。"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1540,6 +1567,10 @@ nothing_paid = "我没有付款：付款的内容已经不在屏幕上了。"
 may_be_paid = "我已经点击过{it}，但没法确定付款有没有成功。"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "我已经点击过一个地方，但没法确定付款有没有成功。"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "我已经点击过{it}，看起来已经付款成功。"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "我已经点击过一个地方，看起来已经付款成功。"
 # en: This may run {command}.
 may_run = "这可能会运行{command}。"
 # en: This was hidden in codes.
@@ -1865,6 +1896,8 @@ read_the_report = "内容是公开的。先看一遍，再点 Create。"
 send_to_dardo = "发送给 Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "已发送，谢谢。"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "这里没法上色，所以我只留下线条。"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2021,6 +2054,14 @@ ended = "{name} 什么都没说就退出了。在终端里输入{command}可以�
 no_words = "{name} 的回答是空的。请换一个模型。"
 # en: {name} did not answer as it should: {said}
 odd = "{name} 没有正常回答，发来的是：{said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "这台电脑上的 {name} 对 Dardo 来说太旧了。请从这里获取新版：{page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} 启动不了：它在这台电脑上的设置有错误。请换一个模型。"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "你的 {name} 订阅不够 Dardo 用。请在那里换一个更大的订阅，或者换一个模型。"
+# en: {name} closed before it said anything. Try again.
+closed = "{name} 什么都没说就退出了。请再试一次。"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} 能正常回答，但 Dardo 没能把这项设置保存下来。{why}"
 
@@ -2389,6 +2430,13 @@ press_a_button.says = "点一下保存"
 press_a_button.first = "有这个按钮的地方"
 # en: works for any button or menu, by its name
 press_a_button.does = "任何按钮或菜单都行，说出名称就好"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "给我画一只长颈鹿"
+# en: with a paint program open
+draw_a_picture.first = "打开绘图软件时"
+# en: draws it there with the pointer
+draw_a_picture.does = "用指针画在里面"
 
 [learn.messages]
 # en: Messages

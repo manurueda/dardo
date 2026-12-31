@@ -597,7 +597,7 @@ Rust로 쓴 57MB짜리 프로그램 하나. 서버도, 계정도, 열린 포트�
 
 **Claude에 맞춰 만들었어요.** 위에서 본 것은 모두 Claude로 한 거예요. 부탁한 일은 여러분 요금제의 사용 한도에 들어가요. [다른 모델](#models)에게 생각을 맡길 수도 있지만, 진짜 계정이나 API 키로 시험해 본 모델은 아직 하나도 없어요. 그래픽 카드가 없는 컴퓨터에서 직접 마련한 작은 모델 하나를 돌려 봤더니, 세 단계짜리 일 하나는 해냈지만 다른 일 다섯 개는 하나도 끝내지 못했어요.
 
-**말로만 시킬 수 있어요.** 글을 쓸 자리는 없어요. Windows와 Linux에서는 그 반대예요.
+**말로만 시킬 수 있어요.** 글을 쓸 자리는 없어요. Windows와 Linux에서는 말로도 글로도 시킬 수 있어요.
 
 ## install.title
 설치
@@ -668,7 +668,7 @@ Claude 요금제
 ChatGPT 요금제
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex). 로그인해 두세요
+[ChatGPT 앱](https://chatgpt.com/download)이나 [Codex CLI](https://github.com/openai/codex). 로그인해 두세요
 
 ## models.own
 직접 마련한 모델
@@ -715,7 +715,7 @@ Ollama의 공개 모델 중에서 Dardo는 `qwen3-vl:4b-instruct`를 먼저 골�
 
 **왜 포인터 옆에 화살표가 하나 더 따라다니나요?** 그게 Dardo예요. 말이 들리는지는 빛을 보면 알 수 있어요. 할 말이 있을 때만 나오게 하려면 설정에서 **마우스 옆에 화살표 표시**를 끄세요.
 
-**Windows나 Linux용도 있나요?** 둘 다 첫 시험판이 있어요. 터미널에서 돌아가고, 글로 시켜요. 목소리는 아직 없어요. 자기 컴퓨터에서 어땠는지 알려 준 사람이 아직 없으니, [첫 번째가 되어 보세요]({root}docs/preview.md)(영어).
+**Windows나 Linux용도 있나요?** 둘 다 첫 시험판이 있어요. 터미널에서 돌아가고, 말이나 글로 시키면 글로 답해요. 자기 컴퓨터에서 어땠는지 알려 준 사람이 아직 없으니, [첫 번째가 되어 보세요]({root}docs/preview.md)(영어).
 
 ## privacy.title
 개인정보

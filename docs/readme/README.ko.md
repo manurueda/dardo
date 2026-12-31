@@ -173,7 +173,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 **Claude에 맞춰 만들었어요.** 위에서 본 것은 모두 Claude로 한 거예요. 부탁한 일은 여러분 요금제의 사용 한도에 들어가요. [다른 모델](#models)에게 생각을 맡길 수도 있지만, 진짜 계정이나 API 키로 시험해 본 모델은 아직 하나도 없어요. 그래픽 카드가 없는 컴퓨터에서 직접 마련한 작은 모델 하나를 돌려 봤더니, 세 단계짜리 일 하나는 해냈지만 다른 일 다섯 개는 하나도 끝내지 못했어요.
 
-**말로만 시킬 수 있어요.** 글을 쓸 자리는 없어요. Windows와 Linux에서는 그 반대예요.
+**말로만 시킬 수 있어요.** 글을 쓸 자리는 없어요. Windows와 Linux에서는 말로도 글로도 시킬 수 있어요.
 
 <a id="install"></a>
 
@@ -253,7 +253,7 @@ dardo use openai
 | 가진 것 | `dardo use` | 필요한 것 |
 |---|---|---|
 | Claude 요금제 | `claude-code` | [Claude Code](https://code.claude.com). 앱이 받아 와요 |
-| ChatGPT 요금제 | `chatgpt` | [Codex CLI](https://github.com/openai/codex). 로그인해 두세요 |
+| ChatGPT 요금제 | `chatgpt` | [ChatGPT 앱](https://chatgpt.com/download)이나 [Codex CLI](https://github.com/openai/codex). 로그인해 두세요 |
 | 직접 마련한 모델 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 이미지를 볼 수 있고 컨텍스트 길이가 20,000 이상인 모델. Ollama라면 길이는 Dardo가 맞춰요 |
 | API 키 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | API 키. Dardo가 물어봐요 |
 
@@ -354,7 +354,7 @@ Dardo는 말로 시키려고 만들었고, 브라우저와 터미널에서도 �
 <details>
 <summary><b>Windows나 Linux용도 있나요?</b></summary>
 
-둘 다 첫 시험판이 있어요. 터미널에서 돌아가고, 글로 시켜요. 목소리는 아직 없어요. 자기 컴퓨터에서 어땠는지 알려 준 사람이 아직 없으니, [첫 번째가 되어 보세요](../../docs/preview.md)(영어).
+둘 다 첫 시험판이 있어요. 터미널에서 돌아가고, 말이나 글로 시키면 글로 답해요. 자기 컴퓨터에서 어땠는지 알려 준 사람이 아직 없으니, [첫 번째가 되어 보세요](../../docs/preview.md)(영어).
 
 </details>
 

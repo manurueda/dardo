@@ -20,10 +20,14 @@ path = "../console/fixtures/claude.rs"
 test = false
 
 [features]
-# Wayland capture through PipeWire. Needs libpipewire-0.3 and clang at build
-# time, so it is off for plain builds (and for the cross check on macOS); the
-# recipe for GitHub and the package turn it on.
-pipewire = ["dep:pipewire"]
+default = ["speech-models"]
+# Runs the speech models that this computer has downloaded. What does that is large, so
+# most tests are built without it.
+speech-models = ["dardo-console/speech-models"]
+# Wayland capture and the microphone, through PipeWire. Needs libpipewire-0.3 and
+# clang at build time, so it is off for plain builds (and for the cross check on
+# macOS); the recipe for GitHub and the package turn it on.
+pipewire = ["dep:pipewire", "dardo-voice/pipewire"]
 
 [dependencies]
 dardo-console.workspace = true
@@ -33,6 +37,8 @@ dardo-protocol.workspace = true
 # Every dependency is pinned exactly; Cargo.lock fixes the transitive ones.
 [target.'cfg(target_os = "linux")'.dependencies]
 dardo.workspace = true
+# Only for the feature `pipewire`: whoever listens is in `dardo-console`.
+dardo-voice.workspace = true
 futures-util.workspace = true
 # X11 (window list, root and Composite capture, Damage, XTest, XInput2, XKB, X-Resource), pure Rust.
 x11rb = { version = "=0.13.2", default-features = false, features = ["composite", "damage", "randr", "res", "xinput", "xkb", "xtest"] }

@@ -21,7 +21,7 @@ where
                 spawn_local(serve(stream));
             }
             Err(e) => {
-                crate::log(&format!("cannot take a connection: {e}"));
+                crate::warn(&format!("cannot take a connection: {e}"));
                 sleep(BREATH).await;
             }
         }

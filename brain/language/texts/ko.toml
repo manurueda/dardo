@@ -211,8 +211,8 @@ tried_for.other = "{count}초 동안 다시 시도했어요. 계속해 볼게요
 
 # en: I can't hear you: the lid is closed
 lid.short = "덮개가 닫혀서 말이 안 들려요"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "덮개를 닫으면 이 Mac의 내장 마이크가 꺼져요. 헤드셋을 연결하거나, 설정에서 다른 마이크를 고르거나, 덮개를 여세요."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "덮개를 닫으면 이 Mac의 내장 마이크가 꺼져요. 헤드셋을 연결하거나, “옵션 보기”에서 다른 마이크를 고르거나, 덮개를 여세요."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "마이크가 없어요. 하나 연결해 주세요"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -241,6 +241,10 @@ waits_for_speech_model.short = "음성 모델을 기다리고 있어요"
 waits_for_speech_model.full = "음성 모델을 내려받고 있어요. 하는 말을 이 Mac 안에서 글로 바꿔 주는 모델이에요."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "음성 모델을 내려받지 못했어요: {why}. 자동으로 다시 시도해요."
+# en: No speech model
+speech_model_stopped.short = "음성 모델이 없어요"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "음성 모델을 내려받지 못했어요: {why}. 계속 다시 내려받지 않도록 시도를 멈췄어요."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "디스크에 빈 공간이 {gigabytes}GB 필요해요"
 # en: the connection broke
@@ -381,8 +385,8 @@ choose_one = "고르기"
 
 # en: Needs a paid Claude plan
 needs_claude = "Claude 유료 요금제가 필요해요"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI의 Codex가 필요해요"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT 앱이 필요해요"
 # en: Needs Ollama
 needs_ollama = "Ollama가 필요해요"
 # en: Get it
@@ -402,8 +406,31 @@ make_key = "키 만들기"
 address = "내 서버 주소"
 # en: No answer. Check the address
 no_answer = "응답이 없어요. 주소를 확인하세요"
-# en: Which model?
-which_model = "어떤 모델을 쓸까요?"
+
+# en: Model and effort
+model_and_effort = "모델 및 추론 강도"
+# en: Model
+model = "모델"
+# en: Effort
+effort = "추론 강도"
+# en: None
+not_at_all = "없음"
+# en: Minimal
+minimal = "최소"
+# en: Low
+low = "낮음"
+# en: Medium
+medium = "중간"
+# en: High
+high = "높음"
+# en: Very high
+very_high = "매우 높음"
+# en: Highest
+highest = "최고"
+# en: {name} (recommended)
+recommended = "{name}(권장)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model}은(는) 사용할 수 없어서 {other}이(가) 이어서 해요."
 
 # en: Find another
 find_another = "다른 AI 찾기"
@@ -507,8 +534,8 @@ to_talk = "말하려면 {drawn_keys} 누르세요"
 asks = "익명 사용 데이터 보내기(목소리, 화면, 글은 제외)"
 # en: Done
 done = "완료"
-# en: Thank you. Change it in **Settings**.
-thanks = "고마워요. **설정**에서 바꿀 수 있어요."
+# en: Thank you. Change it under **See options**.
+thanks = "고마워요. **옵션 보기**에서 바꿀 수 있어요."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1538,6 +1565,10 @@ nothing_paid = "아무것도 결제하지 않았어요. 결제 화면이 더는 
 may_be_paid = "이미 {it} 눌렀는데, 결제가 됐는지 알 수 없어요."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "이미 무언가를 눌렀는데, 결제가 됐는지 알 수 없어요."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "이미 {it} 눌렀고, 결제가 된 것 같아요."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "이미 무언가를 눌렀고, 결제가 된 것 같아요."
 # en: This may run {command}.
 may_run = "이렇게 하면 {command} 명령이 실행될 수 있어요."
 # en: This was hidden in codes.
@@ -1863,6 +1894,8 @@ read_the_report = "누구나 볼 수 있는 글이에요. 읽어 본 다음 “C
 send_to_dardo = "Dardo에 보내기"
 # en: Sent. Thanks.
 sent_to_dardo = "보냈어요. 고마워요."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "여기서는 색을 채울 수 없어서 선으로만 둘게요."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2019,6 +2052,14 @@ ended = "{name} 프로그램이 아무 대답 없이 끝났어요. 터미널에 
 no_words = "{name}에서 빈 대답이 왔어요. 다른 모델을 고르세요."
 # en: {name} did not answer as it should: {said}
 odd = "{name}에서 제대로 된 대답이 오지 않았어요: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "이 컴퓨터의 {name} 프로그램은 Dardo가 쓰기에 너무 오래됐어요. 여기에서 새 버전을 받으세요: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} 프로그램이 켜지지 않아요. 이 컴퓨터에 있는 설정에 잘못된 곳이 있어요. 다른 모델을 고르세요."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "지금 쓰는 {name} 요금제는 Dardo를 쓰기에 부족해요. 거기에서 더 큰 요금제를 고르거나 다른 모델을 고르세요."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} 프로그램이 아무 대답 없이 끝났어요. 다시 해 보세요."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name}에서 대답은 오는데, Dardo가 이 설정을 저장하지 못했어요. {why}"
 
@@ -2387,6 +2428,13 @@ press_a_button.says = "저장 눌러 줘"
 press_a_button.first = "저장 버튼이 있을 때"
 # en: works for any button or menu, by its name
 press_a_button.does = "버튼이든 메뉴든 이름을 말하면 눌러요"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "기린 그려 줘"
+# en: with a paint program open
+draw_a_picture.first = "그림 앱이 열려 있을 때"
+# en: draws it there with the pointer
+draw_a_picture.does = "거기에 포인터로 그려요"
 
 [learn.messages]
 # en: Messages

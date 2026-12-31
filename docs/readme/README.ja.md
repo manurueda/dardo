@@ -173,7 +173,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 **Claudeに合わせて作ってあります。** ここまでに見たことは、すべてClaudeでやったものです。頼んだことは、お使いのプランの利用上限に数えられます。[ほかのモデル](#models)に考えさせることもできますが、本物のアカウントやAPIキーで試したものは、まだ1つもありません。グラフィックカードのないコンピュータで自前の小さなモデルを1つ動かしてみたところ、3つの手順がいる指示は1件こなしましたが、ほかの5件は、1件も最後までできませんでした。
 
-**声でしか頼めません。** 文字を打つ場所はありません。WindowsとLinuxでは、その逆です。
+**声でしか頼めません。** 文字を打つ場所はありません。WindowsとLinuxでは、声でも文字でも頼めます。
 
 <a id="install"></a>
 
@@ -253,7 +253,7 @@ dardo use openai
 | お持ちのもの | `dardo use` | 必要なもの |
 |---|---|---|
 | Claudeのプラン | `claude-code` | [Claude Code](https://code.claude.com)。アプリが取ってきます |
-| ChatGPTのプラン | `chatgpt` | [Codex CLI](https://github.com/openai/codex)。サインインしておきます |
+| ChatGPTのプラン | `chatgpt` | [ChatGPTアプリ](https://chatgpt.com/download)または[Codex CLI](https://github.com/openai/codex)。サインインしておきます |
 | 自前のモデル | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 画像を見られて、コンテキスト長が20,000以上のモデル。Ollamaなら、長さはDardoが合わせます |
 | APIキー | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | APIキー。Dardoがたずねます |
 
@@ -354,7 +354,7 @@ Dardoは話しかけて使うために作られていて、ブラウザやター
 <details>
 <summary><b>Windows版やLinux版はありますか？</b></summary>
 
-どちらにも最初のプレビュー版があります。ターミナルで動き、文字を打って頼みます。声はまだありません。自分のパソコンでどうだったかを教えてくれた人は、まだいません。[最初の1人になれます](../../docs/preview.md)（英語）。
+どちらにも最初のプレビュー版があります。ターミナルで動き、声か文字で頼むと、文字で答えます。自分のパソコンでどうだったかを教えてくれた人は、まだいません。[最初の1人になれます](../../docs/preview.md)（英語）。
 
 </details>
 

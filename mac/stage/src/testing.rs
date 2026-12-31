@@ -51,6 +51,12 @@ use crate::touch::Touch;
 #[cfg(target_os = "macos")]
 pub use film::WholeFilm;
 
+/// So many texts were laid out until now for who paints with AppKit.
+#[cfg(all(feature = "testing", target_os = "macos"))]
+pub fn texts_laid() -> usize {
+    paint::LAID.get()
+}
+
 /// How high the bar of a long request is where letters have their usual size.
 #[cfg(target_os = "macos")]
 pub const STRIP_HIGH: f64 = STRIP.h;

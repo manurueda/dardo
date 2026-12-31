@@ -1,6 +1,7 @@
 //! The whole program with its real brain, on a screen that is none.
 
 use std::cell::RefCell;
+use std::fs;
 
 use dardo_http::testing::{Answer, StubServer};
 
@@ -10,7 +11,7 @@ use crate::fakes::FakeHandles;
 use crate::places::Place;
 use crate::privacy::{AxNode, CapturePlan, WindowInfo};
 use crate::safety::{UserEvent, UserEventKind};
-use crate::testing::{Computer, Script, env};
+use crate::testing::{Computer, KEY, Room, Script, env};
 
 const APP: TargetBinding = TargetBinding { pid: 42, start_time: 7 };
 
@@ -217,7 +218,7 @@ fn a_word_is_what_they_said_that_it_stands_for() {
     let computer = Computer::new(&["done \"All set\""]);
     let mut user = Script::new(["When I say briefing, read me the news", "briefing"]);
     assert_eq!(computer.run(&SYSTEM, &["--fake"], &mut user), Ok(()));
-    let told = ["Got it. Say **“briefing”** any time.", "Done", "Thinking…", "All set"];
+    let told = ["Got it. Say “briefing” any time.", "Done", "Thinking…", "All set"];
     assert!(user.told.ends_with(&told.map(String::from)), "{:?}", user.told);
 }
 
@@ -245,6 +246,33 @@ fn an_answer_is_told_once() {
     assert_eq!(run(&SYSTEM, args, &env, &mut user), Ok(()));
     let told = ["Thinking…", "It is four.", "Thinking…", "It is four."];
     assert!(user.told.ends_with(&told.map(String::from)), "{:?}", user.told);
+}
+
+/// Another one goes on in its place, and may cost them more.
+#[test]
+fn of_a_refused_model_they_read_who_goes_on() {
+    let refused = r#"{"error": {"message": "The model `ada/m-9` does not exist."}}"#;
+    let done = (0..4).map(|_| Answer::words("DONE It is four."));
+    let server = StubServer::start([Answer::status(404, refused)].into_iter().chain(done));
+    let home = tempfile::tempdir().unwrap();
+    let env = env(
+        home.path(),
+        &[("DARDO_GROQ_BASE_URL", &server.url("/v1")), ("GROQ_API_KEY", "k")],
+    );
+    let args = [
+        "--yes",
+        "--decider",
+        "local",
+        "--provider",
+        "groq:ada/m-9",
+        "--text",
+        "one",
+    ];
+    let args = Args::read(&args.map(String::from)).unwrap();
+    let mut user = Script::new([]);
+    assert_eq!(run(&SYSTEM, args, &env, &mut user), Ok(()), "{:?}", user.told);
+    let says = |told: &&String| told.starts_with("ada/m-9 is not available to you, so ");
+    assert_eq!(user.told.iter().filter(says).count(), 1, "{:?}", user.told);
 }
 
 /// The agent would look for something on the screen to leave.
@@ -394,6 +422,102 @@ fn escape_twice_ends_the_task_and_not_the_program() {
     // On this system, with Ctrl.
     let zoomed = user.told.iter().position(|words| words == "press control+=");
     assert!(stopped.is_some() && stopped < zoomed, "{:?}", user.told);
+}
+
+/// They agreed to all the rest before this Dardo could listen.
+#[test]
+fn whoever_wants_no_microphone_goes_on_typing() {
+    let computer = Computer::new(&[]);
+    let mut user = Script::new(["y", "exit"]);
+    assert_eq!(computer.run(&SYSTEM, &[], &mut user), Ok(()));
+    let room = Room::default();
+    let mut user = Script::new(["n", "zoom in"]);
+    user.room = Some(room.clone());
+    assert_eq!(computer.run(&SYSTEM, &[], &mut user), Ok(()));
+    let [microphone, does @ ..] = &user.asked[..] else {
+        panic!("they were asked nothing")
+    };
+    assert_eq!(
+        microphone,
+        "New since you last agreed: your microphone only while you hold the keys for it. Do you agree? [y/N]"
+    );
+    assert_eq!(does, ["\nWhat should Dardo do?"; 2]);
+    assert!(user.told.contains(&"press control+=".into()), "{:?}", user.told);
+    assert_eq!(room.inside().opened, 0);
+}
+
+/// Also when it would be somebody else who converses with them. Nobody but that one sees the
+/// screen for it.
+#[test]
+fn whoever_wants_no_conversation_with_somebody_else_goes_on_typing() {
+    let computer = Computer::new(&[]);
+    let settings = computer.home.path().join("settings.toml");
+    fs::write(&settings, "live_provider = 'claude-code:m'").unwrap();
+    let given = ["--config", settings.to_str().unwrap()];
+    let mut user = Script::new(["y", "exit"]);
+    assert_eq!(computer.run(&SYSTEM, &given, &mut user), Ok(()));
+    let mut user = Script::new(["n", "zoom in"]);
+    user.room = Some(Room::default());
+    assert_eq!(computer.run(&SYSTEM, &given, &mut user), Ok(()));
+    assert_eq!(
+        user.asked[0],
+        "New since you last agreed: Anthropic and your microphone while this window is open. Do you agree? [y/N]"
+    );
+    assert!(user.told.contains(&"press control+=".into()), "{:?}", user.told);
+}
+
+#[test]
+fn whoever_can_be_heard_reads_it_before_their_yes() {
+    let mut user = Script::new(["n"]);
+    user.room = Some(Room::default());
+    assert!(Computer::new(&[]).run(&SYSTEM, &[], &mut user).is_err());
+    let hears = "It listens to your microphone only while you hold the keys for it. What you say is written down on \
+                 this computer.\nTo talk, press Control twice and hold it the second time. To only type, start it with \
+                 --stt off.";
+    let at = user.told.iter().position(|line| line == hears);
+    let next = at.map(|at| &user.told[at + 1]);
+    let uses = "It uses your mouse and keyboard. Leave them to it while it works.";
+    assert_eq!(next.map(String::as_str), Some(uses), "{:?}", user.told);
+}
+
+/// It can be somebody else than for what they type.
+#[test]
+fn whoever_holds_the_conversation_sees_the_screen_too() {
+    let computer = Computer::new(&[]);
+    let settings = computer.home.path().join("settings.toml");
+    let nano = "cohere:transcribe-2-nano";
+    for (live, given, sees) in [
+        ("claude-code:m", &[][..], Some("Anthropic")),
+        ("claude-code:m", &["--stt", "off"], None),
+        ("openai-realtime:m", &[], Some("OpenAI")),
+        // It would hear their voice, which stays here.
+        ("openai-realtime:m", &["--stt", nano], None),
+    ] {
+        fs::write(&settings, format!("live_provider = '{live}'\nkeys.openai = '{KEY}'")).unwrap();
+        let mut user = Script::new(["n"]);
+        user.room = Some(Room::default());
+        let given = [&["--config", settings.to_str().unwrap()][..], given].concat();
+        assert!(computer.run(&SYSTEM, &given, &mut user).is_err());
+        let whom = sees.map(|whom| format!(" what you ask for to {whom}. "));
+        let is_told = |words: &str| user.told.iter().any(|line| line.contains(words));
+        assert_eq!(
+            is_told(" what you ask for to "),
+            whom.is_some(),
+            "{live}: {:?}",
+            user.told
+        );
+        assert!(whom.is_none_or(|whom| is_told(&whom)), "{live}: {:?}", user.told);
+    }
+}
+
+/// The microphone would be open for nobody.
+#[test]
+fn it_ends_with_the_window_that_they_type_in() {
+    let mut user = Script::new(["y"]);
+    user.room = Some(Room::default());
+    user.is_over = true;
+    assert_eq!(Computer::new(&[]).run(&SYSTEM, &[], &mut user), Ok(()));
+    assert_eq!(user.asked, ["Do you agree? [y/N]"]);
 }
 
 /// The first Esc may be enough, and then the second is typed into the next

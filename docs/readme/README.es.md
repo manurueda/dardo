@@ -173,7 +173,7 @@ Desde tu última palabra hasta que dice que está hecho. En páginas nuestras: n
 
 **Está hecho para Claude.** Todo lo que has visto arriba se hizo con él, y lo que le pides cuenta para los límites de tu plan. Puede pensar [otro modelo](#models), pero todavía no se ha probado ninguno con una cuenta o una clave de verdad. Uno pequeño, en un ordenador sin tarjeta gráfica, hizo una orden de tres pasos y ninguna de otras cinco.
 
-**Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux es al revés.
+**Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux puedes hacer las dos cosas.
 
 <a id="install"></a>
 
@@ -253,7 +253,7 @@ La segunda línea te pide la clave y la guarda en el llavero, sin enseñarla. La
 | Tienes | `dardo use` | Hace falta |
 |---|---|---|
 | Un plan de Claude | `claude-code` | [Claude Code](https://code.claude.com), que la app te consigue |
-| Un plan de ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), con la sesión iniciada |
+| Un plan de ChatGPT | `chatgpt` | La [aplicación de ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con la sesión iniciada |
 | Un modelo tuyo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modelo que vea imágenes, con una longitud de contexto de 20.000 o más. Con Ollama se encarga Dardo |
 | Una clave de API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La clave, que te pide Dardo |
 
@@ -354,7 +354,7 @@ Es Dardo. Su luz dice si te está oyendo. Para esconderla hasta que tenga algo q
 <details>
 <summary><b>¿Hay uno para Windows o Linux?</b></summary>
 
-Hay una primera versión de prueba para los dos, en un terminal: le escribes, y todavía no tiene voz. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú](../../docs/preview.md) (en inglés).
+Hay una primera versión de prueba para los dos, en un terminal: le hablas o le escribes, y te contesta por escrito. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú](../../docs/preview.md) (en inglés).
 
 </details>
 

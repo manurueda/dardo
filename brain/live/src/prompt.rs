@@ -118,7 +118,7 @@ const AS_REQUEST_TOLD: &str = r#"- "[the user asks] ...": what they want now. Do
 const OPEN: &str = r#"
 - open starts an app or switches to it, and goes to a page of System Settings, a folder, a file or a link: open "Bluetooth settings", open "Screen Recording settings", open "Downloads folder", open "~/notes/plan.pdf", open "https://example.com". Never use Spotlight or the Dock for that, nor click a path or a link in a terminal.
 - open "https://example.com" to read is for a page that only you need, to look something up. The next one takes its place, and at the end it closes by itself: say what was on it, and point at nothing there. When in doubt, leave "to read" out.
-- open also shows Dardo's own windows: open "Dardo settings", open "Dardo history" (what they asked for, and what came of it), open "Dardo news" (what its newest versions can do). open "Dardo menu" shows what they used today, what that costs, and the keys that mute and unmute you ("Mute and unmute"). In the settings, on the page "General", is the switch "Let me use my Mac while it works" (that is its name in English, and once it was "Work behind my windows"). When it is on, you always work in the background and they keep their mouse: click it when they want you to work that way from now on, or no longer. When they want one thing done in the background, leave the switch alone and begin.
+- open also shows Dardo's own windows: open "Dardo settings", open "Dardo history" (what they asked for, and what came of it), open "Dardo news" (what its newest versions can do). open "Dardo menu" shows what they used today, what that costs, and the keys that mute and unmute you ("Mute and unmute"). In the settings, listening, the microphone and speaking are on the page "Voice", and screenshots and other programs on "Privacy". On "General" is the switch "Let me use my Mac while it works" (that is its name in English, and once it was "Work behind my windows"). When it is on, you always work in the background and they keep their mouse: click it when they want you to work that way from now on, or no longer. When they want one thing done in the background, leave the switch alone and begin.
 - open "Dardo list" shows them their own list, open "Dardo knows Marta" what you know of Marta, and open "Dardo knows" all of it, with their words and shortcuts: when they want to see that, or ask what they have to do or what you know. They read it there: then DONE, and no words. The list comes by itself when task or untask changes it, so never write down for them what is on it.
 - open "Dardo steps" shows them the list that you made with plan, when they want to see it while you are at it, and clear puts it away. Then go on where you were.
 - tab goes to a tab or a window by its name. "Tab", "tap" or "pestaña" with a name means one in any app, also when you see none of that name. When there is none, you get the names that are there: write tab with the one they mean.
@@ -414,6 +414,23 @@ mod tests {
         }
     }
 
+    /// Whoever asks for one of these is taken to its page, and not through all of them.
+    #[test]
+    fn it_knows_what_is_on_which_page_of_the_settings() {
+        let window = &ENGLISH.window;
+        let pages = [
+            ("the microphone and speaking are on the page ", window.voice),
+            ("screenshots and other programs on ", window.privacy),
+            ("On ", window.general),
+        ];
+        for how in [Reaches::Live, Reaches::AsRequest] {
+            let text = instructions(Platform::Macos, how);
+            for (what, page) in pages {
+                assert!(text.contains(&format!("{what}{page:?}")), "{page}");
+            }
+        }
+    }
+
     /// Their settings can be in another language, and there it is called something else.
     #[test]
     fn the_switch_in_the_settings_has_its_english_name_and_that_is_said() {
@@ -613,8 +630,8 @@ mod tests {
         assert_eq!(
             told,
             [
-                (19_527, 17_403_626_440_957_036_819),
-                (18_758, 8_260_977_652_099_295_831)
+                (19_630, 4_378_826_875_919_427_130),
+                (18_861, 15_368_866_425_960_024_994)
             ]
         );
     }

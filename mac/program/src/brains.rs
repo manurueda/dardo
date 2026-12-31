@@ -1,23 +1,27 @@
 //! Brains inside this program, and what they can think with.
 
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::env::current_exe;
 use std::rc::Rc;
 
 use dardo::Outside;
-use dardo_app::{Provider, SpeechModel, Why};
+use dardo_app::{NotFetched, Provider, SpeechModel, Why};
 use dardo_http::Http;
-use dardo_kernel::config::Env;
+use dardo_kernel::config::{Env, user_file};
 use dardo_kernel::connection::Connection;
 use dardo_kernel::job::off_thread;
 use dardo_kernel::{Config, Job};
 use dardo_language::Texts;
 use dardo_models::accounts;
+use dardo_models::choices::choices;
+use dardo_models::choose::keep;
 use dardo_models::claude_process::{ClaudeCode, SetupError};
 use dardo_models::offers::look_at_ollama;
 use dardo_models::survey::survey;
-use dardo_models::take::{forget_key, models_of, take};
-use dardo_providers::{Offer, Pick, Trouble};
-use dardo_speech::{MODELS, Store, find};
+use dardo_models::take::{forget_key, take};
+use dardo_providers::{Choice, Kept, Offer, Pick, Trouble};
+use dardo_speech::{MODELS, Store, StoreError, Tries, find};
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, join};
 
@@ -31,12 +35,18 @@ pub struct Brains {
     env: Env,
     outside: Rc<dyn Outside>,
     http: Http,
+    tried: Tried,
 }
 
 impl Brains {
     pub fn new(env: Env, outside: Rc<dyn Outside>) -> Brains {
-        let http = Http::new();
-        Brains { env, outside, http }
+        let (http, tried) = (Http::new(), Tried::default());
+        Brains {
+            env,
+            outside,
+            http,
+            tried,
+        }
     }
 }
 
@@ -66,9 +76,17 @@ impl dardo_app::Brains for Brains {
         async move { survey(&config.with_keys_of_now(), &http).await.offers }.boxed_local()
     }
 
-    fn models(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<Vec<String>, Trouble>> {
+    fn choices(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Choice>> {
         let http = self.http.clone();
-        async move { models_of(&pick, &config, &http).await }.boxed_local()
+        async move { choices(&config, &http).await }.boxed_local()
+    }
+
+    fn keep(&self, provider: &dardo_providers::Provider, kept: &Kept, config: &Config) -> Result<(), String> {
+        let file = user_file(&config.env);
+        // Where that is says nothing to whoever pressed a menu.
+        let place = format!("{}: ", file.display());
+        let reason = |said: String| said.split_once(&place).map_or(said.clone(), |(_, why)| why.to_owned());
+        keep(kept, provider, config, &file).map_err(|why| reason(why.to_string()))
     }
 
     fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {
@@ -91,12 +109,15 @@ impl dardo_app::Brains for Brains {
         MODELS.iter().map(describe).collect()
     }
 
-    fn download(&self, spec: &str, told: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), Why>> {
+    fn download(&self, spec: &str, told: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), NotFetched>> {
         let (http, store, model) = (self.http.clone(), Store::new(&self.env), find(spec));
+        let tried = self.tried.clone();
         let fetch = async move {
-            let model = model.map_err(|why| in_english(why.to_string()))?;
-            let done = store.install(model, &http, told).await;
-            done.map_err(|why| Box::new(move |texts: &Texts| why.told(texts)) as Why)
+            let model = model.map_err(|why| NotFetched {
+                why: in_english(why.to_string()),
+                is_over: false,
+            })?;
+            tried.ends(model.spec, store.install(model, &http, told).await)
         };
         fetch.boxed_local()
     }
@@ -131,6 +152,24 @@ fn of_claude(why: SetupError) -> Why {
 /// Of the system, or of what cannot be.
 fn in_english(why: String) -> Why {
     Box::new(move |_: &Texts| why.clone())
+}
+
+/// The speech models that did not come, since the program began.
+#[derive(Clone, Default)]
+struct Tried(Rc<RefCell<HashMap<&'static str, Tries>>>);
+
+impl Tried {
+    fn ends(&self, spec: &'static str, how: Result<(), StoreError>) -> Result<(), NotFetched> {
+        let mut tried = self.0.borrow_mut();
+        let Err(why) = how else {
+            tried.remove(spec);
+            return Ok(());
+        };
+        Err(NotFetched {
+            is_over: !tried.entry(spec).or_default().goes_on(&why),
+            why: Box::new(move |texts: &Texts| why.told(texts)),
+        })
+    }
 }
 
 struct Brain {
@@ -259,6 +298,19 @@ mod tests {
         assert_eq!(models.len(), MODELS.len());
         assert_eq!(models[0].spec, "cohere:transcribe-2-nano");
         assert!(models.iter().all(|model| !model.is_here));
+    }
+
+    /// Each time all that had come is gone.
+    #[test]
+    fn a_model_that_comes_wrong_each_time_is_over_after_a_few() {
+        let tried = Tried::default();
+        let wrong = || Err(StoreError::Lost(Box::new(StoreError::Unexpected("a.onnx"))));
+        let is_over = |spec| tried.ends(spec, wrong()).is_err_and(|failed| failed.is_over);
+        let [first, second] = [MODELS[0].spec, MODELS[1].spec];
+        assert_eq!([first; 4].map(is_over), [false, false, true, true]);
+        assert!(!is_over(second), "that is another one");
+        assert!(tried.ends(first, Ok(())).is_ok());
+        assert!(!is_over(first), "it had come since");
     }
 
     #[tokio::test]

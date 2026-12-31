@@ -259,6 +259,7 @@ fn mutes() -> Row {
     let texts = &ENGLISH.keys;
     let twice = Item {
         words: "Control twice".into(),
+        around: None,
         keys: Some(ToPress {
             keys: TalkKey::ControlTwice.keys(ENGLISH),
             how: texts.press,

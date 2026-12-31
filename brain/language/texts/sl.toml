@@ -228,8 +228,8 @@ tried_for.other = "Znova sem poskušal {count} sekund in nadaljujem"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Ne slišim vas: pokrov je zaprt"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Ko je pokrov zaprt, ta Mac izklopi svoj mikrofon. Priključite slušalke z mikrofonom, v nastavitvah izberite drug mikrofon ali odprite pokrov."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Ko je pokrov zaprt, ta Mac izklopi svoj mikrofon. Priključite slušalke z mikrofonom, pod »Poglej možnosti« izberite drug mikrofon ali odprite pokrov."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Ta Mac nima mikrofona: priključite ga"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -258,6 +258,10 @@ waits_for_speech_model.short = "Čakam na govorni model"
 waits_for_speech_model.full = "Govorni model je na poti. Z njim ta Mac zapiše, kar poveste."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Govorni model ni prispel: {why}. Sam bom poskusil znova."
+# en: No speech model
+speech_model_stopped.short = "Manjka govorni model"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Govorni model ni prispel: {why}. Ne poskušam več, da ga ne bi prenašal znova in znova."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "potrebuje {gigabytes} GB prostega prostora na disku"
 # en: the connection broke
@@ -398,8 +402,8 @@ choose_one = "Izberi"
 
 # en: Needs a paid Claude plan
 needs_claude = "Potrebuje plačljiv paket Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "Potrebuje Codex podjetja OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Potrebuje aplikacijo ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Potrebuje program Ollama"
 # en: Get it
@@ -419,8 +423,31 @@ make_key = "Ustvari"
 address = "Naslov vašega strežnika"
 # en: No answer. Check the address
 no_answer = "Ni odgovora. Preverite naslov"
-# en: Which model?
-which_model = "Kateri model?"
+
+# en: Model and effort
+model_and_effort = "Model in napor"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Napor"
+# en: None
+not_at_all = "Brez"
+# en: Minimal
+minimal = "Minimalen"
+# en: Low
+low = "Nizek"
+# en: Medium
+medium = "Srednji"
+# en: High
+high = "Visok"
+# en: Very high
+very_high = "Zelo visok"
+# en: Highest
+highest = "Najvišji"
+# en: {name} (recommended)
+recommended = "{name} (priporočeno)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "Model {model} vam ni na voljo, zato nadaljuje {other}."
 
 # en: Find another
 find_another = "Poišči drugega"
@@ -530,8 +557,8 @@ to_talk = "Za govor pritisnite {drawn_keys}"
 asks = "Pošiljaj anonimne podatke o uporabi, brez glasu, zaslona in besedila"
 # en: Done
 done = "Končano"
-# en: Thank you. Change it in **Settings**.
-thanks = "Hvala. To spremenite v **Nastavitvah**."
+# en: Thank you. Change it under **See options**.
+thanks = "Hvala. To spremenite pod **Poglej možnosti**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1621,6 +1648,10 @@ nothing_paid = "Nič nisem plačal: plačila ni več na zaslonu."
 may_be_paid = "Pritisnil sem že {it} in ne vem, ali je plačano."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Nekaj sem že pritisnil in ne vem, ali je plačano."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Pritisnil sem že {it} in zdi se, da je plačano."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Nekaj sem že pritisnil in zdi se, da je plačano."
 # en: This may run {command}.
 may_run = "To lahko zažene {command}."
 # en: This was hidden in codes.
@@ -2012,6 +2043,8 @@ read_the_report = "To je javno. Preberite in nato pritisnite Create."
 send_to_dardo = "Pošlji avtorjem Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Poslano. Hvala."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Tukaj tega ne morem zapolniti z barvo, zato puščam samo črte."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2198,6 +2231,14 @@ ended = "Program {name} se je končal, preden je karkoli odgovoril. Vtipkajte {c
 no_words = "{name} vrača prazen odgovor. Izberite drug model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} ne odgovarja tako, kot je treba: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Program {name} je na tem računalniku prestar za Dardo. Novega prenesite tukaj: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "Program {name} se ne zažene: v njegovih nastavitvah na tem računalniku je napaka. Izberite drug model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Vaš paket {name} ne zadošča za Dardo. Tam izberite večji paket ali drug model."
+# en: {name} closed before it said anything. Try again.
+closed = "Program {name} se je končal, preden je karkoli odgovoril. Poskusite znova."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} odgovarja, vendar Dardo ni mogel shraniti vaše izbire. {why}"
 
@@ -2518,6 +2559,11 @@ other_window.first = "ko ima aplikacija dve okni"
 
 # en: where there is one
 press_a_button.first = "kjer je tak gumb"
+
+# en: with a paint program open
+draw_a_picture.first = "ko je odprt program za risanje"
+# en: draws it there with the pointer
+draw_a_picture.does = "tam s kazalnikom nariše žirafo"
 
 [learn.messages]
 # en: Messages

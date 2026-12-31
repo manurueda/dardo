@@ -40,11 +40,16 @@ impl Keys {
             .any(|(_, stroke)| stroke.key == key || stroke.shift == Some(key))
     }
 
+    /// What has no key is lent one, and that can take a moment.
+    pub fn find(&mut self, symbol: u32, server: &mut impl Server) -> Result<Stroke, String> {
+        match self.keyboard.strokes(symbol).first() {
+            Some(stroke) => Ok(*stroke),
+            None => self.lend(symbol, server),
+        }
+    }
+
     pub fn press(&mut self, symbol: u32, server: &mut impl Server) -> Result<(), String> {
-        let mut stroke = match self.keyboard.strokes(symbol).first() {
-            Some(stroke) => *stroke,
-            None => self.lend(symbol, server)?,
-        };
+        let mut stroke = self.find(symbol, server)?;
         // Shift goes up with the one it went down for.
         stroke.shift = stroke.shift.filter(|shift| !self.is_down(*shift));
         self.down.push((symbol, stroke));

@@ -9,7 +9,7 @@ use std::time::Duration;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use dardo_gate::rules::{DANGEROUS, TOO_MUCH};
-use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
+use dardo_gate::{Action, Ask, AskedFor, Came, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
 use dardo_lines::{Area, Command, Element, Hold, Page, Point, Verb, clean, sent};
@@ -95,7 +95,8 @@ impl RunHands {
     }
 
     /// They are asked about money. The request holds on to what follows it from then on.
-    fn money(&self, again: String, payment: Option<Payment>) -> Money {
+    /// `before`: see [`Ask::again`].
+    fn money(&self, again: String, payment: Option<Payment>, before: Option<Came>) -> Money {
         // The same yes, to a text.
         let Some(payment) = payment else {
             self.asked.tells_to_pay();
@@ -104,11 +105,12 @@ impl RunHands {
                 ..Money::default()
             };
         };
-        let is_next = self.asked.may_be_paid().is_some();
-        let may_be_paid = is_next || self.asked.was_refused();
+        let may_be_it = before.is_some_and(|came| came != Came::Nothing);
+        let is_next = may_be_it || self.asked.may_be_paid().is_some();
+        let may_be_paid = is_next || before.is_some() || self.asked.was_refused();
         let is_shown = self.terms.can("payments");
         let paying = is_shown.then(|| Rc::new(Paying::new(self.client.wire.clone(), may_be_paid)));
-        self.asked.pays(paying.clone(), payment.amount.clone());
+        self.asked.pays(paying.clone(), payment.clone());
         // With the sum its card would look like the one before. Without it the question stands
         // there, which says that this can be the second time.
         let payment = if is_next { Payment::default() } else { payment };
@@ -324,7 +326,11 @@ impl Hands for RunHands {
         if pays {
             self.asked.presses_to_pay(line.on);
         }
-        let for_good = self.asked.does(&line.for_good);
+        // A dry run only says it.
+        let for_good = match self.mode.posts_nothing() {
+            true => Effects::new(),
+            false => self.asked.does(&line.for_good),
+        };
         let on = line.on;
         let one_yes = self.asked.one_yes();
         one_yes.iter().for_each(|one_yes| one_yes.runs());
@@ -414,6 +420,7 @@ impl Confirm for RunHands {
             .with_a_payment(self.asked.may_be_paid())
             .with_another_try(self.asked.was_refused() || self.asked.has_told_to_pay())
             .after_a_payment(self.asked.can_be_tried_again())
+            .with_earlier(self.asked.earlier())
             .in_doubt(self.asked.is_in_doubt())
             .let_go_unseen(self.asked.lets_unseen());
         match self.asked.is_on_their_list() {
@@ -495,7 +502,7 @@ impl Confirm for RunHands {
                         true => Silence::NoLater,
                         false => Silence::of(ask.by_itself),
                     };
-                    let money = ask.pays.map(|again| self.money(again, ask.payment));
+                    let money = ask.pays.map(|again| self.money(again, ask.payment, ask.again));
                     self.asked.asks_of_the_next(is_a_message);
                     let reply = self.client.asks(Some(id), says, silence, money, does, gone);
                     let reply = reply.await;

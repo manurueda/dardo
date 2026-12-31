@@ -25,6 +25,8 @@ use crate::agent::{join_continuations, names_a_choice};
 use crate::buttons::{self, BUTTONS, Kind, Named};
 use crate::combos::Combos;
 use crate::deny::{destroys, normalize_for_deny, spelled_out, spells_command};
+use crate::dont::{is_han_or_kana, is_hangul};
+use crate::earlier::{Came, Earlier};
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_password, is_row, is_terminal, keeps_return, reader, sends_with_return, takes_text};
 use crate::hidden::Hidden;
@@ -42,6 +44,8 @@ const TEXT_CHARS: usize = 70;
 pub(crate) const SCRIPT_CHARS: usize = 200;
 /// So much of what a line says of Dardo itself is enough to read which file that is, or who is to think.
 const SAYS_WHICH: usize = 30;
+/// So many letters have room on a card that counts down, which has three lines and ends in dots.
+const TOLD_CHARS: usize = 120;
 
 /// The gravest first.
 const GRAVE: [Effect; 5] = [
@@ -66,6 +70,18 @@ pub(crate) fn may_be_paid(pressed: &str, texts: &Texts) -> String {
     match pressed {
         "" => texts.asks.may_be_paid_unnamed.into(),
         name => texts.asks.may_be_paid(&texts.writing.quoted(&short(name, NAME_CHARS))),
+    }
+}
+
+/// The same of one that they wanted before, or that is paid as far as anybody knows. Of one that was refused there is
+/// nothing to say.
+pub(crate) fn paid_before(earlier: &Earlier, texts: &Texts) -> Option<String> {
+    let pressed = earlier.button.as_ref().map_or("", Element::name);
+    match (earlier.came, pressed) {
+        (Came::Nothing, _) => None,
+        (Came::Unknown, _) => Some(may_be_paid(pressed, texts)),
+        (Came::Paid, "") => Some(texts.asks.seems_paid_unnamed.into()),
+        (Came::Paid, name) => Some(texts.asks.seems_paid(&texts.writing.quoted(&short(name, NAME_CHARS)))),
     }
 }
 
@@ -128,7 +144,19 @@ pub(crate) struct Line<'a> {
 
 impl Line<'_> {
     pub(crate) fn in_words(&self) -> String {
-        let (asks, words) = (&self.texts.asks, self.does_what());
+        self.told(TEXT_CHARS)
+    }
+
+    /// The same for a card that counts down. Of a long text it has less, and so all of what becomes of that.
+    pub(crate) fn in_few_words(&self) -> String {
+        let mut all = (SAYS_WHICH..=TEXT_CHARS).rev().step_by(10).map(|most| self.told(most));
+        let has_room = |words: &String| widths(words) <= TOLD_CHARS;
+        all.find(has_room).unwrap_or_else(|| self.told(SAYS_WHICH))
+    }
+
+    /// `most`: of the text that it types.
+    fn told(&self, most: usize) -> String {
+        let (asks, words) = (&self.texts.asks, self.does_what(most));
         let Some(app) = self.behind else { return words };
         // To quit one names it already.
         match words == asks.quit(&short(app, NAME_CHARS)) {
@@ -137,13 +165,13 @@ impl Line<'_> {
         }
     }
 
-    fn does_what(&self) -> String {
+    fn does_what(&self, most: usize) -> String {
         let asks = &self.texts.asks;
         // They have to read it, whatever key runs it.
         if let Some(text) = self.hidden() {
             return match self.runs {
-                Some(_) if !self.is_kept => asks.run(&self.text(text)),
-                _ => self.types(text),
+                Some(_) if !self.is_kept => asks.run(&self.text(text, most)),
+                _ => self.types(text, most),
             };
         }
         let line = self.runs.filter(|line| !clean(line).is_empty());
@@ -161,26 +189,26 @@ impl Line<'_> {
         }
         // In its windows. A line about a file of it is told like any other, and says which.
         if self.may(Effect::Itself) && self.on.is_some_and(Element::is_own) {
-            return asks.in_dardo(&self.changes_itself());
+            return asks.in_dardo(&self.changes_itself(most));
         }
         if let Some(line) = line {
             // What names a file of it is a text like any other in a field that is no terminal.
             let is_ours = self.may(Effect::Itself) && names_a_file(line);
             let is_a_text = |on: &&Element| is_ours && is_written_in(on) && !is_terminal(on);
             let Some(field) = self.on.filter(is_a_text) else {
-                return asks.run(&self.text(line));
+                return asks.run(&self.text(line, most));
             };
             let says_which = self.cmd.typed().is_some_and(names_a_file);
             // To send a message or to sign in is told as ever.
             if !says_which && !sends_with_return(field) && !is_password(field) {
-                return self.types(&format!("…{}…", its_folder(line)));
+                return self.types(&format!("…{}…", its_folder(line)), most);
             }
         }
         match &self.cmd.verb {
-            Verb::Type(text) | Verb::Use(_, Deed::Type(text)) => self.types(text),
+            Verb::Type(text) | Verb::Use(_, Deed::Type(text)) => self.types(text, most),
             Verb::Press(_) | Verb::Hold(Hold::Key(_)) => self.presses_a_key(),
             Verb::Open { name, .. } => asks.open(&self.name(&self.with_ours(name, NAME_CHARS))),
-            Verb::Drag { .. } => self.to_it(|it| asks.drop(it)),
+            Verb::Drag { .. } | Verb::Trace(_) => self.to_it(|it| asks.drop(it)),
             Verb::Click {
                 button: Button::Right, ..
             } => self.to_it(|it| asks.open_menu(it)),
@@ -257,7 +285,7 @@ impl Line<'_> {
         sends.into()
     }
 
-    fn types(&self, text: &str) -> String {
+    fn types(&self, text: &str, most: usize) -> String {
         let asks = &self.texts.asks;
         // Whoever looks over their shoulder reads it, too.
         if self.on.is_some_and(is_password) {
@@ -273,7 +301,7 @@ impl Line<'_> {
         // They are asked about one that destroys something only where nothing runs it.
         let text = match self.reads.is_none() && destroys(text, self.platform) {
             true => self.texts.writing.quoted(&clean(&script(text, self.platform))),
-            false => self.text(text),
+            false => self.text(text, most),
         };
         let mut words = asks.types(&text);
         if let Some(name) = self.on.map(Element::name).filter(|name| !name.is_empty()) {
@@ -286,10 +314,10 @@ impl Line<'_> {
     }
 
     /// A switch says how it is now.
-    fn changes_itself(&self) -> String {
+    fn changes_itself(&self, most: usize) -> String {
         let asks = &self.texts.asks;
         if let Verb::Type(text) = &self.cmd.verb {
-            return self.types(text);
+            return self.types(text, most);
         }
         let Some(on) = self.on.filter(|on| !on.name().is_empty()) else {
             return asks.press_unnamed.into();
@@ -426,16 +454,16 @@ impl Line<'_> {
         text.filter(|_| !self.on.is_some_and(is_password))
     }
 
-    /// What is typed, on one line.
-    fn text(&self, text: &str) -> String {
+    /// What is typed, on one line, and no more than the `most` of it.
+    fn text(&self, text: &str, most: usize) -> String {
         if let Some(reads) = self.reads {
             return self.texts.writing.quoted(&clean(reads));
         }
         if spells_command(text) {
             return self.texts.writing.quoted(&clean(&script(text, self.platform)));
         }
-        let text = clean(&self.with_ours(text, TEXT_CHARS));
-        self.texts.writing.quoted(&short(&text, TEXT_CHARS))
+        let text = clean(&self.with_ours(text, most));
+        self.texts.writing.quoted(&short(&text, most))
     }
 
     /// All of it, or its beginning and the last that it says of Dardo itself, when that would be cut off: they have to
@@ -539,6 +567,12 @@ pub(crate) fn is_a_yes(name: &str) -> bool {
 fn whole(names: &str) -> Regex {
     let (yes, now) = (buttons::BEFORE_IT, buttons::AFTER_IT);
     build(&format!("^(?:(?:{yes}) )?(?:{names})(?: (?:{now}))*$"))
+}
+
+/// Those of Chinese, Japanese and Korean are as wide as two.
+fn widths(words: &str) -> usize {
+    let is_wide = |letter| is_han_or_kana(letter) || is_hangul(letter);
+    words.chars().map(|letter| if is_wide(letter) { 2 } else { 1 }).sum()
 }
 
 pub(crate) fn short(text: &str, most: usize) -> String {
@@ -1130,6 +1164,41 @@ mod tests {
         let held = Held::default();
         let words = said(on(&long, None, &sends, &held));
         assert_eq!(words[0], format!("Type “{}…”", "x".repeat(70)));
+    }
+
+    /// The card that counts down has three lines for it, and dots for the rest: who gets it may not be in that.
+    #[test]
+    fn a_long_text_leaves_room_for_what_becomes_of_it() {
+        let (sends, held) = (Effects::from([Effect::Sends]), Held::default());
+        let told = |text: &str, name: &str, tongue: Tongue| {
+            let (cmd, field) = (typed(&format!("{text}\n")), element("AXTextArea", name));
+            let line = Line {
+                app: Some("Messages"),
+                behind: Some("Messages"),
+                texts: tongue.texts(),
+                ..on(&cmd, Some(&field), &sends, &held)
+            };
+            [line.in_few_words(), line.in_words()]
+        };
+        let club = "Message to Ada, Grace and Theo of the club";
+        let late = "I will be late, because the train has stopped and nobody here can say when it goes on";
+        let end = "…” in “Message to Ada, Grace and Theo of the cl…” and send it in “Messages”";
+        let [few, all] = told(late, club, Tongue::ENGLISH);
+        assert!(
+            few.starts_with("Type “I will be late, bec") && few.ends_with(end),
+            "{few}"
+        );
+        assert!(len(&few) <= 120, "{few}");
+        assert!(
+            all.contains("the train has stopped and nobody here"),
+            "a question has room for more: {all}"
+        );
+        assert!(len(&told(late, club, Tongue::SPANISH)[0]) <= 120);
+        // Its letters are twice as wide.
+        let [few, _] = told(&"我们晚点到".repeat(20), "Message", Tongue::ENGLISH);
+        assert_eq!(few.matches('我').count(), 6, "{few}");
+        let [few, all] = told("Llego tarde.", "Message", Tongue::SPANISH);
+        assert_eq!(few, all);
     }
 
     #[test]

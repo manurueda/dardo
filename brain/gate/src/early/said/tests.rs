@@ -210,11 +210,35 @@ fn a_way_to_say_it_says_the_same_wherever_it_is_one() {
 fn a_courtesy_asks_for_nothing_in_any_language() {
     let cells = AROUND.iter().flat_map(|around| [around.before, around.when]);
     let ways = cells.flat_map(|cell| cell.split('|')).map(normalize);
-    let asks = |way: &String| parts(way).iter().any(|part| matches!(read(way, part), Says::Asks(_)));
+    let asks = |way: &String| parts(way).iter().any(|part| matches!(read(way, part), Says::Asks(..)));
     let wrong: Vec<String> = ways.filter(asks).collect();
     assert!(wrong.is_empty(), "{wrong:?}");
     // In one step: the French "le" is no Portuguese "lê", and the Polish "go" no English one.
     assert!(waits("tu peux le supprimer") && waits("możesz go usunąć"));
+}
+
+/// They ask each other, too, and not for anything that Dardo does.
+#[test]
+fn a_polite_sentence_begins_with_an_act_or_with_none() {
+    for step in [
+        "Öffne bitte die Mail.",
+        "Kannst du bitte die Mail öffnen?",
+        "メールを開いてください。",
+        "메일을 열어 주세요.",
+        "Ouvre le courrier, s'il te plaît.",
+    ] {
+        assert!(begins_with_an_act(step), "{step}");
+    }
+    for step in [
+        "Komm bitte zum Essen.",
+        "Das ist schön.",
+        "座ってください。",
+        "앉아 주세요.",
+        "Assieds-toi, s'il te plaît.",
+        "Bitte!",
+    ] {
+        assert!(!begins_with_an_act(step), "{step}");
+    }
 }
 
 #[test]

@@ -57,7 +57,7 @@ impl Held {
         match input {
             Input::KeyUp(key) => of_key(key).unwrap_or(route.keys),
             Input::KeyDown(_) | Input::Text(_) | Input::Letter(_) => route.keys,
-            Input::Up { .. } | Input::Drag(..) => self.button.map_or(route.mouse, |(_, _, to)| to),
+            Input::Up { .. } | Input::Drag(..) | Input::Draw(..) => self.button.map_or(route.mouse, |(_, _, to)| to),
             _ => route.mouse,
         }
     }
@@ -68,6 +68,7 @@ impl Held {
             Input::KeyDown(key) if self.keys().all(|held| held != *key) => self.keys.push((key, to)),
             Input::KeyUp(key) => self.keys.retain(|(held, _)| held != key),
             Input::Down { button, at, .. } => self.button = Some((*button, *at, to)),
+            Input::Draw(button, at) => self.button = self.button.map(|(_, _, to)| (*button, *at, to)),
             Input::Up { .. } => self.button = None,
             _ => {}
         }

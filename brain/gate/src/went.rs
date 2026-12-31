@@ -48,7 +48,7 @@ impl Went {
         };
         match &cmd.verb {
             Verb::Open { .. } | Verb::Tab(_) => Went::ToAPage,
-            Verb::Hold(_) | Verb::Drag { .. } | Verb::Choose(_) => Went::Further,
+            Verb::Hold(_) | Verb::Drag { .. } | Verb::Trace(_) | Verb::Choose(_) => Went::Further,
             Verb::Type(_) | Verb::Press(_) | Verb::Use(..) | Verb::Click { .. } | Verb::Double(_)
                 if !held.is_empty() =>
             {

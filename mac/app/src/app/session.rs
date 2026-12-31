@@ -140,7 +140,7 @@ impl App {
     }
 
     /// Somebody else thinks from now on, and nobody goes on with what they had asked for. They read what that was.
-    async fn break_off(&mut self) {
+    pub(super) async fn break_off(&mut self) {
         let asks = |order| words::asks(order, self.view.shown_in);
         let asked: Vec<String> = self.orders.under_way().iter().map(asks).collect();
         // Then it says what became of their money, and nothing else.
@@ -163,9 +163,12 @@ impl App {
                 self.agree_to_whom_they_took();
                 self.let_programs_ask();
                 self.look_at_models();
+                self.follow_refused();
+                self.forget_choices();
                 // They have them in front of them, and one has another address or key.
                 if !self.view.offers.is_empty() {
                     self.look_at_offers();
+                    self.look_at_choices();
                 }
                 self.look_at_what_it_knows();
                 self.read_orders();

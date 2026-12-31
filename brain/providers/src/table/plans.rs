@@ -11,8 +11,13 @@ pub const CHATGPT: Provider = Provider {
     name: "ChatGPT",
     company: "OpenAI",
     at: At::Program(Program {
-        name: "Codex CLI",
-        page: "https://learn.chatgpt.com/docs/codex/cli",
+        // The app brings Codex and keeps it up to date, and both have one sign-in.
+        name: "ChatGPT",
+        page: if cfg!(target_os = "linux") {
+            "https://learn.chatgpt.com/docs/linux/linux-app"
+        } else {
+            "https://chatgpt.com/download"
+        },
         sign_in: "codex login",
     }),
     speaks: Speaks::Codex,

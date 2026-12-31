@@ -84,6 +84,7 @@ mod tests {
         let offered = |name: &&str| Offered {
             id: name.to_string(),
             sees: None,
+            ..Offered::default()
         };
         Found {
             address: String::new(),
@@ -131,7 +132,7 @@ mod tests {
         assert_eq!(works, ["claude-code"]);
         assert_eq!(
             problem_of("chatgpt", &all).as_deref(),
-            Some("Nobody is signed in to Codex CLI. Type “codex login” in a terminal and sign in.")
+            Some("Nobody is signed in to ChatGPT. Type “codex login” in a terminal and sign in.")
         );
     }
 

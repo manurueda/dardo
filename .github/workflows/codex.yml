@@ -1,0 +1,56 @@
+# Tries Dardo with the real Codex. A new one comes out every few days, and nobody tells Dardo what
+# changed in it: so once a day, if npm has another one or Dardo did change since the last time.
+# No sign-in and no secret: the user is invented, and the test answers in the place of OpenAI's
+# service. On two systems, for few machines; the third is tried before a release.
+name: Codex
+
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codex
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  real:
+    name: The real Codex, ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The newest one
+        run: echo "NEWEST=$(npm view @openai/codex version)" >> "$GITHUB_ENV"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        id: before
+        with:
+          path: tried.txt
+          key: codex-${{ matrix.system }}-${{ env.NEWEST }}-${{ hashFiles('brain/**', 'Cargo.lock') }}
+      - uses: ./.github/actions/rust
+        if: steps.before.outputs.cache-hit != 'true'
+        with:
+          version: 1.96.1
+          cache: brain
+      - name: Dardo with it
+        if: steps.before.outputs.cache-hit != 'true'
+        run: cargo test --locked -p dardo-models --lib -- --ignored --nocapture codex::real
+      # Kept only if all of that went well.
+      - run: echo "$NEWEST" > tried.txt

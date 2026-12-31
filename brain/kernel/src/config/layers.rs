@@ -156,7 +156,7 @@ impl Layers {
                         list.insert(0, variable);
                     }
                 }
-                ("base_urls" | "ollama", Value::Table(more)) => {
+                ("base_urls" | "ollama" | "models" | "efforts", Value::Table(more)) => {
                     self.table[&name]
                         .as_table_mut()
                         .expect("a table by default")

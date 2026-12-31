@@ -152,10 +152,13 @@ pub fn is_mute(text: &str) -> bool {
     is_one_of(&MUTE_WORDS, text)
 }
 
-/// All of it is what is heard of a cough, a breath or a hum.
+/// All of it is what is heard of a cough, a breath or a hum. Or of the chime that Windows
+/// plays when something is plugged in: for a model that is "Oh."
 pub fn is_murmur(text: &str) -> bool {
     let said = bare(text);
-    !said.is_empty() && said.split(' ').all(|word| MURMURS.contains(&word))
+    let is_chime = |word| cfg!(not(target_os = "macos")) && word == "oh";
+    let is_one = |word| is_chime(word) || MURMURS.contains(&word);
+    !said.is_empty() && said.split(' ').all(is_one)
 }
 
 fn is_one_of(all: &HashSet<String>, text: &str) -> bool {
@@ -263,7 +266,21 @@ mod tests {
         for murmur in ["Mm-hmm.", "Mhm, mhm.", "Uh-huh…", "¡Ajá!"] {
             assert!(is_murmur(murmur), "{murmur}");
         }
-        for words in ["", "...", "Mm-hmm, open it.", "Sí.", "Gracias.", "Hm, no."] {
+        assert_eq!(
+            is_murmur("Oh."),
+            cfg!(not(target_os = "macos")),
+            "a Mac plays no such chime"
+        );
+        for words in [
+            "",
+            "...",
+            "Mm-hmm, open it.",
+            "Sí.",
+            "Gracias.",
+            "Hm, no.",
+            "Oh, no.",
+            "Oh, wait.",
+        ] {
             assert!(!is_murmur(words), "{words}");
         }
     }

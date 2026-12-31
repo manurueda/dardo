@@ -73,7 +73,7 @@ impl Runner {
             Order::Use(_) => true,
             Order::Act(action) => matches!(
                 action,
-                Action::Click { .. } | Action::Drag { .. } | Action::ReleaseMouse | Action::Press(_)
+                Action::Click { .. } | Action::Drag { .. } | Action::Trace(_) | Action::ReleaseMouse | Action::Press(_)
             ),
             _ => false,
         };

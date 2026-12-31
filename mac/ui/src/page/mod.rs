@@ -103,6 +103,8 @@ pub struct Row {
     pub is_roomy: bool,
     /// Its words are the name of what one writes behind them, and stand in a column.
     pub is_part: bool,
+    /// It is about the keys over it: a little higher than others, and its menus are nearer to each other.
+    pub is_about_keys: bool,
     /// It is what can be done with the plate over it: its controls end where that does.
     pub is_foot: bool,
 }
@@ -309,6 +311,11 @@ impl Row {
 
     pub fn roomy(self) -> Row {
         Row { is_roomy: true, ..self }
+    }
+
+    pub fn about_keys(self) -> Row {
+        let is_about_keys = true;
+        Row { is_about_keys, ..self }
     }
 
     pub fn signed(self, sign: Sign) -> Row {

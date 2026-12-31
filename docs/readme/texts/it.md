@@ -597,7 +597,7 @@ I suoi limiti
 
 **È fatto per Claude.** Tutto quello che hai visto qui sopra è stato fatto con Claude, e quello che chiedi pesa sui limiti del tuo abbonamento. Al suo posto può pensare [un altro modello](#models), ma nessuno è stato ancora provato con un vero account o una vera chiave. Un piccolo modello locale, su un computer senza scheda grafica, ha portato a termine una richiesta in tre passi e nessuna delle altre cinque.
 
-**Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux è il contrario.
+**Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux puoi fare tutte e due le cose.
 
 ## install.title
 Come si installa
@@ -668,7 +668,7 @@ Un abbonamento a Claude
 Un abbonamento a ChatGPT
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), con l’accesso già fatto
+L’[app ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto
 
 ## models.own
 Un modello tuo
@@ -715,7 +715,7 @@ Domande
 
 **Perché una seconda freccia segue il mio puntatore?** È Dardo. La sua luce mostra se ti sente. Per nasconderla finché non ha qualcosa da dire, disattiva **Mostra la freccia accanto al mio mouse** nelle impostazioni.
 
-**Ce n’è uno per Windows o Linux?** C’è una prima versione di prova per tutti e due, in un terminale: tu scrivi, e la voce non c’è ancora. Nessuno ci ha ancora raccontato come va sul proprio computer. [Potresti cominciare tu]({root}docs/preview.md) (in inglese).
+**Ce n’è uno per Windows o Linux?** C’è una prima versione di prova per tutti e due, in un terminale: tu parli o scrivi, e lui risponde per iscritto. Nessuno ci ha ancora raccontato come va sul proprio computer. [Potresti cominciare tu]({root}docs/preview.md) (in inglese).
 
 ## privacy.title
 Privacy

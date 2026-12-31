@@ -218,8 +218,8 @@ tried_for.other = "ਮੈਂ {count} ਸਕਿੰਟਾਂ ਤੱਕ ਦੁਬ�
 
 # en: I can't hear you: the lid is closed
 lid.short = "ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਹੀਂ ਆ ਰਹੀ: ਢੱਕਣ ਬੰਦ ਹੈ"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ਢੱਕਣ ਬੰਦ ਹੋਣ ’ਤੇ ਇਹ Mac ਆਪਣਾ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ। ਕੋਈ ਹੈੱਡਸੈੱਟ ਲਗਾਓ, ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਹੋਰ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚੁਣੋ ਜਾਂ ਢੱਕਣ ਖੋਲ੍ਹੋ।"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ਢੱਕਣ ਬੰਦ ਹੋਣ ’ਤੇ ਇਹ Mac ਆਪਣਾ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ। ਕੋਈ ਹੈੱਡਸੈੱਟ ਲਗਾਓ, “ਵਿਕਲਪ ਦੇਖੋ” ਵਿੱਚ ਹੋਰ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਚੁਣੋ ਜਾਂ ਢੱਕਣ ਖੋਲ੍ਹੋ।"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "ਇਸ Mac ਵਿੱਚ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨਹੀਂ: ਇੱਕ ਲਗਾਓ"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -248,6 +248,10 @@ waits_for_speech_model.short = "ਸੁਣਨ ਲਈ ਸਪੀਚ ਮਾਡਲ �
 waits_for_speech_model.full = "ਸਪੀਚ ਮਾਡਲ ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ। ਉਸਦੀ ਮਦਦ ਨਾਲ ਇਹ Mac ਤੁਹਾਡੀ ਕਹੀ ਗੱਲ ਲਿਖਦਾ ਹੈ।"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "ਸਪੀਚ ਮਾਡਲ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਇਆ: {why}। ਮੈਂ ਆਪਣੇ ਆਪ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਾਂਗਾ।"
+# en: No speech model
+speech_model_stopped.short = "ਸਪੀਚ ਮਾਡਲ ਨਹੀਂ ਹੈ"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "ਸਪੀਚ ਮਾਡਲ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਇਆ: {why}। ਮੈਂ ਕੋਸ਼ਿਸ਼ ਬੰਦ ਕਰ ਦਿੱਤੀ ਹੈ, ਤਾਂ ਜੋ ਇਹ ਵਾਰ-ਵਾਰ ਡਾਊਨਲੋਡ ਨਾ ਹੋਵੇ।"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ਡਿਸਕ ’ਤੇ {gigabytes} GB ਖਾਲੀ ਥਾਂ ਚਾਹੀਦੀ ਹੈ"
 # en: the connection broke
@@ -388,8 +392,8 @@ choose_one = "ਚੁਣੋ"
 
 # en: Needs a paid Claude plan
 needs_claude = "Claude ਦਾ ਪੇਡ ਪਲਾਨ ਚਾਹੀਦਾ ਹੈ"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI ਦਾ Codex ਚਾਹੀਦਾ ਹੈ"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT ਐਪ ਚਾਹੀਦੀ ਹੈ"
 # en: Needs Ollama
 needs_ollama = "Ollama ਚਾਹੀਦਾ ਹੈ"
 # en: Get it
@@ -409,8 +413,31 @@ make_key = "ਨਵੀਂ ਬਣਾਓ"
 address = "ਤੁਹਾਡੇ ਸਰਵਰ ਦਾ ਪਤਾ"
 # en: No answer. Check the address
 no_answer = "ਕੋਈ ਜਵਾਬ ਨਹੀਂ। ਪਤਾ ਜਾਂਚੋ"
-# en: Which model?
-which_model = "ਕਿਹੜਾ ਮਾਡਲ?"
+
+# en: Model and effort
+model_and_effort = "ਮਾਡਲ ਅਤੇ ਕੋਸ਼ਿਸ਼"
+# en: Model
+model = "ਮਾਡਲ"
+# en: Effort
+effort = "ਕੋਸ਼ਿਸ਼"
+# en: None
+not_at_all = "ਬਿਲਕੁਲ ਨਹੀਂ"
+# en: Minimal
+minimal = "ਘੱਟੋ-ਘੱਟ"
+# en: Low
+low = "ਘੱਟ"
+# en: Medium
+medium = "ਦਰਮਿਆਨੀ"
+# en: High
+high = "ਵੱਧ"
+# en: Very high
+very_high = "ਬਹੁਤ ਵੱਧ"
+# en: Highest
+highest = "ਸਭ ਤੋਂ ਵੱਧ"
+# en: {name} (recommended)
+recommended = "{name} (ਸਿਫ਼ਾਰਸ਼ੀ)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} ਤੁਹਾਡੇ ਲਈ ਉਪਲਬਧ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ {other} ਅੱਗੇ ਕੰਮ ਕਰਦਾ ਹੈ।"
 
 # en: Find another
 find_another = "ਕੋਈ ਹੋਰ ਲੱਭੋ"
@@ -516,8 +543,8 @@ to_talk = "ਗੱਲ ਕਰਨ ਲਈ {drawn_keys} ਦਬਾਓ"
 asks = "ਵਰਤੋਂ ਦਾ ਗੁਮਨਾਮ ਡਾਟਾ ਭੇਜੋ, ਆਵਾਜ਼, ਸਕ੍ਰੀਨ ਜਾਂ ਟੈਕਸਟ ਤੋਂ ਬਿਨਾਂ"
 # en: Done
 done = "ਹੋ ਗਿਆ"
-# en: Thank you. Change it in **Settings**.
-thanks = "ਧੰਨਵਾਦ। ਇਸਨੂੰ **ਸੈਟਿੰਗਾਂ** ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।"
+# en: Thank you. Change it under **See options**.
+thanks = "ਧੰਨਵਾਦ। ਇਸਨੂੰ **ਵਿਕਲਪ ਦੇਖੋ** ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1567,6 +1594,10 @@ nothing_paid = "ਮੈਂ ਕੋਈ ਪੇਮੈਂਟ ਨਹੀਂ ਕੀਤੀ
 may_be_paid = "ਮੈਂ {it} ਪਹਿਲਾਂ ਹੀ ਦਬਾ ਚੁੱਕਾ ਹਾਂ, ਅਤੇ ਮੈਨੂੰ ਪਤਾ ਨਹੀਂ ਕਿ ਪੇਮੈਂਟ ਹੋਈ ਜਾਂ ਨਹੀਂ।"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ਮੈਂ ਪਹਿਲਾਂ ਹੀ ਕੁਝ ਦਬਾ ਚੁੱਕਾ ਹਾਂ, ਅਤੇ ਮੈਨੂੰ ਪਤਾ ਨਹੀਂ ਕਿ ਪੇਮੈਂਟ ਹੋਈ ਜਾਂ ਨਹੀਂ।"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "ਮੈਂ {it} ਪਹਿਲਾਂ ਹੀ ਦਬਾ ਚੁੱਕਾ ਹਾਂ, ਅਤੇ ਲੱਗਦਾ ਹੈ ਕਿ ਪੇਮੈਂਟ ਹੋ ਗਈ ਹੈ।"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "ਮੈਂ ਪਹਿਲਾਂ ਹੀ ਕੁਝ ਦਬਾ ਚੁੱਕਾ ਹਾਂ, ਅਤੇ ਲੱਗਦਾ ਹੈ ਕਿ ਪੇਮੈਂਟ ਹੋ ਗਈ ਹੈ।"
 # en: This may run {command}.
 may_run = "ਇਸ ਨਾਲ {command} ਚੱਲ ਸਕਦੀ ਹੈ।"
 # en: This was hidden in codes.
@@ -1914,6 +1945,8 @@ read_the_report = "ਇਹ ਸਾਰਿਆਂ ਨੂੰ ਦਿਸੇਗਾ। ਪ
 send_to_dardo = "Dardo ਨੂੰ ਭੇਜੋ"
 # en: Sent. Thanks.
 sent_to_dardo = "ਭੇਜ ਦਿੱਤਾ। ਧੰਨਵਾਦ।"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ਇੱਥੇ ਇਸ ਵਿੱਚ ਰੰਗ ਨਹੀਂ ਭਰਿਆ ਜਾ ਸਕਦਾ, ਇਸ ਲਈ ਇਹ ਲਕੀਰਾਂ ਵਿੱਚ ਹੀ ਰਹੇਗਾ।"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2080,6 +2113,14 @@ ended = "{name} ਕੁਝ ਕਹੇ ਬਿਨਾਂ ਬੰਦ ਹੋ ਗਿਆ�
 no_words = "{name} ਤੋਂ ਖਾਲੀ ਜਵਾਬ ਆਇਆ। ਕੋਈ ਹੋਰ ਮਾਡਲ ਚੁਣੋ।"
 # en: {name} did not answer as it should: {said}
 odd = "{name} ਦਾ ਜਵਾਬ ਉਹੋ ਜਿਹਾ ਨਹੀਂ ਸੀ ਜਿਹੋ ਜਿਹਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "ਇਸ ਕੰਪਿਊਟਰ ਵਾਲਾ {name} Dardo ਲਈ ਬਹੁਤ ਪੁਰਾਣਾ ਹੈ। ਨਵਾਂ ਇੱਥੋਂ ਇੰਸਟਾਲ ਕਰੋ: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਰਿਹਾ: ਇਸ ਕੰਪਿਊਟਰ ’ਤੇ ਇਸਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਗਲਤੀ ਹੈ। ਕੋਈ ਹੋਰ ਮਾਡਲ ਚੁਣੋ।"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "ਤੁਹਾਡਾ {name} ਪਲਾਨ Dardo ਲਈ ਕਾਫ਼ੀ ਨਹੀਂ ਹੈ। ਉੱਥੇ ਵੱਡਾ ਪਲਾਨ ਲਓ, ਜਾਂ ਕੋਈ ਹੋਰ ਮਾਡਲ ਚੁਣੋ।"
+# en: {name} closed before it said anything. Try again.
+closed = "{name} ਕੁਝ ਕਹੇ ਬਿਨਾਂ ਬੰਦ ਹੋ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} ਤੋਂ ਜਵਾਬ ਆ ਰਿਹਾ ਹੈ, ਪਰ Dardo ਇਹ ਸੈਟਿੰਗ ਸੇਵ ਨਹੀਂ ਕਰ ਸਕਿਆ। {why}"
 
@@ -2396,6 +2437,11 @@ other_window.first = "ਜਦੋਂ ਐਪ ਦੀਆਂ ਦੋ ਵਿੰਡੋਆ
 
 # en: where there is one
 press_a_button.first = "ਜਿੱਥੇ ਉਹ ਬਟਨ ਹੋਵੇ"
+
+# en: with a paint program open
+draw_a_picture.first = "ਜਦੋਂ ਡਰਾਇੰਗ ਵਾਲੀ ਕੋਈ ਐਪ ਖੁੱਲ੍ਹੀ ਹੋਵੇ"
+# en: draws it there with the pointer
+draw_a_picture.does = "ਉੱਥੇ ਪੁਆਇੰਟਰ ਨਾਲ ਜਿਰਾਫ਼ ਬਣਾਉਂਦਾ ਹੈ"
 
 [learn.messages]
 # en: Messages

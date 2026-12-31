@@ -2,7 +2,7 @@
 
 use dardo_kernel::config::Book;
 use dardo_protocol::brain::RepeatChange;
-use dardo_providers::{Pick, Provider};
+use dardo_providers::{Pick, Provider, Wanted};
 use dardo_system::Point;
 
 use crate::settings::Settings;
@@ -33,10 +33,10 @@ pub enum Wish {
     AddToClaude,
     /// They look at who could think for them: how does each of them stand now?
     SeeOffers,
-    /// They look at one of them: which models are there? With what they typed so far.
-    SeeModels(Pick),
     /// This one thinks from now on, if it answers.
     Take(Pick),
+    /// Another model of whoever thinks, or another effort: from the next order on.
+    Choose(Wanted),
     /// They want whom they took no more, and it has not answered yet.
     Stay,
     /// The key that is saved for this one goes.

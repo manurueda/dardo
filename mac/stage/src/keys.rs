@@ -14,6 +14,7 @@ use {
     objc2::rc::Retained,
     objc2_app_kit::NSBezierPath,
     objc2_foundation::{NSPoint, NSRect},
+    std::rc::Rc,
 };
 
 /// The letter that keys are in a printed text: what Unicode has for things
@@ -257,7 +258,7 @@ fn letters(points: f64) -> Letters {
 }
 
 #[cfg(target_os = "macos")]
-fn printed(words: &str, points: f64, look: Look) -> Text {
+fn printed(words: &str, points: f64, look: Look) -> Rc<Text> {
     let letters = letters(points);
     let how = Setting {
         letters,
@@ -267,7 +268,7 @@ fn printed(words: &str, points: f64, look: Look) -> Text {
         is_dark: look.is_dark,
         is_strong: look.is_strong,
     };
-    Text::new(words, &how, f64::from(u16::MAX))
+    Text::kept(words, &how, f64::from(u16::MAX))
 }
 
 #[cfg(all(test, target_os = "macos"))]

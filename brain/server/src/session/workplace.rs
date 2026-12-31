@@ -102,7 +102,7 @@ impl Workplace {
                 screen.hold.clone(),
                 reacts_within,
             ),
-            payments: Rc::default(),
+            payments: Rc::new(Payments::after(services.last_payment())),
             which: Which::default(),
             steps: Shown::default(),
             screen,
@@ -300,7 +300,7 @@ impl Workplace {
 
     /// The decider, or whoever thinks where that sees no picture. `None`: nobody here sees one.
     pub fn looker(&self) -> Result<Option<Looker>, String> {
-        let config = &self.config;
+        let config = &self.config.now();
         let thinks = format!("structured:{}", config.provider);
         let (spec, judge) = match self.decider()?.filter(|decider| !decider.text_only()) {
             Some(decider) => (&config.decider, Some(decider)),

@@ -130,6 +130,8 @@ pub enum Lines {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Item {
     pub words: String,
+    /// In the open menu they stand in these, which are paler than they: `Sonnet 5.6 (recommended)`.
+    pub around: Option<String>,
     /// One sees them in place of the words, and hears the words.
     pub keys: Option<ToPress>,
 }
@@ -214,7 +216,10 @@ impl Seconds {
 
 impl From<String> for Item {
     fn from(words: String) -> Item {
-        Item { words, keys: None }
+        Item {
+            words,
+            ..Item::default()
+        }
     }
 }
 

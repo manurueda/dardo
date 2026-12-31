@@ -218,8 +218,8 @@ tried_for.other = "Δοκίμασα ξανά για {count} δευτερόλεπ
 
 # en: I can't hear you: the lid is closed
 lid.short = "Δεν σας ακούω: το καπάκι είναι κλειστό"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Με κλειστό το καπάκι, αυτό το Mac κλείνει το μικρόφωνό του. Συνδέστε ακουστικά με μικρόφωνο, επιλέξτε άλλο μικρόφωνο στις Ρυθμίσεις ή ανοίξτε το καπάκι."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Με κλειστό το καπάκι, αυτό το Mac κλείνει το μικρόφωνό του. Συνδέστε ακουστικά με μικρόφωνο, επιλέξτε άλλο μικρόφωνο στην «Προβολή επιλογών» ή ανοίξτε το καπάκι."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Το Mac δεν έχει μικρόφωνο: συνδέστε ένα"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -248,6 +248,10 @@ waits_for_speech_model.short = "Η ακρόαση περιμένει το μον
 waits_for_speech_model.full = "Το μοντέλο ομιλίας κατεβαίνει. Με αυτό, το Mac σας γράφει όσα λέτε."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Το μοντέλο ομιλίας δεν κατέβηκε: {why}. Θα ξαναδοκιμάσω μόνο μου."
+# en: No speech model
+speech_model_stopped.short = "Λείπει το μοντέλο ομιλίας"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Το μοντέλο ομιλίας δεν κατέβηκε: {why}. Σταμάτησα να προσπαθώ, για να μην το κατεβάζω ξανά και ξανά."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "χρειάζεται {gigabytes} GB ελεύθερου χώρου στον δίσκο"
 # en: the connection broke
@@ -388,8 +392,8 @@ choose_one = "Επιλογή"
 
 # en: Needs a paid Claude plan
 needs_claude = "Χρειάζεται συνδρομή στο Claude επί πληρωμή"
-# en: Needs Codex, from OpenAI
-needs_codex = "Χρειάζεται το Codex της OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Χρειάζεται την εφαρμογή ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Χρειάζεται το Ollama"
 # en: Get it
@@ -409,8 +413,31 @@ make_key = "Δημιουργία"
 address = "Διεύθυνση του διακομιστή σας"
 # en: No answer. Check the address
 no_answer = "Καμία απάντηση. Ελέγξτε τη διεύθυνση"
-# en: Which model?
-which_model = "Ποιο μοντέλο;"
+
+# en: Model and effort
+model_and_effort = "Μοντέλο και προσπάθεια"
+# en: Model
+model = "Μοντέλο"
+# en: Effort
+effort = "Προσπάθεια"
+# en: None
+not_at_all = "Καμία"
+# en: Minimal
+minimal = "Ελάχιστη"
+# en: Low
+low = "Χαμηλή"
+# en: Medium
+medium = "Μέτρια"
+# en: High
+high = "Υψηλή"
+# en: Very high
+very_high = "Πολύ υψηλή"
+# en: Highest
+highest = "Μέγιστη"
+# en: {name} (recommended)
+recommended = "{name} (προτείνεται)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "Το {model} δεν είναι διαθέσιμο για εσάς, οπότε συνεχίζει το {other}."
 
 # en: Find another
 find_another = "Αναζήτηση άλλου"
@@ -516,8 +543,8 @@ to_talk = "Πατήστε {drawn_keys} για να μιλήσετε"
 asks = "Αποστολή ανώνυμων δεδομένων χρήσης, χωρίς φωνή, οθόνη ή κείμενο"
 # en: Done
 done = "Τέλος"
-# en: Thank you. Change it in **Settings**.
-thanks = "Ευχαριστούμε. Αυτό αλλάζει στις **Ρυθμίσεις**."
+# en: Thank you. Change it under **See options**.
+thanks = "Ευχαριστούμε. Αλλάζει στην **Προβολή επιλογών**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1605,6 +1632,10 @@ nothing_paid = "Δεν πλήρωσα τίποτα: η πληρωμή δεν φ�
 may_be_paid = "Πάτησα ήδη το {it} και δεν ξέρω αν έγινε η πληρωμή."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Πάτησα ήδη κάτι και δεν ξέρω αν έγινε η πληρωμή."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Πάτησα ήδη το {it} και φαίνεται ότι έγινε η πληρωμή."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Πάτησα ήδη κάτι και φαίνεται ότι έγινε η πληρωμή."
 # en: This may run {command}.
 may_run = "Αυτό μπορεί να εκτελέσει το {command}."
 # en: This was hidden in codes.
@@ -1952,6 +1983,8 @@ read_the_report = "Η αναφορά είναι δημόσια. Διαβάστε
 send_to_dardo = "Αποστολή στο Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Στάλθηκε. Ευχαριστούμε."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Δεν μπορώ να το γεμίσω με χρώμα εδώ, οπότε το αφήνω σε γραμμές."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2118,6 +2151,14 @@ ended = "Το {name} έκλεισε πριν πει οτιδήποτε. Πληκ
 no_words = "Το {name} έδωσε κενή απάντηση. Επιλέξτε άλλο μοντέλο."
 # en: {name} did not answer as it should: {said}
 odd = "Το {name} δεν απάντησε όπως έπρεπε: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Το {name} σε αυτόν τον υπολογιστή είναι πολύ παλιό για το Dardo. Κατεβάστε το νέο εδώ: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "Το {name} δεν ξεκινά: οι ρυθμίσεις του σε αυτόν τον υπολογιστή έχουν ένα λάθος. Επιλέξτε άλλο μοντέλο."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Η συνδρομή σας στο {name} δεν αρκεί για το Dardo. Επιλέξτε εκεί μια μεγαλύτερη ή άλλο μοντέλο."
+# en: {name} closed before it said anything. Try again.
+closed = "Το {name} έκλεισε πριν πει οτιδήποτε. Δοκιμάστε ξανά."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "Το {name} απαντά, αλλά το Dardo δεν μπόρεσε να αποθηκεύσει την επιλογή σας. {why}"
 
@@ -2488,6 +2529,13 @@ press_a_button.says = "Πάτα Αποθήκευση"
 press_a_button.first = "όπου υπάρχει τέτοιο κουμπί"
 # en: works for any button or menu, by its name
 press_a_button.does = "λειτουργεί για κάθε κουμπί ή μενού, με το όνομά του"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Ζωγράφισέ μου μια καμηλοπάρδαλη"
+# en: with a paint program open
+draw_a_picture.first = "με ανοιχτό ένα πρόγραμμα ζωγραφικής"
+# en: draws it there with the pointer
+draw_a_picture.does = "τη ζωγραφίζει εκεί με τον δείκτη"
 
 [learn.messages]
 # en: Messages

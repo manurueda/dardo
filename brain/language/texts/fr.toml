@@ -218,8 +218,8 @@ tried_for.other = "J’ai réessayé pendant {count} secondes, et je continue"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Couvercle fermé : je ne vous entends pas"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Quand le couvercle est fermé, ce Mac coupe son propre micro. Connectez un casque avec micro, choisissez un autre micro dans les réglages, ou ouvrez le couvercle."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Quand le couvercle est fermé, ce Mac coupe son propre micro. Connectez un casque avec micro, choisissez un autre micro dans « Voir les options », ou ouvrez le couvercle."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Ce Mac n’a pas de micro : branchez-en un"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -248,6 +248,10 @@ waits_for_speech_model.short = "J’attends encore mon modèle vocal"
 waits_for_speech_model.full = "Le modèle vocal est en route. C’est avec lui que ce Mac met par écrit ce que vous dites."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Le modèle vocal n’est pas arrivé : {why}. Je réessaie tout seul."
+# en: No speech model
+speech_model_stopped.short = "Modèle vocal manquant"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Le modèle vocal n’est pas arrivé : {why}. J’arrête d’essayer, pour ne pas le télécharger encore et encore."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "il lui faut {gigabytes} Go d’espace libre sur le disque"
 # en: the connection broke
@@ -388,8 +392,8 @@ choose_one = "Choisir"
 
 # en: Needs a paid Claude plan
 needs_claude = "Il faut un abonnement Claude payant"
-# en: Needs Codex, from OpenAI
-needs_codex = "Il faut Codex, d’OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Il faut l’application ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Il faut Ollama"
 # en: Get it
@@ -409,8 +413,31 @@ make_key = "En créer une"
 address = "Adresse de votre serveur"
 # en: No answer. Check the address
 no_answer = "Pas de réponse. Vérifiez l’adresse"
-# en: Which model?
-which_model = "Quel modèle ?"
+
+# en: Model and effort
+model_and_effort = "Modèle et effort"
+# en: Model
+model = "Modèle"
+# en: Effort
+effort = "Effort"
+# en: None
+not_at_all = "Aucun"
+# en: Minimal
+minimal = "Minimal"
+# en: Low
+low = "Faible"
+# en: Medium
+medium = "Moyen"
+# en: High
+high = "Élevé"
+# en: Very high
+very_high = "Très élevé"
+# en: Highest
+highest = "Maximal"
+# en: {name} (recommended)
+recommended = "{name} (recommandé)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} n’est pas disponible pour vous, alors {other} prend la suite."
 
 # en: Find another
 find_another = "En chercher un autre"
@@ -516,8 +543,8 @@ to_talk = "Appuyez sur {drawn_keys} pour parler"
 asks = "Envoyer des données d’utilisation anonymes, sans voix, écran ni texte"
 # en: Done
 done = "Terminé"
-# en: Thank you. Change it in **Settings**.
-thanks = "Merci. Cela se change dans les **Réglages**."
+# en: Thank you. Change it under **See options**.
+thanks = "Merci. Cela se change dans **Voir les options**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1567,6 +1594,10 @@ nothing_paid = "Je n’ai rien payé : le paiement n’est plus à l’écran.
 may_be_paid = "J’ai déjà appuyé sur {it}, et je ne sais pas si c’est payé."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "J’ai déjà appuyé sur quelque chose, et je ne sais pas si c’est payé."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "J’ai déjà appuyé sur {it}, et il semble que ce soit payé."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "J’ai déjà appuyé sur quelque chose, et il semble que ce soit payé."
 # en: This may run {command}.
 may_run = "Cela peut exécuter {command}."
 # en: This was hidden in codes.
@@ -1914,6 +1945,8 @@ read_the_report = "C’est public. Lisez-le, puis cliquez sur Create."
 send_to_dardo = "Envoyer à Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Envoyé. Merci."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Je ne peux pas le remplir de couleur ici, donc je le laisse en traits."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2080,6 +2113,14 @@ ended = "{name} s’est arrêté sans rien dire. Tapez {command} dans un termina
 no_words = "{name} a donné une réponse vide. Choisissez un autre modèle."
 # en: {name} did not answer as it should: {said}
 odd = "{name} n’a pas répondu comme prévu : {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Sur cet ordinateur, {name} est trop ancien pour Dardo. Pour installer le nouveau, c’est ici : {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} ne démarre pas : ses réglages sur cet ordinateur contiennent une erreur. Choisissez un autre modèle."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Votre abonnement {name} ne suffit pas pour Dardo. Prenez-y un abonnement supérieur, ou choisissez un autre modèle."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} s’est arrêté sans rien dire. Réessayez."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} répond, mais Dardo n’a pas pu enregistrer votre choix. {why}"
 
@@ -2450,6 +2491,13 @@ press_a_button.says = "Appuie sur Enregistrer"
 press_a_button.first = "là où il y en a un"
 # en: works for any button or menu, by its name
 press_a_button.does = "cela marche pour tout bouton ou menu, par son nom"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Dessine-moi une girafe"
+# en: with a paint program open
+draw_a_picture.first = "avec un logiciel de dessin ouvert"
+# en: draws it there with the pointer
+draw_a_picture.does = "la dessine dedans avec le pointeur"
 
 [learn.messages]
 # en: Messages

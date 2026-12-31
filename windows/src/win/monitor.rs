@@ -3,6 +3,7 @@
 //! goes to the session through a channel, via [`crate::hooks`]. Esc twice
 //! stops everything; other user input while the agent works takes over.
 
+use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Mutex, OnceLock};
@@ -13,19 +14,21 @@ use dardo_console::session::UNSEEN;
 use windows::Win32::Foundation::{HINSTANCE, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::GetCurrentThreadId;
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_CONTROL};
 use windows::Win32::UI::WindowsAndMessaging::{
     CallNextHookEx, DispatchMessageW, GetMessageW, HC_ACTION, KBDLLHOOKSTRUCT, MSG, MSLLHOOKSTRUCT, PostThreadMessageW,
     SetWindowsHookExW, TranslateMessage, UnhookWindowsHookEx, WH_KEYBOARD_LL, WH_MOUSE_LL, WM_QUIT,
 };
 
-use crate::hooks::{self, Pumped};
+use crate::hooks::{self, ControlDown, Pumped};
 
 static SINK: OnceLock<Mutex<Option<Sender<UserEvent>>>> = OnceLock::new();
 /// Set when GetMessageW fails on the hook thread (the hooks are gone).
 static LOST: AtomicBool = AtomicBool::new(false);
 static CLOCK: OnceLock<Instant> = OnceLock::new();
 
-fn now() -> f64 {
+/// In seconds.
+pub fn now() -> f64 {
     CLOCK.get_or_init(Instant::now).elapsed().as_secs_f64()
 }
 
@@ -62,7 +65,8 @@ unsafe extern "system" fn keyboard(code: i32, wparam: WPARAM, lparam: LPARAM) ->
     if code == HC_ACTION as i32 {
         // SAFETY: for HC_ACTION, lparam points to a KBDLLHOOKSTRUCT.
         let k = unsafe { &*(lparam.0 as *const KBDLLHOOKSTRUCT) };
-        forward(hooks::keyboard(wparam.0 as u32, k.vkCode, k.dwExtraInfo, now()));
+        let (message, extra) = (wparam.0 as u32, k.dwExtraInfo);
+        forward(hooks::keyboard(message, k.vkCode, k.scanCode, extra, now()));
     }
     // SAFETY: always pass the event on; the monitor never swallows input.
     unsafe { CallNextHookEx(None, code, wparam, lparam) }
@@ -80,6 +84,7 @@ unsafe extern "system" fn mouse(code: i32, wparam: WPARAM, lparam: LPARAM) -> LR
 
 pub struct Monitor {
     rx: Receiver<UserEvent>,
+    control: RefCell<ControlDown>,
     thread: u32,
 }
 
@@ -137,16 +142,25 @@ impl Monitor {
         let thread = ready_rx
             .recv_timeout(Duration::from_secs(5))
             .map_err(|_| "monitor: hook thread did not start")??;
-        Ok(Monitor { rx, thread })
+        Ok(Monitor {
+            rx,
+            control: RefCell::default(),
+            thread,
+        })
     }
 
     /// Everything the user did since the last call. An error: the hook thread
     /// is gone, and with it Esc.
     pub fn drain(&self) -> Result<Vec<UserEvent>, String> {
-        match LOST.load(Ordering::SeqCst) {
-            true => Err(UNSEEN.into()),
-            false => Ok(self.rx.try_iter().collect()),
+        if LOST.load(Ordering::SeqCst) {
+            return Err(UNSEEN.into());
         }
+        let mut events: Vec<UserEvent> = self.rx.try_iter().collect();
+        // SAFETY: only reads the state of a key. Its highest bit says that it is down.
+        let is_down = || unsafe { GetAsyncKeyState(VK_CONTROL.0.into()) } < 0;
+        let up = self.control.borrow_mut().went_up(&events, now(), is_down);
+        events.extend(up);
+        Ok(events)
     }
 }
 

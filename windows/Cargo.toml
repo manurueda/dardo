@@ -25,20 +25,38 @@ name = "dardo-fixture-claude"
 path = "../console/fixtures/claude.rs"
 test = false
 
+[features]
+default = ["speech-models"]
+# Runs the speech models that this computer has downloaded. What does that is large, so
+# most tests are built without it.
+speech-models = ["dardo-console/speech-models"]
+# The same with that large part in a file beside the program, as people download it:
+# packaging/build-program.ps1 says why.
+speech-beside = ["speech-models", "dardo-speech/engine-beside"]
+
 [dependencies]
 dardo-console.workspace = true
 dardo-picture.workspace = true
 dardo-protocol.workspace = true
+dardo-speech.workspace = true
 
 [dev-dependencies]
 dardo-console = { workspace = true, features = ["testing"] }
 dardo-lines = { workspace = true, features = ["testing"] }
 tempfile.workspace = true
 
-# The window of Git Bash, as a test of the whole program has it.
+# The window of Git Bash, as a test of the whole program has it, a graphics device that
+# lets itself be taken away, and a desktop as a question of Windows has it.
 [target.'cfg(windows)'.dev-dependencies.windows]
 workspace = true
-features = ["Win32_Storage_FileSystem", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Pipes"]
+features = [
+    "Win32_Graphics_Direct3D11on12",
+    "Win32_Graphics_Direct3D12",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Pipes",
+    "Win32_System_StationsAndDesktops",
+]
 
 [target.'cfg(windows)'.dependencies.windows]
 workspace = true

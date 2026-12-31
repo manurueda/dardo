@@ -223,8 +223,8 @@ tried_for.other = "Am reîncercat timp de {count} de secunde și continui"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Nu vă aud: capacul este închis"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Cu capacul închis, acest Mac își oprește propriul microfon. Conectați niște căști cu microfon, alegeți alt microfon în configurări sau deschideți capacul."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Cu capacul închis, acest Mac își oprește propriul microfon. Conectați niște căști cu microfon, alegeți alt microfon la „Vedeți opțiunile” sau deschideți capacul."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Mac-ul nu are microfon: conectați unul"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -253,6 +253,10 @@ waits_for_speech_model.short = "Îmi aștept încă modelul vocal"
 waits_for_speech_model.full = "Modelul vocal este pe drum. Cu el, acest Mac scrie ce spuneți."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Modelul vocal nu a sosit: {why}. Încerc din nou singur."
+# en: No speech model
+speech_model_stopped.short = "Lipsește modelul vocal"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Modelul vocal nu a sosit: {why}. Nu mai încerc, ca să nu îl descarc iar și iar."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "are nevoie de {gigabytes} GB de spațiu liber pe disc"
 # en: the connection broke
@@ -393,8 +397,8 @@ choose_one = "Alegeți"
 
 # en: Needs a paid Claude plan
 needs_claude = "Necesită un abonament Claude plătit"
-# en: Needs Codex, from OpenAI
-needs_codex = "Necesită Codex, de la OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Necesită aplicația ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Necesită Ollama"
 # en: Get it
@@ -414,8 +418,31 @@ make_key = "Creați una"
 address = "Adresa serverului dvs."
 # en: No answer. Check the address
 no_answer = "Niciun răspuns. Verificați adresa"
-# en: Which model?
-which_model = "Ce model?"
+
+# en: Model and effort
+model_and_effort = "Model și efort"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Efort"
+# en: None
+not_at_all = "Deloc"
+# en: Minimal
+minimal = "Minim"
+# en: Low
+low = "Scăzut"
+# en: Medium
+medium = "Mediu"
+# en: High
+high = "Ridicat"
+# en: Very high
+very_high = "Foarte ridicat"
+# en: Highest
+highest = "Maxim"
+# en: {name} (recommended)
+recommended = "{name} (recomandat)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} nu este disponibil pentru dvs., așa că {other} continuă."
 
 # en: Find another
 find_another = "Căutați altul"
@@ -523,8 +550,8 @@ to_talk = "Apăsați {drawn_keys} ca să vorbiți"
 asks = "Trimiteți date anonime de utilizare, fără voce, ecran sau text"
 # en: Done
 done = "Gata"
-# en: Thank you. Change it in **Settings**.
-thanks = "Vă mulțumim. Se schimbă în **Configurări**."
+# en: Thank you. Change it under **See options**.
+thanks = "Vă mulțumim. Se schimbă la **Vedeți opțiunile**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1594,6 +1621,10 @@ nothing_paid = "Nu am plătit nimic: plata nu mai este pe ecran."
 may_be_paid = "Am apăsat deja {it} și nu știu dacă plata s-a făcut."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Am apăsat deja ceva și nu știu dacă plata s-a făcut."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Am apăsat deja {it} și se pare că plata s-a făcut."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Am apăsat deja ceva și se pare că plata s-a făcut."
 # en: This may run {command}.
 may_run = "Asta poate executa {command}."
 # en: This was hidden in codes.
@@ -1963,6 +1994,8 @@ read_the_report = "Este public. Citiți-l, apoi apăsați Create."
 send_to_dardo = "Trimiteți către Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Trimis. Mulțumim."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Nu îl pot umple cu culoare aici, așa că îl las în linii."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2139,6 +2172,14 @@ ended = "{name} s-a închis fără să spună nimic. Scrieți {command} într-un
 no_words = "{name} a dat un răspuns gol. Alegeți alt model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} nu a răspuns cum trebuia: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} de pe acest computer este prea vechi pentru Dardo. Îl puteți descărca pe cel nou de aici: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} nu pornește: configurările lui de pe acest computer conțin o greșeală. Alegeți alt model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Abonamentul dvs. {name} nu ajunge pentru Dardo. Alegeți acolo unul mai mare sau alt model."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} s-a închis fără să spună nimic. Încercați din nou."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} răspunde, dar Dardo nu v-a putut salva alegerea. {why}"
 
@@ -2457,6 +2498,11 @@ other_window.first = "când o aplicație are două ferestre"
 
 # en: where there is one
 press_a_button.first = "unde există un buton"
+
+# en: with a paint program open
+draw_a_picture.first = "cu un program de desen deschis"
+# en: draws it there with the pointer
+draw_a_picture.does = "desenează acolo o girafă cu cursorul"
 
 [learn.messages]
 # en: Messages

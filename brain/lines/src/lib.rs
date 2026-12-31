@@ -22,6 +22,7 @@ pub mod links;
 mod names;
 mod number;
 mod order;
+pub mod outline;
 mod page;
 pub mod paths;
 mod place;

@@ -50,6 +50,7 @@ mod yielding;
 use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 
 use dardo_data::{AppCheck, Lack, Recordings};
 use dardo_eyes::Hold;
@@ -171,6 +172,9 @@ struct App {
     signed_out: Option<SignedOut>,
     /// Why the speech model did not come the last time, in English.
     not_fetched: Option<String>,
+    /// How long after that it is fetched again.
+    fetches_after: Duration,
+    fetch_patience: Patience,
     /// They wanted to speak and macOS does not let the app hear them.
     deaf: bool,
     /// macOS lets it use the apps that the user chose, and no other.
@@ -276,8 +280,10 @@ enum Errand {
     Providers,
     /// Everybody who could think.
     Offers,
-    /// The models of the one that they look at.
-    ModelsOfOne,
+    /// What there is to choose of whoever thinks.
+    Choices,
+    /// Until a model that they chose is refused.
+    Refused,
     /// Until whom they took has said a word.
     Take,
     ForgetKey,
@@ -428,6 +434,8 @@ impl App {
             took: None,
             signed_out: None,
             not_fetched: None,
+            fetches_after: Duration::ZERO,
+            fetch_patience: Patience::default(),
             deaf: false,
             some_apps_only,
             awaited: None,
@@ -545,15 +553,21 @@ impl App {
             Wish::Talk(on) => self.talk(on),
             Wish::Live(on) => self.switch_live(on),
             Wish::Stop => self.stop(),
-            Wish::Again => self.try_again(),
+            Wish::Again => {
+                self.fetch_again();
+                self.try_again();
+            }
             Wish::Agree(yes) => self.agree(yes),
             Wish::Change(change) => self.change(change),
             Wish::Know(change) => self.change_what_it_knows(change),
             Wish::Bring(provider) => self.bring(provider),
             Wish::AddToClaude => self.add_to_claude(),
-            Wish::SeeOffers => self.look_at_offers(),
-            Wish::SeeModels(pick) => self.look_at_models_of(pick),
+            Wish::SeeOffers => {
+                self.look_at_offers();
+                self.look_at_choices();
+            }
             Wish::Take(pick) => self.take(pick),
+            Wish::Choose(wanted) => self.choose(&wanted),
             Wish::Stay => self.stay(),
             Wish::ForgetKey(provider) => self.forget_key(provider),
             Wish::Allow => self.allow(),
@@ -593,7 +607,11 @@ impl App {
         let goes_on = self.open.as_mut().zip(plan.as_ref());
         if !goes_on.is_some_and(|(open, plan)| open.follow(plan)) {
             let is_at_something = !self.orders.under_way().is_empty();
-            self.leave().await;
+            // Of what macOS took away they read on a card.
+            match self.forbidden() {
+                Some(_) => _ = self.leave().await,
+                None => self.break_off().await,
+            }
             match plan {
                 Some(plan) => {
                     self.is_allowed_again();

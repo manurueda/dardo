@@ -31,8 +31,16 @@ pub trait Capture {
     /// Top-level windows, the topmost first.
     fn windows(&self) -> Vec<WindowInfo>;
     /// What `plan` allows, and nothing else. `None`: nothing of it is there
-    /// any more. An error ends the session.
+    /// any more. An error ends what goes on, and without a voice the session.
     fn grab(&mut self, display: u32, plan: &CapturePlan) -> Result<Option<Frame>, String>;
+    /// For now nobody looks any more. What the system shows them for as long as somebody
+    /// does can go, and the next look begins anew.
+    fn rest(&mut self) {}
+    /// No picture will ever come again, as they no longer share their screen. The
+    /// next look ends every session.
+    fn is_over(&self) -> bool {
+        false
+    }
 }
 
 pub trait Accessibility {
@@ -53,6 +61,9 @@ pub trait Accessibility {
         channel().1
     }
 }
+
+/// Whether a line that takes a while is still wanted. An error ends it there.
+pub type GoesOn<'a> = &'a mut dyn FnMut() -> Result<(), String>;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum One {
@@ -79,6 +90,17 @@ pub trait Input {
     /// In Background mode to `target` only, without the user's pointer; in
     /// Drive mode as the mouse and the keyboard of the computer.
     fn post(&mut self, events: &[PlannedEvent], mode: Mode, target: Option<TargetBinding>) -> Result<(), String>;
+    /// The same, and hands that take their time ask between two letters, and while they
+    /// wait for the user.
+    fn post_while(
+        &mut self,
+        events: &[PlannedEvent],
+        mode: Mode,
+        target: Option<TargetBinding>,
+        _goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
+        self.post(events, mode, target)
+    }
     /// What the agent holds down, by the names the brain is told.
     fn held(&self) -> Vec<String> {
         vec![]
