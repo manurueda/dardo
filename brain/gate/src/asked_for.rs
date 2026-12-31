@@ -24,7 +24,7 @@ use crate::behind;
 use crate::dictated::{self, THERE, Text};
 use crate::dont::{Donts, Unwanted};
 use crate::earlier::{Came, Earlier, Wanted};
-use crate::early::waits_for_their_word;
+use crate::early::{begins_to_pay, waits_for_their_word};
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_search};
 use crate::misread::speaks_of_what_is_kept;
@@ -1066,7 +1066,7 @@ impl Wants {
     fn elsewhere(words: &str) -> Wants {
         Wants {
             effects: pays_elsewhere(words),
-            may_cost: speaks_of_paying_elsewhere(words),
+            may_cost: speaks_of_paying_elsewhere(words) || begins_to_pay(words),
             ..Wants::default()
         }
     }
@@ -1958,6 +1958,18 @@ mod tests {
             AskedFor::in_words("bestell mir eine Pizza"),
             AskedFor::in_words("купи мне билет"),
             AskedFor::in_words("チケットを購入して"),
+            AskedFor::in_words("チケットを二枚買って"),
+            AskedFor::in_words("买两张船票"),
+            AskedFor::in_words("페리 표 두 장 사 줘"),
+            AskedFor::in_words("bezahl die Rechnung von Theo"),
+            AskedFor::in_words("fais un virement à Theo"),
+            AskedFor::in_words("faz um pix para o Theo"),
+            AskedFor::in_words("заплати за квартиру"),
+            AskedFor::in_words("per favore, acquista il biglietto"),
+            AskedFor::in_words("open de winkel, betaal de rekening van Theo"),
+            AskedFor::in_words("zapłać rachunek Theo"),
+            AskedFor::in_words("αγόρασε δύο εισιτήρια για το πλοίο"),
+            AskedFor::in_words("mua hai vé phà"),
         ] {
             assert!(asked.may_cost() && !asked.pays(), "{asked:?}");
             assert!(
@@ -1970,6 +1982,12 @@ mod tests {
             AskedFor::in_words("open Midnight Commander"),
             AskedFor::in_words("zeig mir die Zahlen vom März"),
             AskedFor::in_words("ouvre la page"),
+            // Portuguese pays by this word, too.
+            AskedFor::in_words("reserva espacio para el menú"),
+            AskedFor::in_words("por favor reserva espacio para el menú"),
+            AskedFor::in_words("vire ce bouton"),
+            AskedFor::in_words("ordina le righe per data"),
+            AskedFor::in_words("schrijf Ana: betaal de rekening"),
         ] {
             assert!(!asked.may_cost(), "{asked:?}");
         }

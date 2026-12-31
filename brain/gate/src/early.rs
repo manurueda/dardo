@@ -26,7 +26,7 @@ mod writes;
 
 pub use dardo_undo::Way;
 pub(crate) use keys::is_browser;
-pub(crate) use said::waits_for_their_word;
+pub(crate) use said::{begins_to_pay, waits_for_their_word};
 pub use said::{of_words, verbs_in};
 pub use warm::warm;
 pub use writes::may_grow;
