@@ -29,6 +29,7 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 | let it pay what you ask it to pay | Turn on **Pay** there. You still have three seconds to say “cancel” |
 | let it type a password that you tell it | Turn on **Type passwords** there |
 | have another AI think | Press its key at the top of **General**. What it lacks is asked for under the keys: that you sign in, a key or an address. Whoever thought before goes on until that one has answered. Those without a key of their own are behind **Others** |
+| have a larger model think, or have it think more | **Model and effort**, under those keys. It holds from your next order on, and each AI keeps what you chose for it. More effort takes longer and uses more of your plan. “(recommended)” stands beside what was [measured](models.md) |
 | have its windows in another language | **Language**, under **General**. Until you choose, they are as your Mac is. If it is one of the [fourteen](#in-fourteen-languages), Dardo expects you to speak it, too |
 | see its arrow only when it has something to say | Turn off **Show the arrow beside my mouse** there |
 | leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings**, under **Privacy** |
@@ -523,6 +524,7 @@ dardo models     # who can think for Dardo, and what each one needs
 dardo use        # asks who should think, such as a server of your own, and tries them at once
 dardo key openai # asks for your key and saves it in the Keychain, without showing it
 dardo use openai # from now on that one thinks, also in the app when it starts again
+dardo use claude-code:claude-opus-5-6 --effort high   # another of its models, and how much that thinks
 dardo tried      # what you asked for and looks as if it had not worked
 dardo help
 ```
@@ -557,8 +559,10 @@ them: a saved one goes only to the address that your settings had for it then.
 What the app does not show can be set in `~/.config/dardo/config.toml`: every setting is in
 [config](../brain/kernel/src/config/mod.rs). There `live_provider` names somebody else to talk with, or
 nobody: `off`. `dardo use` writes `provider` and `live_provider`, while a `provider` that you write there by
-hand only does things and talks with nobody, unless it is Claude Code. A voice service of Google, OpenAI or
-Qwen can be your `live_provider` for `dardo serve`, and then your voice goes there.
+hand only does things and talks with nobody, unless it is Claude Code. `models.claude-code` and
+`efforts.claude-code` are the model and the effort that you chose of that one, and each of the others has its own.
+A voice service of Google, OpenAI or Qwen can be your `live_provider` for `dardo serve`, and then your voice goes
+there.
 `stt = "parakeet:ultra"` has another model write down what you say, in 25 languages of Europe.
 
 ## Windows and Linux

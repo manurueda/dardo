@@ -195,6 +195,8 @@ impl Config {
         }
         let older = match provider.id {
             "chatgpt" if self.codex_effort != USUAL_OF_CODEX => &self.codex_effort,
+            // That one was told to think by another setting.
+            "ollama" if !self.ollama_thinks(self.model_of(provider).unwrap_or_default()) => "",
             _ if provider.is_their_own() => &self.reasoning_effort,
             _ => "",
         };
@@ -214,6 +216,7 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::Think;
 
     fn choice(id: &str) -> Choice {
         Choice {
@@ -303,20 +306,25 @@ mod tests {
 
     #[test]
     fn an_effort_that_an_older_version_kept_holds_until_they_choose_another() {
-        let (chatgpt, ollama) = (of("chatgpt"), of("ollama"));
+        let (chatgpt, vllm, ollama) = (of("chatgpt"), of("vllm"), of("ollama"));
         let mut older = Config {
             codex_effort: "high".into(),
             reasoning_effort: "medium".into(),
             ..both("chatgpt:default")
         };
         assert_eq!(
-            [older.effort_of(chatgpt), older.effort_of(ollama)],
+            [older.effort_of(chatgpt), older.effort_of(vllm)],
             [Some("high"), Some("medium")]
         );
         assert_eq!(older.effort_of(of("openai")), None, "that was for servers of theirs");
+        assert_eq!(older.effort_of(ollama), None, "it thinks only where they said so");
+        older.ollama.think = Think::All(true);
+        assert_eq!(older.effort_of(ollama), Some("medium"));
         older.choose(chatgpt, &kept("", ""));
-        older.choose(ollama, &kept("m", ""));
-        assert_eq!([older.effort_of(chatgpt), older.effort_of(ollama)], [None, None]);
+        for theirs in [vllm, ollama] {
+            older.choose(theirs, &kept("m", ""));
+        }
+        assert_eq!([chatgpt, vllm, ollama].map(|of| older.effort_of(of)), [None; 3]);
         assert_eq!(older.now().codex_effort, "low");
     }
 

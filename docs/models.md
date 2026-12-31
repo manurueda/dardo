@@ -263,6 +263,10 @@ buttons again and again, and `e2b` of the third gave up after the name.
 
 ## Try one yourself
 
+You choose the model, and how much it thinks before it acts, at **Model and effort** in the settings of Dardo,
+under the keys at the top of **General**. That holds from your next order on, and “(recommended)” stands there only
+beside what was measured.
+
 No command does this for you. These ten orders have a little of everything, and nothing is sent, paid or
 deleted in them. Say or type each one twice, in your own language:
 

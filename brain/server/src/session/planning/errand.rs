@@ -116,7 +116,7 @@ impl Planning {
         let errand = Errand {
             model: Box::new(Watched { model, begins }),
             finder: desk.finder(None),
-            online: egress::online_for(&spec, &place.config),
+            online: egress::online_for(&place.config.now().provider, &place.config),
             steps: place.config.most_turns() as usize,
             is_new,
             tongue: place.tongue(),
@@ -242,6 +242,30 @@ mod tests {
 
     fn typed(words: &str) -> Wanted {
         Wanted::new(words, Origin::User)
+    }
+
+    /// Also when nobody asks it anything: the next order does not wait for its start.
+    #[tokio::test(start_paused = true)]
+    async fn another_one_is_ready_as_soon_as_they_choose_it() {
+        let (world, kept) = world("drive", [""; 0]);
+        let chooses = async {
+            sleep(Duration::from_millis(1)).await;
+            assert_eq!(kept.readied.get(), 1);
+            for times in 2..5 {
+                world.place.config.tell();
+                sleep(Duration::from_millis(1)).await;
+                assert_eq!(kept.readied.get(), times);
+            }
+        };
+        tokio::select! {
+            _ = world.session.planning.stays_ready() => {}
+            () = chooses => {}
+        }
+        assert_eq!(
+            world.services.told.borrow().len(),
+            1,
+            "the same one goes on where nothing is another"
+        );
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]

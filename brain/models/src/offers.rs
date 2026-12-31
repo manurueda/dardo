@@ -290,11 +290,31 @@ fn offered(provider: &Provider, words: &Words, model: &Value, twin: Option<&Valu
     offered.collect()
 }
 
-/// As OpenRouter says it of a model, and whoever writes a list as they do.
+/// As OpenRouter says it of a model, and whoever writes a list as they do. LM Studio has names of its own for it,
+/// and Ollama says only that a model can think.
 fn efforts(model: &Value) -> Vec<String> {
-    let said = model["reasoning"]["supported_efforts"].as_array();
-    let said = said.into_iter().flatten().filter_map(Value::as_str);
-    said.map(String::from).collect()
+    let can = &model["capabilities"];
+    if can
+        .as_array()
+        .is_some_and(|can| can.iter().any(|one| one == "thinking"))
+    {
+        return ["none", "low", "medium", "high"].map(String::from).into();
+    }
+    let said = [
+        &model["reasoning"]["supported_efforts"],
+        &can["reasoning"]["allowed_options"],
+    ];
+    let said = said
+        .into_iter()
+        .filter_map(Value::as_array)
+        .flatten()
+        .filter_map(Value::as_str);
+    let in_our_words = |effort| match effort {
+        "off" => "none",
+        "on" => "high",
+        effort => effort,
+    };
+    said.map(in_our_words).map(String::from).collect()
 }
 
 fn id_of(model: &Value) -> Option<&str> {
@@ -524,6 +544,26 @@ mod tests {
     }
 
     /// A second question goes out only to somebody who is there and gives no such list.
+    /// As Ollama 0.40.26 and llmster 0.1.6 of LM Studio wrote it on 31 December 2026.
+    #[tokio::test]
+    async fn a_server_that_says_which_models_think_is_heard() {
+        let ollama = r#"{"models": [
+            {"name": "qwen3:0.6b", "capabilities": ["completion", "tools", "thinking"]},
+            {"name": "qwen3-vl:4b-instruct", "capabilities": ["completion", "vision", "tools"]}]}"#;
+        let lm_studio = r#"{"models": [
+            {"type": "llm", "key": "qwen/qwen3-0.6b", "capabilities": {"vision": false, "trained_for_tool_use": true,
+                "reasoning": {"allowed_options": ["off", "on"], "default": "on"}}},
+            {"type": "llm", "key": "qwen/qwen3-vl-4b", "capabilities": {"vision": true, "trained_for_tool_use": true}}]}"#;
+        for (vendor, list, efforts) in [
+            ("ollama", ollama, "none low medium high"),
+            ("lmstudio", lm_studio, "none high"),
+        ] {
+            let (found, _) = found(vendor, [Answer::ok(list)], &[]).await;
+            let said = found.models.unwrap().into_iter().map(|one| one.efforts.join(" "));
+            assert_eq!(said.collect::<Vec<_>>(), [efforts, ""], "{vendor}");
+        }
+    }
+
     #[tokio::test]
     async fn the_list_that_says_more_is_asked_for_first() {
         let keys = [("OLLAMA_API_KEY", "k"), ("OPENAI_COMPATIBLE_API_KEY", "k")];

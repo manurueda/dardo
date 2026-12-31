@@ -537,13 +537,14 @@ mod tests {
                 "It needs a key. Type dardo key openai, or set OPENAI_API_KEY in your environment.",
             ]
         );
-        assert_eq!(file, both("openai:gpt-6-luna"));
+        // Nobody named a model, so they get whichever is recommended, also when that is another one some day.
+        assert_eq!(file, both("openai"));
         // There is no variable that says whose key it has.
         let (said, _) = used("llmgateway", None, &[]).await;
         assert_eq!(said.unwrap()[2], "It needs a key. Type dardo key llmgateway.");
         let (said, file) = used("Grok:grok-x", None, &[("XAI_API_KEY", "k")]).await;
         assert_eq!(said.unwrap()[2], "It is ready: key found in $XAI_API_KEY.");
-        assert_eq!(file, both("xai:grok-x"));
+        assert_eq!(file, both("xai:grok-x") + "models.xai = \"grok-x\"\n");
         let (said, _) = used("groq:m", None, &[("GROQ_API_KEY", "k")]).await;
         assert_eq!(
             said.unwrap()[3..],
@@ -566,7 +567,10 @@ mod tests {
         );
         assert_eq!(
             file,
-            format!("base_urls.vllm = \"{address}\"\n{}", both("vllm:my/model"))
+            format!(
+                "base_urls.vllm = \"{address}\"\n{}models.vllm = \"my/model\"\n",
+                both("vllm:my/model")
+            )
         );
     }
 
@@ -596,7 +600,7 @@ mod tests {
     #[tokio::test]
     async fn whoever_runs_live_apart_stays_and_is_named() {
         let gets = |who: &str| format!("What you say and your screen go to {who}.");
-        let plans = "provider = \"openai:gpt-6-luna\"\n";
+        let plans = "provider = \"openai\"\n";
         for (live, who, stays) in [
             ("off", "OpenAI", "off"),
             // They get the voice.
@@ -622,7 +626,7 @@ mod tests {
         let said = said.unwrap();
         assert_eq!(said[1], "What you say and your screen go to Anthropic.");
         assert!(!said.concat().contains("Live stays"), "{said:?}");
-        assert_eq!(file, both("claude-code:claude-sonnet-5-6"));
+        assert_eq!(file, both("claude-code"));
     }
 
     /// Whoever runs the new one could read it.
@@ -920,7 +924,8 @@ mod tests {
     #[tokio::test]
     async fn one_that_cannot_talk_does_the_rest() {
         let (said, file) = used("gemini-computer-use:x", None, &[("GEMINI_API_KEY", "k")]).await;
-        assert_eq!(file, "provider = \"gemini-computer-use:x\"\n");
+        let lines = "provider = \"gemini-computer-use:x\"\nmodels.gemini-computer-use = \"x\"\n";
+        assert_eq!(file, lines);
         let said = said.unwrap();
         assert_eq!(said[1], "What you say and your screen go to Google, Anthropic.");
         assert_eq!(said.len(), 3, "their settings say nothing of Live: {said:?}");
