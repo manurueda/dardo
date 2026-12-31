@@ -2,6 +2,7 @@
 //! a model gets: it has 4,096 tokens on most computers, and what does not fit is
 //! left out without a word. What Dardo tells a model is longer than that.
 
+use std::cell::Cell;
 use std::rc::Rc;
 
 use async_stream::try_stream;
@@ -35,6 +36,8 @@ pub struct Ollama {
     space: Space,
     /// `None`: as the model does by itself.
     think: Option<Value>,
+    /// It has said so. What the user chose is for every model that they have there.
+    cannot_think: Cell<bool>,
 }
 
 /// Any server at this port of this computer is Ollama, whatever they call it.
@@ -53,16 +56,21 @@ impl Ollama {
             endpoint: Endpoint::new(http, provider, model, access, "").asked_at(url),
             space: space_of(model),
             think: thinking(provider, model, config),
+            cannot_think: Cell::new(false),
         }
     }
 
     fn body<'a>(&'a self, messages: Vec<Said<'a>>, max_tokens: u32) -> Body<'a> {
-        let thinks = self.think != Some(Value::Bool(false));
+        let think = match self.cannot_think.get() {
+            true => Some(false.into()),
+            false => self.think.clone(),
+        };
+        let thinks = think != Some(Value::Bool(false));
         Body {
             model: &self.model,
             messages,
             stream: true,
-            think: self.think.as_ref(),
+            think,
             options: Options {
                 num_ctx: ROOM,
                 num_predict: max_tokens + if thinks { manners::ROOM } else { 0 },
@@ -71,7 +79,29 @@ impl Ollama {
         }
     }
 
+    /// Whether that is what is wrong. It is not asked to think again.
+    fn cannot_think(&self, why: &ModelError) -> bool {
+        why.to_string().contains("does not support thinking") && !self.cannot_think.replace(true)
+    }
+
     fn ask<'a>(&'a self, turn: Turn<'a>) -> impl Stream<Item = Result<String, ModelError>> + 'a {
+        try_stream! {
+            let mut is_asked_again = false;
+            for await piece in self.once(turn) {
+                match piece {
+                    Err(why) if self.cannot_think(&why) => is_asked_again = true,
+                    piece => yield piece?,
+                }
+            }
+            if is_asked_again {
+                for await piece in self.once(turn) {
+                    yield piece?;
+                }
+            }
+        }
+    }
+
+    fn once<'a>(&'a self, turn: Turn<'a>) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         let timing = turn.timing;
         try_stream! {
             let body = self.body(written(turn.messages, Said::new), turn.max_tokens);
@@ -114,8 +144,11 @@ impl Model for Ollama {
     fn warm(&self) -> LocalBoxFuture<'_, Result<(), ModelError>> {
         Box::pin(async move {
             // With as much room as the requests: otherwise it would read it again for them.
-            let nothing = self.body(vec![], 0);
-            self.endpoint.answer(&nothing).await.map(drop)
+            let reads = async || self.endpoint.answer(&self.body(vec![], 0)).await.map(drop);
+            match reads().await {
+                Err(why) if self.cannot_think(&why) => reads().await,
+                read => read,
+            }
         })
     }
 
@@ -154,7 +187,7 @@ struct Body<'a> {
     messages: Vec<Said<'a>>,
     stream: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
-    think: Option<&'a Value>,
+    think: Option<Value>,
     options: Options,
 }
 
@@ -191,7 +224,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::testing::{counted, frame, lines, made, made_anew, reply_to, sent, text_of};
+    use crate::testing::{counted, frame, lines, made, made_anew, reply_to, sent, settings, text_of};
 
     fn text(text: &str) -> Value {
         json!({"message": {"role": "assistant", "content": text}, "done": false})
@@ -313,6 +346,29 @@ mod tests {
             matches!(e.trouble(), Some(Trouble::NoModel { of: "Ollama", .. })),
             "{e}"
         );
+    }
+
+    /// They had another one think, and that one is gone.
+    #[tokio::test]
+    async fn a_model_that_cannot_think_is_asked_without() {
+        let refused = || Answer::status(400, r#"{"error": "\"llava\" does not support thinking"}"#);
+        let ok = || lines(&[text("ok"), done()]);
+        for is_read_first in [false, true] {
+            let read = is_read_first.then(|| Answer::ok("{}"));
+            let server = StubServer::start([refused()].into_iter().chain(read).chain([ok(), ok()]));
+            let mut config = settings("ollama:llava", server.url("/v1"), &[]);
+            config.efforts.insert("ollama".into(), "high".into());
+            let model = crate::make("ollama:llava", &config, &Http::new()).unwrap();
+            if is_read_first {
+                model.warm().await.unwrap();
+            }
+            for _ in 0..2 {
+                assert_eq!(text_of(&*model, &[]).await, "ok");
+            }
+            let asked: Vec<_> = sent(&server).iter().map(|body| body["think"].clone()).collect();
+            assert_eq!(asked[0], json!("high"));
+            assert!(asked[1..].iter().all(|think| *think == json!(false)), "{asked:?}");
+        }
     }
 
     #[test]
