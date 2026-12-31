@@ -568,9 +568,18 @@ mod tests {
         }
         for (title, role) in [
             ("Heading+=Delete 124x20 < Group+ 124x92 < Group+ 1024x300", "text"),
-            ("Text+=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group 124x92", "text"),
-            ("Text+=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group+ 124x92 < Group+ 1024x300", "text"),
-            ("Cell+=Delete 40x18 < Cell+ 190x18 [Ana / The plan for the noon] < Group 190x18", "cell"),
+            (
+                "Text+=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group 124x92",
+                "text",
+            ),
+            (
+                "Text+=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group+ 124x92 < Group+ 1024x300",
+                "text",
+            ),
+            (
+                "Cell+=Delete 40x18 < Cell+ 190x18 [Ana / The plan for the noon] < Group 190x18",
+                "cell",
+            ),
         ] {
             let node = recorded(title).clicked().expect(title);
             assert!(!node.boxed, "{title}");

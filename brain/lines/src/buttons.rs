@@ -110,7 +110,10 @@ static MEANINGS: LazyLock<HashMap<String, Vec<Meaning>>> = LazyLock::new(|| {
     for (row, name) in NAMES.iter().enumerate() {
         for (language, words) in Language::ALL.into_iter().zip(name.words) {
             for word in words.split('|') {
-                meanings.entry(plain(word)).or_default().push(Meaning { language, row, word });
+                meanings
+                    .entry(plain(word))
+                    .or_default()
+                    .push(Meaning { language, row, word });
             }
         }
     }

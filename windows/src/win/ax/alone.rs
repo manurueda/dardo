@@ -246,6 +246,11 @@ impl Outwards for Around<'_> {
 
     fn in_box(&self, nth: usize) -> Option<UiaElement> {
         let mut left = PARTS;
-        self.eyes.whole(self.boxes.get()?.get(nth)?, &self.eyes.in_box, self.eyes.soon(), &mut left)
+        self.eyes.whole(
+            self.boxes.get()?.get(nth)?,
+            &self.eyes.in_box,
+            self.eyes.soon(),
+            &mut left,
+        )
     }
 }

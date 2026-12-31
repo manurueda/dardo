@@ -315,7 +315,9 @@ mod tests {
                 does: does.into(),
                 also: also.map(String::from),
             };
-            named.names(own.map(|name| name.map(String::from))).map(Option::unwrap_or_default)
+            named
+                .names(own.map(|name| name.map(String::from)))
+                .map(Option::unwrap_or_default)
         };
         let delete = names("Delete", "Delete", None, [None, Some("Delete")]);
         assert_eq!(delete, ["Delete", "", ""]);
@@ -323,7 +325,10 @@ mod tests {
         assert_eq!(pay, ["Pay 40 €", "", "Pay €"]);
         // What its app calls it stays, whatever else there is to say.
         let own = [Some("Pay €20 to Ana"), Some("Report 12")];
-        assert_eq!(names("Send", "Send", Some("Delete"), own), ["Send", "Pay €20 to Ana", "Report 12"]);
+        assert_eq!(
+            names("Send", "Send", Some("Delete"), own),
+            ["Send", "Pay €20 to Ana", "Report 12"]
+        );
         let picture = names("Send", "Send", Some("Delete"), [Some("Delete"), None]);
         assert_eq!(picture, ["Send", "Delete", ""]);
     }

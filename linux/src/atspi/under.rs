@@ -335,7 +335,13 @@ mod tests {
     #[test]
     fn an_app_that_says_no_more_in_time_has_said_what_its_dialog_asks() {
         let mut bus = FakeBus::fixture();
-        bus.put("/ask", ROLE_DIALOG, "Delete report?", [150, 150, 200, 100], &["/ask/ok"]);
+        bus.put(
+            "/ask",
+            ROLE_DIALOG,
+            "Delete report?",
+            [150, 150, 200, 100],
+            &["/ask/ok"],
+        );
         bus.put("/ask/ok", BUTTON, "OK", [160, 200, 60, 20], &["/ask/tick"]);
         bus.put("/ask/tick", IMAGE, "", [160, 200, 20, 20], &[]);
         bus.show("/ask");
@@ -356,7 +362,11 @@ mod tests {
         bus.show("/row");
         bus.takes = Duration::from_millis(50);
         assert_eq!(click(&mut bus, [290, 270]), None);
-        let asked = bus.info_reads.iter().filter(|one| one.path.starts_with("/row/")).count();
+        let asked = bus
+            .info_reads
+            .iter()
+            .filter(|one| one.path.starts_with("/row/"))
+            .count();
         assert!(asked < 20, "{asked}");
     }
 

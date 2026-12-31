@@ -61,7 +61,9 @@ impl App for Asked<'_> {
         let mut left = vec![self.near[nth].clone()];
         let end = Instant::now() + TIME;
         for _ in 0..IN_A_BOX {
-            let Some(part) = left.pop().filter(|_| Instant::now() < end) else { break };
+            let Some(part) = left.pop().filter(|_| Instant::now() < end) else {
+                break;
+            };
             let inside = self.src.children(&part.0).unwrap_or_default();
             let inside = inside.into_iter().take(IN_A_BOX).take_while(|_| Instant::now() < end);
             let known = |one| self.src.info(&one).ok().map(|info| (one, info));
