@@ -92,6 +92,37 @@ pub fn keyboard(wparam: u32, vk: u32, scan: u32, extra: usize, t: f64) -> Option
     })
 }
 
+/// In seconds. Windows notes a key as down once the hooks of all programs have
+/// seen it, and waits no longer than this for one of them.
+const NOTED_WITHIN: f64 = 1.0;
+
+/// When the user last pressed Control, for as long as they hold it. Where it goes up
+/// while Windows asks something on a desktop of its own, or in the window of an
+/// administrator, no hook sees that: whoever held it to say one thing would be heard
+/// without an end.
+#[derive(Debug, Default)]
+pub struct ControlDown(Option<f64>);
+
+impl ControlDown {
+    /// That it went up, when none of the `events` tells it. `is_down`: for Windows, now.
+    pub fn went_up(&mut self, events: &[UserEvent], now: f64, is_down: impl FnOnce() -> bool) -> Option<UserEvent> {
+        for event in events.iter().filter(|event| event.tag != EVENT_TAG) {
+            if let UserEventKind::Control { down } = event.kind {
+                self.0 = down.then_some(event.t);
+            }
+        }
+        if now < self.0? + NOTED_WITHIN || is_down() {
+            return None;
+        }
+        self.0 = None;
+        Some(UserEvent {
+            kind: UserEventKind::Control { down: false },
+            tag: 0,
+            t: now,
+        })
+    }
+}
+
 /// MSLLHOOKSTRUCT fields to an event. `extra` is dwExtraInfo.
 pub fn mouse(wparam: u32, extra: usize, t: f64) -> Option<UserEvent> {
     let kind = match wparam {
@@ -201,5 +232,27 @@ mod tests {
         assert_eq!(told(WM_KEYDOWN, VK_RMENU, 0x38), Some(key));
         assert_eq!(told(WM_KEYUP, VK_LCONTROL, 0x21D), None);
         assert_eq!(told(WM_KEYUP, VK_RMENU, 0x38), Some(UserEventKind::KeyUp));
+    }
+
+    #[test]
+    fn a_control_that_goes_up_unseen_is_up_a_second_later() {
+        let press = |extra, t| keyboard(WM_KEYDOWN, VK_LCONTROL, 0x1D, extra, t).unwrap();
+        let up = |t| keyboard(WM_KEYUP, VK_LCONTROL, 0x1D, 0, t).unwrap();
+        let mut control = ControlDown::default();
+        let mut told = |events: &[UserEvent], now, is_down: bool| {
+            let up = control.went_up(events, now, || is_down);
+            up.map(|event| (event.kind, event.tag, event.t))
+        };
+        let is_up = |t| Some((UserEventKind::Control { down: false }, 0, t));
+        assert_eq!(told(&[press(0, 1.0)], 1.0, false), None, "not noted yet");
+        assert_eq!(told(&[], 1.9, false), None);
+        assert_eq!(told(&[], 5.0, true), None, "they hold it");
+        assert_eq!(told(&[], 5.1, false), is_up(5.1));
+        assert_eq!(told(&[], 9.0, false), None, "that is told once");
+        // A keyboard says again and again that it is down.
+        assert_eq!(told(&[press(0, 10.0), press(0, 11.5)], 12.0, false), None);
+        assert_eq!(told(&[], 12.5, false), is_up(12.5));
+        assert_eq!(told(&[press(0, 20.0), up(20.1)], 30.0, false), None);
+        assert_eq!(told(&[press(EXTRA_INFO, 40.0)], 50.0, false), None);
     }
 }

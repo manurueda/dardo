@@ -17,11 +17,17 @@ use dardo_protocol::Mode;
 use dardo_windows::keys::{EXTRA_INFO, MODIFIER_VKS};
 use dardo_windows::win::probe;
 use dardo_windows::{WINDOWS, win};
+use windows::Win32::Foundation::GENERIC_ALL;
+use windows::Win32::System::StationsAndDesktops::{
+    CloseDesktop, CreateDesktopW, DESKTOP_CONTROL_FLAGS, GetThreadDesktop, HDESK, SetThreadDesktop, SwitchDesktop,
+};
+use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY,
     KEYEVENTF_KEYUP, SendInput, VIRTUAL_KEY, VK_ESCAPE, VK_LCONTROL, VK_RCONTROL,
 };
 use windows::Win32::UI::WindowsAndMessaging::GetWindowTextW;
+use windows::core::{PCWSTR, w};
 
 use crate::alone::{Screen, THERE};
 use crate::home;
@@ -253,6 +259,74 @@ fn the_hooks_tell_when_control_goes_down_and_up() {
         .collect();
     let of = |agent| [(true, agent), (false, agent)].repeat(2);
     assert_eq!(told, [of(false), of(true)].concat());
+}
+
+/// A desktop of its own, as Windows has one for whoever wants the rights of an
+/// administrator. No hook of ours sees what the user does there.
+struct Question {
+    before: HDESK,
+    itself: HDESK,
+}
+
+impl Question {
+    fn comes_up() -> Question {
+        let (rights, how) = (GENERIC_ALL.0, DESKTOP_CONTROL_FLAGS(0));
+        // SAFETY: plain calls. Both handles live until this is dropped.
+        unsafe {
+            let before = GetThreadDesktop(GetCurrentThreadId()).unwrap();
+            let itself = CreateDesktopW(w!("Question"), PCWSTR::null(), None, how, rights, None);
+            let question = Question {
+                before,
+                itself: itself.unwrap(),
+            };
+            SwitchDesktop(question.itself).unwrap();
+            question
+        }
+    }
+
+    /// On a thread that belongs to it.
+    fn there(&self, does: impl FnOnce() + Send + 'static) {
+        let itself = self.itself.0 as usize;
+        let done = thread::spawn(move || {
+            // SAFETY: this thread has no window, and somebody waits for its end.
+            unsafe { SetThreadDesktop(HDESK(itself as *mut _)) }.unwrap();
+            does();
+        });
+        done.join().unwrap();
+    }
+}
+
+impl Drop for Question {
+    fn drop(&mut self) {
+        // SAFETY: see above.
+        unsafe {
+            SwitchDesktop(self.before).unwrap();
+            let _ = CloseDesktop(self.itself);
+        }
+    }
+}
+
+/// They hold it to say something, and a question of Windows comes up meanwhile.
+#[test]
+fn control_that_goes_up_behind_a_question_of_windows_is_up() {
+    if !enabled() {
+        return;
+    }
+    let monitor = win::monitor::Monitor::start().unwrap();
+    press(VK_LCONTROL, &[DOWN], 0);
+    let question = Question::comes_up();
+    question.there(|| press(VK_LCONTROL, &[UP], 0));
+    drop(question);
+    let mut told = vec![];
+    wait_for("Control to go up", || {
+        let events = monitor.drain().unwrap().into_iter();
+        told.extend(events.filter_map(|event| match event.kind {
+            UserEventKind::Control { down } => Some(down),
+            _ => None,
+        }));
+        (told.last() == Some(&false)).then_some(())
+    });
+    assert_eq!(told, [true, false]);
 }
 
 /// As it is for a user: their Notepad, their pointer and their keyboard. Nobody has to
