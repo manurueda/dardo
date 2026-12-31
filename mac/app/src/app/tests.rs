@@ -3479,17 +3479,25 @@ async fn the_seconds_that_they_choose_while_it_counts_down_are_the_ones_it_waits
     }
 }
 
-/// To mute it stops nothing. But nobody hears them say "cancel" then.
+/// To mute it stops nothing. But nobody hears them say "cancel" then. The keys for that are there
+/// to talk with as well.
 #[tokio::test(flavor = "local")]
 async fn who_mutes_it_while_it_counts_down_reads_which_key_stops_it() {
     let payment = json!({"confirm_id": "q1", "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
     let press = json!({"confirm_id": "q1", "summary": "Press Send", "countdown_s": 60.0, "by_itself": true});
-    for about in [payment, press] {
+    for (about, with_keys) in [(payment, false), (press, true)] {
         let world = World::hearing().await;
         world.say("confirm.request", about).await;
         let how = || world.scene().notice.map(|(_, how)| how);
         assert_eq!(how().as_deref(), Some("Say “cancel” to cancel"));
-        world.wish(Wish::Live(false)).await;
+        if with_keys {
+            for control in [Twice::Down, Twice::Up] {
+                world.mac.touch(Takeover::Control(control));
+                settle().await;
+            }
+        } else {
+            world.wish(Wish::Live(false)).await;
+        }
         assert_eq!(how().as_deref(), Some("Press Esc to cancel"));
         assert_eq!(answers(&world), []);
         after(4.0).await;
