@@ -113,6 +113,8 @@ impl Runner {
             How::WouldAsk
         } else if ran.stayed_behind {
             How::StayedBehind
+        } else if ran.is_late {
+            How::NotYet
         } else if ran.was_open {
             How::WasOpen
         } else if let Some(says) = &ran.chosen {

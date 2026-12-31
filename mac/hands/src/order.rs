@@ -112,7 +112,7 @@ pub struct Done {
     /// It sent a text to a program in a terminal, which may not have read it.
     pub unread: bool,
     /// What was opened, or gone to, is behind the windows of another app: in
-    /// Background nothing comes to the front.
+    /// Background nothing comes to the front, and otherwise it has not come yet.
     pub stayed_behind: bool,
     /// What it was to open was open already, and is in front now.
     pub was_open: bool,

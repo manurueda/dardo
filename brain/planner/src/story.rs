@@ -17,6 +17,8 @@ pub enum How {
     /// It opened an app or went to something in one, and that one is not in
     /// front: Background is on.
     StayedBehind,
+    /// It opened an app that has not come to the front. Some never do.
+    NotYet,
     /// It was to open something, which was open already and came to the front.
     WasOpen,
     /// It picked something in the menu of a list, which says this now. The words are
@@ -46,6 +48,7 @@ impl fmt::Display for How {
         match self {
             How::Ran => f.write_str("ok"),
             How::StayedBehind => f.write_str(STAYED_BEHIND),
+            How::NotYet => f.write_str("ok, but it has not come to the front yet"),
             How::WasOpen => f.write_str("ok, it was open already and is in front"),
             How::Chose(says) => write!(
                 f,
@@ -88,7 +91,13 @@ impl Ended {
     pub fn ran(&self) -> bool {
         matches!(
             self.how,
-            How::Ran | How::StayedBehind | How::WasOpen | How::Chose(_) | How::InNoPicture | How::WouldAsk
+            How::Ran
+                | How::StayedBehind
+                | How::NotYet
+                | How::WasOpen
+                | How::Chose(_)
+                | How::InNoPicture
+                | How::WouldAsk
         )
     }
 
