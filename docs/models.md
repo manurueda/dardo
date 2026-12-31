@@ -235,8 +235,9 @@ same.
 - **Another address.** Dardo looks where these programs are by themselves. If yours is somewhere else, name it:
   `dardo use llama-cpp:qwen3-vl-4b --at http://localhost:8080/v1`. An older llama.cpp is at that one. An address
   on another computer has to begin with `https://`.
-- **Closed?** The app opens Ollama out of sight when you press **This Mac** or ask for something, and waits for it. The
-  others you start yourself.
+- **Closed?** The app opens Ollama out of sight when you press **This Mac**, ask for something or turn
+  on Live, and waits for it. If you close it while Live is on, open it yourself. The others you start
+  yourself.
 - **Does it still answer?** `dardo doctor --ping` asks it for a word.
 
 ### Small ones that read pictures
