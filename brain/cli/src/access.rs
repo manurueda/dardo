@@ -196,6 +196,8 @@ impl Computer<'_> {
             ("whisper-local", _) => self.whisper_server(model).await,
             (_, Ok(model)) if store.has(model) => Access::ready("downloaded"),
             (_, Ok(model)) if store.is_coming(model) => Access::coming("on its way"),
+            // It gives one up that comes broken each time, and says that itself.
+            (_, Ok(_)) if self.app.is_some_and(App::has_a_problem) => Access::coming("not here yet"),
             (_, Ok(_)) if self.has_app() => Access::coming("not here yet: Dardo.app fetches it by itself"),
             (_, Ok(_)) if self.in_a_terminal => Access::coming("comes when Dardo starts"),
             (_, Ok(model)) => {
@@ -917,6 +919,18 @@ mod tests {
         };
         let speech = found(config, (false, true), look).await;
         assert_eq!(speech.state, "not here yet: Dardo.app fetches it by itself");
+    }
+
+    #[cfg(feature = "speech-models")]
+    #[tokio::test]
+    async fn what_the_app_has_given_up_it_does_not_fetch_by_itself() {
+        let app = app(|check| check.problem = Some("The speech model did not come.".into()));
+        let look = async |computer: Computer<'_>| {
+            let app = Some(&app);
+            Computer { app, ..computer }.speech().await
+        };
+        let speech = found(config(&[]), (false, true), look).await;
+        assert_eq!(speech, Access::coming("not here yet"));
     }
 
     #[tokio::test]
