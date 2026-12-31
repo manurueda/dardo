@@ -10,6 +10,8 @@
 mod kept;
 mod launch;
 mod problem;
+#[cfg(test)]
+mod real;
 mod server;
 mod thread;
 
