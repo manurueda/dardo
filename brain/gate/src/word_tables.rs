@@ -528,6 +528,19 @@ pub(crate) const IMPERATIVE_ANYWHERE: &[&str] = &[
     "열어|검색|찾아|클릭|입력|보여|닫아|주세요",
 ];
 
+/// Those of [`IMPERATIVE`] that only ask politely, and may ask somebody in the
+/// room. Whole words.
+pub(crate) const COURTESY: &[&str] = &[
+    "please",
+    "por favor",
+    "s'il te plaît|s'il vous plaît",
+    "bitte",
+    "пожалуйста",
+];
+
+/// And those of [`IMPERATIVE_ANYWHERE`].
+pub(crate) const COURTESY_ANYWHERE: &[&str] = &["من فضلك", "कृपया", "ください", "주세요"];
+
 /// Parts of the names of fields that take credentials, payment, identity or
 /// recovery details. They match anywhere, so a compound like Kartennummer or
 /// Bestätigungscode matches its stem. Broad on purpose: a false match only costs
