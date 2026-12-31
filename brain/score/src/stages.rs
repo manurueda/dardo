@@ -79,8 +79,8 @@ impl Stages {
         );
 
         let lines = order.does.last().into_iter().flatten();
-        let lines = lines.filter(|line| *line != LOOKS && !line.starts_with(DONE));
-        let its_last = lines.last();
+        let mut lines = lines.filter(|line| *line != LOOKS && !line.starts_with(DONE));
+        let its_last = lines.next_back();
         let runs = |what: &What| matches!(what, What::Runs(_));
         Stages {
             words: first(&|what| matches!(what, What::Hears(_))),
