@@ -20,8 +20,7 @@ futures-util.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
-tokio = { workspace = true, features = ["io-util", "macros", "net", "process", "test-util"] }
-tokio-tungstenite.workspace = true
+tokio = { workspace = true, features = ["macros", "test-util"] }
 
 [dev-dependencies]
 dardo-director = { workspace = true, features = ["testing"] }

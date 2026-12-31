@@ -22,9 +22,6 @@ pub const MOMENT: Duration = Duration::from_millis(20);
 const SAMPLES: usize = RATE as usize / 50;
 
 const LOUD: i16 = 4000;
-/// How much louder each piece is than the one before it, for a brain that is a program of its
-/// own: its ear gets the sound at another rate, where a level is no longer exact.
-const APART: i16 = 100;
 /// The sound of a room.
 const QUIET: i16 = 1;
 /// The speech model on a Mac hears all that they said so far in so much (measured).
@@ -91,35 +88,10 @@ impl Voice {
         vec![loud; SAMPLES]
     }
 
-    /// The same moment for a brain that is a program of its own.
-    pub fn next_apart(&self) -> Vec<i16> {
-        let apart = |sample| match sample > LOUD {
-            true => LOUD + (sample - LOUD) * APART,
-            false => sample,
-        };
-        self.next().into_iter().map(apart).collect()
-    }
-
-    /// What that ear has heard, after as long as the other one takes.
-    pub async fn hears_a_recording(&self, samples: &[i16]) -> String {
-        sleep(HEARS_WITHIN).await;
-        // Between two pieces the level is on its way from one to the other for a moment.
-        let numbers = samples.chunks_exact(80).filter_map(|moment| {
-            let (low, high) = (moment.iter().min()?, moment.iter().max()?);
-            let is_level = high.saturating_sub(*low) < APART / 5;
-            (is_level && *low > LOUD + APART / 2).then(|| ((low - LOUD + APART / 2) / APART) as usize)
-        });
-        self.words_of(numbers.collect())
-    }
-
     fn words_in(&self, samples: &[i16]) -> String {
         // A moment is as loud from its beginning to its end, so some of its samples say which one it is.
         let loud = samples.iter().step_by(SAMPLES / 8).filter(|sample| **sample > LOUD);
-        self.words_of(loud.map(|sample| (sample - LOUD) as usize).collect())
-    }
-
-    /// The pieces with these numbers. One that is heard for a while is there many times.
-    fn words_of(&self, mut numbers: Vec<usize>) -> String {
+        let mut numbers: Vec<usize> = loud.map(|sample| (sample - LOUD) as usize).collect();
         numbers.dedup();
         let said = self.said.borrow();
         let words = numbers.iter().map(|number| &*said[number - 1]);

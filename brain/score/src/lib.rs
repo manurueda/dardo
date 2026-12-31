@@ -9,7 +9,6 @@ mod compare;
 mod count;
 mod diary;
 mod director;
-mod doors;
 mod greeting;
 mod hand;
 mod happened;

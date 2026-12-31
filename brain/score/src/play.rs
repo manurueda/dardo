@@ -2,38 +2,27 @@
 //! stand-in, and the clock is the paused one of the test: it goes on when nobody has anything to do.
 
 use std::cell::Cell;
-use std::net::Ipv4Addr;
 use std::path::Path;
-use std::process::Stdio;
 use std::rc::Rc;
 use std::time::Duration;
-use std::{env, fs, io};
 
 use dardo::Outside;
 use dardo_http::Http;
 use dardo_kernel::config::{ConfigError, Sources};
-use dardo_kernel::connection::{Connection, Message};
-use dardo_kernel::job::unless;
+use dardo_kernel::connection::Connection;
 use dardo_kernel::model::System;
 use dardo_kernel::phrases::{Phrase, Phrases};
 use dardo_kernel::{Config, Conversation, Job, Model, Recognizer};
-use dardo_protocol::SESSION_PATH;
 use dardo_protocol::brain::SessionUpdate;
 use futures_util::future::{LocalBoxFuture, ready};
-use futures_util::{SinkExt, StreamExt};
 use tempfile::TempDir;
-use tokio::net::{TcpListener, TcpStream};
-use tokio::process::{Child, Command};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::time::{Instant, interval_at, sleep, sleep_until};
-use tokio_tungstenite::tungstenite::Message as Frame;
-use tokio_tungstenite::{WebSocketStream, client_async};
 
 use crate::app::App;
 use crate::claude::Claude;
 use crate::diary::Diary;
 use crate::director::Wrong;
-use crate::doors;
 use crate::happened::Happened;
 use crate::mac::Mac;
 use crate::order::Order;
@@ -50,8 +39,6 @@ const SEES_IT_WITHIN: Duration = Duration::from_secs(1);
 const QUIET: Duration = Duration::from_secs(2);
 /// What is not over by then never ends, if nobody says otherwise.
 const LONGEST: Duration = Duration::from_secs(5 * 60);
-/// A program that does not listen by then never does.
-const STARTS_WITHIN: Duration = Duration::from_secs(60);
 
 pub struct Player {
     diary: Rc<Diary>,
@@ -62,9 +49,7 @@ pub struct Player {
     longest: Cell<Duration>,
     began: Instant,
     /// The brain, its app and the microphone. They go on until this is dropped, and then the folder goes.
-    work: Vec<Job<()>>,
-    /// The brain, where it is a program of its own. It ends with this.
-    _program: Option<Child>,
+    work: [Job<()>; 3],
     home: TempDir,
 }
 
@@ -82,125 +67,39 @@ impl Player {
         let home = tempfile::tempdir().expect("there is room for a folder");
         let config = config(home.path(), settings).unwrap_or_else(|why| panic!("{why}"));
         let phrases = config.phrases.clone();
-        let stands = StandIns::default();
+        let mac = Mac::read("orders/mac.json", include_str!("../orders/mac.json"));
+        let mac = mac.unwrap_or_else(|why| panic!("{why}"));
+
+        let diary = Rc::<Diary>::default();
+        let voice = Rc::new(Voice::new(diary.clone()));
+        let claude = Claude::new(diary.clone());
         let played = Played {
-            voice: stands.voice.clone(),
-            claude: stands.claude.clone(),
+            voice: voice.clone(),
+            claude: claude.clone(),
         };
         let brain = dardo::start(Rc::new(config), Rc::new(played)).expect("this computer has random numbers");
         let (ours, theirs) = Connection::pair();
-        let brain = Job::spawn(async move { brain.attend(ours).await.expect("it takes such an app") });
-        let behind = Behind {
-            work: vec![brain],
-            program: None,
-            phrases,
-            home,
-        };
-        let player = Player::begins(stands, theirs, behind).await;
-        player.unwrap_or_else(|why| panic!("{why}"))
-    }
-
-    /// The same orders in `program`, the `dardo` of any version, by the clock of this computer. `claude_code` passes on
-    /// what the one of the user would say (`bin/speed.rs`). The error says why it cannot be played.
-    pub async fn of_program(program: &Path, claude_code: &Path, settings: &[(&str, &str)]) -> Result<Player, String> {
-        let begins = Player::with_doors(program, claude_code, settings).await;
-        let (stands, theirs, behind) = begins.map_err(|e| format!("{}: {e}", program.display()))?;
-        Player::begins(stands, theirs, behind).await
-    }
-
-    async fn with_doors(
-        program: &Path,
-        claude_code: &Path,
-        settings: &[(&str, &str)],
-    ) -> io::Result<(StandIns, Connection, Behind)> {
-        let home = tempfile::tempdir()?;
-        let door = || TcpListener::bind((Ipv4Addr::LOCALHOST, 0));
-        let (ear, mind) = (door().await?, door().await?);
-        let claude = home.path().join(format!("claude{}", env::consts::EXE_SUFFIX));
-        fs::copy(claude_code, &claude)?;
-        fs::write(claude.with_extension("port"), mind.local_addr()?.port().to_string())?;
-        // Nobody else gets this number so soon after.
-        let port = door().await?.local_addr()?.port();
-        let log = home.path().join("log.txt");
-        let mut brain = Command::new(program)
-            .args(["serve", "--port", &port.to_string()])
-            .envs(["HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"].map(|name| (name, home.path())))
-            .envs([("DARDO_PROVIDER", doors::MODEL), ("DARDO_LIVE_PROVIDER", doors::MODEL)])
-            .envs([
-                ("DARDO_STT", "off"),
-                ("DARDO_LOCAL_STT", "whisper-local"),
-                ("DARDO_STT_LANGUAGE", "en"),
-            ])
-            .envs([("DARDO_DECIDER", "local"), ("DARDO_DRIVE_ALLOWED", "1")])
-            .env(
-                "DARDO_WHISPER_LOCAL_BASE_URL",
-                format!("http://{}/v1", ear.local_addr()?),
-            )
-            .env("DARDO_CLAUDE_BIN", &claude)
-            .envs(settings.iter().copied())
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(fs::File::create(&log)?)
-            .kill_on_drop(true)
-            .spawn()?;
-        let start = Instant::now();
-        let stream = loop {
-            match TcpStream::connect((Ipv4Addr::LOCALHOST, port)).await {
-                Ok(stream) => break stream,
-                Err(e) if start.elapsed() > STARTS_WITHIN => return Err(e),
-                Err(_) => sleep(MOMENT).await,
-            }
-            if let Some(ended) = brain.try_wait()? {
-                let why = fs::read_to_string(&log)?;
-                return Err(io::Error::other(format!("it ended with {ended}: {why}")));
-            }
-        };
-        stream.set_nodelay(true)?;
-        let address = format!("ws://127.0.0.1:{port}{SESSION_PATH}");
-        let (socket, _) = client_async(address, stream).await.map_err(io::Error::other)?;
-        let (ours, theirs) = Connection::pair();
-        let stands = StandIns::default();
-        let (voice, claude) = (stands.voice.clone(), stands.claude.clone());
-        let behind = Behind {
-            work: vec![
-                Job::spawn(passes_on(socket, ours)),
-                Job::spawn(async move { doors::ear(ear, voice).await.expect("its ear has a door") }),
-                Job::spawn(async move { doors::claude(mind, claude).await.expect("its Claude has a door") }),
-            ],
-            program: Some(brain),
-            phrases: Phrases::default(),
-            home,
-        };
-        Ok((stands, theirs, behind))
-    }
-
-    /// `brain`: what an app hears of it, and where it hears the app.
-    async fn begins(stands: StandIns, brain: Connection, behind: Behind) -> Result<Player, String> {
-        let mac = Mac::read("orders/mac.json", include_str!("../orders/mac.json"))?;
-        let StandIns { diary, voice, claude } = stands;
-        let app = App::open(mac, diary.clone(), brain.told);
-        let mut work = behind.work;
-        work.push(Job::spawn(app.clone().work(brain.heard)));
-        let (sounds, is_a_program) = (voice.clone(), behind.program.is_some());
-        work.push(Job::spawn(microphone(app.clone(), move || match is_a_program {
-            true => sounds.next_apart(),
-            false => sounds.next(),
-        })));
+        let app = App::open(mac, diary.clone(), theirs.told);
+        let work = [
+            Job::spawn(async move { brain.attend(ours).await.expect("it takes such an app") }),
+            Job::spawn(app.clone().work(theirs.heard)),
+            Job::spawn(microphone(app.clone(), voice.clone())),
+        ];
         app.turns_live_on();
         let player = Player {
             diary,
             voice,
             claude,
             app,
-            phrases: behind.phrases,
+            phrases,
             longest: LONGEST.into(),
             began: Instant::now(),
             work,
-            _program: behind.program,
-            home: behind.home,
+            home,
         };
-        player.comes("it hears them", || player.app.is_live()).await?;
-        Ok(player)
+        let hears_them = player.comes("it hears them", || player.app.is_live()).await;
+        hears_them.unwrap_or_else(|why| panic!("{why}"));
+        player
     }
 
     /// From now on it is noted, too, when their words are text.
@@ -336,68 +235,12 @@ fn config(home: &Path, chosen: &[(&str, &str)]) -> Result<Config, ConfigError> {
     }
 }
 
-/// Who plays all that is not Dardo, and writes it down.
-struct StandIns {
-    diary: Rc<Diary>,
-    voice: Rc<Voice>,
-    claude: Rc<Claude>,
-}
-
-impl Default for StandIns {
-    fn default() -> StandIns {
-        let diary = Rc::<Diary>::default();
-        StandIns {
-            voice: Rc::new(Voice::new(diary.clone())),
-            claude: Claude::new(diary.clone()),
-            diary,
-        }
-    }
-}
-
-/// What a brain needs for as long as it is there.
-struct Behind {
-    work: Vec<Job<()>>,
-    program: Option<Child>,
-    phrases: Phrases,
-    home: TempDir,
-}
-
-/// What an app and a brain that is a program of its own say to each other, until one of them is gone.
-async fn passes_on(socket: WebSocketStream<TcpStream>, app: Connection) {
-    let Connection { mut heard, told } = app;
-    let (mut to, mut from) = socket.split();
-    let there = async {
-        while let Some(message) = heard.recv().await {
-            let sent = to.send(match message {
-                Message::Text(text) => Frame::text(text),
-                Message::Media(media) => Frame::binary(media),
-            });
-            if sent.await.is_err() {
-                return;
-            }
-        }
-    };
-    let back = async {
-        while let Some(Ok(frame)) = from.next().await {
-            let message = match frame {
-                Frame::Text(text) => Message::Text(text.as_str().into()),
-                Frame::Binary(media) => Message::Media(media.into()),
-                _ => continue,
-            };
-            if told.send(message).is_err() {
-                return;
-            }
-        }
-    };
-    let _ = unless(there, back).await;
-}
-
 /// It hears the room, too. When somebody else has kept this computer busy, it makes up for that, as a real one does.
-async fn microphone(app: Rc<App>, next: impl Fn() -> Vec<i16>) {
+async fn microphone(app: Rc<App>, voice: Rc<Voice>) {
     let mut moments = interval_at(Instant::now() + MOMENT, MOMENT);
     loop {
         moments.tick().await;
-        app.sounds(&next());
+        app.sounds(&voice.next());
     }
 }
 

@@ -324,6 +324,12 @@ After each action it waits until the app has reacted, and no longer: with an app
 that needs 30, 150 or 400 ms to show the change, one step of a task takes 117,
 224 or 430 ms on Windows and Linux. A fixed wait took a second.
 
+How long each of ten orders waits for Dardo itself stands in `brain/score/speed.txt`: when their words are text,
+when Claude is asked, the first press, the last one, and how much of all that nobody waited for Claude nor for the
+Mac. Both of them are played (`brain/score`), and Claude always takes 1.4 s. `brain/score/tests/speed.rs` plays them
+again in each try and is red when one of these is 20 ms longer, when Dardo asks Claude once more than before, or when
+it computes for more than 600 ms.
+
 ## What nobody measured
 
 - Dardo beside Skydive, on the same tasks.

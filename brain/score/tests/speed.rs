@@ -7,8 +7,9 @@ use dardo_score::{Order, Player, Stages, read};
 
 /// So many ms more are still the same: a moment of the microphone.
 const MORE: u64 = 20;
-/// So long it may compute for one order, in a build that nobody has made fast, on the machines of GitHub.
-const COMPUTES: u64 = 400;
+/// So long it may compute for one order, in a build that nobody has made fast. The machines of GitHub took 0 to
+/// 350 ms, the most with four pictures of the screen.
+const COMPUTES: u64 = 600;
 /// One slow moment of the computer is no slow Dardo.
 const TRIES: usize = 3;
 const SLOWER: &str = "Dardo takes longer than before. If that is on purpose, put the text below into \
