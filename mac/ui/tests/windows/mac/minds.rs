@@ -9,7 +9,7 @@ use dardo_ui::testing::{Shown, Window, Windows, samples};
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2_app_kit::{NSAccessibility, NSButton, NSPopUpButton, NSTextField, NSView, NSWorkspace};
-use objc2_foundation::{NSNumber, NSSize};
+use objc2_foundation::{NSNumber, NSSize, NSString};
 
 use super::look;
 use super::pages::{LEFT, RETURN, RIGHT, has_the_keyboard, open, press};
@@ -171,7 +171,16 @@ pub fn a_model_and_an_effort_are_chosen_from_menus(mtm: MainThreadMarker) {
     let hears = first.accessibilityLabel().map(|label| label.to_string());
     let says = Some("Sonnet 5.6 (recommended)");
     assert_eq!((reads.as_deref(), hears.as_deref()), (says, says));
+    // VoiceOver stops at the cell of a menu: "Model, Sonnet 5.6".
+    let value = || {
+        let value = menu.cell().and_then(|cell| cell.accessibilityValue());
+        value
+            .and_then(|value| value.downcast::<NSString>().ok())
+            .map(|value| value.to_string())
+    };
+    assert_eq!(value().as_deref(), Some("Sonnet 5.6"));
     stage.choose("Model", "Opus 5.6");
+    assert_eq!(value().as_deref(), Some("Opus 5.6"));
     assert!(matches!(&stage.wishes()[..], [Wish::Choose(wanted)] if wanted.model == "claude-opus-5-6"));
     stage.choose("Effort", "High");
     assert!(matches!(&stage.wishes()[..], [Wish::Choose(wanted)] if wanted.effort.as_deref() == Some("high")));

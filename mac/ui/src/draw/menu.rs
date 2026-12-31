@@ -96,6 +96,7 @@ define_class!(
         fn send(&self, action: Option<Sel>, target: Option<&AnyObject>) -> bool {
             // It shows another one, which is as wide as it is.
             self.invalidateIntrinsicContentSize();
+            self.is_heard();
             // SAFETY: with what it was called with.
             unsafe { msg_send![super(self), sendAction: action, to: target] }
         }
@@ -126,8 +127,21 @@ impl Menu {
             self.fill(options);
         }
         self.selectItemAtIndex(chosen.map_or(-1, |place| place as isize));
+        self.is_heard();
         self.invalidateIntrinsicContentSize();
         NSView::setNeedsDisplay(self, true);
+    }
+
+    /// Closed, it says the name alone of what is chosen, as one sees it, and not what is around that in the menu.
+    fn is_heard(&self) {
+        let options = self.ivars().options.borrow();
+        let on = options.get(self.indexOfSelectedItem().try_into().unwrap_or(usize::MAX));
+        let words = on.map(|item| NSString::from_str(&item.words));
+        // VoiceOver stops at its cell.
+        if let Some(cell) = self.cell() {
+            // SAFETY: a menu has words for a value.
+            unsafe { cell.setAccessibilityValue(words.as_ref().map(|words| &***words)) };
+        }
     }
 
     /// Two options may have the same name, which `addItemWithTitle` of the

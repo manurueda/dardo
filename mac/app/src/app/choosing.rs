@@ -108,13 +108,13 @@ impl App {
         let news = unfold(thinker.config.chosen.follow(), async |mut news| {
             news.changed().await.ok()?;
             let last = news.borrow_and_update().refused.last().cloned();
-            Some((then(move |app| app.is_refused(last)), news))
+            Some((then(move |app| app.gives_way(last)), news))
         });
         self.errands.start(Errand::Refused, news);
     }
 
     /// `None`: they have chosen another one, and nobody has refused it.
-    fn is_refused(&mut self, last: Option<Refused>) {
+    fn gives_way(&mut self, last: Option<Refused>) {
         let Some((refused, thinker)) = last.zip(self.thinker.as_ref()) else {
             return;
         };

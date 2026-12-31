@@ -97,13 +97,13 @@ impl World {
     }
 
     /// What the page says who thinks.
-    fn says(&self) -> (String, Option<String>) {
+    fn page_says(&self) -> (String, Option<String>) {
         let now = self.view().thinker.expect("somebody thinks");
         (format!("{}:{}", now.provider.id, now.model), now.effort)
     }
 
     /// Nothing ends for a choice, and no brain begins.
-    fn goes_on(&self) -> bool {
+    fn nothing_ended(&self) -> bool {
         (self.brains.started().len(), self.brain().sessions()) == (1, 1)
     }
 }
@@ -115,21 +115,21 @@ fn thinks(model: &str, effort: Option<&str>) -> (String, Option<String>) {
 #[tokio::test(flavor = "local")]
 async fn another_model_thinks_from_the_next_order_on() {
     let world = World::choosing().await;
-    assert_eq!(world.says(), thinks(OPUS, None));
+    assert_eq!(world.page_says(), thinks(OPUS, None));
     world.wish(wanted(OPUS, "high")).await;
     assert_eq!(
-        [world.goes_by(), world.says()],
+        [world.goes_by(), world.page_says()],
         [thinks(OPUS, Some("high")), thinks(OPUS, Some("high"))]
     );
     world.wish(wanted(SONNET, "low")).await;
     assert_eq!(
-        [world.goes_by(), world.says()],
+        [world.goes_by(), world.page_says()],
         [thinks(SONNET, None), thinks(SONNET, None)]
     );
     // What is recommended is nothing chosen.
     assert_eq!(*world.brains.kept.borrow(), [kept(OPUS, "high"), kept("", "")]);
     assert_eq!(world.view().settings.model, None, "it would count before the file");
-    assert!(world.goes_on());
+    assert!(world.nothing_ended());
 }
 
 /// Each is kept at once, so whoever closes Dardo right after has the last one, too.
@@ -144,10 +144,10 @@ async fn of_twenty_choices_the_last_one_counts() {
     assert_eq!(world.brains.kept.borrow().len(), 20);
     assert_eq!(world.brains.kept.borrow().last(), Some(&kept("", "high")));
     assert_eq!(
-        [world.goes_by(), world.says()],
+        [world.goes_by(), world.page_says()],
         [thinks(SONNET, Some("high")), thinks(SONNET, Some("high"))]
     );
-    assert!(world.goes_on());
+    assert!(world.nothing_ended());
 }
 
 #[tokio::test(flavor = "local")]
@@ -158,7 +158,7 @@ async fn a_choice_that_cannot_be_kept_changes_nothing() {
     let said = world.failure().await;
     assert!(said.contains("the disk is full"), "{said}");
     assert_eq!(
-        [world.goes_by(), world.says()],
+        [world.goes_by(), world.page_says()],
         [thinks(OPUS, None), thinks(OPUS, None)]
     );
 }
@@ -176,12 +176,12 @@ async fn of_a_refused_model_they_hear_who_goes_on() {
         "{said}"
     );
     assert_eq!(
-        [world.goes_by(), world.says()],
+        [world.goes_by(), world.page_says()],
         [thinks(SONNET, Some("high")), thinks(SONNET, Some("high"))]
     );
     // The next start does not try it again.
     assert_eq!(world.brains.kept.borrow().last(), Some(&kept("", "high")));
-    assert!(world.goes_on());
+    assert!(world.nothing_ended());
     // They have another plan now, and want it once more.
     world.wish(wanted(OPUS, "high")).await;
     assert_eq!(world.goes_by(), thinks(OPUS, Some("high")));
