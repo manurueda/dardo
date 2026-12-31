@@ -84,7 +84,7 @@ const KINDS: &[(&[&str], &[&str])] = &[
     (&["icon", "icono"], ICON),
 ];
 
-const ORDINALS: &[(usize, &[&str])] = &[
+pub const ORDINALS: &[(usize, &[&str])] = &[
     (1, &["first", "1st", "primer", "primero", "primera"]),
     (2, &["second", "2nd", "segundo", "segunda"]),
     (3, &["third", "3rd", "tercer", "tercero", "tercera"]),
@@ -96,7 +96,7 @@ const ORDINALS: &[(usize, &[&str])] = &[
     (9, &["ninth", "noveno", "novena"]),
     (10, &["tenth", "decimo", "decima"]),
 ];
-const LAST: &[&str] = &["last", "ultimo", "ultima"];
+pub const LAST: &[&str] = &["last", "ultimo", "ultima"];
 
 /// Words around a name that are not part of it.
 #[rustfmt::skip]

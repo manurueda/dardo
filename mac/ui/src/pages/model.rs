@@ -4,7 +4,7 @@
 use dardo_app::{Thinks, View, Wish};
 use dardo_language::texts;
 use dardo_language::who_thinks::Texts;
-use dardo_providers::{Choice, Wanted, name_of};
+use dardo_providers::{Choice, Wanted};
 
 use super::minds;
 use crate::own::Own;
@@ -55,7 +55,7 @@ fn is_on<'a>(now: &Thinks, of: &'a [Choice]) -> Option<&'a Choice> {
 fn before(now: &Thinks) -> String {
     match &*now.model {
         ANY => String::new(),
-        model => name_of(model),
+        model => now.provider.name_of(model),
     }
 }
 
@@ -68,6 +68,7 @@ fn models(now: &Thinks, is: Option<&Choice>, of: &[Choice], says: &Texts) -> Con
             provider,
             model,
             effort: effort.clone(),
+            is_effort_alone: false,
         }));
     };
     let on = is.map_or(&now.model, |is| &is.id);
@@ -90,6 +91,7 @@ fn efforts(now: &Thinks, is: &Choice, says: &Texts) -> Control {
             provider,
             model: model.clone(),
             effort: Some(effort),
+            is_effort_alone: true,
         }));
     };
     choice(options, &on, choose).named(says.effort)
@@ -166,6 +168,19 @@ mod tests {
         assert_eq!(wanted(&mut own), ("claude-opus-5-6".into(), None));
         page.choose(EFFORT, "Very high", &mut own);
         assert_eq!(wanted(&mut own), ("claude-sonnet-5-6".into(), Some("xhigh".into())));
+    }
+
+    /// The one that thinks may do so in place of theirs. They can choose it, too.
+    #[test]
+    fn a_menu_changes_only_what_it_shows() {
+        let (page, mut own) = (seen(&ready()), own());
+        for (menu, option, is_effort_alone) in [(MODEL, "Sonnet 5.6", false), (EFFORT, "High", true)] {
+            page.choose(menu, option, &mut own);
+            let Some(Wish::Choose(wanted)) = own.wishes().pop() else {
+                panic!("{menu}: they chose nothing");
+            };
+            assert_eq!(wanted.is_effort_alone, is_effort_alone, "{menu}");
+        }
     }
 
     #[test]

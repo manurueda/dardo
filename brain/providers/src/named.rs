@@ -1,9 +1,22 @@
 //! What people call a model, from the name that its maker's address has for it. Of the makers whose apps they
 //! know; any other one keeps the name that it has there, which is the one that whoever runs it knows.
 
+use crate::{Provider, Speaks};
+
 /// `gpt-6-luna`: "GPT-6 Luna". `claude-sonnet-5-6-20261201`: "Claude Sonnet 5.6".
 pub fn name_of(id: &str) -> String {
     known(id).unwrap_or_else(|| id.to_owned())
+}
+
+impl Provider {
+    /// The same of one of its models. Claude Code has only Claude's, and leaves that word out.
+    pub fn name_of(&self, id: &str) -> String {
+        let name = name_of(id);
+        match name.strip_prefix("Claude ") {
+            Some(short) if self.speaks == Speaks::ClaudeCode => short.to_owned(),
+            _ => name,
+        }
+    }
 }
 
 fn known(id: &str) -> Option<String> {
@@ -50,6 +63,7 @@ fn is_number(part: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::find;
 
     #[test]
     fn a_model_is_called_as_the_app_of_its_maker_does() {
@@ -69,6 +83,12 @@ mod tests {
         ] {
             assert_eq!(name_of(id), name);
         }
+    }
+
+    #[test]
+    fn claude_code_does_not_say_whose_its_models_are() {
+        let names = ["claude-code", "anthropic"].map(|of| find(of).unwrap().name_of("claude-opus-4-8"));
+        assert_eq!(names, ["Opus 4.8", "Claude Opus 4.8"]);
     }
 
     #[test]

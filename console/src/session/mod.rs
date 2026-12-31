@@ -212,6 +212,12 @@ impl Client {
     /// What there is to tell the user since it was last asked: what was done,
     /// what was not and why, and what the agent says.
     pub fn words(&mut self) -> Vec<String> {
+        // Whoever goes on has said nothing before that, and may cost them more.
+        if let Some(refused) = self.link.refused() {
+            let texts = &self.tongue.texts().who_thinks;
+            let told = texts.goes_on_with(&refused.name(), &refused.instead.name);
+            self.words.insert(0, told);
+        }
         mem::take(&mut self.words)
     }
 

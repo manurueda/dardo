@@ -50,6 +50,13 @@ pub struct Refused {
     pub is_gone: bool,
 }
 
+impl Refused {
+    /// What people call it, for whoever has not got the list that it was chosen from.
+    pub fn name(&self) -> String {
+        find(&self.of).map_or_else(|| self.model.clone(), |of| of.name_of(&self.model))
+    }
+}
+
 impl Default for Chosen {
     fn default() -> Chosen {
         Chosen(Arc::new(Sender::new(Now::default())))
@@ -62,9 +69,13 @@ impl Chosen {
         self.0.subscribe()
     }
 
-    /// Another brain begins, with the settings as they are now. What was refused stays so.
+    /// Another brain begins, with the settings as they are now. What was refused stays so, and nobody hears
+    /// of it twice.
     pub fn begins(&self) {
-        self.0.send_if_modified(|now| now.since.take().is_some());
+        self.0.send_if_modified(|now| {
+            now.since = None;
+            false
+        });
     }
 
     /// `model` was refused, and `instead` thinks from now on.
@@ -164,8 +175,9 @@ impl Config {
 
     /// The user wants this of `provider`.
     pub fn choose(&mut self, provider: &Provider, kept: &Kept) {
-        self.models.insert(provider.id.into(), kept.model.clone());
         self.efforts.insert(provider.id.into(), kept.effort.clone());
+        let Some(model) = &kept.model else { return };
+        self.models.insert(provider.id.into(), model.clone());
         if find(&split_spec(&self.provider).0).is_some_and(|thinks| thinks.id == provider.id) {
             // Whoever is there for Live alone stays.
             let talks = goes_along(&self.live_provider, &self.provider);
@@ -176,8 +188,8 @@ impl Config {
         }
     }
 
-    /// Whoever runs with settings that were these goes by them as they are now, from the next order on. What was
-    /// refused before is tried again: they want it once more, or have another plan.
+    /// Whoever runs with settings that were these goes by them as they are now, from the next order on. A model that
+    /// was refused before is tried again if these name it: they want it once more, or have another plan.
     pub fn tell(&self) {
         let since = Since {
             provider: self.provider.clone(),
@@ -185,9 +197,11 @@ impl Config {
             models: self.models.clone(),
             efforts: self.efforts.clone(),
         };
-        self.chosen.0.send_replace(Now {
-            since: Some(since),
-            refused: vec![],
+        let named = [&self.provider, &self.live_provider].map(|spec| split_spec(spec));
+        let is_named = |one: &Refused| named.iter().any(|(of, model)| one.of == *of && one.model == *model);
+        self.chosen.0.send_modify(|now| {
+            now.since = Some(since);
+            now.refused.retain(|one| !is_named(one));
         });
     }
 
@@ -221,9 +235,6 @@ impl Config {
 
     /// How much whoever this is is to think, as the user chose it. `None`: as Dardo asks for by itself.
     pub fn effort_of(&self, provider: &Provider) -> Option<&str> {
-        if self.is_quick {
-            return None;
-        }
         let older = match provider.id {
             "chatgpt" if !self.is_quick => &self.codex_effort,
             // That one was told to think by another setting.
@@ -231,7 +242,9 @@ impl Config {
             _ if provider.is_their_own() => &self.reasoning_effort,
             _ => "",
         };
-        let effort = self.efforts.get(provider.id).map_or(older, String::as_str).trim();
+        // A small job beside whoever thinks has little time, whatever they chose for that one.
+        let chosen = self.efforts.get(provider.id).filter(|_| !self.is_quick);
+        let effort = chosen.map_or(older, String::as_str).trim();
         (!effort.is_empty()).then_some(effort)
     }
 }
@@ -269,7 +282,7 @@ mod tests {
 
     fn kept(model: &str, effort: &str) -> Kept {
         Kept {
-            model: model.into(),
+            model: Some(model.into()),
             effort: effort.into(),
         }
     }
@@ -388,6 +401,19 @@ mod tests {
         assert_eq!(specs(&config.now()), ["chatgpt:least"; 2]);
     }
 
+    /// They have chosen another one while that brain ran.
+    #[test]
+    fn the_next_brain_is_no_news_of_what_was_refused() {
+        let mut config = both("chatgpt:small");
+        config.choose(of("chatgpt"), &kept("large", ""));
+        config.tell();
+        let mut news = config.chosen.follow();
+        config.chosen.refuse("chatgpt", "large", &choice("small"));
+        assert_eq!(news.borrow_and_update().refused.len(), 1);
+        config.chosen.begins();
+        assert!(!news.has_changed().unwrap(), "they were told");
+    }
+
     #[test]
     fn two_that_name_each_other_end_somewhere() {
         let config = both("chatgpt:large");
@@ -405,6 +431,28 @@ mod tests {
         config.choose(of("chatgpt"), &kept("large", ""));
         config.tell();
         assert_eq!(specs(&config.now()), ["chatgpt:large"; 2]);
+    }
+
+    /// They change only how much whoever goes on for it is to think.
+    #[test]
+    fn an_effort_alone_is_no_wish_for_a_refused_one() {
+        let theirs = both("chatgpt:large");
+        theirs.chosen.refuse("chatgpt", "large", &choice("small"));
+        let mut of_the_app = theirs.now();
+        of_the_app.models.insert("chatgpt".into(), "large".into());
+        let alone = Kept {
+            model: None,
+            effort: "high".into(),
+        };
+        of_the_app.choose(of("chatgpt"), &alone);
+        of_the_app.tell();
+        assert_eq!(of_the_app.models["chatgpt"], "large");
+        let now = theirs.now();
+        assert_eq!(specs(&now), ["chatgpt:small"; 2]);
+        assert_eq!(now.effort_of(of("chatgpt")), Some("high"));
+        // The next brain reads their file, which names it.
+        theirs.chosen.begins();
+        assert_eq!(specs(&theirs.now()), ["chatgpt:small"; 2]);
     }
 
     /// They press the key of whoever thinks for it, or have another plan.

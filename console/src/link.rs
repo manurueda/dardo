@@ -9,11 +9,13 @@ use std::time::{Duration, Instant};
 
 use dardo::{Installed, Outside};
 use dardo_kernel::Config;
+use dardo_kernel::config::{Now, Refused};
 use dardo_kernel::connection::{Connection, Message};
 use dardo_kernel::wire::Wire;
 use tokio::runtime::{Builder, Runtime};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::sync::mpsc::error::TryRecvError;
+use tokio::sync::watch::Receiver;
 use tokio::time::timeout;
 
 use crate::terminal;
@@ -29,6 +31,8 @@ pub struct Link {
     // its thread be waited for.
     pub wire: Wire,
     heard: UnboundedReceiver<Message>,
+    /// Who thinks, as the brain finds it out.
+    chosen: Receiver<Now>,
     waiting: Runtime,
     brain: Thread,
 }
@@ -48,11 +52,12 @@ pub struct Over;
 impl Link {
     pub fn start(config: Config, outside: Outsiders) -> io::Result<Link> {
         let (ours, its) = Connection::pair();
+        let chosen = config.chosen.follow();
         let brain = thread::Builder::new()
             .name("brain".into())
             .spawn(move || think(config, outside, its))?;
         let waiting = Builder::new_current_thread().enable_time().build()?;
-        Ok(Link::over(ours, waiting, Thread(Some(brain))))
+        Ok(Link::over(ours, chosen, waiting, Thread(Some(brain))))
     }
 
     /// To a brain that the test plays, on a clock that goes on only while the
@@ -61,13 +66,15 @@ impl Link {
     pub fn to(brain: Connection) -> io::Result<Link> {
         let mut waiting = Builder::new_current_thread();
         let waiting = waiting.enable_time().start_paused(true).build()?;
-        Ok(Link::over(brain, waiting, Thread(None)))
+        let chosen = Config::default().chosen.follow();
+        Ok(Link::over(brain, chosen, waiting, Thread(None)))
     }
 
-    fn over(Connection { heard, told }: Connection, waiting: Runtime, brain: Thread) -> Link {
+    fn over(Connection { heard, told }: Connection, chosen: Receiver<Now>, waiting: Runtime, brain: Thread) -> Link {
         Link {
             wire: Wire::new(told),
             heard,
+            chosen,
             waiting,
             brain,
         }
@@ -99,6 +106,12 @@ impl Link {
             Some(Message::Media(_)) => Ok(None),
             None => Err(Over),
         }
+    }
+
+    /// A model that was refused since this was last asked.
+    pub fn refused(&mut self) -> Option<Refused> {
+        self.chosen.has_changed().ok().filter(|is_news| *is_news)?;
+        self.chosen.borrow_and_update().refused.last().cloned()
     }
 
     /// Why it says nothing any more.

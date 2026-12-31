@@ -17,6 +17,7 @@ use crate::claude_code::ClaudeCodeModel;
 use crate::claude_process::{ClaudeCode, EFFORT, KeptClaude};
 use crate::codex::{ChatGpt, KeptChatGpt};
 use crate::computer_use::ComputerUse;
+use crate::efforts::needs_minutes;
 use crate::fake::Fake;
 use crate::followed;
 use crate::gemini::Gemini;
@@ -66,6 +67,8 @@ pub(crate) fn made(
 ) -> Result<Rc<dyn Model>, ConfigError> {
     let access = || config.access(provider);
     let manners = || Manners::new(provider, model, ways(provider, config));
+    let is_slow = !provider.is_a_plan() && config.effort_of(provider).is_some_and(needs_minutes);
+    let http = if is_slow { &http.patient() } else { http };
     Ok(match provider.speaks {
         Speaks::ClaudeCode => {
             let effort = config.effort_of(provider);

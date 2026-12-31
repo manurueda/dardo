@@ -2,12 +2,14 @@
 //! one before, and so it does when that is refused: the plan of the user lacks it, or it is gone.
 
 use std::cell::OnceCell;
+use std::mem;
 use std::rc::Rc;
 
 use async_stream::try_stream;
 use dardo_http::Http;
-use dardo_kernel::config::{Now, Refused};
+use dardo_kernel::config::{CoordinateSpace, Now, Refused};
 use dardo_kernel::model::{Cause, Space};
+use dardo_kernel::recipient::recipients;
 use dardo_kernel::{Config, Conversation, Frame, Message, Model, ModelError, Role, StreamTiming, Turn, split_spec};
 use dardo_providers::{Choice, Provider, Speaks, Trouble, find};
 use futures_util::StreamExt;
@@ -38,6 +40,8 @@ pub struct Followed {
     news: Receiver<Now>,
     job: Job,
     on: On,
+    /// Until the order ends. From the next one on it does as it prefers.
+    counts_as_before: bool,
     begins: Begins,
     model: Box<dyn Conversation>,
     /// Since it began, for whoever goes on in its place.
@@ -65,12 +69,21 @@ impl Job {
 }
 
 /// Who thinks from now on, when that is why the model of `spec` said nothing. `None`: it is not, or there
-/// is nobody.
+/// is nobody whom the user agreed to.
 fn gives_way(spec: &str, config: &Config, why: &ModelError) -> Option<Choice> {
     // Codex knows itself which models a plan has.
     find(&split_spec(spec).0).filter(|of| of.speaks != Speaks::Codex)?;
     let refused = refused(spec, config, why)?;
     let instead = refused.instead.clone();
+    // Whoever passes on hands the screen to the maker of the model, and the user agreed to one by name.
+    let other = format!("{}:{}", refused.of, instead.id);
+    let agreed = recipients([spec], config);
+    if !recipients([other.as_str()], config)
+        .iter()
+        .all(|one| agreed.contains(one))
+    {
+        return None;
+    }
     config.chosen.gives_way(refused);
     Some(instead)
 }
@@ -151,6 +164,7 @@ pub fn conversation(
         news,
         job,
         on: job.on(config),
+        counts_as_before: false,
         begins: Box::new(begins),
         model,
         said: vec![],
@@ -159,12 +173,33 @@ pub fn conversation(
 
 impl Followed {
     /// Whether another one begins with what they have chosen. Without one the one before goes on.
-    fn takes_up(&mut self) -> bool {
+    fn takes_up(&mut self, writes: CoordinateSpace) -> bool {
         self.on = self.job.on(&self.config);
-        let Some(model) = (self.begins)(&self.on.0, &self.config.now()) else {
+        let config = Config {
+            coordinate_space: writes,
+            ..self.config.now()
+        };
+        let Some(model) = (self.begins)(&self.on.0, &config) else {
             return false;
         };
         self.model = model;
+        true
+    }
+
+    /// The same in the middle of an order: what it is told, and whoever carries out its clicks, count as
+    /// the one before.
+    fn takes_over(&mut self) -> bool {
+        let space = self.model.space();
+        if !self.takes_up(self.config.coordinate_space) {
+            return false;
+        }
+        self.counts_as_before = self.model.space() != space;
+        if self.counts_as_before {
+            self.takes_up(match space {
+                Space::Pixels => CoordinateSpace::Pixels,
+                Space::Norm1000 => CoordinateSpace::Norm1000,
+            });
+        }
         true
     }
 }
@@ -198,7 +233,9 @@ impl Conversation for Followed {
             return false;
         }
         self.news.mark_unchanged();
-        self.job.on(&self.config) != self.on && self.takes_up()
+        let begins_anew = mem::take(&mut self.counts_as_before);
+        let is_another = self.job.on(&self.config) != self.on;
+        (is_another || begins_anew) && self.takes_up(self.config.coordinate_space)
     }
 
     fn changed(&self) -> LocalBoxFuture<'static, ()> {
@@ -239,7 +276,7 @@ impl Conversation for Followed {
             if let Some(why) = problem {
                 let is_silent = reply.is_empty();
                 let instead = is_silent.then(|| gives_way(&self.on.0, &self.config, &why)).flatten();
-                if instead.is_none() || !self.takes_up() {
+                if instead.is_none() || !self.takes_over() {
                     Err(why)?;
                 }
                 // It is told all that the other one was.
@@ -346,7 +383,7 @@ mod tests {
 
     use super::*;
     use crate::meant::Meant;
-    use crate::testing::{Stub, made, reply_to, settings, until};
+    use crate::testing::{Stub, events, made, reply_to, settings, until};
 
     const SONNET: &str = "claude-code:claude-sonnet-5-6";
     const OPUS: &str = "claude-code:claude-opus-5-6";
@@ -373,7 +410,7 @@ mod tests {
     fn choose(config: &Config, model: &str, effort: &str) {
         let mut of_the_app = config.clone();
         let kept = Kept {
-            model: model.into(),
+            model: Some(model.into()),
             effort: effort.into(),
         };
         of_the_app.choose(find("claude-code").unwrap(), &kept);
@@ -549,7 +586,6 @@ mod tests {
     #[tokio::test]
     async fn a_model_that_they_may_have_tomorrow_is_not_gone() {
         let anthropic = ["anthropic", "claude-9", "ANTHROPIC_API_KEY"];
-        let vercel = ["vercel", "ada/m-9", "AI_GATEWAY_API_KEY"];
         let of_gpt_9 = |said: &str| says(&said.replace("ONE", "the model `gpt-9`"));
         for ([of, model, key], status, said) in [
             // They may lack it, or a right.
@@ -574,7 +610,6 @@ mod tests {
             // Another one, and one that somebody else has.
             (OPENAI, 404, says("The model `gpt-9-mini` does not exist")),
             (OPENAI, 404, says("The model `my-gpt-9` does not exist")),
-            (vercel, 404, says("Model ada/m-9 not found")),
         ] {
             let found = after(&format!("{of}:{model}"), key, status, &said).await;
             assert_eq!(found, (start(of), Some(false)), "{status} {said}");
@@ -600,6 +635,47 @@ mod tests {
         let said = says("The model `m` does not exist.");
         let found = after("vllm:m", "VLLM_API_KEY", 404, &said).await;
         assert_eq!(found, ("vllm:m".into(), None));
+    }
+
+    /// What it was told, and whoever carries out its clicks, are for the one before.
+    #[tokio::test]
+    async fn whoever_goes_on_counts_as_the_one_before_until_the_order_ends() {
+        let refused = Answer::status(404, says("The model `ada/m-9` does not exist."));
+        let ok = || events(&[json!({"choices": [{"delta": {"content": "click 700 400"}}]})]);
+        let server = StubServer::start([refused, ok(), ok()]);
+        let spec = "groq:ada/m-9";
+        let mut config = settings(spec, server.url("/v1"), &[("GROQ_API_KEY", "k")]);
+        config.provider = spec.into();
+        let system = Box::new(|space| format!("Write X Y in {space:?}."));
+        let mut talk = crate::conversation(spec, &config, &Http::new(), system).unwrap();
+        for (begins, space) in [(false, Space::Pixels), (true, Space::Norm1000)] {
+            assert_eq!(talk.renew(), begins);
+            assert_eq!(talk.space(), space);
+            assert_eq!(ask(&mut *talk, "press send").await.unwrap(), "click 700 400");
+            assert_eq!((talk.name(), talk.space()), (&*start("groq"), space));
+            let last = server.requests().pop().unwrap().json().to_string();
+            assert!(last.contains(&format!("Write X Y in {space:?}.")), "{last}");
+        }
+        assert!(!talk.renew(), "it began anew once");
+    }
+
+    /// They agreed to somebody by name. OpenRouter hands what it gets to whoever made the model.
+    #[tokio::test]
+    async fn nobody_gets_it_whom_they_did_not_agree_to() {
+        for (spec, key, goes_on) in [
+            ("openrouter:google/gemini-9", "OPENROUTER_API_KEY", false),
+            ("openrouter:google/gemma-9:free", "OPENROUTER_API_KEY", false),
+            ("vercel:ada/m-9", "AI_GATEWAY_API_KEY", false),
+            ("openrouter:anthropic/claude-9", "OPENROUTER_API_KEY", true),
+        ] {
+            let (of, model) = split_spec(spec);
+            let found = after(spec, key, 404, &says(&format!("Model {model} not found"))).await;
+            let expected = match goes_on {
+                true => (start(&of), Some(false)),
+                false => (spec.into(), None),
+            };
+            assert_eq!(found, expected, "{spec}");
+        }
     }
 
     /// What is at an address of theirs knows only what it has itself, whatever its name.

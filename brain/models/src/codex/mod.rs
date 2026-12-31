@@ -422,7 +422,7 @@ mod tests {
         };
         let mut chosen = config(&stub);
         let high = Kept {
-            model: String::new(),
+            model: Some(String::new()),
             effort: "high".into(),
         };
         chosen.choose(&CHATGPT, &high);

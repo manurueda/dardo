@@ -27,13 +27,16 @@ pub struct Wanted {
     pub model: String,
     /// One of its [`Choice::efforts`].
     pub effort: Option<String>,
+    /// They touched nothing else. That model may think in place of the one that they chose.
+    pub is_effort_alone: bool,
 }
 
 /// The same, as the settings keep it. What is empty they have not chosen: they get what is recommended then,
 /// also when that is another one some day.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Kept {
-    pub model: String,
+    /// `None`: they did not touch it.
+    pub model: Option<String>,
     pub effort: String,
 }
 
@@ -56,8 +59,9 @@ impl Wanted {
             .as_deref()
             .filter(|effort| wanted.is_none_or(|choice| choice.takes(effort)));
         let effort = effort.filter(|effort| wanted.and_then(|choice| choice.effort.as_deref()) != Some(effort));
+        let model = || if is_usual { String::new() } else { self.model.clone() };
         Kept {
-            model: if is_usual { String::new() } else { self.model.clone() },
+            model: (!self.is_effort_alone).then(model),
             effort: effort.unwrap_or_default().to_owned(),
         }
     }
@@ -90,9 +94,15 @@ mod tests {
                 provider: find(of).unwrap(),
                 model: model.into(),
                 effort: effort.map(String::from),
+                is_effort_alone: false,
             };
-            let Kept { model, effort } = wanted.kept(&among);
-            format!("{model} {effort}")
+            let alone = Wanted {
+                is_effort_alone: true,
+                ..wanted.clone()
+            };
+            let (alone, kept) = (alone.kept(&among), wanted.kept(&among));
+            assert_eq!((alone.model, &alone.effort), (None, &kept.effort));
+            format!("{} {}", kept.model.unwrap(), kept.effort)
         };
         for (of, model, effort, expected) in [
             ("claude-code", "small", Some("low"), " "),
