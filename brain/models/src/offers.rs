@@ -80,6 +80,9 @@ pub fn has_ollama(env: &Env) -> bool {
     Programs::new(env).find("ollama", None).is_some()
 }
 
+/// Everybody's words for how much a model thinks, the least first.
+const BY_DEPTH: [&str; 7] = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
+
 pub async fn look_at_ollama(config: &Config, http: &Http) -> Found {
     look(find("ollama").expect("it is in the table"), config, http).await
 }
@@ -282,7 +285,44 @@ fn offered(provider: &Provider, words: &Words, model: &Value, twin: Option<&Valu
         names if names.is_empty() => id_of(model).into_iter().collect(),
         names => names,
     };
-    names.into_iter().map(|id| Offered { id: id.into(), sees }).collect()
+    // The least first, as a menu has them.
+    let rank = |effort: &String| BY_DEPTH.iter().position(|one| one == effort).unwrap_or(BY_DEPTH.len());
+    let mut efforts: Vec<_> = said.iter().flat_map(|model| efforts(model)).collect();
+    efforts.sort_by_key(rank);
+    efforts.dedup();
+    let offered = names.into_iter().map(|id| Offered {
+        id: id.into(),
+        sees,
+        efforts: efforts.clone(),
+    });
+    offered.collect()
+}
+
+/// As OpenRouter says it of a model, and whoever writes a list as they do. LM Studio has names of its own for it,
+/// and Ollama says only that a model can think.
+fn efforts(model: &Value) -> Vec<String> {
+    let can = &model["capabilities"];
+    if can
+        .as_array()
+        .is_some_and(|can| can.iter().any(|one| one == "thinking"))
+    {
+        return ["none", "low", "medium", "high"].map(String::from).into();
+    }
+    let said = [
+        &model["reasoning"]["supported_efforts"],
+        &can["reasoning"]["allowed_options"],
+    ];
+    let said = said
+        .into_iter()
+        .filter_map(Value::as_array)
+        .flatten()
+        .filter_map(Value::as_str);
+    let in_our_words = |effort| match effort {
+        "off" => "none",
+        "on" => "high",
+        effort => effort,
+    };
+    said.map(in_our_words).map(String::from).collect()
 }
 
 fn id_of(model: &Value) -> Option<&str> {
@@ -500,7 +540,11 @@ mod tests {
     }
 
     fn model(id: &str, sees: Option<bool>) -> Offered {
-        Offered { id: id.into(), sees }
+        Offered {
+            id: id.into(),
+            sees,
+            ..Offered::default()
+        }
     }
 
     fn asked(server: &StubServer) -> Vec<String> {
@@ -508,6 +552,26 @@ mod tests {
     }
 
     /// A second question goes out only to somebody who is there and gives no such list.
+    /// As Ollama 0.40.26 and llmster 0.1.6 of LM Studio wrote it on 31 December 2026.
+    #[tokio::test]
+    async fn a_server_that_says_which_models_think_is_heard() {
+        let ollama = r#"{"models": [
+            {"name": "qwen3:0.6b", "capabilities": ["completion", "tools", "thinking"]},
+            {"name": "qwen3-vl:4b-instruct", "capabilities": ["completion", "vision", "tools"]}]}"#;
+        let lm_studio = r#"{"models": [
+            {"type": "llm", "key": "qwen/qwen3-0.6b", "capabilities": {"vision": false, "trained_for_tool_use": true,
+                "reasoning": {"allowed_options": ["off", "on"], "default": "on"}}},
+            {"type": "llm", "key": "qwen/qwen3-vl-4b", "capabilities": {"vision": true, "trained_for_tool_use": true}}]}"#;
+        for (vendor, list, efforts) in [
+            ("ollama", ollama, "none low medium high"),
+            ("lmstudio", lm_studio, "none high"),
+        ] {
+            let (found, _) = found(vendor, [Answer::ok(list)], &[]).await;
+            let said = found.models.unwrap().into_iter().map(|one| one.efforts.join(" "));
+            assert_eq!(said.collect::<Vec<_>>(), [efforts, ""], "{vendor}");
+        }
+    }
+
     #[tokio::test]
     async fn the_list_that_says_more_is_asked_for_first() {
         let keys = [("OLLAMA_API_KEY", "k"), ("OPENAI_COMPATIBLE_API_KEY", "k")];

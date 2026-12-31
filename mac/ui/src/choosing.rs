@@ -179,13 +179,6 @@ impl Own {
         self.give(&address, give, taken);
     }
 
-    pub fn give_model(&mut self, model: String, taken: u32) {
-        if let Some(pick) = self.wanted().filter(|_| !model.is_empty()) {
-            pick.model = model;
-            self.try_it(taken);
-        }
-    }
-
     /// `puts`: into what they gave, and hands back what stood there.
     fn give(&mut self, new: &str, puts: impl FnOnce(&mut Pick) -> String, taken: u32) {
         let Some(pick) = self.wanted() else { return };

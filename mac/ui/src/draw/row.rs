@@ -33,6 +33,9 @@ const COLUMN: f64 = 118.0;
 const LIFT: f64 = 4.0;
 /// So high is one that asks for something.
 const ROOMY: f64 = 40.0;
+/// And one that is about the keys over it, whose menus are so far from each other.
+const ABOUT_KEYS: f64 = 36.0;
+const NEARER: f64 = 8.0;
 /// So much is over a question, which is nearer to the top of its window than to what one chooses.
 const QUESTION: f64 = 3.5;
 /// Of the sign before the words.
@@ -330,6 +333,7 @@ impl RowView {
             (
                 (row.ground, row.style, row.gap == Gap::None),
                 (row.wraps, row.is_cut, row.leads, row.is_roomy, row.is_part, row.is_foot),
+                row.is_about_keys,
                 (row.sign, row.round.is_some(), row.is_under),
                 // Which one it is changes nothing, but for the room of a dart.
                 row.mark.filter(|_| !is_whole).map(|mark| matches!(mark, Mark::Dart(_))),
@@ -504,7 +508,7 @@ fn room_of(row: &Row, room: Room) -> Room {
 fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
     let line = NSStackView::new(mtm);
     line.setOrientation(NSUserInterfaceLayoutOrientation::Horizontal);
-    line.setSpacing(GAP);
+    line.setSpacing(if row.is_about_keys { NEARER } else { GAP });
     let is_question = row.style == Style::Title && row.is_roomy;
     // What stands beside a sentence is in the middle of it.
     line.setAlignment(
@@ -534,7 +538,13 @@ fn line(row: &Row, room: Room, mtm: MainThreadMarker) -> Retained<NSStackView> {
     let is_drawn = row.picture.is_some() || row.letter.is_some();
     // What is asked is as high without its button, while it comes.
     if (!row.wraps || row.is_roomy) && !is_small(row) && !row.controls.iter().any(is_all_of_it) && !is_drawn {
-        let high = if row.is_roomy { ROOMY } else { HEIGHT };
+        let high = match row {
+            Row { is_roomy: true, .. } => ROOMY,
+            Row {
+                is_about_keys: true, ..
+            } => ABOUT_KEYS,
+            _ => HEIGHT,
+        };
         let height = line.heightAnchor().constraintGreaterThanOrEqualToConstant(high);
         height.setActive(true);
     }

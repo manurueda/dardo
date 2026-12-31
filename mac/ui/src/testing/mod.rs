@@ -86,7 +86,7 @@ impl Page {
         Some(kind)
     }
 
-    fn control(&self, name: &str) -> &Kind {
+    pub fn control(&self, name: &str) -> &Kind {
         let names = || {
             self.0
                 .iter()

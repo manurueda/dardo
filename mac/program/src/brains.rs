@@ -8,17 +8,19 @@ use std::rc::Rc;
 use dardo::Outside;
 use dardo_app::{NotFetched, Provider, SpeechModel, Why};
 use dardo_http::Http;
-use dardo_kernel::config::Env;
+use dardo_kernel::config::{Env, user_file};
 use dardo_kernel::connection::Connection;
 use dardo_kernel::job::off_thread;
 use dardo_kernel::{Config, Job};
 use dardo_language::Texts;
 use dardo_models::accounts;
+use dardo_models::choices::choices;
+use dardo_models::choose::keep;
 use dardo_models::claude_process::{ClaudeCode, SetupError};
 use dardo_models::offers::look_at_ollama;
 use dardo_models::survey::survey;
-use dardo_models::take::{forget_key, models_of, take};
-use dardo_providers::{Is, Offer, Pick, Trouble};
+use dardo_models::take::{forget_key, take};
+use dardo_providers::{Choice, Is, Kept, Offer, Pick, Trouble};
 use dardo_speech::{MODELS, Store, StoreError, Tries, find};
 use futures_util::FutureExt;
 use futures_util::future::{LocalBoxFuture, join};
@@ -96,9 +98,17 @@ impl dardo_app::Brains for Brains {
         look.boxed_local()
     }
 
-    fn models(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<Vec<String>, Trouble>> {
+    fn choices(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Choice>> {
         let http = self.http.clone();
-        async move { models_of(&pick, &config, &http).await }.boxed_local()
+        async move { choices(&config, &http).await }.boxed_local()
+    }
+
+    fn keep(&self, provider: &dardo_providers::Provider, kept: &Kept, config: &Config) -> Result<(), String> {
+        let file = user_file(&config.env);
+        // Where that is says nothing to whoever pressed a menu.
+        let place = format!("{}: ", file.display());
+        let reason = |said: String| said.split_once(&place).map_or(said.clone(), |(_, why)| why.to_owned());
+        keep(kept, provider, config, &file).map_err(|why| reason(why.to_string()))
     }
 
     fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {

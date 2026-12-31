@@ -9,8 +9,8 @@ use std::path::{Path, PathBuf};
 use toml::de::{DeTable, DeValue};
 use toml::{Table, Value};
 
+use super::chosen::goes_along;
 use super::{CLAUDE, ConfigError, Env};
-use crate::egress::is_the_same_model;
 use crate::private;
 
 pub fn user_file(env: &Env) -> PathBuf {
@@ -21,12 +21,28 @@ pub fn user_file(env: &Env) -> PathBuf {
 /// rest, or `off`. Only the file tells. In the settings that run, a variable may name
 /// another one, and whoever has no key is left out.
 pub fn has_its_own_talker(file: &Path) -> bool {
+    let plans = word_in(file, "provider").unwrap_or_else(|| CLAUDE.into());
+    word_in(file, "live_provider").is_some_and(|talks| !goes_along(&talks, &plans))
+}
+
+/// Whether this file has that setting, whatever it says of it.
+pub fn is_in(file: &Path, setting: &Setting) -> bool {
+    value_in(file, setting.name).is_some_and(|value| match setting.of {
+        Some(of) => value.get(of).is_some(),
+        None => true,
+    })
+}
+
+/// What this file says of that setting. `None`: nothing, or that is no word.
+pub fn word_in(file: &Path, name: &str) -> Option<String> {
+    Some(value_in(file, name)?.as_str()?.to_owned())
+}
+
+fn value_in(file: &Path, name: &str) -> Option<Value> {
     let text = fs::read_to_string(file).unwrap_or_default();
     // Whoever writes into it says what is wrong with it.
-    let settings = parsed(&text).unwrap_or_default();
-    let named = |name| settings.get(&name_in(&settings, name))?.as_str();
-    let plans = named("provider").unwrap_or(CLAUDE);
-    named("live_provider").is_some_and(|talks| !is_the_same_model(talks, plans))
+    let mut settings = parsed(&text).unwrap_or_default();
+    settings.remove(&name_in(&settings, name))
 }
 
 /// A setting that a program writes.
@@ -215,11 +231,19 @@ mod tests {
             ("provider = 'openai:m'", false),
             ("provider = 'openai:m'\nlive_provider = 'openai:m'", false),
             ("provider = 'grok:m'\nlive-provider = 'xai:m'", false),
+            ("provider = 'openai'\nlive_provider = 'openai:default'", false),
             // Claude Code does the rest where nobody is named for that.
             ("live_provider = 'claude-code:claude-sonnet-5-6'", false),
             ("live_provider = 'claude-code:claude-opus-5-6'", true),
             ("live_provider = 'gemini-live:m'", true),
             ("provider = 'openai:m'\nlive_provider = 'openai:another'", true),
+            // These two hear, and that one only talks.
+            ("provider = 'openai'\nlive_provider = 'openai'", true),
+            ("provider = 'openai'\nlive_provider = 'openai:gpt-realtime'", true),
+            (
+                "provider = 'claude-code'\nlive_provider = 'claude-code:claude-haiku-5-5'",
+                true,
+            ),
             ("\u{feff}provider = 'openai:m'\r\nlive-provider = 'off'\r\n", true),
             ("not settings at all", false),
         ] {

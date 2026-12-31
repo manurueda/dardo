@@ -345,7 +345,7 @@ impl Planning {
     }
 
     fn by_a_model(&self, is_of_a_program: bool) -> Result<Way, Refusal> {
-        let config = &self.place.config;
+        let config = &self.place.config.now();
         check_key(&config.provider, config)?;
         match self.for_an_errand(is_of_a_program) {
             Some(model) => Ok(Way::Errand(model, None)),
@@ -355,7 +355,7 @@ impl Planning {
 
     fn planned(&self) -> Result<Way, Refusal> {
         let place = &self.place;
-        let spec = place.config.provider.clone();
+        let spec = place.config.now().provider;
         if is_scripted(&spec) && !place.terms.takes_scripts(place.terms.mode()) {
             return Err(Refusal::Scripted);
         }

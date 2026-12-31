@@ -49,12 +49,14 @@ pub struct Found {
     pub models: Result<Vec<Offered>, NoList>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Offered {
     /// As it is written after `vendor:`.
     pub id: String,
     /// Whether it takes pictures. `None`: their list does not say it.
     pub sees: Option<bool>,
+    /// How much it can be asked to think, the least first. Nothing: their list does not say it.
+    pub efforts: Vec<String>,
 }
 
 /// What is there instead of a list.
@@ -211,8 +213,13 @@ impl Found {
         if provider.id == "ollama" {
             return ollama::that_see(models);
         }
-        let see = models.filter(|model| model.sees != Some(false));
-        see.map(|model| &*model.id).collect()
+        let mut see: Vec<_> = models.filter(|model| model.sees != Some(false)).collect();
+        // Whoever is asked for a word may have to be read from the disk first, which takes minutes: those that
+        // are known to see come first, and each half has the order of the list.
+        if provider.is_their_own() {
+            see.sort_by_key(|model| model.sees.is_none());
+        }
+        see.into_iter().map(|model| &*model.id).collect()
     }
 }
 
@@ -242,11 +249,30 @@ mod tests {
         let offered = |(id, sees): &(&str, Option<bool>)| Offered {
             id: id.to_string(),
             sees: *sees,
+            ..Offered::default()
         };
         Is::Server(Found {
             address: "http://localhost:1/v1".into(),
             models: models.map(|models| models.iter().map(offered).collect()),
         })
+    }
+
+    /// Asking one may mean minutes until it is read from the disk: the likelier ones first.
+    #[test]
+    fn those_that_are_known_to_see_come_first_on_a_server() {
+        let models = [
+            ("unknown", None),
+            ("sees", Some(true)),
+            ("reads", Some(false)),
+            ("also", Some(true)),
+        ];
+        let of = |id: &str| match server(Ok(&models)) {
+            Is::Server(found) => found.that_see(find(id).unwrap()).join(" "),
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(of("vllm"), "sees also unknown");
+        // A service has them in its own order, and one to start with.
+        assert_eq!(of("groq"), "unknown sees also");
     }
 
     #[test]

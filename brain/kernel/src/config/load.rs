@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use toml::Table;
 
+use super::chosen::goes_along;
 use super::layers::{Layers, Trust};
 use super::{CLAUDE, Config, ConfigError, Env, split_spec, user_file};
 use crate::{egress, language};
@@ -48,7 +49,14 @@ impl Config {
         if let Some(app) = app_provider.filter(|_| !flag_provider) {
             config.meet_app_provider(app);
         }
+        config.provider = config.whole(&config.provider);
+        // Of a company with models that hear, its name alone stands for one of those.
+        if egress::gets_words(&config.live_provider) {
+            config.live_provider = config.whole(&config.live_provider);
+        }
         config.go_by_the_named();
+        config.keeps_the_named();
+        config.asks_codex();
         config.check()?;
         config.stt_language = language::normalize(&config.stt_language).map_err(ConfigError::new)?;
         // No shell reads what is written in a file.
@@ -83,7 +91,7 @@ impl Config {
                  app's choice is used (model in its settings.json)",
                 self.provider
             ));
-            if egress::is_the_same_model(&self.live_provider, &self.provider) && self.named.remove("live_provider") {
+            if goes_along(&self.live_provider, &self.provider) && self.named.remove("live_provider") {
                 self.live_provider = CLAUDE.into();
             }
         }
@@ -233,6 +241,10 @@ mod tests {
         // Somebody whom they want for that alone, and a model of the same service.
         assert_eq!(talks("gemini-live:x", opus), "gemini-live:x");
         assert_eq!(talks(openai, "openai:another"), openai);
+        // Nobody chose one of its models.
+        let file = home.user_file("provider = 'openai'\nlive_provider = 'openai:default'");
+        assert_eq!(file.load(&[], "", None).unwrap().live_provider, openai);
+        assert_eq!(file.load(&[], "", Some(opus)).unwrap().live_provider, opus);
     }
 
     #[test]

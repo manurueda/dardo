@@ -201,6 +201,11 @@ fn id_of(vendor: String) -> String {
     find(&vendor).map_or(vendor, |Provider { id, .. }| id.to_string())
 }
 
+/// Whether two specs name models of one AI.
+pub fn is_of_the_same(one: &str, other: &str) -> bool {
+    id_of(split_spec(one).0) == id_of(split_spec(other).0)
+}
+
 /// Whether two specs name one model: `grok:m` is `xai:m`.
 pub fn is_the_same_model(one: &str, other: &str) -> bool {
     let ((vendor, model), (other_vendor, other_model)) = (split_spec(one), split_spec(other));

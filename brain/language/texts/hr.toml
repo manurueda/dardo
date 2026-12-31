@@ -418,8 +418,31 @@ make_key = "Izradi"
 address = "Adresa vašeg poslužitelja"
 # en: No answer. Check the address
 no_answer = "Nema odgovora. Provjerite adresu"
-# en: Which model?
-which_model = "Koji model?"
+
+# en: Model and effort
+model_and_effort = "Model i trud"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Trud"
+# en: None
+not_at_all = "Bez truda"
+# en: Minimal
+minimal = "Minimalan"
+# en: Low
+low = "Nizak"
+# en: Medium
+medium = "Srednji"
+# en: High
+high = "Visok"
+# en: Very high
+very_high = "Vrlo visok"
+# en: Highest
+highest = "Najviši"
+# en: {name} (recommended)
+recommended = "{name} (preporučeno)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "Model {model} nije vam dostupan, pa nastavlja {other}."
 
 # en: Find another
 find_another = "Pronađi drugi"

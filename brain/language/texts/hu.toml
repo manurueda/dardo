@@ -413,8 +413,31 @@ make_key = "Létrehozás"
 address = "A szervere címe"
 # en: No answer. Check the address
 no_answer = "Nincs válasz. Ellenőrizze a címet"
-# en: Which model?
-which_model = "Melyik modell legyen?"
+
+# en: Model and effort
+model_and_effort = "Modell és ráfordítás"
+# en: Model
+model = "Modell"
+# en: Effort
+effort = "Ráfordítás"
+# en: None
+not_at_all = "Nincs"
+# en: Minimal
+minimal = "Minimális"
+# en: Low
+low = "Alacsony"
+# en: Medium
+medium = "Közepes"
+# en: High
+high = "Magas"
+# en: Very high
+very_high = "Nagyon magas"
+# en: Highest
+highest = "Legmagasabb"
+# en: {name} (recommended)
+recommended = "{name} (ajánlott)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "A(z) {model} nem érhető el Önnek, ezért a(z) {other} folytatja."
 
 # en: Find another
 find_another = "Másik keresése"

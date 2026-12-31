@@ -751,7 +751,7 @@ impl Turns<'_> {
 
     /// Whoever has a part in its turn. For a model on this computer that takes no internet.
     fn is_reached(&self, one: &Repeat) -> bool {
-        let config = &self.place.config;
+        let config = &self.place.config.now();
         let does_here = || egress::is_local(egress::Job::Planner, &config.provider, config);
         let looks_here = || {
             let looker = self.place.looker().ok().flatten();

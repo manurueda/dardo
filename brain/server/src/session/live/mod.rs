@@ -113,7 +113,7 @@ impl LiveMode {
         if self.state.borrow().is_heard() {
             return;
         }
-        let config = &self.place.config;
+        let config = &self.place.config.now();
         // An app offers only services that hear. Whoever wants a model that reads
         // says so in the settings, and that counts.
         let is_named = config.named.contains("live_provider") && egress::gets_words(&config.live_provider);
@@ -171,7 +171,7 @@ impl LiveMode {
 
     /// Whether the voice and the screen may go to that model.
     fn check(&self, picked: Option<&str>) -> Result<(), String> {
-        let config = &self.place.config;
+        let config = &self.place.config.now();
         let spec = picked.unwrap_or(&config.live_provider);
         if egress::is_off(spec) {
             return Err("no model runs Live: set live_provider in ~/.config/dardo/config.toml".into());

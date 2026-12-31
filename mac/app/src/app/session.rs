@@ -163,9 +163,12 @@ impl App {
                 self.agree_to_whom_they_took();
                 self.let_programs_ask();
                 self.look_at_models();
+                self.follow_refused();
+                self.forget_choices();
                 // They have them in front of them, and one has another address or key.
                 if !self.view.offers.is_empty() {
                     self.look_at_offers();
+                    self.look_at_choices();
                 }
                 self.look_at_what_it_knows();
                 self.read_orders();

@@ -413,8 +413,31 @@ make_key = "கீ உருவாக்கு"
 address = "உங்கள் சர்வரின் முகவரி"
 # en: No answer. Check the address
 no_answer = "பதில் இல்லை. முகவரியைச் சரிபாருங்கள்"
-# en: Which model?
-which_model = "எந்த AI மாடல்?"
+
+# en: Model and effort
+model_and_effort = "மாடல் மற்றும் முயற்சி"
+# en: Model
+model = "மாடல்"
+# en: Effort
+effort = "முயற்சி"
+# en: None
+not_at_all = "இல்லை"
+# en: Minimal
+minimal = "மிகக் குறைவு"
+# en: Low
+low = "குறைவு"
+# en: Medium
+medium = "நடுத்தரம்"
+# en: High
+high = "அதிகம்"
+# en: Very high
+very_high = "மிக அதிகம்"
+# en: Highest
+highest = "அதிகபட்சம்"
+# en: {name} (recommended)
+recommended = "{name} (பரிந்துரை)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} உங்களுக்குக் கிடைக்கவில்லை, எனவே {other} தொடர்கிறது."
 
 # en: Find another
 find_another = "வேறொன்றைத் தேடு"

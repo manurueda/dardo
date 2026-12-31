@@ -162,7 +162,7 @@ impl Manners {
 
     fn manner(&self, takes: Takes, max_tokens: u32) -> Manner {
         let way = self.ways.get(takes.way);
-        let room = if way.is_some_and(|way| way.thinks) { ROOM } else { 0 };
+        let room = way.map_or(0, |way| way.room);
         let mut fields = way.map(|way| way.fields.clone()).unwrap_or_default();
         if takes.keeps {
             fields.extend(self.keeps.clone());

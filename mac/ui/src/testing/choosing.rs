@@ -35,10 +35,6 @@ pub fn states() -> Vec<(&'static str, View, Own)> {
     let theirs = of("openai-compatible");
     let no_key = theirs.no_key(Where::Settings("dardo"));
     let busy = Trouble::Busy { of: theirs.name };
-    let which = Trouble::WhichModel {
-        of: "llama.cpp",
-        models: ["gemma4:e4b", "llama-4-scout", "qwen3-vl"].map(String::from).into(),
-    };
     let no_money = Trouble::NoMoney { of: "Google" };
     let shut = Own {
         unopened: of("gemini").key.and_then(|key| key.page).map(String::from),
@@ -64,7 +60,6 @@ pub fn states() -> Vec<(&'static str, View, Own)> {
         ("ollama", ready(), wants("This Mac", &ready())),
         ("address", ready(), wants("Your server", &ready())),
         ("away", ready(), refused(away, server())),
-        ("model", ready(), refused(which, server())),
         ("others", ready(), wants("Others", &ready())),
         ("found", ready(), gives("Others", "Find another", "ai")),
         ("not-found", ready(), gives("Others", "Find another", "xyzxyz")),
@@ -148,7 +143,6 @@ mod tests {
                 [Lit, Rests, Rests, Rests, Pressed, Rests],
                 "http://ada.example:8080/v1. No answer. Check the address",
             ),
-            ("model", [Lit, Rests, Rests, Rests, Pressed, Rests], "Which model?"),
             ("others", [Lit, Rests, Rests, Rests, Rests, Pressed], "Find another"),
             ("found", [Lit, Rests, Rests, Rests, Rests, Pressed], "ai"),
             (

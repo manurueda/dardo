@@ -413,8 +413,31 @@ make_key = "కీ సృష్టించండి"
 address = "మీ సర్వర్ అడ్రస్"
 # en: No answer. Check the address
 no_answer = "జవాబు లేదు. అడ్రస్ సరిచూడండి"
-# en: Which model?
-which_model = "ఏ AI మోడల్?"
+
+# en: Model and effort
+model_and_effort = "మోడల్, ప్రయత్నం"
+# en: Model
+model = "మోడల్"
+# en: Effort
+effort = "ప్రయత్నం"
+# en: None
+not_at_all = "అస్సలు లేదు"
+# en: Minimal
+minimal = "కనిష్ఠం"
+# en: Low
+low = "తక్కువ"
+# en: Medium
+medium = "మధ్యస్థం"
+# en: High
+high = "ఎక్కువ"
+# en: Very high
+very_high = "చాలా ఎక్కువ"
+# en: Highest
+highest = "గరిష్ఠం"
+# en: {name} (recommended)
+recommended = "{name} (సిఫార్సు)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} మీకు అందుబాటులో లేదు, కాబట్టి {other} కొనసాగిస్తుంది."
 
 # en: Find another
 find_another = "మరొకటి వెతకండి"
