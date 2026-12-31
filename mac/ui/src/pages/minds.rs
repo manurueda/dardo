@@ -4,7 +4,7 @@
 use dardo_app::{Thinks, View};
 use dardo_kernel::config::is_loopback_url;
 use dardo_language::{Texts, texts};
-use dardo_providers::{Is, Offer, Pick, Provider, Trouble, all, find, near};
+use dardo_providers::{At, Is, Offer, Pick, Provider, Trouble, all, find, near};
 
 use crate::choosing::{Choosing, Seat, Stage, Whom, brings, is_closed, lacks, taken, waits_for_them};
 use crate::own::{Own, Todo};
@@ -259,6 +259,8 @@ fn under(view: &View, own: &Own, choosing: &Choosing) -> Vec<Row> {
         Trouble::NoAddress { .. } | Trouble::BadAddress { .. } => on.address(pick, Some(&trouble), all),
         // Whatever it is called, it may be somewhere else.
         Trouble::Away { .. } if choosing.seat == Seat::Server => on.address(pick, Some(&trouble), all),
+        // They have just written it, and one letter may be wrong.
+        Trouble::Unreached { .. } if !pick.address.is_empty() => on.address(pick, Some(&trouble), all),
         // A page of the web, or another program: it answers, and has no models to take one of.
         Trouble::WhichModel { models, .. } if models.is_empty() && choosing.seat == Seat::Server => {
             on.address(pick, Some(&trouble), all)
@@ -359,8 +361,8 @@ impl On<'_> {
     fn address(&self, pick: &Pick, trouble: Option<&Trouble>, all: &Texts) -> Vec<Row> {
         let (says, taken) = (&all.who_thinks, self.taken);
         // A part of some is only theirs: what one looks like says which.
-        let hint = match trouble {
-            Some(Trouble::NoAddress { such_as, .. }) if pick.provider.id != SERVER => *such_as,
+        let hint = match pick.provider.at {
+            At::Theirs(like) => like,
             _ => says.address,
         };
         let why = trouble
@@ -755,6 +757,40 @@ mod tests {
         let now = they.view.thinker.as_mut().unwrap();
         (now.can, now.is_here, now.address) = (false, false, there.into());
         assert_eq!(they.words(), "No answer. Check the address");
+    }
+
+    /// A part of the address of this one is only theirs.
+    #[test]
+    fn an_address_with_a_slip_can_be_put_right() {
+        let azure = find("azure").unwrap();
+        let (field, slip) = ("Address of your server", "https://adda.openai.azure.com/openai/v1");
+        let mut they = They::see(ready());
+        they.press("Others");
+        they.page().write("Find another", azure.name, &mut they.own);
+        they.page().choose("Others", azure.name, &mut they.own);
+        they.page().write(field, slip, &mut they.own);
+        assert_eq!(they.does(), [format!("takes azure  {slip}")]);
+        they.hears(1, Some(Err(azure.away(slip))));
+        assert_eq!(they.words(), "No answer. Check the address");
+        let there = "https://ada.openai.azure.com/openai/v1";
+        they.page().write(field, there, &mut they.own);
+        they.page().enter(field, &mut they.own);
+        assert_eq!(they.does(), [format!("takes azure  {there}")]);
+    }
+
+    /// Nobody typed where it is: it is not the address that is wrong.
+    #[test]
+    fn a_service_that_is_out_of_reach_is_asked_once_more() {
+        let mut they = They::see(ready());
+        they.press("Gemini")
+            .page()
+            .write("Paste your Gemini key", "an-invented-key", &mut they.own);
+        they.does();
+        let away = find("gemini").unwrap().away("");
+        they.hears(1, Some(Err(away.clone())));
+        assert_eq!(they.words(), away.told(texts(None)));
+        they.page().press("Try again", &mut they.own);
+        assert_eq!(they.does(), ["takes gemini   an-invented-key"]);
     }
 
     #[test]
