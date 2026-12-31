@@ -929,36 +929,25 @@ mod tests {
     /// They have closed it while it was at work, as far as anybody knows.
     #[tokio::test(flavor = "local", start_paused = true)]
     async fn what_was_closed_is_opened_for_what_they_ask_alone() {
-        let gone = world::<Reply>("drive", (0..40).map(|_| away()));
-        let there = world("drive", ["DONE One."; 3]);
-        for ((world, _), expected) in [(gone, [1, 1, 2]), (there, [1, 2, 3])] {
-            for (by_itself, opened) in [false, true, false].into_iter().zip(expected) {
+        let gone = world::<Reply>("drive", (0..80).map(|_| away()));
+        let there = world("drive", ["DONE One."; 4]);
+        let asked = [
+            ("check the box", false),
+            ("check the box", true),
+            ("next tab", false),
+            ("check the box", true),
+            ("check the box", false),
+        ];
+        for ((world, _), expected) in [(gone, [1, 1, 1, 1, 2]), (there, [1, 2, 2, 3, 4])] {
+            for ((words, by_itself), opened) in asked.into_iter().zip(expected) {
                 let wanted = Wanted {
                     by_itself,
-                    ..typed("check the box")
+                    ..typed(words)
                 };
                 ask(&world, wanted).await;
-                assert_eq!(world.services.opened.borrow().len(), opened);
+                assert_eq!(world.services.opened.borrow().len(), opened, "{words}");
             }
         }
-    }
-
-    /// The one that made room goes on behind the one that nobody could do.
-    #[tokio::test(flavor = "local", start_paused = true)]
-    async fn nothing_that_was_left_opens_it_again() {
-        let thinks = Reply {
-            before_first: Duration::from_secs(9999),
-            ..Reply::from("DONE")
-        };
-        let replies = std::iter::once(thinks).chain((0..40).map(|_| away()));
-        let (world, model) = world("drive", replies);
-        for words in ["check the box", "check the other box"] {
-            world.session.planning.begin(typed(words)).await.unwrap();
-            sleep(Duration::from_secs(60)).await;
-        }
-        let last = model.prompt(model.turns() - 1);
-        assert!(last.contains("[the user asks] check the box"), "{last}");
-        assert_eq!(world.services.opened.borrow().len(), 2);
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]

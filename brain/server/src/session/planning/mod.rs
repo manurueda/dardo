@@ -227,15 +227,16 @@ impl Planning {
             }
             _ => None,
         };
-        if !wanted.by_itself {
-            self.went_away.set(false);
-        }
         let way = match (instant, wanted.asks) {
             (Some(instant), _) => Way::Instant(instant, place.decider()?),
             (None, None) => self.by_a_model(is_of_a_program)?,
             // The planner would do all of it again.
             (None, asks) => Way::Errand(self.for_an_errand(is_of_a_program).ok_or("no model for it")?, asks),
         };
+        // A line of theirs that needs no model says nothing about whoever thinks.
+        if !wanted.by_itself && !matches!(way, Way::Instant(..)) {
+            self.went_away.set(false);
+        }
         let task = match wanted.what {
             What::New { title, origin } => {
                 if origin == Origin::User {
