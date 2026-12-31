@@ -83,17 +83,21 @@ impl App {
         }
         config.tell();
         self.thinks_with(config);
-        // Whoever hands on what they get hands it to another company with another model.
-        self.took = Some(wanted.provider);
-        self.agree_to_whom_they_took();
+        if kept.model.is_some() {
+            // Whoever hands on what they get hands it to another company with another model.
+            self.took = Some(wanted.provider);
+            self.agree_to_whom_they_took();
+        }
     }
 
     /// Into their settings file. An older version of the app wrote down whom they chose, and that would count
-    /// before it.
+    /// before a model there.
     fn keeps(&mut self, provider: &Provider, kept: &Kept, config: &Config) -> Result<(), String> {
         self.ports.brains.keep(provider, kept, config)?;
-        self.mind.leaves_model();
-        self.change(|settings| settings.model = None);
+        if kept.model.is_some() {
+            self.mind.leaves_model();
+            self.change(|settings| settings.model = None);
+        }
         Ok(())
     }
 
@@ -111,10 +115,13 @@ impl App {
             return;
         }
         let Some(thinker) = &self.thinker else { return };
-        let news = unfold(thinker.config.chosen.follow(), async |mut news| {
+        let told: Vec<Refused> = vec![];
+        let news = unfold((thinker.config.chosen.follow(), told), async |(mut news, told)| {
             news.changed().await.ok()?;
-            let last = news.borrow_and_update().refused.last().cloned();
-            Some((then(move |app| app.gives_way(last)), news))
+            let refused = news.borrow_and_update().refused.clone();
+            // They stay there while the user chooses something else.
+            let last = refused.last().filter(|last| !told.contains(last)).cloned();
+            Some((then(move |app| app.gives_way(last)), (news, refused)))
         });
         self.errands.start(Errand::Refused, news);
     }
@@ -141,7 +148,7 @@ impl App {
         if let Some(provider) = find(&of).filter(|_| was_chosen) {
             let effort = config.efforts.get(&of).cloned().unwrap_or_default();
             let kept = Kept {
-                model: String::new(),
+                model: Some(String::new()),
                 effort,
             };
             config.choose(provider, &kept);

@@ -133,6 +133,7 @@ async fn with_effort(
         provider,
         model: is.map_or(model, |is| &is.id).to_string(),
         effort: Some(effort),
+        is_effort_alone: false,
     };
     Ok((provider, wanted.kept(&all)))
 }

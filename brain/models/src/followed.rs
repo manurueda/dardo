@@ -410,7 +410,7 @@ mod tests {
     fn choose(config: &Config, model: &str, effort: &str) {
         let mut of_the_app = config.clone();
         let kept = Kept {
-            model: model.into(),
+            model: Some(model.into()),
             effort: effort.into(),
         };
         of_the_app.choose(find("claude-code").unwrap(), &kept);
