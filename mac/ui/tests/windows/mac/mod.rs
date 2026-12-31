@@ -120,6 +120,7 @@ const TESTS: &[Test] = tests! {
         a_card_opens_from_its_tile_and_esc_leads_back
         return_keeps_a_card_and_with_shift_it_is_another_line
         a_new_card_begins_with_its_name
+        tab_goes_from_field_to_field
         another_card_does_not_take_what_they_type
         those_that_nobody_needed_lie_under_their_heading
         a_secret_on_a_card_is_for_their_eyes_alone

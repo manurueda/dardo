@@ -198,6 +198,8 @@ impl Frame {
         window.setBackgroundColor(Some(&NSColor::clearColor()));
         window.setContentView(Some(&pane(ROUND, content, mtm)));
         asks_nothing(&window);
+        // Pages come and go in it, and Tab goes where they are now.
+        window.setAutorecalculatesKeyViewLoop(true);
         window.center();
         let watcher = Watcher::new(false, moved, mtm);
         window.setDelegate(Some(ProtocolObject::from_ref(&*watcher)));
