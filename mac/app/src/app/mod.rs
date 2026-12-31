@@ -159,6 +159,8 @@ struct App {
     /// Of the last card about money: what comes of that stands on it, whatever they talk in by
     /// then.
     payment_tongue: Tongue,
+    /// Of the last card that goes by itself, and whether money goes out by it.
+    announced: (Tongue, bool),
     wants: Wants,
     /// Why nothing goes on until the user wants something again.
     broken: Option<Broken>,
@@ -418,6 +420,7 @@ impl App {
             news: welcomed.then(|| News::after(known)).flatten(),
             tongue,
             payment_tongue: tongue,
+            announced: (tongue, false),
             ports,
             wishes,
             seen,

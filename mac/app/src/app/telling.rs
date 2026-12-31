@@ -11,7 +11,7 @@ use dardo_lines::{Fault, Verb};
 use dardo_protocol::brain::{By, LiveTranscript, Paid, Speaker, numbered};
 use dardo_protocol::{ErrorEvent, Label, TaskUpdated};
 use dardo_providers::find;
-use dardo_stage::{Stage, Touch, Waits, Way};
+use dardo_stage::{Stage, Stops, Touch, Waits, Way};
 use dardo_text::tongue::Tongue;
 use futures_util::stream::once;
 use tokio::time::Instant;
@@ -131,14 +131,8 @@ impl App {
                 ..
             } if !self.ports.mac.is_locked() => {
                 let tongue = self.tongue.beside(language.as_deref());
-                let settings = &self.view.settings;
-                let seconds = if is_money {
-                    settings.countdown_of_money()
-                } else {
-                    settings.countdown
-                };
-                let lasts = Duration::from_secs(seconds.into());
-                let how = stops(tongue, self.live.is_on() && self.hears());
+                self.announced = (tongue, is_money);
+                let (how, lasts) = self.how_to_stop_it();
                 let stage = &mut self.show.stage;
                 match pays {
                     Some(payment) => {
@@ -398,6 +392,25 @@ impl App {
             }
         );
         goes_by_itself && self.view.settings.ultra_fast && !self.ports.mac.is_locked()
+    }
+
+    /// What goes by itself, by the settings of now: how they stop it, and for how long.
+    fn how_to_stop_it(&self) -> (Stops, Duration) {
+        let (tongue, is_money) = self.announced;
+        let settings = &self.view.settings;
+        let seconds = if is_money {
+            settings.countdown_of_money()
+        } else {
+            settings.countdown
+        };
+        let is_heard = settings.live && self.live.is_on() && self.hears();
+        (stops(tongue, is_heard), Duration::from_secs(seconds.into()))
+    }
+
+    /// They changed one of the two while it counts down.
+    pub(super) fn announces_again(&mut self) {
+        let (how, lasts) = self.how_to_stop_it();
+        self.show.stage.begins_again(how, lasts, now());
     }
 
     /// To what waits for them. Nobody has to hear the rest of the question.

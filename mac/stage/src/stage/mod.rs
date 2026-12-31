@@ -505,6 +505,19 @@ impl Stage {
         });
     }
 
+    /// What goes by itself begins its time again, and from now on they stop it like this.
+    pub fn begins_again(&mut self, stops: Stops, lasts: Duration, now: Instant) {
+        self.change(|scene| {
+            let Some(notice) = &mut scene.notice else {
+                return;
+            };
+            (notice.stops, notice.wait) = (stops.clone(), Wait::new(lasts, now));
+            if let Some(paying) = scene.paying.as_mut().filter(|paying| paying.asks()) {
+                (paying.stops, paying.since) = (Some(stops), now);
+            }
+        });
+    }
+
     /// The time of a notice or a question stands still for as long as somebody
     /// talks: they may be saying no.
     pub fn hold(&mut self, talks: bool, now: Instant) {

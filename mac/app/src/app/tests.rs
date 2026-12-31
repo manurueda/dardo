@@ -3440,6 +3440,45 @@ async fn what_they_turn_off_while_it_counts_down_does_not_go() {
     }
 }
 
+/// The page says how many seconds they have, and what counts down there has as many.
+#[tokio::test(flavor = "local")]
+async fn the_seconds_that_they_choose_while_it_counts_down_are_the_ones_it_waits() {
+    for (from, to, waits) in [(3, 10, 10.0), (10, 1, 3.0)] {
+        let world = World::ready().await;
+        world.change(move |settings| settings.countdown = from).await;
+        let about = json!({"confirm_id": "q1", "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
+        world.say("confirm.request", about).await;
+        after(1.0).await;
+        world.change(move |settings| settings.countdown = to).await;
+        after(waits - 0.5).await;
+        assert_eq!(
+            (answers(&world), world.scene().payment),
+            (vec![], Some("counts")),
+            "{from} to {to}"
+        );
+        after(1.0).await;
+        assert_eq!(answers(&world), [("q1".into(), true)], "{from} to {to}");
+    }
+}
+
+/// To mute it stops nothing. But nobody hears them say "cancel" then.
+#[tokio::test(flavor = "local")]
+async fn who_mutes_it_while_it_counts_down_reads_which_key_stops_it() {
+    let payment = json!({"confirm_id": "q1", "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
+    let press = json!({"confirm_id": "q1", "summary": "Press Send", "countdown_s": 60.0, "by_itself": true});
+    for about in [payment, press] {
+        let world = World::hearing().await;
+        world.say("confirm.request", about).await;
+        let how = || world.scene().notice.map(|(_, how)| how);
+        assert_eq!(how().as_deref(), Some("Say “cancel” to cancel"));
+        world.wish(Wish::Live(false)).await;
+        assert_eq!(how().as_deref(), Some("Press Esc to cancel"));
+        assert_eq!(answers(&world), []);
+        after(4.0).await;
+        assert_eq!(answers(&world), [("q1".into(), true)]);
+    }
+}
+
 /// They said "sí" and no more. What to say is on its card already, and it goes on waiting.
 #[tokio::test(flavor = "local")]
 async fn a_yes_that_says_too_little_pays_nothing() {
