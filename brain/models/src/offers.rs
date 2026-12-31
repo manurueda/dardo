@@ -14,8 +14,9 @@ use crate::anthropic;
 use crate::endpoint::{key_header, without_server};
 use crate::meant::Meant;
 
-/// One on this computer answers at once, unless it is loading a model.
-const HERE: Duration = Duration::from_secs(2);
+/// One on this computer answers at once, unless it is loading a model or reads which it has:
+/// Ollama took more than two seconds for that on a Windows that had just got one.
+const HERE: Duration = Duration::from_secs(5);
 const ELSEWHERE: Duration = Duration::from_secs(10);
 
 /// Each stands in the name of a model that hears, speaks, draws, sorts or only does one
@@ -582,6 +583,30 @@ mod tests {
                 ["/api/v1/models", "/models"].map(|path| format!("{at}{path}"))
             );
         }
+    }
+
+    /// Whoever takes the question is there. It has only not read yet what it has.
+    #[cfg(unix)]
+    #[tokio::test(start_paused = true)]
+    async fn one_that_looks_for_its_models_first_is_there() {
+        use futures_util::future::join;
+        use tokio::time::advance;
+
+        use crate::testing::{stand_still, until};
+
+        let server = StubServer::start([Answer::ok(MODELS).after(Duration::from_millis(100))]);
+        let config = Config {
+            env: env(&[("DARDO_OLLAMA_BASE_URL", &server.url("/v1"))]),
+            ..Config::default()
+        };
+        let (http, clock) = (Http::new(), stand_still());
+        let time_passes = async {
+            until("it is asked", || server.requests().len() == 1).await;
+            advance(Duration::from_secs(4)).await;
+        };
+        let (found, ()) = join(look_at_ollama(&config, &http), time_passes).await;
+        drop(clock);
+        assert!(found.can_think(), "{found:?}");
     }
 
     /// The first one takes half of the time, and nobody answers the second one.
