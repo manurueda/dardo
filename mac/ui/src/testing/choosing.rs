@@ -3,7 +3,7 @@
 use dardo_app::{Missing, View};
 use dardo_providers::{Provider, Trouble, find};
 
-use super::samples::{general, lacking, own, ready, refused_by, wants, with_thinker};
+use super::samples::{general, lacking, own, ready, refused_by, wants, with_closed, with_thinker};
 use crate::own::Own;
 
 pub const THEIR_SERVER: &str = "http://ada.example:8080/v1";
@@ -46,6 +46,8 @@ pub fn states() -> Vec<(&'static str, View, Own)> {
     let presses = |name: &'static str, view: View| (wants(name, &view), view);
     let (installs, comes) = presses("Claude Code", lacks("claude-code", Missing::Program, false));
     let (gets, no_codex) = presses("ChatGPT", lacks("chatgpt", Missing::Program, false));
+    let mut closed = with_closed("ollama", true, with_thinker("ollama", "gemma3:4b", ready()));
+    closed.thinker.as_mut().expect("Ollama thinks").can = false;
     vec![
         ("nobody", nobody, own()),
         ("other", with_thinker("mistral", "mistral-large", ready()), own()),
@@ -70,6 +72,7 @@ pub fn states() -> Vec<(&'static str, View, Own)> {
             lacking("chatgpt", Some(Missing::SignIn), false, ready()),
             own(),
         ),
+        ("closed", closed, own()),
     ]
 }
 
@@ -169,6 +172,11 @@ mod tests {
                 "signed-out",
                 [Rests, Pressed, Rests, Rests, Rests, Rests],
                 "With your ChatGPT plan",
+            ),
+            (
+                "closed",
+                [Rests, Rests, Rests, Pressed, Rests, Rests],
+                "Ollama does not answer at http://localhost:11434/v1. Is it running?",
             ),
         ];
         let seen: Vec<_> = all.iter().map(|(name, view, own)| (*name, seen(view, own))).collect();

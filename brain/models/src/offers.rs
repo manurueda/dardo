@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use dardo_http::{Http, HttpError, Problem, json_body};
 use dardo_kernel::Config;
-use dardo_kernel::config::is_loopback_url;
+use dardo_kernel::config::{Env, is_loopback_url};
 use dardo_providers::{At, Found, NoList, Offered, Provider, Speaks, bare_model, find};
 use serde_json::Value;
 use tokio::time::Instant;
@@ -13,6 +13,7 @@ use tokio::time::Instant;
 use crate::anthropic;
 use crate::endpoint::{key_header, without_server};
 use crate::meant::Meant;
+use crate::program::Programs;
 
 /// One on this computer answers at once, unless it is loading a model or reads which it has:
 /// Ollama took more than two seconds for that on a Windows that had just got one.
@@ -72,6 +73,11 @@ const WRITES_NOTHING: &[&str] = &[
     "wan",
     "whisper",
 ];
+
+/// Whether Ollama is on this computer as a command, as Homebrew brings it.
+pub fn has_ollama(env: &Env) -> bool {
+    Programs::new(env).find("ollama", None).is_some()
+}
 
 pub async fn look_at_ollama(config: &Config, http: &Http) -> Found {
     look(find("ollama").expect("it is in the table"), config, http).await
@@ -1134,5 +1140,16 @@ mod tests {
             // Here the user says that it is.
             assert_eq!(found("http://localhost:9999/v1"), Ok(vec![model("m", None)]), "{said}");
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn ollama_may_be_there_as_a_command() {
+        let home = tempfile::tempdir().unwrap();
+        crate::testing::script(&home.path().join(".local/bin"), "ollama", "exit 1");
+        assert!(has_ollama(&env(&[
+            ("HOME", home.path().to_str().unwrap()),
+            ("PATH", "")
+        ])));
     }
 }

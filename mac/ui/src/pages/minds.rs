@@ -6,7 +6,7 @@ use dardo_kernel::config::is_loopback_url;
 use dardo_language::{Texts, texts};
 use dardo_providers::{Is, Offer, Pick, Provider, Trouble, all, find, near};
 
-use crate::choosing::{Choosing, Seat, Stage, Whom, brings, lacks, taken};
+use crate::choosing::{Choosing, Seat, Stage, Whom, brings, is_closed, lacks, taken, waits_for_them};
 use crate::own::{Own, Todo};
 use crate::page::{
     Badge, Control, How, Logo, Mark, Mind, Row, Service, Sign, bare, button, choice, field, line, minds, pale, primary,
@@ -175,7 +175,7 @@ fn whom(seat: Seat, view: &View) -> Option<Whom> {
     }?;
     Some(Whom {
         // Whoever thinks has all of it, whatever was seen before.
-        lacks: !now.is_some_and(|now| now.can) && lacks(view, pick.provider).is_some(),
+        lacks: !now.is_some_and(|now| now.can) && waits_for_them(view, pick.provider),
         // Nobody else knows where it is, and one changes it here.
         asks: seat == Seat::Server,
         pick,
@@ -281,11 +281,10 @@ fn under(view: &View, own: &Own, choosing: &Choosing) -> Vec<Row> {
     }
 }
 
-/// They want it for the first time, and may not have it at all.
+/// They want it for the first time, and it is nowhere on this Mac.
 fn is_new(view: &View, pick: &Pick) -> bool {
-    view.thinker
-        .as_ref()
-        .is_none_or(|now| now.provider.id != pick.provider.id)
+    let thinks = |now: &Thinks| now.provider.id == pick.provider.id;
+    !view.thinker.as_ref().is_some_and(thinks) && !is_closed(view, pick.provider)
 }
 
 fn asks(words: &str) -> Row {
@@ -412,7 +411,7 @@ fn others(view: &View, name: &str) -> Vec<Row> {
 fn wanted(provider: &'static Provider, view: &View) -> (Seat, Whom) {
     let whom = Whom {
         pick: Pick::of(provider),
-        lacks: lacks(view, provider).is_some(),
+        lacks: waits_for_them(view, provider),
         asks: false,
     };
     let seat = if provider.is_their_own() {
@@ -463,7 +462,7 @@ mod tests {
 
     use super::*;
     use crate::page::{Kind, Page};
-    use crate::testing::samples::{lacking, ready, with_server, with_thinker};
+    use crate::testing::samples::{lacking, ready, with_closed, with_server, with_thinker};
 
     const WHO: &str = "Who thinks";
 
@@ -882,6 +881,49 @@ mod tests {
         they.press("This Mac").does();
         they.hears(1, Some(Err(Trouble::NoMoney { of: "Ollama" })));
         let why = Trouble::NoMoney { of: "Ollama" }.told(texts(None));
+        assert_eq!(they.words(), why);
+        they.page().press("Try again", &mut they.own);
+        assert_eq!(they.does(), ["takes ollama"]);
+    }
+
+    /// Nobody has to get what is on this Mac, nor to look for it there.
+    #[test]
+    fn a_press_opens_an_app_that_is_closed() {
+        let ollama = find("ollama").unwrap();
+        let mut they = They::see(with_closed("ollama", true, ready()));
+        assert_eq!(they.press("This Mac").does(), ["takes ollama"]);
+        they.hears(1, None);
+        assert_eq!((they.how("This Mac"), they.page().0.len()), (How::Tried, 1));
+        // It is open, and says nothing.
+        let away = lacks(&they.view, ollama).unwrap();
+        they.hears(1, Some(Err(away)));
+        let why = "Ollama does not answer at http://localhost:11434/v1. Is it running?";
+        assert_eq!((they.how("This Mac"), &*they.words()), (How::Pressed, why));
+        they.page().press("Try again", &mut they.own);
+        assert_eq!(they.does(), ["takes ollama"]);
+        // Among the others it is the same one.
+        let mut they = They::see(with_closed("ollama", true, ready()));
+        they.press("Others")
+            .page()
+            .write("Find another", "ollama", &mut they.own);
+        they.page().enter("Find another", &mut they.own);
+        assert_eq!(they.does(), ["takes ollama"]);
+        // It thinks for them, and they have closed it since.
+        let mut view = with_closed("ollama", true, with_thinker("ollama", "gemma3:4b", ready()));
+        view.thinker.as_mut().unwrap().can = false;
+        let mut they = They::see(view);
+        assert_eq!((they.how("This Mac"), &*they.words()), (How::Pressed, why));
+        they.page().press("Try again", &mut they.own);
+        assert_eq!(they.does(), ["takes ollama gemma3:4b"]);
+    }
+
+    /// What Homebrew brings is no app: they have it, and start it where they got it.
+    #[test]
+    fn a_program_of_the_terminal_is_told_with_what_starts_it() {
+        let mut they = They::see(with_closed("ollama", false, ready()));
+        assert!(they.press("This Mac").does().is_empty());
+        let why = "Ollama does not answer at http://localhost:11434/v1. Is it running? To start it, type “ollama serve” in a \
+                   terminal.";
         assert_eq!(they.words(), why);
         they.page().press("Try again", &mut they.own);
         assert_eq!(they.does(), ["takes ollama"]);
