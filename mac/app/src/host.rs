@@ -11,8 +11,8 @@ use dardo_providers::find;
 
 /// Any server of theirs, whoever made it.
 pub const SERVER: &str = "openai-compatible";
-/// Of a host, in characters, on a line that has to hold more. The longest name of the table is no longer.
-const ON_A_LINE: usize = 22;
+/// Of a host, in characters, on a line that has to hold more: "is not ready" has room behind it in every language.
+const ON_A_LINE: usize = 20;
 
 /// `words` about whoever thinks, as they read them. `address`: where that server of theirs is.
 pub fn by_host<'a>(words: &'a str, address: &str) -> Cow<'a, str> {
@@ -49,6 +49,7 @@ mod tests {
     use dardo_language::Written;
 
     use super::*;
+    use crate::notice::Notice;
 
     /// In a text from the right the marks around a name stay where they are.
     #[test]
@@ -79,10 +80,15 @@ mod tests {
         let long = "iad01-da243-7f3b2c1d.models.studio.example";
         let words = "OpenAI-compatible is slow.";
         assert_eq!(by_host(words, long), format!("{long} is slow."));
-        assert_eq!(by_host_on_a_line(words, long), "iad01-da24…dio.example is slow.");
-        for host in ["mac-studio.nora.example", "mac-studio.ana.example"] {
+        assert_eq!(by_host_on_a_line(words, long), "iad01-da2…io.example is slow.");
+        for host in ["mac-mini.nora.example", "mac-mini.ada.example"] {
             let read = by_host_on_a_line("OpenAI-compatible", host).into_owned();
-            assert_eq!((read.chars().count(), read == host), (22, host.len() == 22), "{read}");
+            assert_eq!((read.chars().count(), read == host), (20, host.len() == 20), "{read}");
+        }
+        for language in Written::all() {
+            let told = language.texts().notices.not_ready("OpenAI-compatible");
+            let read = Notice::line(&told).by_host(long);
+            assert_eq!(read.short, by_host_on_a_line(&told, long), "{}: cut", language.code());
         }
     }
 }

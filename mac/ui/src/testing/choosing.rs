@@ -189,7 +189,7 @@ mod tests {
             (
                 "server-key",
                 [Lit, Rests, Rests, Rests, Pressed, Rests],
-                "Paste your iad01-da24…dio.example key",
+                "Paste your iad01-da2…io.example key",
             ),
             (
                 "server-busy",
