@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use dardo_lines::keys::{Key, unside};
 use dardo_protocol::{Mode, NotDone};
-use dardo_system::{App, Process};
+use dardo_system::{App, Process, Window};
 
 use super::Runner;
 use super::apps::presses_in_front;
@@ -40,6 +40,15 @@ pub(super) struct Before {
     ran: Vec<i32>,
 }
 
+/// Where the next keys would go.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Goes {
+    There,
+    /// Into a question of macOS: whether the app may use the microphone, for one.
+    ToMacos,
+    Elsewhere,
+}
+
 impl Runner {
     /// `running`: all apps now.
     pub(super) fn before_it_opens(&self, running: &[App]) -> Before {
@@ -57,9 +66,10 @@ impl Runner {
         let mut not_yet = None;
         is_so_within(left, ticket, || {
             let now = Instant::now();
-            // Nobody knows whether something comes of one that has ended.
+            // Nobody knows whether something comes of one that has ended, and nothing does
+            // before the user has answered macOS.
             let is_over = awaited.app.is_none_or(|app| !self.is_running(app));
-            let is_there = is_over || self.has_come(awaited);
+            let is_there = is_over || self.goes(awaited) != Goes::Elsewhere;
             if !is_there {
                 not_yet = Some(now);
             }
@@ -78,36 +88,52 @@ impl Runner {
         if !is_for_the_front(order, scope) {
             return Ok(());
         }
-        if is_so_within(FORWARD, ticket, || self.has_come(awaited)) {
+        let mut goes = Goes::Elsewhere;
+        let is_there = is_so_within(FORWARD, ticket, || {
+            goes = self.goes(awaited);
+            goes == Goes::There
+        });
+        if is_there {
             // Some browsers never tell which tab is the new one.
             let left = SHOWS_WITHIN.saturating_sub(awaited.asked.elapsed());
             is_so_within(left, ticket, || !awaited.is_link || self.came_up.is_known());
             self.awaited = None;
             return Ok(());
         }
-        let why = format!(
-            "{} is not in front, so nothing was typed or pressed. If that was for another app, click there first",
-            awaited.name
-        );
+        let why = match goes {
+            Goes::ToMacos => "macOS asks the user something first, so nothing was typed or pressed".into(),
+            _ => format!(
+                "{} is not in front, so nothing was typed or pressed. If that was for another app, click there first",
+                awaited.name
+            ),
+        };
         self.let_go();
         Err(Refusal::saying(NotDone::OpenTimeout, why).unless_stopped(ticket))
     }
 
-    /// The next keys would go there.
-    fn has_come(&self, Awaited { app, before, .. }: &Awaited) -> bool {
+    fn goes(&self, Awaited { app, before, .. }: &Awaited) -> Goes {
         let Some(keys) = app_of(&*self.desk, To::System) else {
-            return false;
+            return Goes::Elsewhere;
         };
-        match app.filter(|app| self.is_running(*app)) {
+        let is_there = match app.filter(|app| self.is_running(*app)) {
             // While it shows nothing yet, the front would go back to the one before.
             Some(app) if app.pid == keys => self.front() == Some(app) || !self.is_front(app),
+            _ if self.is_macos_asking(keys) => return Goes::ToMacos,
             // macOS can be a second late to say who is in front.
             _ if before.there.contains(&Some(keys)) => false,
             // A panel over it can have the keys, or an app that came because of it.
             Some(app) => self.front() == Some(app) || !before.ran.contains(&keys),
             // Some only start another app and end, or hand over to one that runs.
             None => true,
-        }
+        };
+        if is_there { Goes::There } else { Goes::Elsewhere }
+    }
+
+    /// In a window of the program that has the keys.
+    fn is_macos_asking(&self, keys: i32) -> bool {
+        let windows = self.desk.windows();
+        let mut its = windows.iter().filter(|window| window.pid == keys);
+        its.any(Window::is_a_question_of_macos)
     }
 }
 

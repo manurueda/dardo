@@ -10,6 +10,8 @@ const TERMINAL: i32 = 700;
 const SECOND: i32 = 701;
 /// It has no place in the Dock, and no window.
 const HELPER: i32 = 900;
+/// macOS asks in its windows.
+const ASKS: i32 = 901;
 
 type Happens = fn(&FakeDesk);
 
@@ -221,6 +223,42 @@ fn nothing_is_typed_once_it_has_left_the_front() {
             world.refuses(key, why);
         }
         starts(&world.desk);
+        comes(&world.desk);
+        world.desk.say_who_types(Ok(Some(CHAT)));
+        world.goes_at_once(Order::Act(text("Call the plumber")), &drive(), why);
+    });
+}
+
+/// Whether the app may use the microphone, for one.
+#[test]
+fn no_key_answers_what_macos_asks() {
+    let ways: [(&str, Happens); 3] = [
+        ("over its window", comes),
+        ("before it has one", |desk| desk.bring_forward(CHAT)),
+        ("before it is there", |desk| desk.bring_forward(TERMINAL)),
+    ];
+    each(&ways, |(why, front)| {
+        let mut world = with_a_terminal();
+        let desk = world.desk.clone();
+        world.mac.then(move || {
+            desk.open_app(ASKS, "UserNotificationCenter", "com.apple.UserNotificationCenter");
+            desk.leave_the_dock(ASKS);
+            // The question has the keys, and not the front.
+            front(&desk);
+            desk.open_window(4, ASKS, WINDOW);
+            desk.say_who_types(Ok(Some(ASKS)));
+        });
+        let start = Instant::now();
+        assert!(world.open("Chat", &drive()).is_ok());
+        assert!(
+            start.elapsed() < 2 * SHOWS_WITHIN,
+            "{why}: nothing comes before the answer"
+        );
+        for key in keys() {
+            let key = Order::Act(key);
+            world.refuses_for("macOS asks the user something first", key, why);
+        }
+        world.desk.quit(ASKS);
         comes(&world.desk);
         world.desk.say_who_types(Ok(Some(CHAT)));
         world.goes_at_once(Order::Act(text("Call the plumber")), &drive(), why);
