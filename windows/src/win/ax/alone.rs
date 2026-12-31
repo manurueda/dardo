@@ -4,6 +4,8 @@
 //! Nobody stands still for an app that hangs: every question has a thread of its
 //! own. Windows gives up on such an app after a while, and so the thread ends, too.
 
+use std::cell::OnceCell;
+use std::iter::successors;
 use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -20,7 +22,7 @@ use windows::Win32::UI::Accessibility::{
 use windows::Win32::UI::HiDpi::GetDpiForSystem;
 use windows::Win32::UI::WindowsAndMessaging::USER_DEFAULT_SCREEN_DPI;
 
-use super::{err, flag, known, parts, request};
+use super::{err, flag, known, parts, request, request_among};
 use crate::uia::alone::{Outwards, clicked, focused};
 use crate::uia::{Patterns, UiaElement, control, property};
 use crate::win::probe;
@@ -72,6 +74,11 @@ struct Eyes {
     named: IUIAutomationCacheRequest,
     /// And with what is right in it.
     whole: IUIAutomationCacheRequest,
+    /// Out of an element through all that its app has. The other one leaves out what is no control, as `<p>`.
+    raw: IUIAutomationTreeWalker,
+    /// `named` and `whole` among all of that.
+    boxed: IUIAutomationCacheRequest,
+    in_box: IUIAutomationCacheRequest,
     end: Instant,
 }
 
@@ -92,10 +99,16 @@ impl Eyes {
         let with_children = TreeScope(TreeScope_Element.0 | TreeScope_Children.0);
         let kind = [&property::KIND[..], &property::TAKES].concat();
         let named = [&kind[..], &property::NAMES].concat();
+        // SAFETY: it only makes a condition.
+        let all = unsafe { uia.RawViewCondition() }.map_err(err("raw view"))?;
         Ok(Eyes {
             kind: request(&uia, TreeScope_Element, &kind)?,
             named: request(&uia, TreeScope_Element, &named)?,
             whole: request(&uia, with_children, &named)?,
+            // SAFETY: it only makes a walker.
+            raw: unsafe { uia.RawViewWalker() }.map_err(err("raw walker"))?,
+            boxed: request_among(&uia, &all, TreeScope_Element, &named)?,
+            in_box: request_among(&uia, &all, with_children, &named)?,
             uia,
             walker,
             end,
@@ -125,14 +138,30 @@ impl Eyes {
         Some(Around {
             kinds: all.iter().map(kind).collect(),
             all,
+            boxes: OnceCell::new(),
             eyes: self,
         })
     }
 
-    /// With its names, and with what is in it until `left` is used up.
-    fn whole(&self, of: &IUIAutomationElement, left: &mut usize) -> Option<UiaElement> {
+    /// This one and the boxes that it is in.
+    fn boxes(&self, of: &IUIAutomationElement, most: usize) -> Vec<IUIAutomationElement> {
         // SAFETY: an element from this thread's client.
-        let of = unsafe { of.BuildUpdatedCache(&self.whole) }.ok()?;
+        let itself = unsafe { of.BuildUpdatedCache(&self.boxed) }.ok();
+        // SAFETY: the same.
+        let around = |of: &IUIAutomationElement| unsafe { self.raw.GetParentElementBuildCache(of, &self.boxed) }.ok();
+        let boxes = successors(itself, |of| around(of).filter(|_| Instant::now() < self.end));
+        boxes.take(most).collect()
+    }
+
+    /// With its names, and with what is in it until `left` is used up. `asks`: `whole` or `in_box`.
+    fn whole(
+        &self,
+        of: &IUIAutomationElement,
+        asks: &IUIAutomationCacheRequest,
+        left: &mut usize,
+    ) -> Option<UiaElement> {
+        // SAFETY: an element from this thread's client.
+        let of = unsafe { of.BuildUpdatedCache(asks) }.ok()?;
         let mut whole = known(&of);
         for part in parts(&of) {
             if *left == 0 {
@@ -143,12 +172,13 @@ impl Eyes {
             }
             *left -= 1;
             let itself = known(&part);
-            // Nothing is in a text, and what is in a password field is asked for
-            // by nobody.
-            let is_all = itself.is_password || itself.control_type == control::TEXT;
+            // Nothing is in a text with a name, and what is in a password field is
+            // asked for by nobody.
+            let is_text = itself.control_type == control::TEXT && !itself.name.is_empty();
+            let is_all = itself.is_password || is_text;
             whole.children.push(match is_all {
                 true => itself,
-                false => self.whole(&part, left)?,
+                false => self.whole(&part, asks, left)?,
             });
         }
         Some(whole)
@@ -174,6 +204,7 @@ struct Around<'a> {
     eyes: &'a Eyes,
     all: Vec<IUIAutomationElement>,
     kinds: Vec<UiaElement>,
+    boxes: OnceCell<Vec<IUIAutomationElement>>,
 }
 
 impl Outwards for Around<'_> {
@@ -194,6 +225,16 @@ impl Outwards for Around<'_> {
 
     fn whole(&self, nth: usize) -> Option<UiaElement> {
         let mut left = PARTS;
-        self.eyes.whole(self.all.get(nth)?, &mut left)
+        self.eyes.whole(self.all.get(nth)?, &self.eyes.whole, &mut left)
+    }
+
+    fn boxes(&self, most: usize) -> Vec<UiaElement> {
+        let boxes = self.boxes.get_or_init(|| self.eyes.boxes(&self.all[0], most));
+        boxes.iter().map(kind).collect()
+    }
+
+    fn in_box(&self, nth: usize) -> Option<UiaElement> {
+        let mut left = PARTS;
+        self.eyes.whole(self.boxes.get()?.get(nth)?, &self.eyes.in_box, &mut left)
     }
 }

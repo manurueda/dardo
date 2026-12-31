@@ -5,7 +5,7 @@
 use dardo_console::privacy::{AxNode, dialog_text};
 use dardo_lines::boxes::{self, App, Kind, Named, Shown};
 
-use super::{UiaElement, is_dialog, non_empty, role, to_ax};
+use super::{UiaElement, control, is_dialog, non_empty, role, to_ax};
 
 /// How far out from what is at a place the one that takes a click there is: an
 /// icon in a button, a text in a link.
@@ -24,6 +24,11 @@ pub trait Outwards {
     fn named(&self, nth: usize) -> Option<UiaElement>;
     /// The same with what is in it, as much of it as says what a dialog asks.
     fn whole(&self, nth: usize) -> Option<UiaElement>;
+    /// The first of them and the boxes that it is in, with their names. A page has more of these than whoever looks
+    /// for controls hears of: `<p>` is one.
+    fn boxes(&self, most: usize) -> Vec<UiaElement>;
+    /// One of those with what is in it.
+    fn in_box(&self, nth: usize) -> Option<UiaElement>;
     /// So many pixels of the screen are one point.
     fn dense(&self) -> f64;
 }
@@ -32,72 +37,100 @@ pub trait Outwards {
 /// it. `None`: nothing there takes one, or nothing says what it is.
 pub fn clicked(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Option<AxNode> {
     let kinds = around.kinds();
-    let Some(nth) = password(kinds).or_else(|| takes_a_click(kinds)) else {
-        return boxed(around, start_time);
-    };
-    let node = tell(around, nth, start_time)?;
-    let is_named = node.title.is_some() || node.label.is_some();
-    (is_named || is_written_in(&kinds[nth])).then_some(node)
+    let nth = password(kinds).or_else(|| takes_a_click(kinds));
+    let is_control = nth.is_some_and(|nth| kinds[nth].is_password || !is_a_box(&kinds[nth]));
+    let boxed = (!is_control).then(|| boxed(around, start_time)).flatten();
+    if boxed.is_some() {
+        return boxed;
+    }
+    let node = tell(around, nth?, start_time)?;
+    let names: Vec<&String> = [&node.title, &node.label].into_iter().flatten().collect();
+    let is_known = !names.is_empty() || is_written_in(&kinds[nth?]);
+    // The title of a mail can be "Delete", and that is not what a click there does.
+    let is_misleading = !is_control && names.iter().any(|name| boxes::says_what_it_does(name));
+    (is_known && !is_misleading).then_some(node)
 }
 
 /// What a page made a button and its browser calls a box, a picture or a text:
 /// `<div onclick>Delete</div>`. The brain hears of it as a button: it asks
 /// before it presses one of [this name](boxes::name_of).
 fn boxed(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Option<AxNode> {
-    let size = |of: &UiaElement| [of.rect[2], of.rect[3]].map(|side| side as f64 / around.dense());
-    let near = around.kinds().iter().take(TAKES);
-    let low = near.take_while(|kind| boxes::is_low(size(kind))).count();
-    let named: Vec<UiaElement> = (0..low).map(|nth| around.named(nth)).collect::<Option<_>>()?;
+    let mut found = around.boxes(TAKES);
+    let boxes = found.iter().take_while(|one| is_a_box(one)).count();
+    found.truncate(boxes);
+    let dense = around.dense();
     let shown = |of: &UiaElement| Shown {
         kind: match role(of.control_type) {
             _ if of.is_heading => Kind::Heading,
             "text" => Kind::Text,
+            "row" | "cell" => Kind::Row,
             _ => Kind::Other,
         },
-        size: Some(size(of)),
+        size: Some([of.rect[2], of.rect[3]].map(|side| side as f64 / dense)),
         // A text is called what is written in it.
         names: match role(of.control_type) {
             "text" => vec![of.help_text.clone()],
             _ => vec![of.name.clone(), of.help_text.clone()],
         },
     };
-    let shown: Vec<Shown> = named.iter().map(shown).collect();
-    let mut app = Asked { around, named: &named };
+    let shown: Vec<Shown> = found.iter().map(shown).collect();
+    let mut app = Asked { around, found: &found };
     let Named { nth, name, does, also } = boxes::name_of(&shown, &mut app)?;
-    let node = tell(around, nth, start_time)?;
+    let node = to_ax(&found[nth], start_time);
     Some(AxNode {
         role: "button".into(),
         label: also.or(node.label.filter(|label| *label != name)),
         // It knows a word by itself in more languages than in a sentence.
         placeholder: (does != name).then_some(does),
         title: Some(name),
+        in_dialog: dialog_around(around, 0, start_time)?,
         boxed: true,
         ..node
     })
 }
 
+/// Its app does not say what a click on it does.
+fn is_a_box(kind: &UiaElement) -> bool {
+    matches!(role(kind.control_type), "group" | "image" | "text") || is_a_row(kind)
+}
+
+/// Of a list or a table, or a cell of one.
+fn is_a_row(kind: &UiaElement) -> bool {
+    matches!(role(kind.control_type), "row" | "cell")
+}
+
+fn does_something(kind: &UiaElement) -> bool {
+    let does = kind.patterns;
+    does.invoke || does.toggle || does.selection_item
+}
+
 struct Asked<'a> {
     around: &'a dyn Outwards,
-    named: &'a [UiaElement],
+    found: &'a [UiaElement],
 }
 
 impl App for Asked<'_> {
     fn text(&mut self, nth: usize) -> Option<String> {
-        non_empty(&self.named[nth].name)
+        non_empty(&self.found[nth].name)
     }
 
-    /// One that says so [takes the click](takes_a_click), and is no box.
-    fn can_press(&mut self, _nth: usize) -> bool {
-        false
+    /// Firefox says it of all that is in a box that waits for the click, too.
+    fn can_press(&mut self, nth: usize) -> bool {
+        let is_so = |nth: usize, is: &dyn Fn(&UiaElement) -> bool| self.found.get(nth).is_some_and(is);
+        let is_nameless = |of: &UiaElement| of.control_type == control::TEXT || of.name.is_empty();
+        let is_a_part = nth == 0 && is_so(nth, &is_nameless) || is_so(nth, &is_a_row) && is_so(nth + 1, &is_a_row);
+        is_so(nth, &does_something) && !(is_a_part && is_so(nth + 1, &does_something))
     }
 
     fn texts(&mut self, nth: usize) -> Vec<String> {
         let mut texts = vec![];
-        let mut left: Vec<UiaElement> = self.around.whole(nth).into_iter().collect();
+        let mut left = Vec::from_iter(self.around.in_box(nth));
         while let Some(part) = left.pop() {
             match role(part.control_type) {
-                "text" => texts.push(part.name),
-                "group" | "image" if !part.is_password => left.extend(part.children),
+                _ if part.is_password => {}
+                // What has nothing in it is called what is written there.
+                "text" | "row" | "cell" if part.children.is_empty() => texts.push(part.name),
+                "text" | "row" | "cell" | "group" | "image" => left.extend(part.children),
                 // What is on a control in it is about that one.
                 _ => {}
             }
@@ -124,10 +157,6 @@ fn takes_a_click(kinds: &[UiaElement]) -> Option<usize> {
         "document" => kind.patterns.value,
         "window" | "group" | "image" | "text" => false,
         _ => true,
-    };
-    let does_something = |kind: &UiaElement| {
-        let does = kind.patterns;
-        does.invoke || does.toggle || does.selection_item
     };
     let control = near().position(is_control);
     let inside = near().take(control.unwrap_or(TAKES)).position(does_something);
@@ -157,24 +186,36 @@ fn tell(around: &dyn Outwards, nth: usize, start_time: &dyn Fn(u32) -> Option<u6
         return Some(node);
     }
     node.takes_text = is_open(&kinds[nth]).then_some(true);
-    // The brain goes by every name that it is told.
-    if node.label.is_none() {
-        node.label = name_inside(around, nth).filter(|name| node.title.as_ref() != Some(name));
+    // The brain goes by every name that it is told: the bin on the row of a mail does something else than the row.
+    let is_told = |name: &String| [&node.title, &node.label].into_iter().flatten().any(|told| told == name);
+    let inside = name_inside(around, nth).filter(|name| !is_told(name));
+    match node.label {
+        None => node.label = inside,
+        Some(_) => node.placeholder = inside,
     }
     if node.title.is_none() && node.label.is_none() {
         node.label = name_around(around, nth);
     }
-    // An "OK" means what the dialog around it asks. One that does not answer is
-    // no reason to tell of the "OK" alone.
+    node.in_dialog = dialog_around(around, nth, start_time)?;
+    Some(node)
+}
+
+/// An "OK" means what the dialog around it asks. `None`: one that does not answer is no reason to tell of the "OK"
+/// alone.
+fn dialog_around(
+    around: &dyn Outwards,
+    nth: usize,
+    start_time: &dyn Fn(u32) -> Option<u64>,
+) -> Option<Option<String>> {
+    let kinds = around.kinds();
     for outer in (nth..kinds.len()).filter(|outer| is_dialog(&kinds[*outer])) {
         let dialog = to_ax(&around.whole(outer)?, start_time);
         let text = dialog_text(&dialog, dialog.owner?);
         if !text.is_empty() {
-            node.in_dialog = Some(text);
-            break;
+            return Some(Some(text));
         }
     }
-    Some(node)
+    Some(None)
 }
 
 /// What the pointer is on says what a row or a button is about. Not of a field:
@@ -200,7 +241,8 @@ fn name_around(around: &dyn Outwards, nth: usize) -> Option<String> {
 }
 
 fn name_of(around: &dyn Outwards, nth: usize) -> Option<String> {
-    non_empty(&around.named(nth)?.name)
+    let named = around.named(nth)?;
+    non_empty(&named.name).or_else(|| non_empty(&named.help_text))
 }
 
 #[cfg(test)]
@@ -310,6 +352,16 @@ mod tests {
         fn whole(&self, nth: usize) -> Option<UiaElement> {
             (!self.hangs).then(|| self.all[nth].clone())
         }
+        fn boxes(&self, most: usize) -> Vec<UiaElement> {
+            let boxes = self.all.iter().take(most).cloned();
+            self.named.borrow_mut().extend(0..boxes.len());
+            boxes.map(|of| UiaElement { children: vec![], ..of }).collect()
+        }
+
+        fn in_box(&self, nth: usize) -> Option<UiaElement> {
+            self.whole(nth)
+        }
+
         fn dense(&self) -> f64 {
             1.0
         }
@@ -391,6 +443,102 @@ mod tests {
         assert!(!App::new([some(BUTTON, "Delete")]).clicked().unwrap().boxed);
     }
 
+    /// What a browser says of a place, from the inside out: "Group+=Delete 70x20" is a group that a click does
+    /// something to, with its name and its size. After `?` stands its help, and in brackets what else is written there.
+    fn recorded(chain: &str) -> App {
+        let mut all: Vec<UiaElement> = vec![];
+        for one in chain.split(" < ") {
+            let (one, beside) = one.trim_end_matches(']').split_once(" [").unwrap_or((one, ""));
+            let (one, size) = one.rsplit_once(' ').unwrap();
+            let (wide, high) = size.split_once('x').unwrap();
+            let (one, help) = one.split_once('?').unwrap_or((one, ""));
+            let (kind, name) = one.split_once('=').unwrap_or((one, ""));
+            let control_type = match kind.trim_end_matches('+') {
+                "Text" | "Heading" => TEXT,
+                "Image" => IMAGE,
+                "Cell" => DATA_ITEM,
+                "Item" => LIST_ITEM,
+                "Link" => HYPERLINK,
+                _ => GROUP,
+            };
+            let beside = beside.split(" / ").filter(|text| !text.is_empty());
+            let beside = beside.map(|text| some(TEXT, text));
+            let of = UiaElement {
+                help_text: help.into(),
+                is_heading: kind.starts_with("Heading"),
+                rect: [0, 0, wide.parse().unwrap(), high.parse().unwrap()],
+                children: all.last().cloned().into_iter().chain(beside).collect(),
+                ..some(control_type, name)
+            };
+            all.push(if kind.ends_with('+') { pressable(of) } else { of });
+        }
+        App::new(all)
+    }
+
+    /// A page with each of these in Chrome 158, where what listens for the click says that it does something.
+    #[test]
+    fn what_chrome_says_of_a_page() {
+        for button in [
+            "Text=Delete 38x15 < Group+ 70x20 < Group 124x92",
+            "Image 20x20 < Group+?Delete 70x20 < Group 124x92",
+            "Image 20x20 < Group+=Delete 70x20 < Group 124x92",
+            "Image+=Delete 70x20 < Group 124x92",
+            "Text=Delete 38x15 < Group+ 70x20 < Group+ 320x24 [The report of last year] < Group 124x92",
+            "Text=Delete 38x15 < Group+ 70x20 < Group 124x40 [Edit] < Group 124x92",
+            // All of the page listens at its root.
+            "Text=Delete 38x15 < Group 70x20 < Group 124x92 < Group+ 1024x300",
+            "Image 20x20 < Group?Delete 70x20 < Group 124x92 < Group+ 1024x300",
+            "Image=Delete 70x20 < Group 124x92 < Group+ 1024x300",
+        ] {
+            let node = recorded(button).clicked().expect(button);
+            assert_eq!((node.title.as_deref(), node.boxed), (Some("Delete"), true), "{button}");
+        }
+        for nothing in [
+            "Text=Delete the old files before noon. 184x15 < Group 300x20 < Group 124x92",
+            "Text=Delete 40x15 < Group 300x20 [ the old files.] < Group 124x92",
+            "Heading=Delete 124x20 < Group 124x92",
+            "Heading=Delete 124x20 < Group 124x92 < Group+ 1024x300",
+            // The title of a mail.
+            "Text=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group 124x92",
+            "Text=Delete 38x15 < Group 320x24 [Ana / The plan for the noon] < Group 124x92 < Group+ 1024x300",
+            "Text=Delete 38x15 < Group=Delete 40x17 < Group+ 191x17 [Ana / The plan for the noon] < Group 191x17",
+        ] {
+            assert_eq!(recorded(nothing).clicked(), None, "{nothing}");
+        }
+        // The bin on the row of a mail, which is a link.
+        let bin = "Image 20x20 < Group+?Delete 20x20 < Link+=Report 12 81x20 < Group 124x92";
+        let node = recorded(bin).clicked().unwrap();
+        assert_eq!([node.title.as_deref(), node.label.as_deref()], [Some("Report 12"), Some("Delete")]);
+    }
+
+    /// The same in Firefox 161, where all that is in what listens for the click says it, too.
+    #[test]
+    fn what_firefox_says_of_a_page() {
+        for button in [
+            "Text+=Delete 38x15 < Group+ 70x20 < Group 124x92",
+            "Image+ 20x20 < Group+=Delete 70x20 < Group 124x92",
+            "Image+=Delete 20x20 < Group 124x92",
+            "Text+=Delete 38x15 < Group+ 70x20 < Group+ 320x24 [The report of last year] < Group 124x92",
+            "Text+=Delete 38x15 < Group+ 70x20 < Group 124x40 [Edit] < Group 124x92",
+            "Text+=Delete 38x15 < Group+ 70x20 < Group+ 124x92 < Group+ 1024x300",
+            "Image+ 20x20 < Group+=Delete 70x20 < Group+ 124x92 < Group+ 1024x300",
+        ] {
+            let node = recorded(button).clicked().expect(button);
+            assert_eq!((node.title.as_deref(), node.boxed), (Some("Delete"), true), "{button}");
+        }
+        for nothing in [
+            "Text=Delete 39x15 < Text 300x20 [ the old files.] < Group 124x92",
+            "Heading=Delete 124x20 < Group 124x92",
+            "Heading+=Delete 124x20 < Group+ 124x92 < Group+ 1024x300",
+            "Text+=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group 124x92",
+            "Text+=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group+ 124x92 < Group+ 1024x300",
+            "Cell+=Delete 40x18 < Cell+ 190x18 [Ana / The plan for the noon] < Group 190x18",
+        ] {
+            assert_eq!(recorded(nothing).clicked(), None, "{nothing}");
+        }
+        assert_eq!(is(recorded("Item=Ana 124x16 < Group 124x32 [Theo]").clicked()), told("row", "Ana"));
+    }
+
     /// The picture "Send" in a box "Delete": the brain hears of both.
     #[test]
     fn a_picture_in_a_box_of_another_name_says_both() {
@@ -413,11 +561,14 @@ mod tests {
     fn what_says_that_a_click_does_something_takes_one() {
         let app = App::new([some(TEXT, "Delete"), pressable(some(GROUP, ""))]);
         let says_it = "the text in it says what it is";
-        assert_eq!(is(app.clicked()), told("group", "Delete"), "{says_it}");
+        assert_eq!(is(app.clicked()), told("button", "Delete"), "{says_it}");
         // In a row it is not the row that is pressed.
         let delete = pressable(some(GROUP, "Delete"));
         let app = App::new([some(IMAGE, ""), delete.clone(), some(LIST_ITEM, "Bob: Trains")]);
-        assert_eq!(is(app.clicked()), told("group", "Delete"));
+        assert_eq!(is(app.clicked()), told("button", "Delete"));
+        // One that says something else is told as what it is.
+        let app = App::new([some(TEXT, "Report 12"), pressable(some(GROUP, ""))]);
+        assert_eq!(is(app.clicked()), told("group", "Report 12"));
         // In a button or a link it is. Both names are told: nobody knows which
         // of them says what it does.
         for control in [BUTTON, HYPERLINK, TAB_ITEM] {

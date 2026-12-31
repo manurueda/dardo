@@ -24,8 +24,8 @@ use dardo_protocol::brain::AxElement;
 use windows::Win32::Foundation::POINT;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::UI::Accessibility::{
-    CUIAutomation, HeadingLevel_None, IUIAutomation, IUIAutomationCacheRequest, IUIAutomationElement,
-    IUIAutomationElementArray, IUIAutomationExpandCollapsePattern, IUIAutomationInvokePattern,
+    CUIAutomation, HeadingLevel_None, IUIAutomation, IUIAutomationCacheRequest, IUIAutomationCondition,
+    IUIAutomationElement, IUIAutomationElementArray, IUIAutomationExpandCollapsePattern, IUIAutomationInvokePattern,
     IUIAutomationLegacyIAccessiblePattern, IUIAutomationSelectionItemPattern, IUIAutomationTogglePattern,
     IUIAutomationValuePattern, TreeScope, TreeScope_Subtree, UIA_AutomationIdPropertyId,
     UIA_BoundingRectanglePropertyId, UIA_ClassNamePropertyId, UIA_ControlTypePropertyId, UIA_ExpandCollapsePatternId,
@@ -88,6 +88,18 @@ fn is_heading(e: &IUIAutomationElement) -> bool {
 
 /// What is read of an element, and of which ones around it, in one call.
 fn request(uia: &IUIAutomation, scope: TreeScope, ids: &[i32]) -> Result<IUIAutomationCacheRequest, String> {
+    // SAFETY: it only makes a condition.
+    let controls = unsafe { uia.ControlViewCondition() }.map_err(err("control view"))?;
+    request_among(uia, &controls, scope, ids)
+}
+
+/// `among`: which elements there are for it.
+fn request_among(
+    uia: &IUIAutomation,
+    among: &IUIAutomationCondition,
+    scope: TreeScope,
+    ids: &[i32],
+) -> Result<IUIAutomationCacheRequest, String> {
     // SAFETY: settings of an object that was just made.
     unsafe {
         let cache = uia.CreateCacheRequest().map_err(err("cache request"))?;
@@ -99,9 +111,7 @@ fn request(uia: &IUIAutomation, scope: TreeScope, ids: &[i32]) -> Result<IUIAuto
             let _ = cache.AddProperty(UIA_PROPERTY_ID(id));
         }
         cache.SetTreeScope(scope).map_err(err("tree scope"))?;
-        cache
-            .SetTreeFilter(&uia.ControlViewCondition().map_err(err("control view"))?)
-            .map_err(err("tree filter"))?;
+        cache.SetTreeFilter(among).map_err(err("tree filter"))?;
         Ok(cache)
     }
 }

@@ -99,6 +99,11 @@ pub fn name_of(shown: &[Shown], app: &mut dyn App) -> Option<Named> {
     })
 }
 
+/// The name of a button by itself, as "Delete" and "Pay 40 €".
+pub fn says_what_it_does(name: &str) -> bool {
+    does_by_name(name).is_some()
+}
+
 /// More than a button has on it, or a part of a sentence: "the old files".
 fn is_to_read(text: &str) -> bool {
     let words = text.split_whitespace().count();
