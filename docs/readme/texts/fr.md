@@ -668,7 +668,7 @@ Un abonnement Claude
 Un abonnement ChatGPT
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), avec votre session ouverte
+L’[application ChatGPT](https://chatgpt.com/download) ou [Codex CLI](https://github.com/openai/codex), avec votre session ouverte
 
 ## models.own
 Un modèle à vous

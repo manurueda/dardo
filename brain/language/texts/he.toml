@@ -400,8 +400,8 @@ choose_one = "בחירה"
 
 # en: Needs a paid Claude plan
 needs_claude = "דרוש מינוי Claude בתשלום"
-# en: Needs Codex, from OpenAI
-needs_codex = "דרוש Codex של OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "דרושה אפליקציית ChatGPT"
 # en: Needs Ollama
 needs_ollama = "דרוש Ollama"
 # en: Get it
@@ -2175,6 +2175,14 @@ ended = "התוכנה {name} נסגרה לפני שאמרה משהו. יש לה�
 no_words = "התשובה של {name} הגיעה ריקה. כדאי לבחור מודל אחר."
 # en: {name} did not answer as it should: {said}
 odd = "התשובה של {name} לא הייתה כמו שצריך: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "הגרסה של {name} במחשב הזה ישנה מדי בשביל Dardo. אפשר להוריד את החדשה מכאן: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "התוכנה {name} לא נפתחת: יש טעות בהגדרות שלה במחשב הזה. כדאי לבחור מודל אחר."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "מינוי {name} שלך קטן מדי בשביל Dardo. אפשר לבחור שם מינוי גדול יותר, או מודל אחר."
+# en: {name} closed before it said anything. Try again.
+closed = "התוכנה {name} נסגרה לפני שאמרה משהו. כדאי לנסות שוב."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "יש תשובה מ-{name}, אבל ל-Dardo לא הייתה אפשרות לשמור את ההגדרה הזאת. {why}"
 

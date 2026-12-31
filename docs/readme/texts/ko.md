@@ -668,7 +668,7 @@ Claude 요금제
 ChatGPT 요금제
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex). 로그인해 두세요
+[ChatGPT 앱](https://chatgpt.com/download)이나 [Codex CLI](https://github.com/openai/codex). 로그인해 두세요
 
 ## models.own
 직접 마련한 모델

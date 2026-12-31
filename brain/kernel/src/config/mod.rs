@@ -203,6 +203,7 @@ pub struct Config {
     // Models that run as programs or servers of the user's.
     /// An absolute path; empty: a `codex` in a trusted folder.
     pub codex_bin: String,
+    /// Empty: as much as Dardo asks of that model by itself.
     pub codex_effort: String,
     pub ollama: Ollama,
     /// Sent to OpenAI-compatible servers when set, such as `none`.
@@ -325,7 +326,7 @@ impl Default for Config {
             live_silence_ms: 300,
             works_while_talking: false,
             codex_bin: String::new(),
-            codex_effort: "low".into(),
+            codex_effort: String::new(),
             ollama: Ollama::default(),
             reasoning_effort: String::new(),
             runs_dir: "runs".into(),

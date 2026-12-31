@@ -397,8 +397,8 @@ choose_one = "Odaberi"
 
 # en: Needs a paid Claude plan
 needs_claude = "Potreban je plaćeni Claude plan"
-# en: Needs Codex, from OpenAI
-needs_codex = "Potreban je Codex tvrtke OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Potrebna je aplikacija ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Potreban je program Ollama"
 # en: Get it
@@ -2172,6 +2172,14 @@ ended = "Program {name} završio je prije nego što je išta odgovorio. Upišite
 no_words = "{name} vraća prazan odgovor. Odaberite drugi model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} ne odgovara kako treba: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Program {name} na ovom je računalu prestar za Dardo. Novi preuzmite ovdje: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "Program {name} ne pokreće se: u njegovim je postavkama na ovom računalu pogreška. Odaberite drugi model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Vaš {name} plan nije dovoljan za Dardo. Ondje odaberite veći plan ili odaberite drugi model."
+# en: {name} closed before it said anything. Try again.
+closed = "Program {name} završio je prije nego što je išta odgovorio. Pokušajte ponovno."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} odgovara, ali Dardo nije mogao spremiti vaš odabir. {why}"
 

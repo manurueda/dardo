@@ -127,7 +127,8 @@ fn writes(lines: &[Value]) -> String {
     written.join("\n")
 }
 
-/// The command that writes it.
+/// The command that writes it. The first thread of Codex stands for the one that is asked.
 fn line(text: &str) -> String {
-    format!(r"printf '%s\n' '{}'", text.replace('\'', r"'\''"))
+    let text = text.replace('\'', r"'\''");
+    format!(r"printf '%s\n' '{}'", text.replace("thr_1", "'$thread'"))
 }

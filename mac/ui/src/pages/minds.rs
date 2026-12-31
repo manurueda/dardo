@@ -237,7 +237,7 @@ fn under(view: &View, own: &Own, choosing: &Choosing) -> Vec<Row> {
             vec![row.with(install.named(all.first_steps.install_claude))]
         }
         Trouble::NoProgram(program) => on.leads(
-            asks(says.needs_codex),
+            asks(says.needs_chatgpt),
             program.page,
             primary(says.get_it, browses(program.page)),
             all,
@@ -607,7 +607,7 @@ mod tests {
         }
         let mut they = They::see(lacking("chatgpt", Some(Missing::Program), false, ready()));
         they.view.thinker = ready().thinker;
-        assert_eq!(they.press("ChatGPT").words(), "Needs Codex, from OpenAI");
+        assert_eq!(they.press("ChatGPT").words(), "Needs the ChatGPT app");
         they.page().press("Get it", &mut they.own);
         assert!(matches!(&they.own.todo[..], [Todo::Browse(_)]));
         // They have got it, and it is signed in: that one is taken by itself.
