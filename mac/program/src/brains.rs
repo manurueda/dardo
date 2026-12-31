@@ -116,7 +116,7 @@ impl dardo_app::Brains for Brains {
         let take = async move {
             let was_closed = ollama.opens(&pick, &config, &http).await?;
             let end = take(&pick, &config, &http).await;
-            // The first time ever its app starts once more by itself, and cuts off whoever asks it something by then.
+            // It was seen to cut off its first question right after the first start of its app ever.
             let is_cut = matches!(
                 end,
                 Err(Trouble::Odd { .. } | Trouble::Away { .. } | Trouble::BrokeOff { .. })
@@ -457,7 +457,7 @@ mod tests {
         assert_eq!(settings(&theirs.brains).provider, "ollama:qwen3-vl:4b");
     }
 
-    /// Its app started once more in the middle of that.
+    /// It answered which models it has, went away once more, and came back.
     #[tokio::test]
     async fn an_ollama_that_cuts_them_off_is_asked_again() {
         let nobody = || Answer::status(403, "");
