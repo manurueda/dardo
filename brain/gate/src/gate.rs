@@ -594,8 +594,8 @@ impl Gate {
                 (Reply::Unasked(why), _) => return verdict.unasked(&why),
                 // The page has gone on, and nobody can say that they paid nothing.
                 (Reply::Gone, _) if question.again.is_some() || self.user.asked_for().may_be_paid() => {
-                return verdict.unasked(GONE_ON);
-            }
+                    return verdict.unasked(GONE_ON);
+                }
                 (Reply::Gone, _) => {
                     verdict.gone = true;
                     (Action::Deny, " (it is no longer there)")

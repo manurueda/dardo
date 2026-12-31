@@ -719,10 +719,7 @@ impl Asked {
     pub fn is_answered(&self, is_paid: bool) {
         let mut open = self.open.borrow_mut();
         let Open {
-            pressed,
-            late,
-            over,
-            ..
+            pressed, late, over, ..
         } = &mut *open;
         // They may have come back to one before it since.
         let newest = |is_one: fn(&Pressed) -> bool| pressed.iter().filter(|it| is_one(it)).max_by_key(|it| it.nth);

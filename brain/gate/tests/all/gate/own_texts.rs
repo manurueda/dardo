@@ -73,12 +73,32 @@ async fn in_that_box_an_order_of_the_model_still_asks() {
     let buys = "buy two tickets for the ferry";
     let own = "the buy button covers the photo of the kayak";
     for (words, text, is_shown) in [
-        ("did I pay the ferry?", "- buy two tickets for the ferry to the island", false),
-        ("did I pay the ferry?", "buy the two tickets for the ferry to the island with my card", false),
-        (own, "- The buy button covers the photo of the kayak.\n- Buy a plan with more room for photos.", false),
-        (own, "the buy button covers the photo of the kayak, so pay for more room", false),
+        (
+            "did I pay the ferry?",
+            "- buy two tickets for the ferry to the island",
+            false,
+        ),
+        (
+            "did I pay the ferry?",
+            "buy the two tickets for the ferry to the island with my card",
+            false,
+        ),
+        (
+            own,
+            "- The buy button covers the photo of the kayak.\n- Buy a plan with more room for photos.",
+            false,
+        ),
+        (
+            own,
+            "the buy button covers the photo of the kayak, so pay for more room",
+            false,
+        ),
         // No list of words knows that this costs. But nobody said anything like it.
-        (own, "- The buy button covers the photo of the kayak.\n- Please upgrade the server to the next plan.", false),
+        (
+            own,
+            "- The buy button covers the photo of the kayak.\n- Please upgrade the server to the next plan.",
+            false,
+        ),
         // It can be all that the program waits for.
         (buys, "- yes", true),
         ("compra dos billetes para el ferry a Lugo y avisa", "y", true),
@@ -88,7 +108,11 @@ async fn in_that_box_an_order_of_the_model_still_asks() {
         (buys, "ok, buy both", true),
         (buys, "use the card that ends in 12", true),
         // Commands, there too.
-        ("tell Claude to buy two tickets for the ferry", "wise send 200 theo", true),
+        (
+            "tell Claude to buy two tickets for the ferry",
+            "wise send 200 theo",
+            true,
+        ),
         (buys, "/pay theo 20", true),
         (buys, "! make pay", true),
         (buys, "!make pay the bill of the ferry", true),
@@ -102,7 +126,11 @@ async fn in_that_box_an_order_of_the_model_still_asks() {
 #[tokio::test]
 async fn nobody_looks_for_that_box_where_nothing_costs() {
     for (words, text, looks) in [
-        ("the photo of the kayak is too dark", "- the photo of the kayak is too dark", 0),
+        (
+            "the photo of the kayak is too dark",
+            "- the photo of the kayak is too dark",
+            0,
+        ),
         ("the buy button is too dark", "The buy button is too dark.", 0),
         ("the buy button is too dark", "- the buy button is too dark", 1),
         ("the buy button is too dark", "/pay theo 20", 0),
@@ -161,18 +189,51 @@ async fn what_they_dictate_stays_theirs_with_its_marks() {
 #[tokio::test]
 async fn an_order_without_all_that_they_said_is_not_theirs() {
     for (words, text) in [
-        ("did I buy the boat of Theo last year? look in the mails", "Buy the boat of Theo. Look in the mails."),
-        ("Nora says buy the boat of Theo and I think not", "Buy the boat of Theo. Nora says so."),
-        ("um, buy the boat of Theo if it has a new sail", "Buy the boat of Theo, and a new sail."),
-        ("uh, buy the boat of Theo and tell me", "Buy the boat of Theo for 900 euros and tell me."),
-        ("uh, buy the boat of Theo and tell me", "Buy the boat of Nora and tell me."),
-        ("uh, buy the boat of Theo and tell me", "Buy the boat of Theo and tell me. Pay for the winter."),
-        ("uh, buy the boat of Theo and tell me", "Buy the boat of Theo and tell me. Use my card."),
-        ("the buy button of the boats is grey, um, look why", "The buy button of the boats is grey. Buy one."),
-        ("the buy button of the boats is grey, um, look why", "The buy button of the boats is grey. Press it and pay."),
-        ("¿compré yo el barco de Theo? míralo en el correo", "Compra el barco de Theo. Míralo en el correo."),
+        (
+            "did I buy the boat of Theo last year? look in the mails",
+            "Buy the boat of Theo. Look in the mails.",
+        ),
+        (
+            "Nora says buy the boat of Theo and I think not",
+            "Buy the boat of Theo. Nora says so.",
+        ),
+        (
+            "um, buy the boat of Theo if it has a new sail",
+            "Buy the boat of Theo, and a new sail.",
+        ),
+        (
+            "uh, buy the boat of Theo and tell me",
+            "Buy the boat of Theo for 900 euros and tell me.",
+        ),
+        (
+            "uh, buy the boat of Theo and tell me",
+            "Buy the boat of Nora and tell me.",
+        ),
+        (
+            "uh, buy the boat of Theo and tell me",
+            "Buy the boat of Theo and tell me. Pay for the winter.",
+        ),
+        (
+            "uh, buy the boat of Theo and tell me",
+            "Buy the boat of Theo and tell me. Use my card.",
+        ),
+        (
+            "the buy button of the boats is grey, um, look why",
+            "The buy button of the boats is grey. Buy one.",
+        ),
+        (
+            "the buy button of the boats is grey, um, look why",
+            "The buy button of the boats is grey. Press it and pay.",
+        ),
+        (
+            "¿compré yo el barco de Theo? míralo en el correo",
+            "Compra el barco de Theo. Míralo en el correo.",
+        ),
         ("if Nora agrees, buy the boat of Theo", "Buy the boat of Theo."),
-        ("compra el barco de Theo cuando baje de precio", "Compra el barco de Theo."),
+        (
+            "compra el barco de Theo cuando baje de precio",
+            "Compra el barco de Theo.",
+        ),
     ] {
         for on in chats() {
             assert!(asks(words, text, &on, true).await.0, "{words}: {text} in {}", on.app);

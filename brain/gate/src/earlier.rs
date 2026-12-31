@@ -63,7 +63,10 @@ impl Earlier {
     }
 
     fn is_called(&self, on: Option<&Element>) -> bool {
-        self.button.as_ref().zip(on).is_some_and(|(then, now)| is_still(then, now))
+        self.button
+            .as_ref()
+            .zip(on)
+            .is_some_and(|(then, now)| is_still(then, now))
     }
 
     /// Each of the two says itself who gets it: "Pay €20 to Ana" and "Pay €20 to Theo".

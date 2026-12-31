@@ -97,7 +97,8 @@ pub fn is_the_same_order(one: &str, other: &str) -> bool {
 
 /// Each sentence and each line, without the mark of a list.
 fn parts(text: &str, tongue: Tongue) -> impl Iterator<Item = &str> {
-    text.lines().flat_map(move |line| sentences(without_its_mark(line), tongue))
+    text.lines()
+        .flat_map(move |line| sentences(without_its_mark(line), tongue))
 }
 
 /// "2. The photo is dark" as they said it. A Return sends the last line of a list, and nobody said its number.
@@ -176,12 +177,24 @@ mod tests {
     #[test]
     fn what_they_said_is_theirs_as_somebody_writes_it_down() {
         for (said, text) in [
-            ("um, move the the link up and, uh, write why", "Move the link up. Write why."),
-            ("Vale, pues quita el, eh, quita el enlace, por favor", "- Quita el enlace."),
-            ("the photo is dark and nobody finds the link", "1. The photo is dark.\n2. Nobody finds the link."),
+            (
+                "um, move the the link up and, uh, write why",
+                "Move the link up. Write why.",
+            ),
+            (
+                "Vale, pues quita el, eh, quita el enlace, por favor",
+                "- Quita el enlace.",
+            ),
+            (
+                "the photo is dark and nobody finds the link",
+                "1. The photo is dark.\n2. Nobody finds the link.",
+            ),
             ("write that nobody finds the link", "Nobody finds the link."),
             ("escribe que nadie encuentra el enlace", "Nadie encuentra el enlace."),
-            ("does it open on the phone or is it only me", "Does it open on the phone? Or is it only me?"),
+            (
+                "does it open on the phone or is it only me",
+                "Does it open on the phone? Or is it only me?",
+            ),
             ("It's dark.\nMove the link", "It is dark. Move the link"),
             ("写真が暗くて、リンクが見えない。", "写真が暗くて、\nリンクが見えない。"),
         ] {
@@ -223,10 +236,26 @@ mod tests {
     #[test]
     fn a_sentence_without_some_of_it_is_not_theirs() {
         for (said, text, others) in [
-            ("if Nora agrees, move the link up", "Move the link up.", vec!["Move the link up."]),
-            ("move the link up if Nora agrees", "Move the link up.", vec!["Move the link up."]),
-            ("don't move the link. The photo is dark", "Move the link. The photo is dark.", vec!["Move the link."]),
-            ("Is the link there? It is dark.", "The link is there. It is dark.", vec!["The link is there."]),
+            (
+                "if Nora agrees, move the link up",
+                "Move the link up.",
+                vec!["Move the link up."],
+            ),
+            (
+                "move the link up if Nora agrees",
+                "Move the link up.",
+                vec!["Move the link up."],
+            ),
+            (
+                "don't move the link. The photo is dark",
+                "Move the link. The photo is dark.",
+                vec!["Move the link."],
+            ),
+            (
+                "Is the link there? It is dark.",
+                "The link is there. It is dark.",
+                vec!["The link is there."],
+            ),
             ("Did it move?", "Did it move.", vec!["Did it move."]),
             ("move the link", "Move the link. It is too low.", vec!["It is too low."]),
             ("move it 20 20", "Move it 20.", vec!["Move it 20."]),
