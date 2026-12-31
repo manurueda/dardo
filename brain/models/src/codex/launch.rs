@@ -71,7 +71,8 @@ pub struct Launch {
 
 impl Launch {
     pub async fn locked_down(codex: &Program) -> Result<Launch, ModelError> {
-        let (known, version) = join(features(codex), version(codex)).await;
+        let (known, version) = join(features(codex), version(codex, LIMIT)).await;
+        let version = version.map_err(not_started)?;
         if is_before(&version, OLDEST) {
             return Err(too_old(&format!("Dardo runs no Codex older than {OLDEST}")));
         }
@@ -173,7 +174,7 @@ fn turned_off(servers: &[String]) -> String {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use crate::testing::{Stub, env};
+    use crate::testing::{Stub, env, stand_still, until};
 
     async fn launch(settings: &str) -> (Result<Launch, String>, Stub) {
         let stub = Stub::codex("");
@@ -250,6 +251,27 @@ mod tests {
             let error = Launch::locked_down(&codex).await.unwrap_err();
             assert_eq!(error.to_string(), format!("could not start the Codex CLI ({why})"));
         }
+    }
+
+    /// Else a busy computer would run one that is too old.
+    #[tokio::test(start_paused = true)]
+    async fn one_that_does_not_say_its_version_in_time_is_not_run() {
+        let stub = Stub::codex("");
+        stub.set("[ \"$*\" = --version ] && sleep 60");
+        let codex = super::super::find(&stub.env(), "").await.unwrap();
+        let clock = stand_still();
+        let says_the_rest = async {
+            until("it lists its tools", || !stub.seen("runs").is_empty()).await;
+            // Until Dardo has read them.
+            let pause = || std::thread::sleep(Duration::from_millis(200));
+            tokio::task::spawn_blocking(pause).await.unwrap();
+            drop(clock);
+        };
+        let (launch, ()) = join(Launch::locked_down(&codex), says_the_rest).await;
+        assert_eq!(
+            launch.unwrap_err().to_string(),
+            "could not start the Codex CLI (timed out)"
+        );
     }
 
     #[tokio::test]
