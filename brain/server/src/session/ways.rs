@@ -109,14 +109,22 @@ impl Ways {
         };
         let what = on_one_line(&redact(failed), MAX_FAILED);
         let open = asked.leaves_open();
+        // Whatever they have said since took the cards before this one away.
+        if self.since.get() == Since::Said {
+            self.are_gone();
+        }
         let mut buttons: Vec<Button> = vec![];
         for way in ways {
-            let Some((button, cause)) = button(way, &cause, place) else {
+            let Some((mut button, cause)) = button(way, &cause, place) else {
                 continue;
             };
             // Whoever says it means one of them.
             if buttons.iter().any(|there| sounds_like(&there.says, &button.says)) || buttons.len() >= MOST_WAYS {
                 continue;
+            }
+            // A model can write the same under two requests, and a press tells only the order. So no two are the same.
+            while cause.is_some() && self.pressed(&button.order).is_some() {
+                button.order.push('.');
             }
             let failed = cause.map(|cause| Failed {
                 cause,
@@ -272,6 +280,32 @@ mod tests {
         assert!(!there(letter) && there(bill) && there(photo));
         ways.are_gone();
         assert!(ways.said("Repeat").is_none() && !there(photo));
+    }
+
+    /// A model can write the same on two cards. Each press is for the request that it is under, with the leave of no other.
+    #[tokio::test(flavor = "local")]
+    async fn the_same_order_on_two_cards_is_for_two_requests() {
+        let world = World::planning(json!({}), [""; 0]).0;
+        let ways = &world.place.client.ways;
+        let fails = |words: &str| {
+            let another = Way::Written {
+                says: "Another photo".into(),
+                order: "Do the same with another photo".into(),
+                icon: String::new(),
+            };
+            let mut buttons = ways.offers(vec![another], "It is gone.", &asked(words), &world.place);
+            buttons.remove(0).order
+        };
+        let is_for = |order: &str| ways.pressed(order).unwrap().wanted().cause.unwrap().task;
+        let [ana, theo] = ["send the photo to Ana", "delete the photo of Theo"];
+        let [first, last] = [ana, theo].map(fails);
+        assert_eq!([is_for(&first), is_for(&last)], [ana, theo]);
+        // With what they have said in between the first card has gone.
+        ways.are_gone();
+        fails(ana);
+        ways.talks();
+        ways.is_said();
+        assert_eq!((fails(theo), &*is_for(&first)), (first, theo));
     }
 
     /// They read what did not work, and nobody there can press for them.

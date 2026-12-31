@@ -1,6 +1,7 @@
 //! What a click at a place would press. Nobody lists the elements of a whole
 //! screen, and the brain asks the user before it presses "Delete".
 
+use dardo_lines::buttons::plain;
 use dardo_lines::closed::is_closed_page;
 use dardo_protocol::brain::{AxElement, Hidden};
 use dardo_system::{Desk, Facts, Handle, Mapping, Point};
@@ -15,6 +16,8 @@ use crate::secrets::{Scope, WEB_AREA, as_it_was, is_on_a_closed_page};
 const NAMES: usize = 12;
 /// How far up from a link its page is looked for.
 const PAGE: usize = 60;
+/// So many elements on a control are looked at for its words.
+const PARTS: usize = 12;
 /// The buttons that every window has.
 const FRAME: [&str; 4] = [
     "AXCloseButton",
@@ -73,7 +76,11 @@ fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bo
         false => {
             let (element, facts) = clicked?;
             let written = is_only_named(&facts).then(|| element.value()).flatten();
-            let found = tell(&element, &facts, written)?;
+            let by_its_words = || {
+                let label = facts.is_control().then(|| words_for(&element))??;
+                tell(&element, &Facts { label, ..facts.clone() }, None)
+            };
+            let found = tell(&element, &facts, written).or_else(by_its_words)?;
             match leads && facts.role == "AXLink" {
                 true => with_addresses(found, &element),
                 false => found,
@@ -165,6 +172,43 @@ fn name_around(element: &Handle) -> String {
     named
         .map(|facts| cut(own_name(&facts), NAME).to_string())
         .unwrap_or_default()
+}
+
+/// The text beside a control that its app says is its name, else what people read on it.
+fn words_for(control: &Handle) -> Option<String> {
+    let title = control.element("AXTitleUIElement");
+    let beside = title.and_then(|title| written_in(vec![title]));
+    beside.or_else(|| written_in(control.children()))
+}
+
+/// What people read there. `None` also when some of it is not read: that may be what it does. How many are new says nothing
+/// of what a control does. Nor does a picture: often its name is how it looks, and a paper airplane sends. So nobody knows
+/// what one with other words beside the text is for.
+fn written_in(parts: Vec<Handle>) -> Option<String> {
+    let in_order = |mut children: Vec<Handle>| {
+        children.reverse();
+        children
+    };
+    let mut left = in_order(parts);
+    let (mut says, mut shows) = (Vec::<String>::new(), Vec::<String>::new());
+    for _ in 0..PARTS {
+        let Some(part) = left.pop() else { break };
+        let (facts, children) = part.facts_and_children()?;
+        if facts.role == "AXStaticText" {
+            says.extend(part.value());
+        } else if !facts.is_control() && !facts.is_field() {
+            // What is on another control in it is about that one.
+            left.extend(in_order(children));
+        }
+        if facts.role == "AXImage" {
+            shows.push(plain(own_name(&facts)));
+        }
+    }
+    let says = says.join(" ");
+    let is_a_word = says.chars().filter(|letter| letter.is_alphabetic()).count() > 1;
+    let words = plain(&says);
+    let is_all = left.is_empty() && shows.iter().all(|picture| words.contains(picture));
+    (is_all && is_a_word).then(|| says.trim().to_string())
 }
 
 #[cfg(test)]
@@ -376,6 +420,76 @@ mod tests {
         let found = click(named.around(&[inner(some("AXButton", 20.0))]));
         assert_eq!(found.unwrap().ancestor.as_deref(), Some("Delete the project"));
         assert_eq!(click(inner(some("AXButton", 20.0))), None, "the window says nothing");
+    }
+
+    /// What people read on it. What stands beside it can be about something else, and a picture says how it looks: in many
+    /// a chat a paper airplane sends, and then nobody would be asked.
+    #[test]
+    fn a_button_without_a_name_goes_by_what_is_written_on_it() {
+        let text = |says: &str| FakeElement::new("AXStaticText").holding(says);
+        let image = |shows: &str| {
+            let shows = Attribute::Text(shows.into());
+            some("AXImage", 20.0).with("AXDescription", shows)
+        };
+        let button = |on: &[Arc<FakeElement>]| some("AXButton", 40.0).around(on);
+        let label = |on: &[Arc<FakeElement>]| click(button(on)).and_then(|found| found.label);
+        assert_eq!(label(&[text("Attach a file")]).as_deref(), Some("Attach a file"));
+        let row = some("AXGroup", 30.0).around(&[text("Ada"), text("See you at 8")]);
+        assert_eq!(label(&[image("Ada"), row]).as_deref(), Some("Ada See you at 8"));
+        // How many are new, an arrow, and what another button in it does.
+        let other = FakeElement::new("AXButton").around(&[text("Mute")]);
+        for on in [text("3"), text("→"), image("Paper airplane"), other] {
+            assert_eq!(label(&[on]), None);
+        }
+        // The picture has a word that the text has not, and that may be what it does.
+        for shows in ["Delete", "Paper airplane"] {
+            assert_eq!(label(&[image(shows), text("Ada")]), None);
+        }
+        let beside = some("AXGroup", 100.0).around(&[text("Notes"), button(&[])]);
+        assert_eq!(click(beside), None);
+        // A name around it is about the button, too, and it goes by that as before.
+        let named = some("AXGroup", 100.0).titled("Delete the project");
+        let found = click(named.around(&[button(&[text("Go on")])])).unwrap();
+        assert_eq!(
+            (found.label, found.ancestor.as_deref()),
+            (None, Some("Delete the project"))
+        );
+    }
+
+    /// Else "Delete" passes for a button that only shows a name, and nobody is asked.
+    #[test]
+    fn a_button_that_is_read_in_part_goes_by_nothing() {
+        let text = |says: &str| FakeElement::new("AXStaticText").holding(says);
+        let label = |on: &[Arc<FakeElement>]| click(some("AXButton", 40.0).around(on)).and_then(|found| found.label);
+        let photos: Vec<_> = (0..=PARTS).map(|nth| text(&format!("Photo {nth}"))).collect();
+        assert!(label(&photos[1..]).is_some());
+        assert_eq!(label(&photos), None);
+        let gone = text("Delete");
+        gone.forget();
+        assert_eq!(label(&[text("Old drafts"), gone]), None);
+        let long = "All that is older than a month ".repeat(5) + "goes: delete";
+        assert_eq!(label(&[text(&long)]), Some(long));
+    }
+
+    /// System Settings says of many a switch only which text beside it is its name.
+    #[test]
+    fn a_switch_without_a_name_goes_by_the_text_that_is_its_title() {
+        let text = |says: &str| FakeElement::new("AXStaticText").holding(says);
+        let switch =
+            |title: Arc<FakeElement>| some("AXCheckBox", 40.0).with("AXTitleUIElement", Attribute::Element(title));
+        let label = |switch| click(switch).and_then(|found| found.label);
+        let says = label(switch(text("Keyboard navigation")));
+        assert_eq!(says.as_deref(), Some("Keyboard navigation"));
+        let group = FakeElement::new("AXGroup").around(&[text("Night"), text("mode")]);
+        assert_eq!(label(switch(group)).as_deref(), Some("Night mode"));
+        // It counts for more than what is on it, and a name of its own for more than both.
+        let found = switch(text("Night mode")).around(&[text("Off")]);
+        assert_eq!(label(found.clone()).as_deref(), Some("Night mode"));
+        let found = click(found.titled("Night")).unwrap();
+        assert_eq!((found.title.as_deref(), found.label), (Some("Night"), None));
+        // Without a word there it goes by its own.
+        let found = switch(FakeElement::new("AXImage")).around(&[text("Night mode")]);
+        assert_eq!(label(found).as_deref(), Some("Night mode"));
     }
 
     #[test]

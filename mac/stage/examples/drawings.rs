@@ -943,10 +943,10 @@ mod pictures {
         }),
         ("notes", 1000, &|world| {
             world.draw(&[
-            "card 40 60 \"Sends to the whole team.\"",
-            "card 400 130 \"The totals of this sheet come from the other three. Change them there and they follow.\"",
-            "card 290 30 \"Dark\" icon=moon.fill color=purple",
-        ]);
+                "card 40 60 \"Sends to the whole team.\"",
+                "card 400 130 \"The totals of this sheet come from the other three. Change them there and they follow.\"",
+                "card 290 30 \"Dark\" icon=moon.fill color=purple",
+            ]);
         }),
         ("halfway", 150, &|world| {
             world.draw(&[

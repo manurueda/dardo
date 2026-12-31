@@ -3,18 +3,25 @@
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, VecDeque};
+use std::ops::Range;
 use std::rc::Rc;
 use std::time::Duration;
 
 use dardo_console::privacy::TargetBinding;
 
 use super::keyboard::{Keyboard, free_on_all};
-use super::{Locks, Owners, Place, Server};
+use super::{Locks, Modifier, Owners, Place, Server};
 
 const LAG: Duration = Duration::from_millis(40);
 pub const SHIFT: u8 = 50;
 pub const CONTROL: u8 = 51;
 const RETURN: u8 = 52;
+/// Only the keyboard of the user has these.
+pub const RIGHT_CONTROL: u8 = 105;
+pub const ALT: u8 = 64;
+
+const MODIFIERS: [u8; 4] = [SHIFT, CONTROL, RIGHT_CONTROL, ALT];
+const CONTROLS: [u8; 2] = [CONTROL, RIGHT_CONTROL];
 
 /// As pairs, alone and with Shift: the keys from number 10 on.
 pub const US: &str = "aAbBcCdDeEfFgGhHiIlLmMnNoOpPqQrRsStTuUyYzZ1!2@3#/?,<.>  ";
@@ -56,6 +63,8 @@ pub struct Window {
     pub read: String,
 }
 
+type Change = fn(&mut State);
+
 #[derive(Default)]
 pub struct State {
     pub keyboard: Keyboard,
@@ -76,6 +85,12 @@ pub struct State {
     pub comes: Vec<(Duration, u32)>,
     /// When the user does something.
     pub user: Vec<Duration>,
+    /// Which of the modifiers they hold, from when until when.
+    pub holds: Vec<(u8, Range<Duration>)>,
+    /// What else changes by itself, and when.
+    pub then: Vec<(Duration, Change)>,
+    /// What went out while they held Control: with it, it is something else.
+    pub with_control: Vec<&'static str>,
     pub started_by: Option<Vec<u32>>,
     pub named: Option<u32>,
     pub clock: Duration,
@@ -93,9 +108,23 @@ impl State {
             if let Some(at) = self.comes.iter().position(|(when, _)| *when <= now) {
                 self.front = self.comes.remove(at).1;
             }
+            if let Some(at) = self.then.iter().position(|(when, _)| *when <= now) {
+                self.then.remove(at).1(self);
+            }
             while self.unread.front().is_some_and(|(when, ..)| *when + LAG <= now) {
                 self.read_one();
             }
+        }
+    }
+
+    fn they_hold(&self, keys: &[u8]) -> Vec<u8> {
+        let held = |(key, when): &(u8, Range<Duration>)| keys.contains(key) && when.contains(&self.clock);
+        self.holds.iter().filter(|one| held(one)).map(|(key, _)| *key).collect()
+    }
+
+    fn goes_out(&mut self, what: &'static str) {
+        if !self.they_hold(&CONTROLS).is_empty() {
+            self.with_control.push(what);
         }
     }
 
@@ -138,7 +167,10 @@ impl Server for Fake {
             true => state.down.push(key),
             false => state.down.retain(|held| *held != key),
         }
-        if down && ![SHIFT, CONTROL].contains(&key) {
+        if down {
+            state.goes_out("a key");
+        }
+        if down && !MODIFIERS.contains(&key) {
             let press = (state.clock, state.front, key, state.down.contains(&SHIFT), state.locks);
             state.unread.push_back(press);
         }
@@ -149,6 +181,7 @@ impl Server for Fake {
         let place = self.0.borrow().pointer;
         let window = self.window_at(place)?;
         let mut state = self.0.borrow_mut();
+        state.goes_out("a button");
         match down {
             true => {
                 state.buttons.push(button);
@@ -163,6 +196,7 @@ impl Server for Fake {
 
     fn point_at(&mut self, place: Place) -> Result<(), String> {
         let mut state = self.0.borrow_mut();
+        state.goes_out("a move");
         state.pointer = place;
         state.path.push(place);
         Ok(())
@@ -194,9 +228,14 @@ impl Server for Fake {
         Ok(())
     }
 
-    fn modifiers_down(&mut self) -> Result<Vec<u8>, String> {
-        let down = self.0.borrow().down.clone();
-        Ok(down.into_iter().filter(|key| [SHIFT, CONTROL].contains(key)).collect())
+    fn modifiers_down(&mut self) -> Result<Vec<Modifier>, String> {
+        let state = self.0.borrow();
+        let down = state.down.iter().copied().filter(|key| MODIFIERS.contains(key));
+        let modifier = |key| Modifier {
+            key,
+            is_control: CONTROLS.contains(&key),
+        };
+        Ok(down.chain(state.they_hold(&MODIFIERS)).map(modifier).collect())
     }
 
     fn user_did_something(&mut self) -> bool {

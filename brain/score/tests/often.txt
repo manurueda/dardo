@@ -1,0 +1,5 @@
+lanes 1
+busy 0
+minutes 12
+rounds 200
+do speed -

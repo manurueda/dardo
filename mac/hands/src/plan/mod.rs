@@ -1,6 +1,7 @@
 //! An action as events, one by one.
 
 mod held;
+mod pen;
 
 use std::ops::Range;
 use std::time::Duration;
@@ -43,6 +44,9 @@ pub enum Input {
     Move(Point),
     /// A move with the button down.
     Drag(Button, Point),
+    /// The same with a pen. If it ends there, the button goes up there, and not where it went down: on the way back it
+    /// would draw one more line.
+    Draw(Button, Point),
     /// `count` 2 is the second of a double click.
     Down {
         button: Button,
@@ -70,6 +74,8 @@ pub enum Input {
     Rest(Duration),
     /// Nothing, until the app that is dragged in has taken what came so far.
     Taken,
+    /// Nothing, as long as the window there is still the one that the line was for.
+    Same(Point),
 }
 
 impl Input {
@@ -80,7 +86,7 @@ impl Input {
 
     fn place(&self) -> Option<Point> {
         match self {
-            Input::Move(at) | Input::Drag(_, at) => Some(*at),
+            Input::Move(at) | Input::Drag(_, at) | Input::Draw(_, at) => Some(*at),
             Input::Down { at, .. } | Input::Up { at, .. } | Input::Scroll { at, .. } => Some(*at),
             _ => None,
         }
@@ -169,6 +175,7 @@ pub fn plan(action: &Action, held: &Held, pointer: Point) -> Vec<Event> {
                 .map(event)
                 .collect()
         }
+        Action::Trace(strokes) => pen::strokes(strokes, pointer).into_iter().map(event).collect(),
         Action::Scroll { at, by, .. } => {
             let at = *at;
             let turns = turns(*by).flat_map(|(across, down)| [Input::Scroll { at, across, down }, Input::Rest(STEP)]);

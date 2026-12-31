@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use dardo_data::{KeptRepeats, Notes, Record, RunLog, TokensToday};
+use dardo_data::{KeptRepeats, LastPayment, Notes, Record, RunLog, TokensToday};
 use dardo_http::Http;
 use dardo_kernel::config::ConfigError;
 use dardo_kernel::model::System;
@@ -109,6 +109,10 @@ impl Services for Adapters {
 
     fn repeats(&self) -> Rc<KeptRepeats> {
         self.repeats.clone()
+    }
+
+    fn last_payment(&self) -> Rc<LastPayment> {
+        Rc::new(LastPayment::in_folder(&self.config.data_dir))
     }
 
     fn tokens(&self) -> watch::Receiver<Tokens> {

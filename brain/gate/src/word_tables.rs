@@ -173,9 +173,10 @@ pub(crate) const PAYS_ANYWHERE: &[&str] = &[
     // Korean
     "구매|결제|송금|주문하|주문 확정|구입",
 ];
-/// Only in a request: "commande-moi une pizza", "bestell mir eine".
+/// Only in a request: "commande-moi une pizza", "bestell mir eine", "bezahl die Rechnung".
 pub(crate) const ORDERS_ELSEWHERE: &str = "command(?:e|er|ez)(?:[- ](?:moi|nous))? \
-     (?:un|une|des|deux|trois|la|le|les|ce|cette|ces)|bestell(?:e|t)?";
+     (?:un|une|des|deux|trois|la|le|les|ce|cette|ces)|(?:règle|régler) la facture|fai(?:s|re) un virement|\
+     bestell(?:e|t)?|bezahl|fa(?:z|ça|zer) um pix|заплати(?:ть|те)?|закажи(?:те)?";
 
 /// Money moves by these, too, and not only with an amount. Whole words.
 pub(crate) const MOVES_MONEY: &[&str] = &[

@@ -246,6 +246,7 @@ pub async fn read(
         for line in whole {
             match line {
                 Line::Do(line, command) => {
+                    dardo_kernel::slow::computes(dardo_kernel::slow::of("compute-line"));
                     reply.commands.push((line, None));
                     reply.acts |= command.as_ref().is_ok_and(Command::acts);
                     let scale = tools.scale();
@@ -299,7 +300,15 @@ pub async fn run(
     let mut to_recheck = limits.shown.filter(|_| limits.recheck);
     let mut stuck = false;
     let mut n = 0;
+    if dardo_kernel::slow::of("whole") > 0 {
+        let (sender, receiver) = tokio::sync::mpsc::unbounded_channel();
+        while let Some(command) = commands.recv().await {
+            let _ = sender.send(command);
+        }
+        commands = receiver;
+    }
     while let Some(command) = commands.recv().await {
+        dardo_kernel::slow::waits(dardo_kernel::slow::of("wait-line")).await;
         limits.sure.wait().await;
         let acts = !stuck && command.as_ref().is_ok_and(Command::acts);
         let is_theirs = command.as_ref().is_ok_and(Command::is_theirs);

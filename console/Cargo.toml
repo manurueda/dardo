@@ -14,22 +14,27 @@ path = "fixtures/claude.rs"
 test = false
 
 [features]
+# Runs the speech models that this computer has downloaded.
+speech-models = ["dardo/speech-models"]
 # A fake brain and other helpers for the tests of the programs.
-testing = ["dep:dardo-http", "dep:tempfile", "tokio/test-util"]
+testing = ["dardo-http/testing", "dep:tempfile", "tokio/test-util"]
 
 [dependencies]
 dardo.workspace = true
 dardo-gate.workspace = true
+dardo-http.workspace = true
 dardo-instant.workspace = true
 dardo-kernel.workspace = true
+dardo-language.workspace = true
 dardo-lines.workspace = true
 dardo-picture.workspace = true
 dardo-protocol.workspace = true
+dardo-speech.workspace = true
 dardo-text.workspace = true
+dardo-voice.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
-dardo-http = { workspace = true, features = ["testing"], optional = true }
 tempfile = { workspace = true, optional = true }
 
 # What waits in a terminal, and to throw it away.

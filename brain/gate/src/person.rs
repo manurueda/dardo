@@ -88,6 +88,7 @@ pub(crate) fn presses(cmd: &Command) -> bool {
         Verb::Click { .. }
             | Verb::Double(_)
             | Verb::Drag { .. }
+            | Verb::Trace(_)
             | Verb::Hold(Hold::Mouse(_))
             | Verb::Use(_, Deed::Press)
     );

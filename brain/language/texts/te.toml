@@ -218,8 +218,8 @@ tried_for.other = "{count} సెకన్ల పాటు మళ్లీ ప�
 
 # en: I can't hear you: the lid is closed
 lid.short = "Mac మూసి ఉంది: నాకు వినిపించడం లేదు"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "మూసి ఉన్నప్పుడు ఈ Mac తన మైక్‌ను ఆఫ్ చేస్తుంది. హెడ్‌సెట్‌ను కనెక్ట్ చేయండి, Dardo సెట్టింగ్‌లలో మరో మైక్‌ను ఎంచుకోండి, లేదా Macను తెరవండి."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "మూసి ఉన్నప్పుడు ఈ Mac తన మైక్‌ను ఆఫ్ చేస్తుంది. హెడ్‌సెట్‌ను కనెక్ట్ చేయండి, “ఆప్షన్‌లు చూడండి”లో మరో మైక్‌ను ఎంచుకోండి, లేదా Macను తెరవండి."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "ఈ Macకు మైక్ లేదు: ఒకటి కనెక్ట్ చేయండి"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -248,6 +248,10 @@ waits_for_speech_model.short = "స్పీచ్ మోడల్ కోసం 
 waits_for_speech_model.full = "స్పీచ్ మోడల్ వస్తోంది. మీరు చెప్పేదాన్ని ఈ Mac దానితోనే టెక్స్ట్‌గా మారుస్తుంది."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "స్పీచ్ మోడల్ రాలేదు: {why}. నేనే మళ్లీ ప్రయత్నిస్తాను."
+# en: No speech model
+speech_model_stopped.short = "స్పీచ్ మోడల్ లేదు"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "స్పీచ్ మోడల్ రాలేదు: {why}. మళ్లీ మళ్లీ డౌన్‌లోడ్ కాకుండా, నేను ప్రయత్నించడం ఆపేశాను."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "దానికి డిస్క్‌లో {gigabytes} GB ఖాళీ స్థలం కావాలి"
 # en: the connection broke
@@ -516,8 +520,8 @@ to_talk = "మాట్లాడటానికి {drawn_keys} నొక్క�
 asks = "అనామక వినియోగ డేటాను పంపాలి, వాయిస్, స్క్రీన్, టెక్స్ట్ లేకుండా"
 # en: Done
 done = "పూర్తయింది"
-# en: Thank you. Change it in **Settings**.
-thanks = "ధన్యవాదాలు. దీన్ని **సెట్టింగ్‌లు**లో మార్చవచ్చు."
+# en: Thank you. Change it under **See options**.
+thanks = "ధన్యవాదాలు. దీన్ని **ఆప్షన్‌లు చూడండి**లో మార్చవచ్చు."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1567,6 +1571,10 @@ nothing_paid = "నేను ఏమీ చెల్లించలేదు: ఆ
 may_be_paid = "నేను ఇప్పటికే {it} నొక్కాను, కానీ డబ్బు చెల్లింపు జరిగిందో లేదో తెలియడం లేదు."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "నేను ఇప్పటికే ఒకదాన్ని నొక్కాను, కానీ డబ్బు చెల్లింపు జరిగిందో లేదో తెలియడం లేదు."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "నేను ఇప్పటికే {it} నొక్కాను, చెల్లింపు జరిగినట్లు అనిపిస్తోంది."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "నేను ఇప్పటికే ఒకదాన్ని నొక్కాను, చెల్లింపు జరిగినట్లు అనిపిస్తోంది."
 # en: This may run {command}.
 may_run = "ఇది {command} కమాండ్‌ను రన్ చేయవచ్చు."
 # en: This was hidden in codes.
@@ -1914,6 +1922,8 @@ read_the_report = "దీన్ని అందరూ చూడగలరు. చ
 send_to_dardo = "Dardoకు పంపండి"
 # en: Sent. Thanks.
 sent_to_dardo = "పంపించాను. ధన్యవాదాలు."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ఇక్కడ దీనికి రంగు నింపడం కుదరడం లేదు, కాబట్టి గీతలుగానే వదిలేస్తున్నాను."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2396,6 +2406,11 @@ other_window.first = "ఒక యాప్‌కు రెండు విండ�
 
 # en: where there is one
 press_a_button.first = "ఆ బటన్ ఉన్న చోట"
+
+# en: with a paint program open
+draw_a_picture.first = "బొమ్మలు గీసే యాప్ తెరిచి ఉన్నప్పుడు"
+# en: draws it there with the pointer
+draw_a_picture.does = "అక్కడ పాయింటర్‌తో జిరాఫీని గీస్తుంది"
 
 [learn.messages]
 # en: Messages

@@ -104,7 +104,8 @@ impl Planning {
             more,
             past,
         };
-        let work = errand.run(about.into_iter().chain(hints).collect(), &title);
+        // In a box, or every future around it carries all that it needs, some of them several times.
+        let work = Box::pin(errand.run(about.into_iter().chain(hints).collect(), &title));
         // A request that interrupts this one must not wait until a model has
         // started for it. Before the first reply, that would slow this one down.
         let next = async {

@@ -34,7 +34,7 @@ impl StrokeLimit {
             let refusal = || Refusal::skipped("an earlier line went past the drawing limit");
             return (!lets_go(cmd, mouse_down)).then(refusal);
         }
-        if matches!(cmd.verb, Verb::Drag { .. }) || cmd.holds_mouse() {
+        if matches!(cmd.verb, Verb::Drag { .. } | Verb::Trace(_)) || cmd.holds_mouse() {
             if self.strokes >= MAX_STROKES {
                 return Some(self.cap(cmd, format!("more than {MAX_STROKES} strokes in one turn")));
             }

@@ -212,8 +212,8 @@ tried_for.other = "Saya sudah mencoba lagi selama {count} detik, dan sekarang sa
 
 # en: I can't hear you: the lid is closed
 lid.short = "Saya tidak mendengar Anda: Mac tertutup"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Saat ditutup, Mac ini mematikan mikrofonnya sendiri. Sambungkan headset, pilih mikrofon lain di Pengaturan, atau buka Mac."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Saat ditutup, Mac ini mematikan mikrofonnya sendiri. Sambungkan headset, pilih mikrofon lain di “Lihat opsi”, atau buka Mac."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Tidak ada mikrofon: sambungkan satu"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -242,6 +242,10 @@ waits_for_speech_model.short = "Menunggu model suara"
 waits_for_speech_model.full = "Model suara sedang diunduh. Dengan model itu, Mac ini menuliskan apa yang Anda katakan."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Model suara gagal diunduh: {why}. Saya akan mencoba lagi sendiri."
+# en: No speech model
+speech_model_stopped.short = "Model suara belum ada"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Model suara gagal diunduh: {why}. Saya berhenti mencoba agar tidak mengunduhnya berulang kali."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "perlu ruang kosong {gigabytes} GB di disk"
 # en: the connection broke
@@ -508,8 +512,8 @@ to_talk = "Tekan {drawn_keys} untuk bicara"
 asks = "Kirim data penggunaan anonim, tanpa suara, layar, atau teks"
 # en: Done
 done = "Selesai"
-# en: Thank you. Change it in **Settings**.
-thanks = "Terima kasih. Bisa diubah di **Pengaturan**."
+# en: Thank you. Change it under **See options**.
+thanks = "Terima kasih. Bisa diubah di **Lihat opsi**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1539,6 +1543,10 @@ nothing_paid = "Saya tidak membayar apa pun: pembayarannya sudah tidak ada di la
 may_be_paid = "Saya sudah menekan {it}, tetapi tidak bisa memastikan apakah pembayarannya berhasil."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Saya sudah menekan sesuatu, tetapi tidak bisa memastikan apakah pembayarannya berhasil."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Saya sudah menekan {it}, dan tampaknya pembayarannya berhasil."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Saya sudah menekan sesuatu, dan tampaknya pembayarannya berhasil."
 # en: This may run {command}.
 may_run = "Ini mungkin menjalankan {command}."
 # en: This was hidden in codes.
@@ -1864,6 +1872,8 @@ read_the_report = "Laporan ini terbuka untuk umum. Baca dulu, lalu tekan Create.
 send_to_dardo = "Kirim ke Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Terkirim. Terima kasih."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Saya tidak bisa mengisinya dengan warna di sini, jadi saya biarkan berupa garis."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2334,6 +2344,11 @@ other_window.first = "saat satu app punya dua jendela"
 
 # en: where there is one
 press_a_button.first = "di tempat yang ada tombol itu"
+
+# en: with a paint program open
+draw_a_picture.first = "saat aplikasi menggambar terbuka"
+# en: draws it there with the pointer
+draw_a_picture.does = "menggambar jerapah di sana dengan penunjuk"
 
 [learn.messages]
 # en: Messages

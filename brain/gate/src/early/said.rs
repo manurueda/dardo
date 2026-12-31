@@ -16,7 +16,9 @@ mod ways;
 use std::iter::successors;
 use std::sync::LazyLock;
 
-use dardo_text::Language::{self, Chinese, Dutch, German, Japanese, Korean};
+use dardo_text::Language::{
+    self, Arabic, Chinese, Dutch, English, French, German, Japanese, Korean, Portuguese, Spanish,
+};
 use dardo_text::text::prefix;
 
 use self::acts::ACTS;
@@ -46,13 +48,14 @@ enum Act {
 /// An act that was found in a step.
 struct Asked<'a> {
     act: Act,
+    language: Language,
     /// What stands beside it: the thing, or the name of a button.
     beside: &'a [Word],
 }
 
 /// What a part of a step says.
 enum Says {
-    Asks(Early),
+    Asks(Language, Early),
     /// Only when, or whether.
     When,
     /// Only courtesies, or a thing: in Japanese a comma may stand anywhere before the verb.
@@ -81,12 +84,28 @@ pub fn of_words(said: &str, step: &str) -> Early {
     begins_with(&normalize(prefix(step, MOST))).unwrap_or(Early::Yes(Way::Looks))
 }
 
+/// They want something that costs, by the word that a part of it begins with. Only in a language whose requests have no
+/// table of what pays. Those that have one leave out what is something else, too: "reserva espacio", "vire ce bouton".
+pub(crate) fn begins_to_pay(said: &str) -> bool {
+    const PAYS: Act = Act::Waits(Why::Pays);
+    let has_a_table = |one| matches!(one, English | Spanish | French | German | Portuguese | Arabic);
+    let said = normalize(prefix(said, MOST));
+    let is_in_one = |words: &[Word]| IN_FRONT.find(words, has_a_table).is_some_and(|it| it.says == PAYS);
+    let pays = |part: &Vec<Word>| match read(&said, part) {
+        Says::Asks(language, Early::Waits(Why::Pays)) => {
+            !has_a_table(language) && !(0..part.len()).any(|at| is_in_one(&part[at..]))
+        }
+        _ => false,
+    };
+    parts(&said).iter().any(pays)
+}
+
 /// `None`: nobody knows the word that it begins with.
 fn begins_with(step: &str) -> Option<Early> {
     let mut is_behind_a_when = false;
     for part in parts(step) {
         match read(step, &part) {
-            Says::Asks(early) => return Some(early),
+            Says::Asks(_, early) => return Some(early),
             Says::When => is_behind_a_when = true,
             Says::Nothing => {}
             // "If Ana, Theo or Ada has written, delete it."
@@ -99,7 +118,7 @@ fn begins_with(step: &str) -> Option<Early> {
 
 fn read(step: &str, part: &[Word]) -> Says {
     if let Some(asked) = at_the_end(part) {
-        return Says::Asks(asked.early(step));
+        return Says::Asks(asked.language, asked.early(step));
     }
     let is_signs = part.iter().any(|word| word.marked.starts_with(is_a_word_alone));
     // The verb is still to come there, and the signs before it are other words in Chinese.
@@ -113,7 +132,7 @@ fn read(step: &str, part: &[Word]) -> Says {
         // "Làm ơn" is a courtesy, though "làm" makes something, and "le" is no "lê" without its accent.
         let least = front.as_ref().map(Found::weight);
         if let Some(asked) = in_front(words, least) {
-            return Says::Asks(asked.early(step));
+            return Says::Asks(asked.language, asked.early(step));
         }
         words = match front {
             Some(found) => match found.says {
@@ -127,7 +146,7 @@ fn read(step: &str, part: &[Word]) -> Says {
         };
     }
     match infinitive(words).or_else(|| in_chinese(words)) {
-        Some(asked) => Says::Asks(asked.early(step)),
+        Some(asked) => Says::Asks(asked.language, asked.early(step)),
         None if words.is_empty() || is_signs => Says::Nothing,
         None => Says::Unknown,
     }
@@ -241,6 +260,7 @@ fn in_front(words: &[Word], least: Option<(bool, usize)>) -> Option<Asked<'_>> {
     }
     Some(Asked {
         act: found.says,
+        language: found.language,
         // Also what stands between two halves: "push the send button".
         beside: up_to_and(&words[1..], found.language),
     })
@@ -258,6 +278,7 @@ fn infinitive(words: &[Word]) -> Option<Asked<'_>> {
             .is_none_or(|word| !["zu", "te"].contains(&word.plain.as_str()));
         is_apart.then_some(Asked {
             act: found.says,
+            language: found.language,
             beside,
         })
     })
@@ -275,6 +296,7 @@ fn at_the_end(part: &[Word]) -> Option<Asked<'_>> {
             let is_a_word = found.language == Japanese || words[found.at.start].is_apart;
             is_a_word.then_some(Asked {
                 act: found.says,
+                language: found.language,
                 beside: &words[..found.at.start],
             })
         })
@@ -306,6 +328,7 @@ fn in_chinese(words: &[Word]) -> Option<Asked<'_>> {
         };
         let asked = Asked {
             act: found.says,
+            language: found.language,
             beside: &words[at + 1..],
         };
         if !words[..at].iter().any(|word| TAKES.contains(&word.marked.as_str())) {

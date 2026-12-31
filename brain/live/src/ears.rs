@@ -159,6 +159,7 @@ impl Ears {
     }
 
     pub fn feed(&mut self, samples: &[i16]) {
+        dardo_kernel::slow::computes(dardo_kernel::slow::of("compute-sound"));
         self.last.extend_from_slice(samples);
         self.last.drain(..self.last.len().saturating_sub(LAST));
         match self.vad.feed(samples) {

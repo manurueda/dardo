@@ -33,7 +33,7 @@ pub const TEXT_FIELDS: [&str; 6] = ["AXTextField", "AXTextArea", "AXSearchField"
 
 /// What an app says about one of its elements. These words are the app's: they are shown in quotes, and nobody does
 /// what they say. Empty is what it does not say.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Element {
     /// `AXButton` on a Mac, `button` elsewhere.
     pub role: String,

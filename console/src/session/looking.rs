@@ -9,7 +9,7 @@ use dardo_protocol::brain::{AxElement, AxResult, FrameMeta};
 use dardo_protocol::{AxPlace, AxQuery, Mode, ev};
 
 use super::{Client, Terms};
-use crate::backend::{Answer, Backends, One, SAYS_WITHIN};
+use crate::backend::{Answer, Backends, One, SAYS_SOON, SAYS_WITHIN};
 use crate::plan::Mapping;
 use crate::privacy::{
     AxNode, CapturePlan, can_be_read, element_table, owner_at, plan_capture, pressed_at, told_alone, without_secrets,
@@ -24,6 +24,10 @@ pub(super) const PICTURE_EVERY: Duration = Duration::from_secs(1);
 pub(super) const LOOK_AGAIN: Duration = Duration::from_millis(100);
 
 const PATIENCE: Duration = Duration::from_millis(1500);
+
+/// So long after it looked last, nothing shows them any more that it does. Until then they
+/// may go on, and to begin again takes a moment.
+const LOOKS_AWAY: Duration = Duration::from_secs(10);
 
 /// How often to look whether an app has said what an element is. A line of the brain waits for that.
 const LISTENS_EVERY: Duration = Duration::from_millis(10);
@@ -122,8 +126,23 @@ impl Client {
         self.expects = Some(self.link.now() + PATIENCE);
     }
 
+    /// Whoever talks to it has it there all day, and most of that nothing goes on.
+    pub(super) fn looks_away_in_time(&mut self) {
+        if self.looked.is_some_and(|last| self.link.now() >= last + LOOKS_AWAY) {
+            self.looks_away();
+        }
+    }
+
+    /// Nothing goes on until they ask for something.
+    pub fn looks_away(&mut self) {
+        if self.looked.take().is_some() {
+            self.backends.capture.rest();
+        }
+    }
+
     /// `None`: nothing of the app it is bound to is on the screen.
     fn look(&mut self) -> Result<Option<Look>, String> {
+        self.looked = Some(self.link.now());
         let Terms { scope, max_width, .. } = &self.terms;
         let Backends { capture, probe, .. } = &mut self.backends;
         scope.check(probe.as_ref())?;
@@ -212,6 +231,7 @@ impl Client {
                 Err(TryRecvError::Empty) if now < app.until => self.silent.push(app),
                 said => {
                     let found = said.ok().flatten().map(|found| self.as_told(&found));
+                    self.keep_in_mind(&app.query, found.as_ref());
                     self.tell_of(&app.query, Vec::from_iter(found), false);
                 }
             }
@@ -224,6 +244,23 @@ impl Client {
             app: found.owner.and_then(|owner| self.backends.probe.program(owner.pid)),
             ..told_alone(found)
         }
+    }
+
+    /// What the brain is told that a click there would press: they may be asked about it next.
+    fn keep_in_mind(&mut self, query: &AxQuery, found: Option<&AxElement>) {
+        if let Some(at) = query.at {
+            self.told = found.map(|on| (at, on.clone()));
+        }
+    }
+
+    /// What a click there would press, if its app says it at once.
+    pub(super) fn under(&mut self, at: AxPlace) -> Option<AxElement> {
+        // Of an app that it is bound to there is the list.
+        if self.terms.scope.app().is_some() {
+            return self.listed_at(at);
+        }
+        let found = self.ask_the_app(Some(at)).recv_timeout(SAYS_SOON).ok()??;
+        Some(self.as_told(&found))
     }
 
     /// What a click there would press of the app that it is bound to. `None`: nothing
@@ -245,6 +282,9 @@ impl Client {
 
     /// The app by a name, one element, or all of the app that it is bound to.
     pub(super) fn list(&mut self, query: &AxQuery) -> Result<(), String> {
+        if self.waits_for_the_window(query) {
+            return Ok(());
+        }
         let is_one = query.at.is_some() || query.focus == Some(true);
         let is_bound = self.terms.scope.app().is_some();
         let (elements, more) = match (&query.opens, self.shown.last()) {
@@ -261,7 +301,11 @@ impl Client {
                 return Ok(());
             }
             // There is its list, and nothing of any other is read.
-            (None, _) if is_one => (Vec::from_iter(query.at.and_then(|at| self.listed_at(at))), false),
+            (None, _) if is_one => {
+                let found = query.at.and_then(|at| self.listed_at(at));
+                self.keep_in_mind(query, found.as_ref());
+                (Vec::from_iter(found), false)
+            }
             (None, Some(picture)) => self.elements(picture)?.unwrap_or_default(),
             (None, None) => (vec![], true),
         };

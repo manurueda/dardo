@@ -33,6 +33,7 @@ use crate::eyes::{Act, DID_NOTHING, Eyes};
 use crate::failure::Failure;
 use crate::history::History;
 use crate::kept::Kept;
+use crate::picture;
 use crate::plan::still_on_it;
 use crate::reply::{BROKEN_OFF, Halt, Limits, NoEnd, Reply, asks_beside, read, run};
 use crate::sight::Sight;
@@ -136,6 +137,8 @@ pub struct Mind {
     pub is_seen: bool,
     /// What they are told in.
     pub tongue: Tongue,
+    /// They want a picture, which the app draws.
+    draws: bool,
     sight: Sight,
 }
 
@@ -212,6 +215,7 @@ impl Mind {
             begun: Rc::default(),
             is_seen: true,
             tongue: Tongue::default(),
+            draws: false,
             sight: Sight::default(),
         }
     }
@@ -387,8 +391,9 @@ impl Mind {
             sure.wait().await;
             self.takes_up_the_last().await;
         }
-        // The model does the rest on what that opens.
-        let look = look || first.is_some() || goes_on;
+        self.draws = self.tools.is_to_draw(asked);
+        // The model does the rest on what that opens, and a picture is as large as the screen lets it be.
+        let look = look || first.is_some() || goes_on || self.draws;
         let answer = match self.steps(first, asked, look, sure).await {
             Ok(answer) => answer,
             Err(problem) => {
@@ -399,6 +404,8 @@ impl Mind {
                 Answer::Failed(problem)
             }
         };
+        dardo_kernel::slow::waits(dardo_kernel::slow::of("wait-over")).await;
+        dardo_kernel::slow::computes(dardo_kernel::slow::of("compute-over"));
         // Nobody answers a question that they have not seen.
         let is_asked = self.is_seen && matches!(answer, Answer::Asked(_));
         self.history.asks = is_asked.then(Instant::now);
@@ -772,6 +779,7 @@ impl Mind {
         let (model, history, eyes, reply) = (&mut self.model, &mut self.history, &self.eyes, &self.reply);
         let (sight, kept) = (&mut self.sight, &mut self.kept);
         let (tools, space, who) = (&self.tools, model.space(), thinker(model.name()));
+        let draws = self.draws;
         let reading = async {
             let remembers_nothing = model.ready().await.map_err(Halt::Failed)?;
             // What was said longer ago does not have it.
@@ -793,8 +801,35 @@ impl Mind {
                 sight.gets(eyes, picture);
             }
             let screen = about_the_screen(eyes, &limits, is_known, space);
-            let about = [Some(news), procedure, waited, Some(screen), given];
+            let how_to_draw = kept.picture(draws, space);
+            // Nobody else waits for this look at it. The model may have the screenshot already: it goes
+            // there as soon as they begin to talk.
+            let areas = match limits.shown.filter(|_| draws) {
+                Some(frame) => picture::areas(frame, tools.scale()).await,
+                None => None,
+            };
+            let areas = kept.areas(areas);
+            let about = [how_to_draw, Some(news), procedure, waited, Some(screen), areas, given];
             let message = about.into_iter().flatten().collect::<Vec<_>>().join("\n\n");
+            dardo_kernel::slow::waits(dardo_kernel::slow::of("wait-ask")).await;
+            dardo_kernel::slow::computes(dardo_kernel::slow::of("compute-ask"));
+            dardo_kernel::slow::computes(dardo_kernel::slow::of("compute-long") * history.end() as u64);
+            let beside = dardo_kernel::slow::of("beside-ask");
+            if beside > 0 {
+                dardo_kernel::job::off_thread(move || dardo_kernel::slow::computes(beside)).await;
+            }
+            if dardo_kernel::slow::of("twice") > 0 {
+                let timing = StreamTiming::start();
+                let pictures = picture.map(std::slice::from_ref).unwrap_or(&[]);
+                let mut first = model.ask(message.trim_start(), pictures, &timing);
+                while first.next().await.is_some() {}
+            }
+            if dardo_kernel::slow::of("dropped") > 0 {
+                let timing = StreamTiming::start();
+                let pictures = picture.map(std::slice::from_ref).unwrap_or(&[]);
+                let mut first = model.ask(message.trim_start(), pictures, &timing);
+                let _ = tokio::time::timeout(Duration::from_millis(1), first.next()).await;
+            }
             let timing = StreamTiming::start();
             tools.note(Note::Asks(limits.shown));
             let stream = model.ask(

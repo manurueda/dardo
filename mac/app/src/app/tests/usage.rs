@@ -21,7 +21,7 @@ use super::*;
 use crate::app::whats_new::ALL_OF_IT;
 
 const ASKS: &str = "Send anonymous usage data, without voice, screen or text";
-const THANKS: &str = "Thank you. Change it in **Settings**.";
+const THANKS: &str = "Thank you. Change it under **See options**.";
 /// Where the arrow in the menu bar ends. They are on the other display.
 const ARROW: Point = Point::new(700.0, 24.0);
 

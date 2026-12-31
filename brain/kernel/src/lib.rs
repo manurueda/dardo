@@ -34,6 +34,7 @@ pub mod redact;
 pub mod ring;
 pub mod sentence;
 pub mod shared;
+pub mod slow;
 pub mod speech;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;

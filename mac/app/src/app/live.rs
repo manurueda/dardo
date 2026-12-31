@@ -212,6 +212,7 @@ impl App {
             return self.say_muted(opens);
         }
         self.did(Did::Unmuted);
+        self.fetch_again();
         if !self.can_begin(true) {
             return;
         }
@@ -311,6 +312,12 @@ impl App {
 
     fn no_speech_model(&self, texts: &notices::Texts) -> Notice {
         let Told { short, full } = texts.waits_for_speech_model;
+        let is_over = self.view.download.as_ref().is_some_and(|download| download.is_over);
+        let short = if is_over {
+            texts.speech_model_stopped.short
+        } else {
+            short
+        };
         Notice::new(short, self.why_it_did_not_come().map_or(full, String::as_str))
     }
 

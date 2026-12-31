@@ -1,5 +1,7 @@
 //! The key that invites to look at the settings. It is blue, for whoever opens the box to see that there is more.
 
+use std::rc::Rc;
+
 use dardo_stage::Text;
 use dardo_stage::lettering::{self, Letters, Weight};
 use objc2::rc::Retained;
@@ -78,7 +80,7 @@ fn before(on: &On) -> f64 {
     on.sign.map_or(0.0, |_| SIGN + AFTER_THE_SIGN)
 }
 
-fn text(words: &str, width: f64, theme: Theme) -> Text {
+fn text(words: &str, width: f64, theme: Theme) -> Rc<Text> {
     let how = dardo_stage::Setting {
         letters: WORDS,
         font: &lettering::font(WORDS, Weight::Medium, false),
@@ -87,7 +89,7 @@ fn text(words: &str, width: f64, theme: Theme) -> Text {
         is_dark: theme.is_dark,
         is_strong: theme.is_strong,
     };
-    Text::new(words, &how, width)
+    Text::kept(words, &how, width)
 }
 
 fn key(whole: NSRect) -> NSRect {

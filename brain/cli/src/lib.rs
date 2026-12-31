@@ -29,6 +29,7 @@ use std::io::{self, Write};
 
 use dardo_kernel::config::{ConfigError, Env};
 use dardo_providers::NotOpen;
+pub use dardo_server::keep_no_log;
 pub use dardo_vault::vault;
 
 use crate::args::Command;

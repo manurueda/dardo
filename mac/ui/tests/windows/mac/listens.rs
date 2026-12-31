@@ -54,7 +54,10 @@ pub fn a_press_on_a_card_chooses_it(mtm: MainThreadMarker) {
     assert!(only(&stage, ALWAYS) && is_ringed(&stage, ALWAYS));
     for (card, holds_to_talk) in [(HELD, true), (ALWAYS, false)] {
         stage.press(card);
-        assert!(only(&stage, card), "{card}: before the app says so");
+        assert!(
+            only(&stage, card) && is_ringed(&stage, card),
+            "{card}: before the app says so"
+        );
         view = is_done(&mut stage, view);
         let settings = &view.settings;
         assert_eq!((settings.holds_to_talk, settings.live), (holds_to_talk, !holds_to_talk));
@@ -100,6 +103,14 @@ pub fn who_hears_them_hears_one_choice_of_two(mtm: MainThreadMarker) {
             .and_then(|value| value.downcast::<NSNumber>().ok());
         assert_eq!(value.map(|value| value.as_bool()), Some(holds));
     }
+}
+
+/// The app could not do it. All of the other card is as it was.
+pub fn a_card_that_the_app_does_not_take_holds_no_more(mtm: MainThreadMarker) {
+    let stage = voice(ready(), mtm);
+    stage.press(HELD);
+    stage.app.hear(ready());
+    assert!(only(&stage, ALWAYS) && is_ringed(&stage, ALWAYS));
 }
 
 /// "Only listen while I hold the keys": the agent sets it, and they have the page open.

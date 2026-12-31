@@ -42,7 +42,7 @@ pub use dardo_usage as usage;
 pub use limits::Used;
 pub use notice::Notice;
 pub use ports::{
-    Brain, Brains, Diary, Guard, Mac, Places, Ports, Provider, Running, Sound, SpeechModel, TellSign, Why,
+    Brain, Brains, Diary, Guard, Mac, NotFetched, Places, Ports, Provider, Running, Sound, SpeechModel, TellSign, Why,
 };
 pub use settings::{Before, Settings};
 pub use sharing::Sharing;

@@ -28,12 +28,13 @@ fn main() -> Result<(), String> {
     if file == "licenses" {
         return licenses::check();
     }
+    let built: Vec<_> = words.collect();
     let mut page = Page::default();
-    for one in crates::of(&words.collect::<Vec<_>>())? {
+    for one in crates::of(&built)? {
         let found = files::of(&one.folder).map_err(|why| format!("{}: {why}", one.folder.display()))?;
         page.add(&one, &found)?;
     }
-    for (what, text) in kept::RUST {
+    for (what, text) in kept::RUST.iter().chain(kept::beside(&built)) {
         page.keep(what, text);
     }
     fs::write(&file, page.done()?).map_err(|why| format!("{file}: {why}"))

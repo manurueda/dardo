@@ -223,8 +223,8 @@ tried_for.other = "Zkoušel jsem to znovu {count} sekund a pokračuji"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Neslyším vás: víko je zavřené"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Když je víko zavřené, tento Mac vypne svůj mikrofon. Připojte sluchátka s mikrofonem, vyberte v nastavení jiný mikrofon, nebo víko otevřete."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Když je víko zavřené, tento Mac vypne svůj mikrofon. Připojte sluchátka s mikrofonem, vyberte přes „Zobrazit možnosti“ jiný mikrofon, nebo víko otevřete."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Tento Mac nemá mikrofon: připojte nějaký"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -253,6 +253,10 @@ waits_for_speech_model.short = "Čekám na model řeči"
 waits_for_speech_model.full = "Model řeči je na cestě. Díky němu tento Mac převádí to, co říkáte, na text."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Model řeči nedorazil: {why}. Zkusím to znovu sám."
+# en: No speech model
+speech_model_stopped.short = "Chybí model řeči"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Model řeči nedorazil: {why}. Už to nezkouším, abych ho nestahoval pořád dokola."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "potřebuje {gigabytes} GB volného místa na disku"
 # en: the connection broke
@@ -523,8 +527,8 @@ to_talk = "Stiskněte {drawn_keys} a mluvte"
 asks = "Odesílat anonymní údaje o používání, bez hlasu, obrazovky a textu"
 # en: Done
 done = "Hotovo"
-# en: Thank you. Change it in **Settings**.
-thanks = "Děkujeme. Změníte to v **Nastavení**."
+# en: Thank you. Change it under **See options**.
+thanks = "Děkujeme. Změníte to přes **Zobrazit možnosti**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1594,6 +1598,10 @@ nothing_paid = "Nic jsem nezaplatil: platba už na obrazovce není."
 may_be_paid = "Už jsem stiskl {it} a nevím, jestli je zaplaceno."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Už jsem něco stiskl a nevím, jestli je zaplaceno."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Už jsem stiskl {it} a zdá se, že je zaplaceno."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Už jsem něco stiskl a zdá se, že je zaplaceno."
 # en: This may run {command}.
 may_run = "Tohle může spustit {command}."
 # en: This was hidden in codes.
@@ -1963,6 +1971,8 @@ read_the_report = "Je to veřejné. Přečtěte si to a pak stiskněte Create."
 send_to_dardo = "Poslat autorům Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Odesláno. Děkujeme."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Tady to nemůžu vyplnit barvou, tak to nechám jen v čárách."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2457,6 +2467,11 @@ other_window.first = "když má aplikace dvě okna"
 
 # en: where there is one
 press_a_button.first = "tam, kde to tlačítko je"
+
+# en: with a paint program open
+draw_a_picture.first = "s otevřeným programem na kreslení"
+# en: draws it there with the pointer
+draw_a_picture.does = "nakreslí tam ukazatelem žirafu"
 
 [learn.messages]
 # en: Messages

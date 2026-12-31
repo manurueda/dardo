@@ -8,6 +8,8 @@ const PRESSES: &str = "click 10 10";
 const GONE: &str = "El pago ya no está en la pantalla.";
 const UNCLEAR: &str = "unknown: No sé si se ha pagado.";
 const TELLS: &str = "[Dardo note] That pays.";
+/// What an app can do that lists all that its windows show.
+pub(super) const LISTS: [&str; 6] = ["payments", "countdown", "cancel", "ax.query", "ax.at", "ax.kept"];
 
 /// Claude does what they ask for.
 pub(super) fn with_claude<R: Into<Reply>>(
@@ -28,6 +30,15 @@ async fn at_the_shop<R: Into<Reply>>(terms: Value, replies: impl IntoIterator<It
     shows(&world, "Pagar 41,20 €");
     world.types("paga la factura", false).await;
     (world, model)
+}
+
+/// The last page of a shop, which says elsewhere in the window who it is and what it costs.
+pub(super) fn page(shop: &str, sum: &str) -> Vec<Value> {
+    let text = |words: &str, x: i64| json!({"role": "AXStaticText", "value": words, "x": x, "y": 60, "w": 40, "h": 10});
+    let (total, sum, tab) = (text("Total", 0), text(sum, 80), text(&format!("{shop} | Pago"), 0));
+    let address = json!({"role": "AXTextField", "title": "Address and search bar",
+        "value": format!("{}.example/pago", shop.to_lowercase()), "x": 0, "y": 80, "w": 40, "h": 10});
+    vec![address, tab, named("AXButton", "Pagar"), total, sum]
 }
 
 /// In front of the same button behind the windows, where another model does it.
@@ -183,19 +194,10 @@ async fn each_price_has_its_own_end() {
 /// The button says only "Pagar", and they put one more in while it asked.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn the_sum_and_the_shop_can_stand_elsewhere_in_the_window() {
-    let lists = json!({"capabilities": ["payments", "countdown", "cancel", "ax.query", "ax.at", "ax.kept"]});
-    let (world, _) = with_claude(lists, [PRESSES, "paid\nDONE"]);
-    let page = |sum: &str| {
-        let text =
-            |words: &str, x: i64| json!({"role": "AXStaticText", "value": words, "x": x, "y": 60, "w": 40, "h": 10});
-        let (total, sum, tab) = (text("Total", 0), text(sum, 80), text("Tostado | Pago", 0));
-        let address = json!({"role": "AXTextField", "title": "Address and search bar", "value": "tostado.example/pago",
-            "x": 0, "y": 80, "w": 40, "h": 10});
-        vec![address, tab, named("AXButton", "Pagar"), total, sum]
-    };
-    world.app.shows.replace(page("18,40 €"));
+    let (world, _) = with_claude(json!({"capabilities": LISTS}), [PRESSES, "paid\nDONE"]);
+    world.app.shows.replace(page("Tostado", "18,40 €"));
     world.types("paga la factura", false).await;
-    world.app.shows.replace(page("22,40 €"));
+    world.app.shows.replace(page("Tostado", "22,40 €"));
     for (sum, payment) in [
         ("18,40 €", json!({"amount": "18,40 €", "to": "Tostado"})),
         (
@@ -254,25 +256,34 @@ async fn what_goes_away_after_the_first_press_can_be_paid() {
     }
 }
 
-/// "Paga las dos facturas": what comes next is a first one again. When the card was declined it is
-/// another try, and that waits for them. Nobody says there that it may be paid.
+/// "Paga las dos facturas": what comes next is a first one again, if it costs something else. The same button once more
+/// waits for them. When the card was declined it is another try, and nobody says there that it may be paid.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn once_the_page_has_answered_only_what_was_paid_is_behind_them() {
-    for (came, ended, goes) in [
-        ("paid", "paid", true),
-        ("not paid \"sin saldo\"", "not paid: Sin saldo", false),
+    for (came, ended, button, goes, payment) in [
+        ("paid", "paid", "Pagar 18 €", true, json!({"amount": "18 €"})),
+        ("paid", "paid", "Pagar 41,20 €", false, json!({})),
+        (
+            "not paid \"sin saldo\"",
+            "not paid: Sin saldo",
+            "Pagar 41,20 €",
+            false,
+            json!({"amount": "41,20 €"}),
+        ),
     ] {
-        let next = format!("{came}\n{PRESSES}");
-        let (world, _) = at_the_shop(json!({"pays": true}), [PRESSES, next.as_str(), "paid\nDONE"]).await;
+        let next = pays::slowly(&format!("{came}\n{PRESSES}"));
+        let replies = [PRESSES.into(), next, "paid\nDONE".into()];
+        let (world, _) = at_the_shop(json!({"pays": true}), replies).await;
         pays::clicks_yes(&world).await;
+        shows(&world, button);
         sleep(Duration::from_secs(20)).await;
         let asked = world.app.heard("confirm.request");
         assert_eq!(
             (&asked[0]["by_itself"], &asked[1]["by_itself"] == true),
             (&json!(true), goes),
-            "{came}"
+            "{came}, {button}"
         );
-        assert_eq!(asked[1]["payment"], json!({"amount": "41,20 €"}));
+        assert_eq!(asked[1]["payment"], payment, "{came}, {button}");
         pays::clicks_yes(&world).await;
         sleep(Duration::from_secs(20)).await;
         assert_eq!(payments(&world), ["let go", ended, "let go", "paid"]);
@@ -284,10 +295,16 @@ async fn once_the_page_has_answered_only_what_was_paid_is_behind_them() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_bill_that_is_paid_in_the_end_makes_no_other_wait() {
     let [again, next] = ["not paid \"sin saldo\"", "paid"].map(|came| format!("{came}\n{PRESSES}"));
-    let replies = [PRESSES, again.as_str(), next.as_str(), "paid\nDONE"];
+    let replies = [
+        PRESSES.into(),
+        again.as_str().into(),
+        pays::slowly(&next),
+        "paid\nDONE".into(),
+    ];
     let (world, _) = at_the_shop(json!({"pays": true}), replies).await;
-    for _ in 0..3 {
+    for next in ["Pagar 41,20 €", "Pagar 18 €", ""] {
         pays::clicks_yes(&world).await;
+        shows(&world, next);
         sleep(Duration::from_secs(20)).await;
     }
     let asked = world.app.heard("confirm.request");

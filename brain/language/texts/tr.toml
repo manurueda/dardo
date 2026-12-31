@@ -218,8 +218,8 @@ tried_for.other = "{count} saniye boyunca yeniden denedim ve devam ediyorum"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Sizi duyamıyorum: kapak kapalı"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Kapak kapalıyken bu Mac kendi mikrofonunu kapatır. Mikrofonlu bir kulaklık bağlayın, Ayarlar’da başka bir mikrofon seçin ya da kapağı açın."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Kapak kapalıyken bu Mac kendi mikrofonunu kapatır. Mikrofonlu bir kulaklık bağlayın, “Seçenekleri gör” altında başka bir mikrofon seçin ya da kapağı açın."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Mikrofon yok: bir mikrofon bağlayın"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -248,6 +248,10 @@ waits_for_speech_model.short = "Dinleme, konuşma modelini bekliyor"
 waits_for_speech_model.full = "Konuşma modeli indiriliyor. Bu Mac, söylediklerinizi bu modelle yazıya döker."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Konuşma modeli indirilemedi: {why}. Kendiliğimden yeniden deneyeceğim."
+# en: No speech model
+speech_model_stopped.short = "Konuşma modeli yok"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Konuşma modeli indirilemedi: {why}. Tekrar tekrar indirmemek için denemeyi bıraktım."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "diskte {gigabytes} GB boş yer gerekiyor"
 # en: the connection broke
@@ -516,8 +520,8 @@ to_talk = "Konuşmak için şuna basın: {drawn_keys}"
 asks = "Ses, ekran ya da metin olmadan anonim kullanım verileri gönder"
 # en: Done
 done = "Bitti"
-# en: Thank you. Change it in **Settings**.
-thanks = "Teşekkürler. Bunu **Ayarlar**’da değiştirin."
+# en: Thank you. Change it under **See options**.
+thanks = "Teşekkürler. **Seçenekleri gör** ile değiştirin."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1567,6 +1571,10 @@ nothing_paid = "Hiçbir ödeme yapmadım: ödeme artık ekranda değil."
 may_be_paid = "Şuna zaten bastım: {it}. Ödenip ödenmediğini bilmiyorum."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Bir şeye zaten bastım. Ödenip ödenmediğini bilmiyorum."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Şuna zaten bastım: {it}. Ödenmiş görünüyor."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Bir şeye zaten bastım. Ödenmiş görünüyor."
 # en: This may run {command}.
 may_run = "Bu şunu çalıştırabilir: {command}."
 # en: This was hidden in codes.
@@ -1914,6 +1922,8 @@ read_the_report = "Rapor herkese açık. Okuyun, sonra Create düğmesine basın
 send_to_dardo = "Dardo’ya gönder"
 # en: Sent. Thanks.
 sent_to_dardo = "Gönderildi. Teşekkürler."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Burada içini renkle dolduramıyorum, o yüzden çizgi olarak bırakıyorum."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2396,6 +2406,11 @@ other_window.first = "uygulamanın iki penceresi varken"
 
 # en: where there is one
 press_a_button.first = "böyle bir düğme varsa"
+
+# en: with a paint program open
+draw_a_picture.first = "bir çizim uygulaması açıkken"
+# en: draws it there with the pointer
+draw_a_picture.does = "oraya imleçle bir zürafa çizer"
 
 [learn.messages]
 # en: Messages

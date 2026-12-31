@@ -101,6 +101,39 @@ async fn whatever_they_did_not_name_goes_as_ever() {
     }
 }
 
+/// A button that says the same word does the same, and there is no command to see.
+#[tokio::test]
+async fn nor_does_a_button_of_that_name() {
+    let press = async |words: &str, name: &str, asks| {
+        let (mut desk, button) = (desk(), of("com.github.GitHubClient", "AXButton", name));
+        desk.settings.asks = asks;
+        becomes(&desk, AskedFor::in_words(words), &[("click 10 10", Some(&button))]).await
+    };
+    for asks in WAYS {
+        let first = if asks == Asks::AtOnce { "looks twice" } else { "asked" };
+        for (words, name) in [
+            ("commit it, but don't push", "Push origin"),
+            ("haz commit, pero no hagas push", "Push origin"),
+            ("fix it, but don't commit", "Commit to main"),
+            ("look at it, but don't merge it", "Merge pull request"),
+            ("push it, but don't open a PR", "Create pull request"),
+        ] {
+            assert_eq!(press(words, name, asks).await, [first], "{words}: {name}, {asks:?}");
+        }
+        for (words, name) in [
+            ("commit it", "Commit to main"),
+            ("look at it", "Deployments"),
+            ("fix it", "Fetch origin"),
+        ] {
+            let as_ever = press(words, name, asks).await;
+            for not in ["push", "deploy"] {
+                let words = format!("{words}, but don't {not}");
+                assert_eq!(press(&words, name, asks).await, as_ever, "{words}: {name}, {asks:?}");
+            }
+        }
+    }
+}
+
 #[tokio::test]
 async fn the_question_says_what_they_said() {
     for (words, asks) in [

@@ -338,7 +338,7 @@ impl History {
     }
 
     /// The place of the next one.
-    fn end(&self) -> usize {
+    pub fn end(&self) -> usize {
         self.gone + self.messages.len()
     }
 

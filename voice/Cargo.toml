@@ -1,0 +1,63 @@
+[package]
+name = "dardo-voice"
+description = "The microphone of a Mac, a Windows and a Linux, the agent's voice, and permissions"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# The microphone of a Linux, through PipeWire. It needs libpipewire-0.3 and clang to
+# build, so it is off for plain builds; the package turns it on.
+pipewire = ["dep:pipewire"]
+
+[dependencies]
+dardo-protocol.workspace = true
+realfft.workspace = true
+tokio.workspace = true
+
+[target.'cfg(windows)'.dependencies.windows]
+workspace = true
+features = [
+    "Win32_Devices_FunctionDiscovery",
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Shell_PropertiesSystem",
+]
+
+# The one of `linux/Cargo.toml`.
+[target.'cfg(target_os = "linux")'.dependencies]
+pipewire = { version = "=0.9.2", optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+dardo-system.workspace = true
+block2.workspace = true
+dispatch2.workspace = true
+libc.workspace = true
+objc2.workspace = true
+objc2-application-services.workspace = true
+objc2-audio-toolbox.workspace = true
+objc2-av-foundation.workspace = true
+objc2-avf-audio.workspace = true
+objc2-core-audio.workspace = true
+objc2-core-audio-types.workspace = true
+objc2-core-foundation.workspace = true
+objc2-core-graphics.workspace = true
+objc2-foundation.workspace = true
+objc2-service-management.workspace = true
+objc2-speech.workspace = true
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["macros"] }
+
+[[test]]
+name = "aloud"
+harness = false

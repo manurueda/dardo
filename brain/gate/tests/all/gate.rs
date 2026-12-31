@@ -28,6 +28,8 @@ mod half_said;
 mod in_doubt;
 mod money;
 mod own_ai;
+mod own_texts;
+mod paid_again;
 mod unnamed;
 
 /// The user at their computer.
@@ -67,8 +69,9 @@ struct User {
     grows: Cell<bool>,
     /// The lines that wait for their end, each with what it lands on.
     held_back: RefCell<Vec<(String, Option<String>)>>,
-    /// What is typed stays unsent until a Return, as their app sees.
+    /// What is typed stays unsent until a Return, as their app sees. And how often it looked.
     unsent: Cell<bool>,
+    boxes: Cell<usize>,
     /// Whether they looked for a word, and whether they go on when a line waits for that.
     looked: Cell<Looked>,
     goes_on: Cell<bool>,
@@ -153,6 +156,7 @@ impl Confirm for User {
     }
 
     fn stays_unsent(&self) -> LocalBoxFuture<'_, bool> {
+        self.boxes.set(self.boxes.get() + 1);
         Box::pin(ready(self.unsent.get()))
     }
 

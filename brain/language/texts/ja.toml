@@ -211,8 +211,8 @@ tried_for.other = "{count}秒間くり返し試しました。このまま続け
 
 # en: I can't hear you: the lid is closed
 lid.short = "ふたが閉じていて、声が聞こえません"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ふたを閉じると、このMacの内蔵マイクはオフになります。ヘッドセットをつなぐか、設定で別のマイクを選ぶか、ふたを開けてください。"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ふたを閉じると、このMacの内蔵マイクはオフになります。ヘッドセットをつなぐか、「オプションを見る」で別のマイクを選ぶか、ふたを開けてください。"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "マイクがありません。つないでください"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -241,6 +241,10 @@ waits_for_speech_model.short = "音声モデルを待っています"
 waits_for_speech_model.full = "音声モデルをダウンロードしています。話した言葉は、これを使ってこのMacの中で文字にします。"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "音声モデルをダウンロードできませんでした：{why}。自動でもう一度試します。"
+# en: No speech model
+speech_model_stopped.short = "音声モデルがありません"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "音声モデルをダウンロードできませんでした：{why}。何度もダウンロードしないように、試すのをやめました。"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ディスクに{gigabytes}GBの空きが必要です"
 # en: the connection broke
@@ -507,8 +511,8 @@ to_talk = "話すには{drawn_keys}を押してください"
 asks = "匿名の使用状況データを送る（声、画面、文字は含みません）"
 # en: Done
 done = "完了"
-# en: Thank you. Change it in **Settings**.
-thanks = "ありがとうございます。**設定**で変更できます。"
+# en: Thank you. Change it under **See options**.
+thanks = "ありがとう。**オプションを見る**で変更できます。"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1538,6 +1542,10 @@ nothing_paid = "何も支払っていません。支払いの画面がもう出�
 may_be_paid = "{it}はすでに押しましたが、支払いが済んだかどうかわかりません。"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "すでに何かを押しましたが、支払いが済んだかどうかわかりません。"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "{it}はすでに押しました。支払いは済んでいるようです。"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "すでに何かを押しました。支払いは済んでいるようです。"
 # en: This may run {command}.
 may_run = "これで{command}が実行されるかもしれません。"
 # en: This was hidden in codes.
@@ -1863,6 +1871,8 @@ read_the_report = "公開されます。読んでから「Create」を押して�
 send_to_dardo = "Dardoに送る"
 # en: Sent. Thanks.
 sent_to_dardo = "送りました。ありがとうございます。"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ここでは色を塗れないので、線だけにしておきます。"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2387,6 +2397,13 @@ press_a_button.says = "保存を押して"
 press_a_button.first = "「保存」ボタンのある画面で"
 # en: works for any button or menu, by its name
 press_a_button.does = "ボタンでもメニューでも、名前を言えば押します"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "キリンの絵を描いて"
+# en: with a paint program open
+draw_a_picture.first = "お絵かきアプリを開いているとき"
+# en: draws it there with the pointer
+draw_a_picture.does = "そこにポインタで描きます"
 
 [learn.messages]
 # en: Messages
