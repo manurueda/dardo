@@ -8,13 +8,14 @@ use std::time::Duration;
 
 use dardo_http::image::DataUrl;
 use dardo_kernel::{Frame, ModelError, StreamTiming};
-use dardo_providers::Trouble;
+use dardo_providers::{Trouble, Where};
 use dardo_text::text::{prefix, strip};
 use serde::Serialize;
 use serde_json::{Value, json};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::time::{Instant, timeout, timeout_at};
 
+use super::choices::Mind;
 use super::problem::{Asked, late, problem};
 use super::server::{Server, refusal};
 use crate::endpoint::count;
@@ -33,6 +34,8 @@ const ALLOWED: [&str; 5] = ["userMessage", "agentMessage", "reasoning", "plan", 
 /// Dropped in the middle of a turn, it stops Codex too.
 pub struct Thread {
     pub(super) server: Rc<Server>,
+    /// Who thinks in it, and how much.
+    pub mind: Mind,
     id: String,
     messages: UnboundedReceiver<Value>,
     state: State,
@@ -105,7 +108,7 @@ impl<'a> Input<'a> {
 
 impl Thread {
     /// `how`: what Codex is told for all its turns.
-    pub async fn start(server: Rc<Server>, how: &impl Serialize) -> Result<Thread, ModelError> {
+    pub async fn start(server: Rc<Server>, how: &impl Serialize, mind: Mind) -> Result<Thread, ModelError> {
         let started = server.request("thread/start", how).await?;
         let id = started["thread"]["id"].as_str().filter(|id| !id.is_empty());
         let id = id.ok_or_else(|| ModelError::other("Codex thread/start returned no thread id"))?;
@@ -118,6 +121,7 @@ impl Thread {
             deadline: Instant::now(),
             item: None,
             calls: HashSet::new(),
+            mind,
             server,
         })
     }
@@ -135,7 +139,7 @@ impl Thread {
         let nobody = StreamTiming::start();
         while self.state != State::Idle {
             self.interrupt();
-            self.read(Asked::Unknown, &nobody).await?;
+            self.read(Where::default(), &nobody).await?;
         }
         Ok(())
     }
@@ -150,14 +154,14 @@ impl Thread {
     }
 
     /// Begins a turn. When nobody reads it to its end, the thread is left in it.
-    pub async fn ask(&mut self, input: Vec<Input<'_>>, effort: &str) -> Result<(), ModelError> {
+    pub async fn ask(&mut self, input: Vec<Input<'_>>) -> Result<(), ModelError> {
         (self.state, self.turns) = (State::Asked, self.turns + 1);
         (self.turn, self.item) = (String::new(), None);
         self.deadline = Instant::now() + LIMIT;
         let asks = Ask {
             thread_id: &self.id,
             input,
-            effort,
+            effort: &self.mind.effort,
         };
         match self.server.request("turn/start", &asks).await {
             Ok(started) => {
@@ -171,13 +175,21 @@ impl Thread {
         }
     }
 
-    /// What comes next in its turn. After an error it takes no other one.
-    pub async fn next(&mut self, asked: Asked<'_>, timing: &StreamTiming) -> Result<Said, ModelError> {
+    fn asked(&self, choose_in: Where) -> Asked<'_> {
+        match &*self.mind.model {
+            "" => Asked::Nothing,
+            model => Asked::Model(model, choose_in),
+        }
+    }
+
+    /// What comes next in its turn. After an error it takes no other one. `choose_in`:
+    /// where the user can take another model.
+    pub async fn next(&mut self, choose_in: Where, timing: &StreamTiming) -> Result<Said, ModelError> {
         let is_late = |_| {
             let why = format!("the Codex turn took longer than {} s", LIMIT.as_secs());
             Err(late(&why, LIMIT))
         };
-        let said = timeout_at(self.deadline, self.said(asked, timing)).await;
+        let said = timeout_at(self.deadline, self.said(choose_in, timing)).await;
         let e = match said.unwrap_or_else(is_late) {
             Ok(said) => return Ok(said),
             Err(e) => e,
@@ -193,16 +205,16 @@ impl Thread {
         Err(e)
     }
 
-    async fn said(&mut self, asked: Asked<'_>, timing: &StreamTiming) -> Result<Said, ModelError> {
+    async fn said(&mut self, choose_in: Where, timing: &StreamTiming) -> Result<Said, ModelError> {
         loop {
-            if let Some(said) = self.read(asked, timing).await? {
+            if let Some(said) = self.read(choose_in, timing).await? {
                 return Ok(said);
             }
         }
     }
 
     /// The next message of Codex. `None`: there is nothing in it for whoever asked.
-    async fn read(&mut self, asked: Asked<'_>, timing: &StreamTiming) -> Result<Option<Said>, ModelError> {
+    async fn read(&mut self, choose_in: Where, timing: &StreamTiming) -> Result<Option<Said>, ModelError> {
         let message = self.messages.recv().await;
         let has_begun = timing.first_token().is_some();
         let message = message.ok_or_else(|| self.server.stopped(" mid-turn", has_begun))?;
@@ -226,7 +238,7 @@ impl Thread {
                 None
             }
             "error" => {
-                let e = problem("Codex error", &params["error"], asked);
+                let e = problem("Codex error", &params["error"], self.asked(choose_in));
                 if params["willRetry"] != true {
                     return Err(e);
                 }
@@ -236,7 +248,11 @@ impl Thread {
             "turn/completed" => {
                 self.state = State::Idle;
                 if params["turn"]["status"] == "failed" {
-                    return Err(problem("Codex turn failed", &params["turn"]["error"], asked));
+                    return Err(problem(
+                        "Codex turn failed",
+                        &params["turn"]["error"],
+                        self.asked(choose_in),
+                    ));
                 }
                 Some(Said::End)
             }

@@ -20,20 +20,21 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use async_stream::try_stream;
-use dardo_kernel::config::Env;
+use dardo_kernel::config::{Chosen, Env};
 use dardo_kernel::{Config, LimitsNow, Message, Model, ModelError, StreamTiming, Turn};
-use dardo_providers::{SignIn, Where};
+use dardo_providers::{SignIn, Trouble, Where};
 use dardo_text::text::strip;
 use futures_util::future::LocalBoxFuture;
 use futures_util::stream::LocalBoxStream;
 use serde_json::{Value, json};
 use tokio::sync::OnceCell;
 
+use self::choices::Mind;
 pub use self::choices::choices;
 pub use self::kept::KeptChatGpt;
 use self::launch::Launch;
 use self::newest::newest;
-use self::problem::{Asked, not_ready};
+use self::problem::not_ready;
 use self::server::Server;
 use self::thread::{Input, MAX_LINES, Said, TOOL, Thread};
 use crate::program::{Program, Programs};
@@ -55,7 +56,7 @@ pub async fn find(env: &Env, codex_bin: &str) -> Option<Program> {
 
 pub struct ChatGpt {
     name: String,
-    /// Empty: the one in Codex's own settings.
+    /// Empty: the one that Dardo takes by itself.
     model: String,
     effort: String,
     choose_in: Where,
@@ -66,6 +67,7 @@ pub struct ChatGpt {
     folder: PathBuf,
     found: OnceCell<(Program, Launch)>,
     limits: LimitsNow,
+    chosen: Chosen,
 }
 
 impl ChatGpt {
@@ -81,6 +83,7 @@ impl ChatGpt {
             folder: config.data_dir.join("chatgpt-workdir"),
             found: OnceCell::new(),
             limits: config.limits.clone(),
+            chosen: config.chosen.clone(),
         }
     }
 
@@ -98,41 +101,49 @@ impl ChatGpt {
         Ok((codex, launch))
     }
 
+    async fn start(&self, instructions: String, tool: Option<Value>) -> Result<Thread, ModelError> {
+        let server = self.server().await?;
+        let mind = server.models().mind(&self.model, &self.effort, &self.chosen);
+        let how = self.thread(instructions, tool, &mind);
+        Thread::start(server, &how, mind).await
+    }
+
     /// What a thread is started with.
-    fn thread(&self, instructions: String, tool: Option<Value>) -> Value {
+    fn thread(&self, instructions: String, tool: Option<Value>, mind: &Mind) -> Value {
         let mut thread = json!({
             "baseInstructions": instructions,
             "sandbox": "read-only",
             "approvalPolicy": "never",
             "ephemeral": true,
-            "config": {"web_search": "disabled"},
+            // The ChatGPT app writes there how long it thinks about programs.
+            "config": {"web_search": "disabled", "model_reasoning_effort": mind.effort},
             "serviceName": "dardo",
             "cwd": self.folder,
         });
         if let Some(tool) = tool {
             thread["dynamicTools"] = json!([tool]);
         }
-        if !self.model.is_empty() {
-            thread["model"] = self.model.as_str().into();
+        if !mind.model.is_empty() {
+            thread["model"] = mind.model.as_str().into();
         }
         thread
     }
 
-    fn asked(&self) -> Asked<'_> {
-        match &*self.model {
-            "" => Asked::Nothing,
-            model => Asked::Model(model, self.choose_in),
-        }
-    }
-
     /// What comes next in the turn of that thread.
     async fn next(&self, thread: &mut Thread, timing: &StreamTiming) -> Result<Said, ModelError> {
-        let said = thread.next(self.asked(), timing).await;
+        let said = thread.next(self.choose_in, timing).await;
         // What Codex asks again is not over.
         if !matches!(said, Ok(Said::Again(_))) {
             self.limits.another(&said);
         }
         said
+    }
+
+    /// Whether the plan of the user does not have the model of `thread`, and another one
+    /// thinks from now on.
+    fn takes_another(&self, thread: &Thread, why: &ModelError) -> bool {
+        let is_refused = matches!(why.trouble(), Some(Trouble::NoModel { .. }));
+        is_refused && thread.server.models().refuse(&thread.mind.model, &self.chosen)
     }
 }
 
@@ -148,14 +159,26 @@ impl Model for ChatGpt {
 
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
         Box::pin(try_stream! {
-            let server = self.server().await?;
-            let how = self.thread(preamble() + &system(turn.messages), Some(tool()));
-            let mut thread = Thread::start(server, &how).await?;
-            thread.ask(input(turn.messages), &self.effort).await?;
+            let begin = async || {
+                let how = preamble() + &system(turn.messages);
+                let mut thread = self.start(how, Some(tool())).await?;
+                thread.ask(input(turn.messages)).await?;
+                Ok::<_, ModelError>(thread)
+            };
+            let mut thread = begin().await?;
             turn.timing.mark_headers();
-            let (mut chat, mut called) = (String::new(), false);
+            let (mut chat, mut called, mut is_other) = (String::new(), false, false);
             loop {
-                match self.next(&mut thread, turn.timing).await? {
+                let said = match self.next(&mut thread, turn.timing).await {
+                    // Once: with a plan that has none of them it would go on for long.
+                    Err(why) if !is_other && !called && self.takes_another(&thread, &why) => {
+                        thread = begin().await?;
+                        is_other = true;
+                        continue;
+                    }
+                    said => said?,
+                };
+                match said {
                     Said::Lines(lines) => {
                         for line in lines {
                             turn.timing.mark_token();
@@ -242,14 +265,17 @@ mod tests {
 
     const DONE: &str = r#"lines 7 c1 '["press cmd+t","done \"ok\""]'; chat 'All queued.'; finish"#;
 
-    pub fn model(stub: &Stub, model: &str) -> ChatGpt {
+    pub fn config(stub: &Stub) -> Config {
         let env = stub.env();
-        let config = Config {
+        Config {
             data_dir: env.home().join("data"),
             env,
             ..Config::default()
-        };
-        ChatGpt::new(model, &config)
+        }
+    }
+
+    pub fn model(stub: &Stub, model: &str) -> ChatGpt {
+        ChatGpt::new(model, &config(stub))
     }
 
     /// The methods it was sent. That nobody reads a thread any more comes whenever it
@@ -292,6 +318,8 @@ mod tests {
             "initialized",
             "account/read",
             "mcpServerStatus/list",
+            "model/list",
+            "config/read",
             "mcpServerStatus/list",
         ];
         assert_eq!(
@@ -303,9 +331,12 @@ mod tests {
             ("sandbox", json!("read-only")),
             ("approvalPolicy", json!("never")),
             ("ephemeral", json!(true)),
-            ("config", json!({"web_search": "disabled"})),
+            (
+                "config",
+                json!({"web_search": "disabled", "model_reasoning_effort": "low"}),
+            ),
             ("dynamicTools", json!([tool()])),
-            ("model", json!(null)),
+            ("model", json!("gpt-6-luna")),
         ] {
             assert_eq!(thread[key], value, "{key}");
         }
@@ -326,6 +357,84 @@ mod tests {
             .into_iter()
             .filter(|m| m["id"] == 7 && m["result"]["success"] == true);
         assert_eq!(answers.count(), 1);
+    }
+
+    /// The models that a thread was started with.
+    pub fn minds(stub: &Stub) -> Vec<Value> {
+        let threads = stub.messages().into_iter().filter(|m| m["method"] == "thread/start");
+        threads.map(|thread| thread["params"]["model"].clone()).collect()
+    }
+
+    #[tokio::test(flavor = "local")]
+    async fn whom_they_chose_thinks_and_as_much_as_they_want() {
+        let stub = Stub::codex(DONE);
+        for (chosen, effort, model, thinks) in [
+            ("default", "high", "gpt-6-luna", "high"),
+            ("gpt-6.3-astra", "low", "gpt-6.3-astra", "low"),
+            // This one does not know that much.
+            ("gpt-6.3-astra", "ultra", "gpt-6.3-astra", "low"),
+        ] {
+            let config = Config {
+                codex_effort: effort.into(),
+                ..config(&stub)
+            };
+            assert!(text_of(&ChatGpt::new(chosen, &config), &[]).await.contains("done"));
+            let last = |method: &str| {
+                let mut sent = stub.messages().into_iter().rev();
+                sent.find(|m| m["method"] == method).unwrap()["params"].clone()
+            };
+            let (thread, turn) = (last("thread/start"), last("turn/start"));
+            assert_eq!(thread["model"], model, "{chosen}");
+            assert_eq!(thread["config"]["model_reasoning_effort"], thinks, "{chosen} {effort}");
+            assert_eq!(turn["effort"], thinks, "{chosen} {effort}");
+        }
+        assert_eq!(asked(&stub).iter().filter(|it| *it == "model/list").count(), 1);
+    }
+
+    /// OpenAI takes models away, and a plan does not have them all.
+    #[tokio::test(flavor = "local")]
+    async fn a_model_that_the_plan_does_not_have_gives_way_to_another() {
+        let stub = Stub::codex(&format!("case $model in *sol) refused ;; *) {DONE} ;; esac"));
+        let config = config(&stub);
+        for threads in [&["gpt-5.6-sol", "gpt-6-luna"][..], &["gpt-6-luna"]] {
+            let before = minds(&stub).len();
+            let codex = ChatGpt::new("gpt-5.6-sol", &config);
+            assert_eq!(text_of(&codex, &[]).await, "press cmd+t\ndone \"ok\"\n");
+            assert_eq!(minds(&stub)[before..], *threads);
+        }
+        // Whoever shows it to them knows, and the list goes by it.
+        let instead = config.chosen.instead_of("chatgpt", "gpt-5.6-sol").unwrap();
+        assert_eq!(instead.name, "GPT-6 Luna");
+        let ids = choices(&config).await.unwrap().into_iter().map(|choice| choice.id);
+        assert_eq!(ids.collect::<Vec<_>>(), ["gpt-6-luna", "gpt-6.3-astra"]);
+        assert_eq!(stub.seen("pids").len(), 1);
+    }
+
+    #[tokio::test(flavor = "local")]
+    async fn it_gives_way_once_in_a_turn() {
+        let stub = Stub::codex("refused");
+        let config = config(&stub);
+        let codex = ChatGpt::new("default", &config);
+        let why = reply_to(&codex, "go", &[], &StreamTiming::start()).await.unwrap_err();
+        assert!(matches!(why.trouble(), Some(Trouble::NoModel { .. })), "{why}");
+        assert_eq!(minds(&stub), ["gpt-6-luna", "gpt-6.3-astra"]);
+        // Nobody is left who was not asked, so the last one says it again.
+        assert!(reply_to(&codex, "go", &[], &StreamTiming::start()).await.is_err());
+        assert_eq!(minds(&stub)[2..], ["gpt-6.3-astra"]);
+    }
+
+    /// Their company runs its own, as Codex's settings say. It is asked as before.
+    #[tokio::test(flavor = "local")]
+    async fn whoever_has_somebody_else_in_codex_keeps_them() {
+        let stub = Stub::codex(DONE);
+        stub.set(r#"own='{"result":{"config":{"model":"ours","model_provider":"us"}}}'"#);
+        assert!(text_of(&model(&stub, ""), &[]).await.contains("done"));
+        assert_eq!(minds(&stub), ["ours"]);
+        // A Codex that knows neither question.
+        let stub = Stub::codex(DONE);
+        stub.set(r#"models='{"error":{"code":-32601}}' own=$models"#);
+        assert!(text_of(&model(&stub, ""), &[]).await.contains("done"));
+        assert_eq!(minds(&stub), [Value::Null]);
     }
 
     #[tokio::test(flavor = "local")]
@@ -585,7 +694,7 @@ mod tests {
                 error,
                 format!("Codex {what}, which Dardo does not allow; the step was stopped")
             );
-            stub.wait_seen("messages", 8 + usize::from(answer.is_some())).await;
+            stub.wait_seen("messages", 10 + usize::from(answer.is_some())).await;
             assert_eq!(
                 sent(&stub, "turn/interrupt"),
                 json!({"threadId": "thr_1", "turnId": "U"})
@@ -612,9 +721,9 @@ mod tests {
         let stub = Stub::codex(&turn);
         assert_eq!(text_of(&model(&stub, ""), &[]).await, "press cmd+t\ndone \"ok\"\n");
         stub.tell("end");
-        // The start (5), the thread, the turn, the answer to the call, both refusals, and
+        // The start (7), the thread, the turn, the answer to the call, both refusals, and
         // that nobody reads the thread any more.
-        stub.wait_seen("messages", 11).await;
+        stub.wait_seen("messages", 13).await;
         let left = stub
             .messages()
             .into_iter()
@@ -655,41 +764,28 @@ mod tests {
 
     #[tokio::test(flavor = "local")]
     async fn a_failed_turn_says_why() {
-        for (name, turn, expected) in [
+        let failed = r#"'{"turn":{"status":"failed","error":{"message":"it broke off"}}}'"#;
+        for (turn, expected) in [
             (
-                "m",
                 r#"note error '{"error":{"message":"rate limited"}}'"#,
                 "Codex error: rate limited",
             ),
             (
-                "m",
-                r#"note turn/completed '{"turn":{"status":"failed","error":{"message":"model_not_found"}}}'"#,
-                "Codex turn failed: model_not_found Dardo asked Codex for \"m\".",
+                &format!("note turn/completed {failed}"),
+                "Codex turn failed: it broke off",
             ),
             (
-                "default",
-                r#"note error '{"error":{"message":"The model x does not exist"}}'"#,
-                "Codex error: The model x does not exist Dardo asked for no model",
-            ),
-            (
-                "m",
                 "for line in one two three four; do echo $line >&2; done; exit 1",
                 "the Codex CLI stopped mid-turn: two | three | four",
             ),
             (
-                "m",
                 "printf '%0500d' 7 >&2; exit 1",
                 &format!("the Codex CLI stopped mid-turn: {:0400}", 7),
             ),
         ] {
             let stub = Stub::codex(turn);
-            let codex = model(&stub, name);
-            let error = error(&stub, &codex).await;
+            let error = error(&stub, &model(&stub, "")).await;
             assert!(error.starts_with(expected), "{error}");
-            assert_eq!(
-                sent(&stub, "thread/start")["model"],
-                if name == "m" { json!("m") } else { json!(null) }
-            );
         }
     }
 
@@ -752,7 +848,7 @@ mod tests {
         };
         // The second starts once the first is on its way.
         let mut first = codex.stream(turn(&one));
-        while asked(&stub).len() < 7 {
+        while asked(&stub).len() < 9 {
             assert!(first.next().now_or_never().is_none());
             tokio::time::sleep(std::time::Duration::from_millis(2)).await;
         }
@@ -787,8 +883,8 @@ mod tests {
                 tokio::time::resume();
             }
             drop(reply);
-            // The start (5), the thread, the turn, the answer to the call.
-            stub.wait_seen("messages", 9).await;
+            // The start (7), the thread, the turn, the answer to the call.
+            stub.wait_seen("messages", 11).await;
             assert_eq!(asked(&stub).last().unwrap(), "turn/interrupt");
         }
     }

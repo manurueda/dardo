@@ -12,6 +12,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use dardo_kernel::redact::redact_provider_text;
 use dardo_kernel::{Job, ModelError};
 use dardo_providers::{SignIn, Trouble};
+use futures_util::future::join4;
 use serde::Serialize;
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
@@ -22,6 +23,7 @@ use tokio::sync::{Mutex, oneshot};
 use tokio::time::timeout;
 
 use super::SIGN_IN_HINT;
+use super::choices::Models;
 use super::launch::Launch;
 use super::problem::{Asked, late, more_in, not_ready, not_started, odd, problem, stopped};
 use crate::program::Program;
@@ -53,6 +55,8 @@ pub struct Server {
     input: UnboundedSender<Vec<u8>>,
     inbox: Rc<Inbox>,
     next_id: Cell<u64>,
+    /// What there is to think with, once it was asked.
+    models: OnceCell<Models>,
 }
 
 /// Who waits for what.
@@ -97,6 +101,10 @@ impl Server {
         !self.has_stopped() && self.program == codex.path() && self.launch == *launch
     }
 
+    pub fn models(&self) -> &Models {
+        self.models.get_or_init(Models::default)
+    }
+
     pub fn has_stopped(&self) -> bool {
         self.inbox.stopped.get().is_some()
     }
@@ -123,6 +131,7 @@ impl Server {
             input,
             inbox,
             next_id: Cell::new(0),
+            models: OnceCell::new(),
         })
     }
 
@@ -134,8 +143,21 @@ impl Server {
         let hello = json!({"clientInfo": client, "capabilities": {"experimentalApi": true}});
         self.request_within("initialize", &hello, START_LIMIT).await?;
         self.send(&json!({"method": "initialized"}));
-        let account = self.request_within("account/read", &json!({}), START_LIMIT).await?;
-        self.check_servers_are_off().await?;
+        // All at once: the services behind Codex are asked for some of it.
+        let ask = |method, params| self.request_within(method, params, START_LIMIT);
+        let (nothing, every, own) = (json!({}), json!({"limit": 100}), json!({"includeLayers": false}));
+        let (account, servers, list, settings) = join4(
+            ask("account/read", &nothing),
+            self.check_servers_are_off(),
+            ask("model/list", &every),
+            ask("config/read", &own),
+        )
+        .await;
+        let account = account?;
+        servers?;
+        // One that cannot say it is asked for whatever its own settings have.
+        let known = Models::read(&list.unwrap_or_default(), &settings.unwrap_or_default());
+        let _ = self.models.set(known);
         // It reads the sign-in once, at its start. A signed-out one is not
         // kept, so that the next request sees a `codex login`.
         if account["account"].is_null() {

@@ -12,10 +12,10 @@
     "path": "app-server -c agents.enabled=false --disable shell_tool",
     "headers": {},
     "has": {
-      "thread": {"sandbox": "read-only", "approvalPolicy": "never", "ephemeral": true, "config": {"web_search": "disabled"}},
+      "thread": {"sandbox": "read-only", "approvalPolicy": "never", "ephemeral": true, "model": "gpt-6-luna", "config": {"web_search": "disabled", "model_reasoning_effort": "low"}},
       "turn": {"threadId": "thr_1", "input": [{"type": "image"}, {"type": "text", "text": "What do you see?", "text_elements": []}], "effort": "low"}
     },
-    "never": ["/thread/model", "/thread/dynamicTools"],
+    "never": ["/thread/dynamicTools"],
     "picture": "/turn/input/0/url"
   },
   "answers": [
@@ -155,8 +155,7 @@
         {"method": "error", "params": {"error": {"message": "The 'gpt-6.1-luna' model is not supported when using Codex with a ChatGPT account.", "codexErrorInfo": "modelNotFound", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
         {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "The 'gpt-6.1-luna' model is not supported when using Codex with a ChatGPT account.", "codexErrorInfo": "modelNotFound", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
       ],
-      "trouble": null,
-      "told": "The model failed: Codex error: The 'gpt-6.1-luna' model is not supported when using Codex with a ChatGPT account. Dardo asked for no model, so Codex used the model in its own settings"
+      "trouble": "NoModel"
     },
     {
       "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
@@ -165,8 +164,7 @@
         {"method": "error", "params": {"error": {"message": "Codex ran out of room in the model's context window. Start a new thread or clear earlier history before retrying.", "codexErrorInfo": "contextWindowExceeded", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
         {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "Codex ran out of room in the model's context window. Start a new thread or clear earlier history before retrying.", "codexErrorInfo": "contextWindowExceeded", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
       ],
-      "trouble": null,
-      "told": "The model failed: Codex error: Codex ran out of room in the model's context window. Start a new thread or clear earlier history before retrying."
+      "trouble": "NoRoom"
     },
     {
       "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
@@ -209,7 +207,7 @@
     }
   ],
   "not_found": [
-    "its list: Codex has one (model/list), and Dardo does not ask for it, so whoever wants another model than the one of Codex types its name",
+    "its list on a page: Codex has it (model/list), and the tests of src/codex/choices.rs read one",
     "where the model of Codex points: Dardo asks it for pixels, as it asks OpenAI's own (see openai.json)"
   ]
 }
