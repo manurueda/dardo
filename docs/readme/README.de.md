@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## Was du sagen kannst
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="Eine echte Aufnahme, auf Englisch. Eine Computerstimme sagt „Zeichne mir eine Giraffe“. Der Zeiger nimmt den Pinsel von JS Paint, zeichnet die Giraffe Linie für Linie und gießt die Farben hinein. Die 7,6 Sekunden, die Claude vorher nachdachte, sind herausgeschnitten" width="38%"></picture>
 
 „Öffne Notizen“
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 „Schau alle 10 Minuten, ob Ana geschrieben hat“
 
-„Stopp“
+„Zeichne mir eine Giraffe“
 
-<br clear="both">
+„Stopp“
 
 <details>
 <summary>Was du noch sagen kannst, und was Dardo dann tut</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 Dardo versteht 14 Sprachen. „Öffne Notizen“, „scroll runter“ und „drück auf Sichern“ klappen in jeder davon sofort. [Alles, was er versteht](../../docs/REFERENCE.md#what-you-can-say) (auf Englisch).
+
+<br clear="both">
 
 ## Das bekommst du
 
@@ -253,7 +255,7 @@ Die zweite Zeile fragt nach deinem Schlüssel und speichert ihn im Schlüsselbun
 | Du hast | `dardo use` | Du brauchst |
 |---|---|---|
 | Ein Claude-Abo | `claude-code` | [Claude Code](https://code.claude.com), das die App für dich holt |
-| Ein ChatGPT-Abo | `chatgpt` | [Codex CLI](https://github.com/openai/codex), mit angemeldetem Konto |
+| Ein ChatGPT-Abo | `chatgpt` | Die [ChatGPT-App](https://chatgpt.com/download) oder [Codex CLI](https://github.com/openai/codex), mit angemeldetem Konto |
 | Ein eigenes Modell | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Ein Modell, das Bilder sieht, mit einer Kontextlänge von mindestens 20.000. Bei Ollama kümmert sich Dardo darum |
 | Einen API-Schlüssel | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | Den Schlüssel, nach dem Dardo dich fragt |
 

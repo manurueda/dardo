@@ -114,6 +114,13 @@ impl Evidence {
         self.failure = Some(failure);
     }
 
+    /// The card of the last one says it in these words, which are for their eyes alone: a report keeps the others.
+    pub fn is_shown_as(&mut self, says: &str) {
+        if let Some((words, _)) = self.on_cards.front_mut() {
+            *words = plain(says);
+        }
+    }
+
     /// They were told in a line that passes, which has no button.
     pub fn fails_in_passing(&mut self, what: &str) {
         self.failure = Some(self.failure(what, &[], false));

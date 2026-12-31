@@ -392,8 +392,8 @@ choose_one = "चुनें"
 
 # en: Needs a paid Claude plan
 needs_claude = "Claude का पेड प्लान चाहिए"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI का Codex चाहिए"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT ऐप चाहिए"
 # en: Needs Ollama
 needs_ollama = "Ollama चाहिए"
 # en: Get it
@@ -1991,6 +1991,8 @@ only_a_script = "यह मॉडल बस एक स्क्रिप्ट �
 no_program = "Dardo को इस कंप्यूटर पर {name} नहीं मिला। इसे यहाँ से इंस्टॉल करें: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "किसी ने {name} में साइन इन नहीं किया है। टर्मिनल में {command} टाइप करें और साइन इन करें।"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "किसी ने {name} में साइन इन नहीं किया है। {name} ऐप खोलें और साइन इन करें।"
 
 # en: {name} needs a key.
 no_key = "{name} के लिए API key चाहिए।"
@@ -2113,6 +2115,16 @@ ended = "{name} कुछ कहे बिना बंद हो गया। �
 no_words = "{name} से खाली जवाब आया। कोई दूसरा मॉडल चुनें।"
 # en: {name} did not answer as it should: {said}
 odd = "{name} का जवाब वैसा नहीं था जैसा होना चाहिए: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "इस कंप्यूटर का {name} Dardo के लिए बहुत पुराना है। नया यहाँ से इंस्टॉल करें: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} शुरू नहीं हो रहा: इस कंप्यूटर पर इसकी सेटिंग में गलती है। कोई दूसरा मॉडल चुनें।"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "आपका {name} प्लान Dardo के लिए काफ़ी नहीं है। वहाँ कोई बड़ा प्लान लें, या कोई दूसरा मॉडल चुनें।"
+# en: {name} closed before it said anything. Try again.
+closed = "{name} कुछ कहे बिना बंद हो गया। फिर कोशिश करें।"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "इस कंप्यूटर का {name} Dardo के लिए बहुत पुराना है। टर्मिनल में {command} टाइप करें।"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} से जवाब आ रहा है, पर Dardo यह सेटिंग सेव नहीं कर पाया। {why}"
 

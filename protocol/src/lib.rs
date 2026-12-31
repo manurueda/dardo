@@ -418,6 +418,18 @@ pub struct ToSend {
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct Say {
     pub text: String,
+    /// Why nothing comes of what they asked yet. Once something does, it goes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub until_it_acts: Option<bool>,
+}
+
+impl<T: Into<String>> From<T> for Say {
+    fn from(text: T) -> Say {
+        Say {
+            text: text.into(),
+            until_it_acts: None,
+        }
+    }
 }
 
 /// A button of an error. Who presses it, or says its words, wants its order and has said yes

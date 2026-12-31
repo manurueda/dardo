@@ -1274,6 +1274,32 @@ fn a_drag_waits_for_an_app_that_is_busy() {
     assert_eq!(sent[9].0, Input::Drag(Button::Left, to));
 }
 
+/// A page that is busy finds the pen down again, and never hears that it went up.
+#[test]
+fn a_pen_goes_down_again_when_the_app_has_seen_it_go_up() {
+    let mut world = world();
+    let app = || FakeElement::new("AXApplication").of(NOTES);
+    world
+        .desk
+        .describe(NOTES, app().silent_on("AXRole", Unanswered::NoReply));
+    let downs = |sent: &FakePoster| {
+        let is_down = |(input, _): &(Input, To)| matches!(input, Input::Down { .. });
+        sent.sent().iter().filter(|it| is_down(it)).count()
+    };
+    let (desk, sent, free) = (world.desk.clone(), world.sent.clone(), app());
+    let meanwhile = thread::spawn(move || {
+        // It is over the next place long before that.
+        thread::sleep(Duration::from_millis(300));
+        let so_far = downs(&sent);
+        desk.describe(NOTES, free);
+        so_far
+    });
+    let dots = Action::Trace(vec![vec![INSIDE], vec![Point::new(400.0, 300.0)]]);
+    assert!(world.act(dots, &everywhere(Mode::Drive)).is_ok());
+    let then = (meanwhile.join().unwrap(), downs(&world.sent));
+    assert_eq!(then, (1, 1));
+}
+
 #[test]
 fn an_order_from_before_a_stop_does_nothing() {
     let mut world = world();

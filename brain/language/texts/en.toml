@@ -378,7 +378,7 @@ choose_one = "Choose"
 
 # What is missing for one of them comes under the keys, one thing at a time. A few words, with a button beside them.
 needs_claude = "Needs a paid Claude plan"
-needs_codex = "Needs Codex, from OpenAI"
+needs_chatgpt = "Needs the ChatGPT app"
 needs_ollama = "Needs Ollama"
 # On the button: it opens the page where one gets that.
 get_it = "Get it"
@@ -1569,6 +1569,8 @@ only_a_script = "This model only replays a script, and does so in a dry run. Nam
 no_program = "Dardo does not find {name} on this computer. Get it here: {page}"
 # "command" is what one types there, here and below: "claude auth login".
 no_sign_in = "Nobody is signed in to {name}. Type {command} in a terminal and sign in."
+# The same for whoever has it from its app, and nothing of it in a terminal: "ChatGPT".
+no_sign_in_app = "Nobody is signed in to {name}. Open the {name} app and sign in."
 
 # A key is what a service gives to who pays there, so that a program can use it. Two such sentences are what one does then.
 no_key = "{name} needs a key."
@@ -1663,6 +1665,13 @@ ended = "{name} ended before it said anything. Type {command} in a terminal: it 
 no_words = "{name} answered without a word. Take another model."
 # "said" is what came instead, mostly in English.
 odd = "{name} did not answer as it should: {said}"
+# "name" is a program of theirs, "page" is where one gets it: the four are of ChatGPT.
+too_old = "{name} on this computer is too old for Dardo. Get the new one here: {page}"
+bad_settings = "{name} does not start: its settings on this computer have a mistake. Take another model."
+not_in_plan = "Your {name} plan is too small for Dardo. Take a larger one there, or another model."
+closed = "{name} closed before it said anything. Try again."
+# Too old as well, where no app brings the new one: "name" is "Codex", "command" is "codex update".
+too_old_update = "{name} on this computer is too old for Dardo. Type {command} in a terminal."
 not_kept = "{name} answers, but Dardo could not save your choice. {why}"
 
 # This one is no reason why not: whoever is about to take one of them reads it before. They pay for each word that is read.

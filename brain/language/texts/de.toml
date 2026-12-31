@@ -393,8 +393,8 @@ choose_one = "Auswählen"
 
 # en: Needs a paid Claude plan
 needs_claude = "Braucht ein bezahltes Claude-Abo"
-# en: Needs Codex, from OpenAI
-needs_codex = "Braucht Codex von OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Braucht die ChatGPT-App"
 # en: Needs Ollama
 needs_ollama = "Braucht Ollama"
 # en: Get it
@@ -1992,6 +1992,8 @@ only_a_script = "Dieses Modell spielt nur ein Skript ab, und das nur im Probelau
 no_program = "Dardo findet {name} nicht auf diesem Computer. Das Programm gibt es hier: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Niemand ist bei {name} angemeldet. Tippe {command} im Terminal ein und melde dich an."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Niemand ist bei {name} angemeldet. Öffne die {name}-App und melde dich an."
 
 # en: {name} needs a key.
 no_key = "Für {name} brauchst du einen API-Schlüssel."
@@ -2114,6 +2116,16 @@ ended = "{name} hat sich beendet, ohne etwas zu sagen. Tippe {command} im Termin
 no_words = "Die Antwort von {name} war leer. Wähl ein anderes Modell."
 # en: {name} did not answer as it should: {said}
 odd = "{name} hat nicht so geantwortet, wie es sollte: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} auf diesem Computer ist zu alt für Dardo. Das neue gibt es hier: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} startet nicht: In seinen Einstellungen auf diesem Computer steckt ein Fehler. Wähl ein anderes Modell."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Dein {name}-Abo reicht nicht für Dardo. Wähl dort ein größeres Abo oder ein anderes Modell."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} hat sich beendet, ohne etwas zu sagen. Versuch es noch einmal."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} auf diesem Computer ist zu alt für Dardo. Tippe {command} im Terminal ein."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} antwortet, aber Dardo konnte die Einstellung nicht speichern. {why}"
 

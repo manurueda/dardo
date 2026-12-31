@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## Qué le puedes decir
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="Una grabación real, en inglés. Una voz de ordenador dice «Dibújame una jirafa». El puntero coge el pincel de JS Paint, dibuja la jirafa línea a línea y le echa los colores. Los 7,6 segundos que Claude pensó antes están cortados" width="38%"></picture>
 
 «Abre Notas»
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 «Cada 10 minutos, mira si ha escrito Ana»
 
-«Cancela»
+«Dibújame una jirafa»
 
-<br clear="both">
+«Cancela»
 
 <details>
 <summary>Más cosas que decirle, y lo que hace Dardo</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 Entiende 14 idiomas. «Abre Notas», «baja» y «pulsa Guardar» van al instante en todos ellos. [Todo lo que entiende](../../docs/REFERENCE.md#what-you-can-say) (en inglés).
+
+<br clear="both">
 
 ## Lo que te llevas
 
@@ -253,7 +255,7 @@ La segunda línea te pide la clave y la guarda en el llavero, sin enseñarla. La
 | Tienes | `dardo use` | Hace falta |
 |---|---|---|
 | Un plan de Claude | `claude-code` | [Claude Code](https://code.claude.com), que la app te consigue |
-| Un plan de ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), con la sesión iniciada |
+| Un plan de ChatGPT | `chatgpt` | La [aplicación de ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con la sesión iniciada |
 | Un modelo tuyo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modelo que vea imágenes, con una longitud de contexto de 20.000 o más. Con Ollama se encarga Dardo |
 | Una clave de API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La clave, que te pide Dardo |
 

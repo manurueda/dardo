@@ -20,7 +20,7 @@ const NO_OTHER: &str = "No other model is ready either. dardo models tells who c
                         One key for many models: dardo key openrouter, then dardo use openrouter. A model on this \
                         computer: start Ollama (ollama serve) with one that takes images, then dardo use ollama. A \
                         plan you have: install Claude Code and run claude once, then dardo use claude-code, or \
-                        install the Codex CLI and run codex login, then dardo use chatgpt.";
+                        get the ChatGPT app (chatgpt.com/download) and sign in there, then dardo use chatgpt.";
 const THE_APP: &str =
     "Using the app instead? It needs no key: it gets Claude Code for you and works on your Claude plan.";
 
@@ -384,7 +384,7 @@ fn server(server: &Provider, start: Start, model: &str, found: &Found) -> Access
         Err(NoList::Status(503)) => {
             format!("runs on {name}, which is busy, or still reads its model. Try again in a minute.")
         }
-        Err(NoList::Nobody | NoList::Status(_)) => {
+        Err(NoList::Nobody | NoList::Closed { .. } | NoList::Status(_)) => {
             let start = match start {
                 Start::Command(command) => format!(" ({command})"),
                 Start::InItsWindow | Start::Unknown => String::new(),

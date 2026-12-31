@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## Che cosa puoi dirgli
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="Una registrazione vera, in inglese. La voce di un computer dice «Disegnami una giraffa». Il puntatore prende il pennello di JS Paint, disegna la giraffa linea per linea e versa i colori. I 7,6 secondi in cui Claude ha pensato prima sono tagliati" width="38%"></picture>
 
 «Apri Note»
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 «Ogni 10 minuti guarda se Ana ha scritto»
 
-«Annulla»
+«Disegnami una giraffa»
 
-<br clear="both">
+«Annulla»
 
 <details>
 <summary>Altre cose da dirgli, e che cosa fa Dardo</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 Capisce 14 lingue. «Apri Note», «scorri giù» e «premi Salva» funzionano subito in tutte. [Tutto quello che capisce](../../docs/REFERENCE.md#what-you-can-say) (in inglese).
+
+<br clear="both">
 
 ## Che cosa ti dà
 
@@ -253,7 +255,7 @@ La seconda riga ti chiede la chiave e la salva nel portachiavi, senza mostrarla.
 | Hai | `dardo use` | Serve |
 |---|---|---|
 | Un abbonamento a Claude | `claude-code` | [Claude Code](https://code.claude.com), che l’app ti procura |
-| Un abbonamento a ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto |
+| Un abbonamento a ChatGPT | `chatgpt` | L’[app ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto |
 | Un modello tuo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modello che veda le immagini, con una lunghezza di contesto di 20.000 o più. Con Ollama se ne occupa Dardo |
 | Una chiave API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La chiave, che ti chiede Dardo |
 

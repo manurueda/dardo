@@ -182,7 +182,7 @@ async fn tried(whose: &Whose, key: &str, config: &Config) -> Result<Option<Strin
             "{} does not take this key, so it is not saved ({said})",
             whose.of
         )),
-        Err(NoList::Nobody) => Ok(Some(format!(
+        Err(NoList::Nobody | NoList::Closed { .. }) => Ok(Some(format!(
             "Nobody has tried it: nothing answers at {}.",
             found.address
         ))),

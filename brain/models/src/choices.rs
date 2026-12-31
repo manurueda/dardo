@@ -56,7 +56,9 @@ async fn of(provider: &'static Provider, model: &str, config: &Config, http: &Ht
         if is_double(&choice.name) {
             choice.name.clone_from(&choice.id);
         }
-        choice.recommended = provider.recommended().is_some_and(|best| best.model == choice.id);
+    }
+    if let Some(usual) = all.first_mut() {
+        usual.recommended = provider.recommended().any(|best| best.model == usual.id);
     }
     all
 }
@@ -125,6 +127,37 @@ mod tests {
             );
             assert_eq!(first.effort.as_deref(), Some("medium"));
             assert!(all.iter().all(|choice| choice.takes("max")), "{all:?}");
+        }
+    }
+
+    /// The free one of ChatGPT has no Terra, and how good a newer one is nobody knows yet.
+    #[cfg(unix)]
+    #[tokio::test(flavor = "local")]
+    async fn a_plan_has_one_that_is_recommended_and_that_one_is_the_first() {
+        use crate::testing::Stub;
+        for (plan, first, is_recommended) in [
+            (
+                &["gpt-6.3-astra", "gpt-6-luna", "gpt-6.1-terra"][..],
+                "gpt-6.1-terra",
+                true,
+            ),
+            (&["gpt-5.6-luna", "gpt-6-luna"], "gpt-6-luna", true),
+            (&["gpt-6-luna", "gpt-6.2-terra"], "gpt-6.2-terra", false),
+        ] {
+            let stub = Stub::codex("");
+            let models: Vec<_> = plan.iter().map(|id| json!({"model": id})).collect();
+            stub.set(&format!("models='{}'", json!({"result": {"data": models}})));
+            let env = stub.env();
+            let config = Config {
+                provider: "chatgpt:gpt-6-luna".into(),
+                data_dir: env.home().join("data"),
+                env,
+                ..Config::default()
+            };
+            let all = choices(&config, &Http::new()).await;
+            let labels: Vec<_> = all.iter().map(|choice| choice.recommended).collect();
+            assert_eq!((&*all[0].id, labels[0]), (first, is_recommended));
+            assert!(!labels[1..].contains(&true), "{all:?}");
         }
     }
 

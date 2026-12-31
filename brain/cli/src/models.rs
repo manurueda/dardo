@@ -160,7 +160,7 @@ fn no_list(provider: &Provider, why: &NoList, address: &str) -> String {
     match why {
         NoList::Address(why) => provider.no_address(*why, Where::default()).to_string(),
         NoList::Key { said, .. } => format!("{name} wants a key, or another one than it got: dardo key {id} ({said})"),
-        NoList::Nobody => format!("nothing answers at {address}"),
+        NoList::Nobody | NoList::Closed { .. } => format!("nothing answers at {address}"),
         NoList::Status(503) => format!("{} ({why})", Trouble::Busy { of: provider.name }),
         NoList::Status(_) | NoList::Other => format!(
             "{name} gives no list of its models at {address} ({why}). You can name one all the same: dardo use \

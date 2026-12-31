@@ -395,8 +395,8 @@ choose_one = "چنیں"
 
 # en: Needs a paid Claude plan
 needs_claude = "اس کے لیے Claude کا بامعاوضہ پلان چاہیے"
-# en: Needs Codex, from OpenAI
-needs_codex = "اس کے لیے OpenAI کا Codex چاہیے"
+# en: Needs the ChatGPT app
+needs_chatgpt = "اس کے لیے ChatGPT ایپ چاہیے"
 # en: Needs Ollama
 needs_ollama = "اس کے لیے Ollama چاہیے"
 # en: Get it
@@ -1994,6 +1994,8 @@ only_a_script = "یہ ماڈل صرف تیار متن دہراتا ہے، اور
 no_program = "اس کمپیوٹر پر Dardo کو {name} نہیں ملا۔ اسے یہاں سے حاصل کریں: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "کسی نے {name} میں سائن ان نہیں کیا۔ ٹرمینل میں {command} ٹائپ کریں اور سائن ان کریں۔"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "کسی نے {name} میں سائن ان نہیں کیا۔ {name} ایپ کھولیں اور سائن ان کریں۔"
 
 # en: {name} needs a key.
 no_key = "سروس {name} کے لیے API key چاہیے۔"
@@ -2116,6 +2118,16 @@ ended = "پروگرام {name} کچھ کہے بغیر بند ہو گیا۔ ٹر�
 no_words = "سروس {name} سے خالی جواب آیا۔ کوئی اور ماڈل چنیں۔"
 # en: {name} did not answer as it should: {said}
 odd = "سروس {name} کا جواب ویسا نہیں تھا جیسا ہونا چاہیے: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "اس کمپیوٹر کا {name} Dardo کے لیے بہت پرانا ہے۔ نیا یہاں سے حاصل کریں: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "پروگرام {name} نہیں کھل رہا: اس کمپیوٹر پر اس کی سیٹنگز میں غلطی ہے۔ کوئی اور ماڈل چنیں۔"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "آپ کا {name} پلان Dardo کے لیے کافی نہیں ہے۔ وہاں کوئی بڑا پلان لیں، یا کوئی اور ماڈل چنیں۔"
+# en: {name} closed before it said anything. Try again.
+closed = "پروگرام {name} کچھ کہے بغیر بند ہو گیا۔ دوبارہ کوشش کریں۔"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "اس کمپیوٹر کا {name} Dardo کے لیے بہت پرانا ہے۔ ٹرمینل میں {command} ٹائپ کریں۔"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "جواب {name} سے آ رہا ہے، لیکن Dardo یہ سیٹنگ محفوظ نہیں کر سکا۔ {why}"
 

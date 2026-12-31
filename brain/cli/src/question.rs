@@ -7,7 +7,7 @@ use std::{io, mem};
 
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_kernel::config::{Env, KeyPlace, base_of, split_spec};
+use dardo_kernel::config::{Env, KeyPlace, split_spec, typed_address};
 use dardo_kernel::redact::{self, looks_like_a_key};
 use dardo_models::choose::Chosen;
 use dardo_models::survey::survey;
@@ -221,7 +221,7 @@ impl Question<'_> {
 
     fn address(&mut self, pick: &mut Pick) -> Result<Result<(), Trouble>, No> {
         let now = match pick.address() {
-            Some(address) => base_of(address).to_owned(),
+            Some(address) => typed_address(address, pick.provider),
             None => self.config.address_of(pick.provider).unwrap_or_default(),
         };
         let typed = self.typed(&format!("Its address{}:", or_enter(&now)))?;
@@ -441,6 +441,10 @@ fn about(trouble: &Trouble, provider: &Provider) -> Option<Part> {
         | Trouble::Unreached { .. }
         | Trouble::Offline { .. }
         | Trouble::Ended { .. }
+        | Trouble::Closed { .. }
+        | Trouble::TooOld { .. }
+        | Trouble::BadSettings { .. }
+        | Trouble::NotInPlan { .. }
         | Trouble::Scripted => return None,
     };
     (!provider.is_a_plan()).then_some(part)

@@ -386,8 +386,8 @@ choose_one = "Pilih"
 
 # en: Needs a paid Claude plan
 needs_claude = "Perlu paket Claude berbayar"
-# en: Needs Codex, from OpenAI
-needs_codex = "Perlu Codex dari OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Perlu aplikasi ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Perlu Ollama"
 # en: Get it
@@ -1941,6 +1941,8 @@ only_a_script = "Model ini hanya mengulang naskah, dan hanya dalam uji coba. Ten
 no_program = "Dardo tidak menemukan {name} di komputer ini. Dapatkan di sini: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Belum ada yang masuk ke {name}. Ketik {command} di terminal, lalu masuk."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Belum ada yang masuk ke {name}. Buka aplikasi {name}, lalu masuk."
 
 # en: {name} needs a key.
 no_key = "{name} memerlukan kunci API."
@@ -2053,6 +2055,16 @@ ended = "{name} berhenti sebelum menjawab apa pun. Ketik {command} di terminal u
 no_words = "Jawaban {name} kosong. Pilih model lain."
 # en: {name} did not answer as it should: {said}
 odd = "{name} tidak menjawab sebagaimana mestinya: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Versi {name} di komputer ini terlalu lama untuk Dardo. Dapatkan yang baru di sini: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} tidak bisa dibuka: ada kesalahan di pengaturannya di komputer ini. Pilih model lain."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Paket {name} Anda terlalu kecil untuk Dardo. Pilih paket yang lebih besar di sana, atau model lain."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} berhenti sebelum menjawab apa pun. Coba lagi."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Versi {name} di komputer ini terlalu lama untuk Dardo. Ketik {command} di terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} menjawab, tetapi Dardo tidak bisa menyimpan pengaturan ini. {why}"
 

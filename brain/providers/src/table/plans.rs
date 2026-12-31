@@ -11,9 +11,14 @@ pub const CHATGPT: Provider = Provider {
     name: "ChatGPT",
     company: "OpenAI",
     at: At::Program(Program {
-        name: "Codex CLI",
-        page: "https://learn.chatgpt.com/docs/codex/cli",
-        sign_in: "codex login",
+        // The app brings Codex and keeps it up to date, and both have one sign-in.
+        name: "ChatGPT",
+        page: if cfg!(target_os = "linux") {
+            "https://learn.chatgpt.com/docs/linux/linux-app"
+        } else {
+            "https://chatgpt.com/download"
+        },
+        sign_in: Some("codex login"),
     }),
     speaks: Speaks::Codex,
     start: Some("default"),
@@ -29,7 +34,7 @@ pub const PLANS: &[Provider] = &[
         at: At::Program(Program {
             name: "Claude Code",
             page: "https://claude.com/claude-code",
-            sign_in: "claude auth login",
+            sign_in: Some("claude auth login"),
         }),
         speaks: Speaks::ClaudeCode,
         start: Some("claude-sonnet-5-6"),

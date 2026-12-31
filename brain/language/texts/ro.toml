@@ -397,8 +397,8 @@ choose_one = "Alegeți"
 
 # en: Needs a paid Claude plan
 needs_claude = "Necesită un abonament Claude plătit"
-# en: Needs Codex, from OpenAI
-needs_codex = "Necesită Codex, de la OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Necesită aplicația ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Necesită Ollama"
 # en: Get it
@@ -2040,6 +2040,8 @@ only_a_script = "Modelul acesta doar repetă un script, și numai în simulare. 
 no_program = "Dardo nu găsește {name} pe acest computer. Îl puteți descărca de aici: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nu s-a conectat nimeni la {name}. Scrieți {command} într-un terminal și conectați-vă."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nu s-a conectat nimeni la {name}. Deschideți aplicația {name} și conectați-vă."
 
 # en: {name} needs a key.
 no_key = "{name} necesită o cheie."
@@ -2172,6 +2174,16 @@ ended = "{name} s-a închis fără să spună nimic. Scrieți {command} într-un
 no_words = "{name} a dat un răspuns gol. Alegeți alt model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} nu a răspuns cum trebuia: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} de pe acest computer este prea vechi pentru Dardo. Îl puteți descărca pe cel nou de aici: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} nu pornește: configurările lui de pe acest computer conțin o greșeală. Alegeți alt model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Abonamentul dvs. {name} nu ajunge pentru Dardo. Alegeți acolo unul mai mare sau alt model."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} s-a închis fără să spună nimic. Încercați din nou."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} de pe acest computer este prea vechi pentru Dardo. Scrieți {command} într-un terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} răspunde, dar Dardo nu v-a putut salva alegerea. {why}"
 

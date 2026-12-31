@@ -392,8 +392,8 @@ choose_one = "തിരഞ്ഞെടുക്കൂ"
 
 # en: Needs a paid Claude plan
 needs_claude = "പെയ്ഡ് Claude പ്ലാൻ വേണം"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI-യുടെ Codex വേണം"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT ആപ്പ് വേണം"
 # en: Needs Ollama
 needs_ollama = "Ollama വേണം"
 # en: Get it
@@ -1991,6 +1991,8 @@ only_a_script = "ഈ മോഡൽ ഒരു സ്ക്രിപ്റ്റ്
 no_program = "ഈ കമ്പ്യൂട്ടറിൽ {name} കാണുന്നില്ല. അത് ഇവിടെ നിന്ന് ഡൗൺലോഡ് ചെയ്യൂ: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name} ഉപയോഗിക്കാൻ ആരും സൈൻ ഇൻ ചെയ്തിട്ടില്ല. ടെർമിനലിൽ {command} എന്ന് ടൈപ്പ് ചെയ്ത് സൈൻ ഇൻ ചെയ്യൂ."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name} ഉപയോഗിക്കാൻ ആരും സൈൻ ഇൻ ചെയ്തിട്ടില്ല. {name} ആപ്പ് തുറന്ന് സൈൻ ഇൻ ചെയ്യൂ."
 
 # en: {name} needs a key.
 no_key = "{name} ഉപയോഗിക്കാൻ API കീ വേണം."
@@ -2113,6 +2115,16 @@ ended = "{name} ഒന്നും പറയാതെ അവസാനിച്�
 no_words = "{name} തന്ന മറുപടിയിൽ ഒന്നുമില്ല. മറ്റൊരു AI മോഡൽ തിരഞ്ഞെടുക്കൂ."
 # en: {name} did not answer as it should: {said}
 odd = "{name} ശരിയായ മറുപടി തന്നില്ല: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "ഈ കമ്പ്യൂട്ടറിലെ {name} Dardo-യ്ക്ക് വളരെ പഴയതാണ്. പുതിയത് ഇവിടെ നിന്ന് ഡൗൺലോഡ് ചെയ്യൂ: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} തുറക്കുന്നില്ല: ഈ കമ്പ്യൂട്ടറിൽ അതിന്റെ സെറ്റിംഗ്സിൽ ഒരു തെറ്റുണ്ട്. മറ്റൊരു AI മോഡൽ തിരഞ്ഞെടുക്കൂ."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "നിങ്ങളുടെ {name} പ്ലാൻ Dardo-യ്ക്ക് മതിയാകില്ല. അവിടെ വലിയ പ്ലാൻ എടുക്കൂ, അല്ലെങ്കിൽ മറ്റൊരു AI മോഡൽ തിരഞ്ഞെടുക്കൂ."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} ഒന്നും പറയാതെ അവസാനിച്ചു. വീണ്ടും ശ്രമിക്കൂ."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "ഈ കമ്പ്യൂട്ടറിലെ {name} Dardo-യ്ക്ക് വളരെ പഴയതാണ്. ടെർമിനലിൽ {command} എന്ന് ടൈപ്പ് ചെയ്യൂ."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} മറുപടി തരുന്നുണ്ട്, പക്ഷേ ഈ സെറ്റിംഗ് സേവ് ചെയ്യാൻ Dardo-യ്ക്കായില്ല. {why}"
 

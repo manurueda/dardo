@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## What you can say
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/readme/card-dark.svg"><img align="right" src="assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/en/giraffe-still.webp"><img align="right" src="assets/readme/en/giraffe.webp" alt="A real recording. A computer voice says “Draw me a giraffe”. The pointer takes the brush of JS Paint, draws a giraffe line by line and pours the colors. The 7.6 seconds that Claude thought first are cut" width="38%"></picture>
 
 “Open Notes”
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 “Every 10 minutes, see whether Ana has written”
 
-“Cancel”
+“Draw me a giraffe”
 
-<br clear="both">
+“Cancel”
 
 <details>
 <summary>More to say, and what Dardo does</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 It understands 14 languages. “Open Notes”, “scroll down” and “press Save” happen at once in every one of them. [Everything that it understands](docs/REFERENCE.md#what-you-can-say).
+
+<br clear="both">
 
 ## What you get
 
@@ -253,7 +255,7 @@ The second line asks for your key and saves it in the Keychain, without showing 
 | You have | `dardo use` | Needs |
 |---|---|---|
 | A Claude plan | `claude-code` | [Claude Code](https://code.claude.com), which the app gets for you |
-| A ChatGPT plan | `chatgpt` | [Codex CLI](https://github.com/openai/codex), signed in |
+| A ChatGPT plan | `chatgpt` | The [ChatGPT app](https://chatgpt.com/download) or [Codex CLI](https://github.com/openai/codex), signed in |
 | A model of your own | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | A model that sees pictures, with a context length of 20,000 or more. With Ollama, Dardo sees to that |
 | An API key | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | The key, which Dardo asks you for |
 

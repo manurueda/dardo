@@ -16,6 +16,8 @@ use futures_util::TryStreamExt;
 use serde_json::Value;
 
 use crate::endpoint::Ending;
+#[cfg(unix)]
+use crate::program::{Program, Programs};
 use crate::thoughts::answered;
 
 pub fn env(vars: &[(&str, &str)]) -> Env {
@@ -251,6 +253,20 @@ impl Stub {
         std::fs::write(self.0.path().join("settings"), variables).unwrap();
     }
 
+    /// The same Codex, as the ChatGPT app has it inside.
+    pub fn in_the_app(&self) -> Program {
+        let apps = self.0.path().join("apps");
+        let inside = match cfg!(target_os = "macos") {
+            true => apps.join("ChatGPT.app/Contents/Resources/codex-cli/bin"),
+            false => apps.join("chatgpt/resources"),
+        };
+        std::fs::create_dir_all(&inside).unwrap();
+        let codex = self.0.path().join("bin").join("codex");
+        std::os::unix::fs::symlink(codex, inside.join("codex")).unwrap();
+        let programs = Programs::only(&self.env(), vec![]).with_apps(vec![apps]);
+        programs.find("codex", None).unwrap()
+    }
+
     /// The brain's environment, with this program chosen and a key in it.
     pub fn env(&self) -> Env {
         let bin = |name| self.0.path().join("bin").join(name).to_str().unwrap().to_owned();
@@ -301,7 +317,8 @@ impl Stub {
     /// Waits until the process of start `i` is gone. The runtime has to run
     /// meanwhile: it collects the processes that were dropped.
     pub async fn wait_gone(&self, i: usize) {
-        let pid = self.seen("pids")[i]
+        // It writes it down as it starts, which takes a moment.
+        let pid = self.wait_seen("pids", i + 1).await[i]
             .parse()
             .ok()
             .and_then(rustix::process::Pid::from_raw)

@@ -397,8 +397,8 @@ choose_one = "Выбрать"
 
 # en: Needs a paid Claude plan
 needs_claude = "Нужна платная подписка Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "Нужен Codex от OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Нужно приложение ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Нужна программа Ollama"
 # en: Get it
@@ -2040,6 +2040,8 @@ only_a_script = "Эта модель лишь повторяет сценари�
 no_program = "Dardo не находит на этом компьютере программу {name}. Скачайте ее здесь: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Никто не вошел в программу {name}. Введите {command} в терминале и войдите."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Никто не вошел в программу {name}. Откройте приложение {name} и войдите."
 
 # en: {name} needs a key.
 no_key = "Для {name} нужен ключ API."
@@ -2172,6 +2174,16 @@ ended = "Программа {name} завершила работу, ничего
 no_words = "{name} присылает пустой ответ. Выберите другую модель."
 # en: {name} did not answer as it should: {said}
 odd = "{name} отвечает не так, как нужно: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Программа {name} на этом компьютере слишком старая для Dardo. Скачайте новую здесь: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "Программа {name} не запускается: в ее настройках на этом компьютере есть ошибка. Выберите другую модель."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Вашей подписки {name} не хватает для Dardo. Выберите там подписку побольше или другую модель."
+# en: {name} closed before it said anything. Try again.
+closed = "Программа {name} завершила работу, ничего не ответив. Попробуйте еще раз."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Программа {name} на этом компьютере слишком старая для Dardo. Введите {command} в терминале."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} отвечает, но Dardo не удалось сохранить ваш выбор. {why}"
 

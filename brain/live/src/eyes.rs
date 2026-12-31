@@ -204,7 +204,13 @@ impl Eyes {
             return look();
         }
         sleep(self.left(posted, SHOWS_WITHIN.min(reacts_within))).await;
-        let holds_still = async {
+        self.holds_still().await;
+        look()
+    }
+
+    /// Until nothing changes on the screen. One where that never ends is looked at as it is.
+    pub async fn holds_still(&self) {
+        let still = async {
             loop {
                 let rest = self.moves_for();
                 if rest.is_zero() {
@@ -213,9 +219,7 @@ impl Eyes {
                 self.wait_change(self.changes(), rest).await;
             }
         };
-        // One that never does is looked at as it is.
-        let _ = timeout(MOVES_FOR, holds_still).await;
-        look()
+        let _ = timeout(MOVES_FOR, still).await;
     }
 
     /// The first picture that shows it, within so long. That can be there before

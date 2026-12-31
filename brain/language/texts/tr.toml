@@ -392,8 +392,8 @@ choose_one = "Seç"
 
 # en: Needs a paid Claude plan
 needs_claude = "Ücretli bir Claude aboneliği gerekiyor"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI’nin Codex’i gerekiyor"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT uygulaması gerekiyor"
 # en: Needs Ollama
 needs_ollama = "Ollama gerekiyor"
 # en: Get it
@@ -1991,6 +1991,8 @@ only_a_script = "Bu model yalnızca hazır metni yineler, onu da deneme çalış
 no_program = "Dardo bu bilgisayarda {name} programını bulamıyor. Buradan indirin: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name} programına kimse giriş yapmamış. Terminale {command} yazın ve giriş yapın."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name} programına kimse giriş yapmamış. {name} uygulamasını açın ve giriş yapın."
 
 # en: {name} needs a key.
 no_key = "{name} için bir API anahtarı gerekiyor."
@@ -2113,6 +2115,16 @@ ended = "{name} hiçbir yanıt vermeden kapandı. Terminale {command} yazın: so
 no_words = "{name} boş bir yanıt verdi. Başka bir model seçin."
 # en: {name} did not answer as it should: {said}
 odd = "{name} gerektiği gibi yanıt vermedi: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Bu bilgisayardaki {name} Dardo için fazla eski. Yenisini buradan indirin: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} açılmıyor: bu bilgisayardaki ayarlarında bir hata var. Başka bir model seçin."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "{name} aboneliğiniz Dardo için yetersiz. Orada daha büyüğünü ya da başka bir model seçin."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} hiçbir yanıt vermeden kapandı. Yeniden deneyin."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Bu bilgisayardaki {name} Dardo için fazla eski. Terminale {command} yazın."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} yanıt veriyor, ama Dardo seçiminizi kaydedemedi. {why}"
 

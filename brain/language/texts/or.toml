@@ -393,8 +393,8 @@ choose_one = "ବାଛନ୍ତୁ"
 
 # en: Needs a paid Claude plan
 needs_claude = "Claude ର ପେଡ୍ ପ୍ଲାନ୍ ଦରକାର"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI ର Codex ଦରକାର"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT ଆପ୍ ଦରକାର"
 # en: Needs Ollama
 needs_ollama = "Ollama ଦରକାର"
 # en: Get it
@@ -1992,6 +1992,8 @@ only_a_script = "ଏହି ମଡେଲ୍ କେବଳ ଗୋଟିଏ ସ୍�
 no_program = "Dardo କୁ ଏହି କମ୍ପ୍ୟୁଟରରେ {name} ମିଳୁନାହିଁ। ଏହାକୁ ଏଠାରୁ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "କେହି {name} ରେ ସାଇନ୍ ଇନ୍ କରିନାହାନ୍ତି। ଟର୍ମିନାଲରେ {command} ଟାଇପ୍ କରନ୍ତୁ ଏବଂ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "କେହି {name} ରେ ସାଇନ୍ ଇନ୍ କରିନାହାନ୍ତି। {name} ଆପ୍ ଖୋଲନ୍ତୁ ଏବଂ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।"
 
 # en: {name} needs a key.
 no_key = "{name} ପାଇଁ API key ଦରକାର।"
@@ -2114,6 +2116,16 @@ ended = "{name} କିଛି କହିବା ପୂର୍ବରୁ ବନ୍ଦ 
 no_words = "{name} ର ଉତ୍ତରରେ କିଛି ଲେଖା ନ ଥିଲା। ଅନ୍ୟ ମଡେଲ୍ ବାଛନ୍ତୁ।"
 # en: {name} did not answer as it should: {said}
 odd = "{name} ର ଉତ୍ତର ଯେପରି ହେବା କଥା ସେପରି ନ ଥିଲା: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "ଏହି କମ୍ପ୍ୟୁଟରରେ ଥିବା {name} Dardo ପାଇଁ ବହୁତ ପୁରୁଣା। ନୂଆଟିକୁ ଏଠାରୁ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} ଆରମ୍ଭ ହେଉନାହିଁ: ଏହି କମ୍ପ୍ୟୁଟରରେ ଏହାର ସେଟିଂସରେ ଭୁଲ୍ ଅଛି। ଅନ୍ୟ ମଡେଲ୍ ବାଛନ୍ତୁ।"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "ଆପଣଙ୍କ {name} ପ୍ଲାନ୍ Dardo ପାଇଁ ଯଥେଷ୍ଟ ନୁହେଁ। ସେଠାରେ ବଡ଼ ପ୍ଲାନ୍ ନିଅନ୍ତୁ, କିମ୍ବା ଅନ୍ୟ ମଡେଲ୍ ବାଛନ୍ତୁ।"
+# en: {name} closed before it said anything. Try again.
+closed = "{name} କିଛି କହିବା ପୂର୍ବରୁ ବନ୍ଦ ହୋଇଗଲା। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "ଏହି କମ୍ପ୍ୟୁଟରରେ ଥିବା {name} Dardo ପାଇଁ ବହୁତ ପୁରୁଣା। ଟର୍ମିନାଲରେ {command} ଟାଇପ୍ କରନ୍ତୁ।"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} ଠାରୁ ଉତ୍ତର ଆସୁଛି, କିନ୍ତୁ Dardo ଏହି ସେଟିଂ ସେଭ୍ କରିପାରିଲା ନାହିଁ। {why}"
 

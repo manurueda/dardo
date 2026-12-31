@@ -437,7 +437,7 @@ fn signed_out(name: &'static str) -> Trouble {
     Trouble::NoSignIn(Program {
         name,
         page: "https://example.org",
-        sign_in: "claude auth login",
+        sign_in: Some("claude auth login"),
     })
 }
 
@@ -1146,6 +1146,24 @@ async fn nothing_is_remembered_when_they_do_not_want_it() {
     assert_eq!(own.list().unwrap(), ["I take the train"], "they did not delete it");
     let file = fs::read_to_string(memory_file(&world.places())).unwrap();
     assert!(!file.contains("open Notes"), "{file}");
+}
+
+/// Why nothing comes of what they asked is over with the first line that runs.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn that_a_model_is_slow_is_not_said_while_it_works() {
+    let world = World::ready().await;
+    world.see().await;
+    for (waits, line, stays) in [
+        (false, "click 10 10", true),
+        (true, "click 10 10", false),
+        (true, "press cmd+n", false),
+    ] {
+        let said = json!({"text": "I heard you.", "until_it_acts": waits});
+        world.say("say", said).await;
+        assert_eq!(world.scene().bubble.as_deref(), Some("I heard you."));
+        assert!(world.line(line).await, "{line}");
+        assert_eq!(world.scene().bubble.is_some(), stays, "{line}");
+    }
 }
 
 /// Whoever goes by "to send the invoice to Ana" would send it.

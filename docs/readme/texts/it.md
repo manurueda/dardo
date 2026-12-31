@@ -161,6 +161,9 @@ Guarda da solo, e ti avvisa appena ha scritto
 ## say.again.2.does
 Aspetta, e ti dice com’è andata
 
+## say.draw
+«Disegnami una giraffa»
+
 ## say.keep
 Ricordare
 
@@ -550,6 +553,9 @@ Una registrazione vera, in inglese. La voce di un computer dice «Di’ ad Ana c
 ## cart.shows
 Una registrazione vera, in inglese. La voce di un computer dice «Metti nel carrello il più economico che arriva domani», e 1,7 secondi dopo l’ultima parola il bollitore giusto, fra sei, è nel carrello. Dardo dice: Aggiunto al carrello, è il più economico che arriva domani
 
+## giraffe.shows
+Una registrazione vera, in inglese. La voce di un computer dice «Disegnami una giraffa». Il puntatore prende il pennello di JS Paint, disegna la giraffa linea per linea e versa i colori. I 7,6 secondi in cui Claude ha pensato prima sono tagliati
+
 ## speed.clock
 A velocità reale, in un’unica ripresa ciascuno, su un MacBook con M3 Max. Dall’ultima parola alla fine: 1,5 e 1,7 secondi. A parlare è la voce di un computer, in inglese, e la chat e il negozio sono inventati.
 
@@ -668,7 +674,7 @@ Un abbonamento a Claude
 Un abbonamento a ChatGPT
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), con l’accesso già fatto
+L’[app ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto
 
 ## models.own
 Un modello tuo

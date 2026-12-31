@@ -392,8 +392,8 @@ choose_one = "Tria"
 
 # en: Needs a paid Claude plan
 needs_claude = "Cal una subscripció de pagament al Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "Cal el Codex, d’OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Cal l’app de ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Cal l’Ollama"
 # en: Get it
@@ -2029,6 +2029,8 @@ only_a_script = "Aquest model només repeteix un script, i només en simulació.
 no_program = "El Dardo no troba {name} en aquest ordinador. Aconsegueix-lo aquí: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Ningú no ha iniciat sessió a {name}. Escriu {command} en un terminal i inicia sessió."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Ningú no ha iniciat sessió a {name}. Obre l’app de {name} i inicia sessió."
 
 # en: {name} needs a key.
 no_key = "{name} demana una clau."
@@ -2151,6 +2153,16 @@ ended = "{name} s’ha tancat sense dir res. Escriu {command} en un terminal i h
 no_words = "{name} ha donat una resposta buida. Tria un altre model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} no ha respost com calia: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "El {name} d’aquest ordinador és massa antic per al Dardo. Aconsegueix el nou aquí: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} no s’obre: la seva configuració en aquest ordinador té un error. Tria un altre model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "La teva subscripció al {name} es queda curta per al Dardo. Tria-hi una de més gran, o un altre model."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} s’ha tancat sense dir res. Torna-ho a provar."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "El {name} d’aquest ordinador és massa antic per al Dardo. Escriu {command} en un terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} respon, però el Dardo no ha pogut desar la teva tria. {why}"
 

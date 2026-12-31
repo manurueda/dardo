@@ -387,8 +387,8 @@ choose_one = "選擇"
 
 # en: Needs a paid Claude plan
 needs_claude = "需要 Claude 付費方案"
-# en: Needs Codex, from OpenAI
-needs_codex = "需要 OpenAI 的 Codex"
+# en: Needs the ChatGPT app
+needs_chatgpt = "需要 ChatGPT App"
 # en: Needs Ollama
 needs_ollama = "需要 Ollama"
 # en: Get it
@@ -1942,6 +1942,8 @@ only_a_script = "這個模型只會照腳本重播，而且只在試跑時才這
 no_program = "在這台電腦上沒有找到 {name}。請從這裡取得：{page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "還沒有登入 {name}。請在終端機裡輸入{command}並登入。"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "還沒有登入 {name}。請開啟 {name} App 並登入。"
 
 # en: {name} needs a key.
 no_key = "使用 {name} 需要 API 金鑰。"
@@ -2054,6 +2056,16 @@ ended = "{name} 什麼都沒說就結束了。在終端機裡輸入{command}可�
 no_words = "{name} 的回答是空的。請換一個模型。"
 # en: {name} did not answer as it should: {said}
 odd = "{name} 沒有正常回答，傳來的是：{said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "這台電腦上的 {name} 對 Dardo 來說太舊了。請從這裡取得新版：{page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} 啟動不了：它在這台電腦上的設定有錯誤。請換一個模型。"
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "你的 {name} 方案不夠 Dardo 用。請在那裡換成更大的方案，或是換一個模型。"
+# en: {name} closed before it said anything. Try again.
+closed = "{name} 什麼都沒說就結束了。請再試一次。"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "這台電腦上的 {name} 對 Dardo 來說太舊了。請在終端機裡輸入{command}。"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} 能正常回答，但 Dardo 無法把這項設定儲存下來。{why}"
 
