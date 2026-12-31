@@ -1992,6 +1992,8 @@ only_a_script = "Denne modellen spiller bare av et skript, og bare i en prøvekj
 no_program = "Dardo finner ikke {name} på denne datamaskinen. Last ned programmet her: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Ingen er logget på {name}. Skriv {command} i terminalen, og logg på."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Ingen er logget på {name}. Åpne {name}-appen, og logg på."
 
 # en: {name} needs a key.
 no_key = "{name} krever en API-nøkkel."
@@ -2122,6 +2124,8 @@ bad_settings = "{name} starter ikke: Det er en feil i innstillingene til program
 not_in_plan = "{name}-abonnementet ditt er for lite for Dardo. Velg et større der, eller en annen modell."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} avsluttet uten å si noe. Prøv igjen."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} på denne datamaskinen er for gammel for Dardo. Skriv {command} i terminalen."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} svarer, men Dardo kunne ikke lagre innstillingen. {why}"
 

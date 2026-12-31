@@ -1994,6 +1994,8 @@ only_a_script = "یہ ماڈل صرف تیار متن دہراتا ہے، اور
 no_program = "اس کمپیوٹر پر Dardo کو {name} نہیں ملا۔ اسے یہاں سے حاصل کریں: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "کسی نے {name} میں سائن ان نہیں کیا۔ ٹرمینل میں {command} ٹائپ کریں اور سائن ان کریں۔"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "کسی نے {name} میں سائن ان نہیں کیا۔ {name} ایپ کھولیں اور سائن ان کریں۔"
 
 # en: {name} needs a key.
 no_key = "سروس {name} کے لیے API key چاہیے۔"
@@ -2124,6 +2126,8 @@ bad_settings = "پروگرام {name} نہیں کھل رہا: اس کمپیوٹ�
 not_in_plan = "آپ کا {name} پلان Dardo کے لیے کافی نہیں ہے۔ وہاں کوئی بڑا پلان لیں، یا کوئی اور ماڈل چنیں۔"
 # en: {name} closed before it said anything. Try again.
 closed = "پروگرام {name} کچھ کہے بغیر بند ہو گیا۔ دوبارہ کوشش کریں۔"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "اس کمپیوٹر کا {name} Dardo کے لیے بہت پرانا ہے۔ ٹرمینل میں {command} ٹائپ کریں۔"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "جواب {name} سے آ رہا ہے، لیکن Dardo یہ سیٹنگ محفوظ نہیں کر سکا۔ {why}"
 

@@ -1991,6 +1991,8 @@ only_a_script = "Ez a modell csak szkriptet játszik le, azt is csak próbafutá
 no_program = "A Dardo nem találja ezen a számítógépen: {name}. Innen töltheti le: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Senki sem jelentkezett be ide: {name}. A bejelentkezéshez ezt írja be a terminálba: {command}"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Senki sem jelentkezett be ide: {name}. Nyissa meg a {name} alkalmazást, és jelentkezzen be."
 
 # en: {name} needs a key.
 no_key = "{name}: ehhez API-kulcs kell."
@@ -2121,6 +2123,8 @@ bad_settings = "{name} nem indul el: hiba van a beállításaiban ezen a számí
 not_in_plan = "A {name}-előfizetése nem elég a Dardóhoz. Válasszon ott nagyobbat, vagy válasszon másik modellt."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} kilépett, mielőtt bármit mondott volna. Próbálja újra."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Ezen a számítógépen a {name} túl régi a Dardóhoz. Ezt írja be a terminálba: {command}"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} válaszol, de a Dardo nem tudta menteni a beállítást. {why}"
 

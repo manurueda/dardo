@@ -1991,6 +1991,8 @@ only_a_script = "இந்த மாடல் ஒரு ஸ்கிரிப்
 no_program = "இந்தக் கம்ப்யூட்டரில் {name} கிடைக்கவில்லை. அதை இங்கே பெறுங்கள்: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name}-இல் யாரும் உள்நுழையவில்லை. டெர்மினலில் {command} என்று டைப் செய்து, உள்நுழையுங்கள்."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name}-இல் யாரும் உள்நுழையவில்லை. {name} செயலியைத் திறந்து, உள்நுழையுங்கள்."
 
 # en: {name} needs a key.
 no_key = "{name} பயன்படுத்த API கீ தேவை."
@@ -2121,6 +2123,8 @@ bad_settings = "{name} தொடங்கவில்லை: இந்தக் 
 not_in_plan = "உங்கள் {name} பிளான் Dardo-வுக்குப் போதாது. அங்கே பெரிய பிளானை அல்லது வேறு AI மாடலைத் தேர்ந்தெடுங்கள்."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} எதுவும் சொல்லாமலே முடிந்துவிட்டது. மீண்டும் முயற்சி செய்யுங்கள்."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "இந்தக் கம்ப்யூட்டரில் உள்ள {name} Dardo-வுக்கு மிகவும் பழையது. டெர்மினலில் {command} என்று டைப் செய்யுங்கள்."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} பதில் தருகிறது, ஆனால் இந்த அமைப்பை Dardo-வால் சேமிக்க முடியவில்லை. {why}"
 

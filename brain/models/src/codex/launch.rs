@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use std::time::Duration;
 
 use dardo_kernel::ModelError;
-use dardo_providers::CHATGPT;
+use dardo_providers::{CHATGPT, Newer, Trouble};
 use dardo_text::text::squash;
 use futures_util::future::join;
 use serde_json::{Value, json};
@@ -60,6 +60,8 @@ const ALONE_SINCE: &str = "0.179.0";
 /// The oldest that Dardo runs. One before it keeps what was said and the picture of the screen in
 /// a log of its own, for ten days.
 const OLDEST: &str = "0.162.0";
+/// From this one on it has `codex update`. The one before it at npm is 0.125.
+const UPDATES_SINCE: &str = "0.128.0";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Launch {
@@ -75,11 +77,13 @@ impl Launch {
         let (known, version) = join(features(codex), version(codex, LIMIT)).await;
         let version = version.map_err(not_started)?;
         if is_before(&version, OLDEST) {
-            return Err(too_old(&format!("Dardo runs no Codex older than {OLDEST}")));
+            let why = format!("Dardo runs no Codex older than {OLDEST}");
+            return Err(too_old(&why, codex, &version));
         }
         let known = known?;
         if !known.contains(SHELL) {
-            return Err(cannot_be_locked());
+            let why = "this Codex CLI cannot turn off all its tools, so Dardo will not run it";
+            return Err(too_old(why, codex, &version));
         }
         let switches = FEATURES.iter().filter(|f| known.contains(**f));
         let switches = switches.flat_map(|f| ["--disable", *f]);
@@ -121,24 +125,29 @@ fn is_before(version: &Version, since: &str) -> bool {
     *version != Version::default() && *version < since
 }
 
-fn cannot_be_locked() -> ModelError {
-    too_old("this Codex CLI cannot turn off all its tools, so Dardo will not run it")
-}
-
-/// `why` is for the diary.
-pub fn too_old(why: &str) -> ModelError {
-    ModelError::other(format!("{why}. Update Codex (`codex --version`) and try again.")).means(CHATGPT.too_old())
+/// `why` is for the diary. The app brings a new Codex by itself. Any other, such as the one of npm or of Homebrew,
+/// does so by its own command, if this version has it.
+pub fn too_old(why: &str, codex: &Program, version: &Version) -> ModelError {
+    let since = Version::of(UPDATES_SINCE).expect("a test reads it");
+    let trouble = match codex.is_from_an_app() || *version < since {
+        true => CHATGPT.too_old(),
+        false => Trouble::TooOld {
+            of: "Codex",
+            newer: Newer::Command("codex update"),
+        },
+    };
+    ModelError::other(format!("{why}. Update Codex (`codex --version`) and try again.")).means(trouble)
 }
 
 /// What this version can turn off. One that ends with an error says why itself, such as a
 /// mistake in the user's settings, which no update would mend. But one that ends only with
-/// `NO_AGENTS` does not know that yet.
+/// `NO_AGENTS` does not know that yet, and counts as one that can turn off nothing.
 async fn features(codex: &Program) -> Result<HashSet<String>, ModelError> {
     let list = async |off: &[&str]| codex.run(&[off, &["features", "list"]].concat(), LIMIT).await;
     let output = list(&NO_AGENTS).await.map_err(not_started)?;
     if !output.status.success() {
         if list(&[]).await.is_ok_and(|output| output.status.success()) {
-            return Err(cannot_be_locked());
+            return Ok(HashSet::new());
         }
         let said = squash(&String::from_utf8_lossy(&output.stderr));
         return Err(stopped("", &last_words(&said), false));
@@ -174,6 +183,8 @@ fn turned_off(servers: &[String]) -> String {
 
 #[cfg(all(test, unix))]
 mod tests {
+    use dardo_language::ENGLISH;
+
     use super::*;
     use crate::testing::{Stub, env, stand_still, until};
 
@@ -287,6 +298,31 @@ mod tests {
             let launch = launch(&format!("version='{version}'")).await.0;
             let is_too_old = launch.is_err_and(|why| why.starts_with("Dardo runs no Codex older than 0.162.0. Update"));
             assert_eq!(is_too_old, !is_run, "{version}");
+        }
+    }
+
+    /// Only the user knows where theirs is from, and Dardo names the one way that is theirs.
+    #[tokio::test]
+    async fn who_has_an_old_one_reads_how_they_get_the_new_one() {
+        let page = "ChatGPT on this computer is too old for Dardo. Get the new one here: https://";
+        let command = "Codex on this computer is too old for Dardo. Type “codex update” in a terminal.";
+        let lacks_the_switches = "features='plugins stable true'";
+        for (version, settings, alone) in [
+            ("codex-cli 0.125.0", "", page),
+            ("codex-cli 0.128.0", "", command),
+            ("codex-cli 0.161.0", "", command),
+            ("codex-cli 0.180.0", lacks_the_switches, command),
+            // Nobody knows whether this one has the command.
+            ("no such option", lacks_the_switches, page),
+        ] {
+            let stub = Stub::codex("");
+            stub.set(&format!("version='{version}'\n{settings}"));
+            let found = super::super::find(&stub.env(), "").await.unwrap();
+            for (codex, expected) in [(found, alone), (stub.in_the_app(), page)] {
+                let error = Launch::locked_down(&codex).await.unwrap_err();
+                let told = error.told(ENGLISH);
+                assert!(told.starts_with(expected), "{version}: {told}");
+            }
         }
     }
 

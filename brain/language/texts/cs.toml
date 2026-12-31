@@ -2040,6 +2040,8 @@ only_a_script = "Tento model jen přehrává scénář, a to jen na zkoušku. Z
 no_program = "Dardo nemůže na tomto počítači najít program {name}. Stáhněte si ho tady: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "V programu {name} není nikdo přihlášený. Napište {command} v terminálu a přihlaste se."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "V programu {name} není nikdo přihlášený. Otevřete aplikaci {name} a přihlaste se."
 
 # en: {name} needs a key.
 no_key = "{name} vyžaduje klíč API."
@@ -2180,6 +2182,8 @@ bad_settings = "Program {name} se nespustil: v jeho nastavení na tomto počíta
 not_in_plan = "Váš tarif {name} na Dardo nestačí. Vyberte si tam vyšší tarif, nebo jiný model."
 # en: {name} closed before it said anything. Try again.
 closed = "Program {name} skončil dřív, než stihl cokoli odpovědět. Zkuste to znovu."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Program {name} je na tomto počítači pro Dardo příliš starý. Napište {command} v terminálu."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} odpovídá, ale Dardo nemohl vaši volbu uložit. {why}"
 

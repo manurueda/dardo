@@ -42,10 +42,19 @@ use self::thread::{Input, MAX_LINES, Said, TOOL, Thread};
 use crate::program::{Program, Programs};
 use crate::prompt::{images, said, system, transcript};
 
-pub const SIGN_IN_HINT: &str = "Run `codex login` in Terminal and choose Sign in with ChatGPT.";
+const SIGN_IN_HINT: &str = "Run `codex login` in Terminal and choose Sign in with ChatGPT.";
+const SIGN_IN_APP: &str = "Open the ChatGPT app and sign in.";
 pub const MISSING: &str = "Dardo found no Codex that it can trust. The ChatGPT app brings one (chatgpt.com/download): \
     get it and sign in there. Or install the Codex CLI (learn.chatgpt.com/docs/codex/cli) and run `codex login`. \
     For one in another place, set codex_bin / DARDO_CODEX_BIN to its absolute path.";
+
+/// Where nobody is signed in: what they do in a terminal or, without one, in the app.
+pub fn sign_in_hint(is: SignIn) -> &'static str {
+    match is {
+        SignIn::NoInItsApp => SIGN_IN_APP,
+        _ => SIGN_IN_HINT,
+    }
+}
 
 /// The user's Codex: the path they chose in the settings or in `DARDO_CODEX_BIN`,
 /// otherwise the newest there is.

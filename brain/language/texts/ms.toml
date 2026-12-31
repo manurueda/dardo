@@ -1940,6 +1940,8 @@ only_a_script = "Model ini hanya mengulang skrip, dan hanya semasa percubaan. Te
 no_program = "Dardo tidak menemukan {name} pada komputer ini. Dapatkannya di sini: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Belum ada yang log masuk ke {name}. Taip {command} dalam terminal, kemudian log masuk."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Belum ada yang log masuk ke {name}. Buka aplikasi {name}, kemudian log masuk."
 
 # en: {name} needs a key.
 no_key = "{name} memerlukan kunci API."
@@ -2060,6 +2062,8 @@ bad_settings = "{name} tidak dapat dibuka: ada kesilapan dalam setingnya pada ko
 not_in_plan = "Pelan {name} anda terlalu kecil untuk Dardo. Pilih pelan yang lebih besar di sana, atau model lain."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} berhenti sebelum menjawab apa-apa. Cuba lagi."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Versi {name} pada komputer ini terlalu lama untuk Dardo. Taip {command} dalam terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} menjawab, tetapi Dardo tidak dapat menyimpan seting ini. {why}"
 

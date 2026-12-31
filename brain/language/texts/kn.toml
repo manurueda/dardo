@@ -1992,6 +1992,8 @@ only_a_script = "ಈ ಮಾಡೆಲ್ ಒಂದು ಸ್ಕ್ರಿಪ್ಟ
 no_program = "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ {name} ಕಾಣಿಸುತ್ತಿಲ್ಲ. ಅದನ್ನು ಇಲ್ಲಿ ಪಡೆಯಿರಿ: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name} ಗೆ ಯಾರೂ ಸೈನ್ ಇನ್ ಮಾಡಿಲ್ಲ. ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ, ಸೈನ್ ಇನ್ ಮಾಡಿ."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name} ಗೆ ಯಾರೂ ಸೈನ್ ಇನ್ ಮಾಡಿಲ್ಲ. {name} ಆ್ಯಪ್ ತೆರೆದು, ಸೈನ್ ಇನ್ ಮಾಡಿ."
 
 # en: {name} needs a key.
 no_key = "{name} ಬಳಸಲು API ಕೀ ಬೇಕು."
@@ -2122,6 +2124,8 @@ bad_settings = "{name} ಶುರುವಾಗುತ್ತಿಲ್ಲ: ಈ ಕಂ
 not_in_plan = "ನಿಮ್ಮ {name} ಪ್ಲಾನ್ Dardoಗೆ ಸಾಕಾಗುವುದಿಲ್ಲ. ಅಲ್ಲಿ ದೊಡ್ಡ ಪ್ಲಾನ್ ಆರಿಸಿ, ಅಥವಾ ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} ಏನೂ ಹೇಳದೆ ಮುಗಿದುಹೋಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿರುವ {name} Dardoಗೆ ತುಂಬಾ ಹಳೆಯದು. ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} ಉತ್ತರ ಕೊಡುತ್ತಿದೆ, ಆದರೆ ಈ ಸೆಟ್ಟಿಂಗ್ ಸೇವ್ ಮಾಡಲು Dardo ಗೆ ಆಗಲಿಲ್ಲ. {why}"
 
