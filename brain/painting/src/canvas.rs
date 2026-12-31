@@ -72,6 +72,17 @@ impl Canvas {
         &self.picture
     }
 
+    /// Something lay on these places. In this picture, which is as large, it does not.
+    pub fn uncovers(&mut self, places: impl Iterator<Item = Point>, now: &Picture) {
+        let picture = Arc::make_mut(&mut self.picture);
+        for (x, y) in places {
+            if (0..now.width as i64).contains(&x) && (0..now.height as i64).contains(&y) {
+                let pixel = 3 * (y as usize * now.width + x as usize);
+                picture.rgb[pixel..pixel + 3].copy_from_slice(&now.rgb[pixel..pixel + 3]);
+            }
+        }
+    }
+
     /// What of the screen a line through these can be drawn on. `None`: nobody can tell. A picture that was there before
     /// has several plain areas, and a line may go through all of them.
     pub fn under(&mut self, marks: &[Mark]) -> Option<Area> {

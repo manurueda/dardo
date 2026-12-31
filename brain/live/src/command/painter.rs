@@ -225,9 +225,13 @@ impl Doer<'_> {
         };
         let shows = |now: &Picture| trial.shows(&was.picture, now);
         let now = self.eyes.picture_after(act, SHOWS_WITHIN, shows).await;
-        if !now.is_some_and(|now| shows(&now.picture)) {
+        let Some(now) = now.filter(|now| shows(&now.picture)) else {
             self.tools.takes_no_line();
             return self.refused(line, NO_LINE);
+        };
+        if let Some(mut painting) = self.tools.takes_the_painting() {
+            painting.sees_behind_the_pointer(&trial, &now.picture);
+            self.tools.paints(painting);
         }
         self.tools.takes_lines(canvas, (was.picture.width, was.picture.height));
         self.act_as(line, Some(&along(drawn))).await
