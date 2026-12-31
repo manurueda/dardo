@@ -71,7 +71,8 @@ fn with_a_box(shown: Arc<Element>, there: Asked) -> Vec<Found> {
 
 /// The list says of it only what can be read there.
 fn only_shows(listed: &Element) -> bool {
-    ["AXStaticText", "AXImage", "AXCell", "AXRow", "AXGroup"].contains(&listed.role.as_str())
+    // A Mac says "AXStaticText", and a PC "text".
+    matches!(&*listed.kind(), "statictext" | "text" | "image" | "cell" | "row" | "group")
 }
 
 /// What has the `keys`, if that hides what is in it. `by`: and only if this is a command that copies.
@@ -632,7 +633,8 @@ mod tests {
         };
         let (click, press) = ("click 10 55", "press #1");
         let middle = |text| if text == click { (10, 55) } else { (20, 60) };
-        for role in ["AXStaticText", "AXImage", "AXCell", "AXRow", "AXGroup"] {
+        let on_a_mac = ["AXStaticText", "AXImage", "AXCell", "AXRow", "AXGroup"];
+        for role in on_a_mac.into_iter().chain(["text", "image", "cell", "row"]) {
             for text in [click, press] {
                 let asked = vec![Where::Under(middle(text))];
                 let both = format!("AXButton{role}");
@@ -642,7 +644,7 @@ mod tests {
                 }
             }
         }
-        for role in ["AXButton", "AXLink", "AXTextField"] {
+        for role in ["AXButton", "AXLink", "AXTextField", "button", "link", "field"] {
             assert_eq!(lands(role, click, Some(true)), (role.into(), vec![]));
             assert_eq!(lands(role, press, Some(true)), (String::new(), vec![]), "{role}");
         }
