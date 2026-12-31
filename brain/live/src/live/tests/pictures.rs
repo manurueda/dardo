@@ -28,9 +28,9 @@ async fn who_wants_a_picture_gets_it_line_by_line_and_without_words() {
             );
             assert!(told.contains("x 61 to 299, y 11 to 189 in #FFFFFF"), "{told}");
             let lines = [
-                "drag \"M100 50L132 50\"",
+                "drag \"M100 50L101 50\"",
                 "move 283 173",
-                "drag \"M132 50L200 50L200 100L100 100L100 50\"",
+                "drag \"M100 50L200 50L200 100L100 100L100 50\"",
                 "drag \"M201 70L250 70\"",
             ];
             assert_eq!(
@@ -49,9 +49,9 @@ async fn who_wants_a_picture_gets_it_line_by_line_and_without_words() {
             assert!(told.contains("draw me a cat") && !told.contains("picture"), "{told}");
             // Nothing plain is left there, and the first picture hides nothing of another one.
             let another = [
-                "drag \"M120 60L152 60\"",
+                "drag \"M120 60L121 60\"",
                 "move 283 173",
-                "drag \"M152 60L180 60L180 90L120 90L120 60\"",
+                "drag \"M120 60L180 60L180 90L120 90L120 60\"",
             ];
             assert_eq!(call.lines(), [&lines[..], &another[..]].concat());
         })

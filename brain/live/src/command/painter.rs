@@ -17,7 +17,7 @@ use tokio::time::sleep;
 
 use super::{Command, Doer, Outcome};
 use crate::desk::Note;
-use crate::eyes::Colors;
+use crate::eyes::{Act, Colors};
 use crate::matching::BUTTON;
 
 /// A bucket has filled a shape by then, and a picture shows it.
@@ -32,20 +32,22 @@ const UNDO: &str = "press cmd+z";
 /// A line is in the picture by then, if it was drawn.
 const SHOWS_WITHIN: Duration = Duration::from_millis(1200);
 
+/// And one of a program that is slow.
+const SHOWS_IN_THE_END: Duration = Duration::from_secs(3);
 /// So often a picture may begin where nothing is drawn, for one thing that they ask for.
 const TRIES: usize = 2;
 
 /// What the model is told of a shape or of the colors.
 const NOT_ASKED: &str = "not run: they have not asked for a picture";
 const NO_CANVAS: &str = "not drawn: no empty canvas is seen there. Look where it is";
-const NO_LINE: &str = "a short line was tried there, and it did not show: that is no canvas, or no \
-                       brush is taken. Nothing more was drawn. Look what it did, and undo that";
+const NO_LINE: &str = "a dot was tried there, and no small one is seen: that is no canvas, no brush is taken, or it is too \
+                       wide. Nothing more was drawn. Look whether it did something, and undo only that";
 const GIVES_UP: &str = "not run: two pictures began where nothing is drawn. Tell them so, and end";
 const NOT_SEEN: &str = "not run: you have no screenshot to draw in";
 const ONLY_A_PLACE: &str = "a shape needs more than one place";
 const NOTHING_DRAWN: &str = "not run: write a draw line for each shape first";
 const NOT_THERE: &str = "not run: what you drew is not on the screen as you wrote it. Look whether the brush was taken, \
-                         and whether the canvas has moved";
+                         and whether the canvas has moved or something came over it";
 const NO_COLORS: &str = "there is nothing to color with, so the picture has no colors. They have been told";
 const NO_BUCKET: &str =
     "nothing was filled: click what fills an area first, and end with DONE if there is no such tool";
@@ -126,6 +128,17 @@ impl Doer<'_> {
         let Some(drawn) = drawn else {
             return Outcome::quiet();
         };
+        // Between two lines a window can come over the canvas, or a page is scrolled. And some programs put
+        // the brush away after one.
+        if let Some(act) = self.drew
+            && !self.sees(act, |now| before.takes(&drawn, now)).await
+        {
+            if before.has_just_begun() {
+                self.tools.takes_no_line();
+            }
+            self.tools.paints(before);
+            return self.refused(line, NOT_THERE);
+        }
         // The first line of a picture shows whether that is a canvas.
         let outcome = match canvas.filter(|_| before.is_empty()) {
             Some(canvas) => self.tries(line, &drawn, canvas).await,
@@ -145,8 +158,8 @@ impl Doer<'_> {
         }
     }
 
-    /// A short piece of the first line, and the rest once that is seen. What is there may be a window, a
-    /// card or a day of a calendar: a drag moves it, or makes something of it, and draws nothing.
+    /// A touch where a line begins, and all of them once that has left a dot. What is there may be a
+    /// window, a card or a day of a calendar: a drag moves it, or makes something of it, and draws nothing.
     async fn tries(&mut self, line: &str, drawn: &Outline, canvas: Area) -> Outcome {
         let Some(was) = self.eyes.picture().await else {
             return self.refused(line, self.eyes.why_not());
@@ -154,8 +167,8 @@ impl Doer<'_> {
         let Some(trial) = Trial::of(drawn, canvas, &was.picture) else {
             return self.refused(line, NO_CANVAS);
         };
-        let piece = Outline(vec![trial.piece.clone()]);
-        let outcome = self.act_as(line, Some(&along(&piece))).await;
+        let touch = Outline(vec![trial.touch.clone()]);
+        let outcome = self.act_as(line, Some(&along(&touch))).await;
         if !outcome.went_well {
             return outcome;
         }
@@ -172,10 +185,16 @@ impl Doer<'_> {
             return self.refused(line, NO_LINE);
         }
         self.tools.takes_lines(canvas, (was.picture.width, was.picture.height));
-        match &trial.rest {
-            Some(rest) => self.act_as(line, Some(&along(rest))).await,
-            None => outcome,
+        self.act_as(line, Some(&along(drawn))).await
+    }
+
+    /// Whether the screen is so by now, or in time after `act`.
+    async fn sees(&self, act: Act, is_so: impl Fn(&Picture) -> bool) -> bool {
+        if self.eyes.picture().await.is_some_and(|now| is_so(&now.picture)) {
+            return true;
         }
+        let now = self.eyes.picture_after(act, SHOWS_IN_THE_END, &is_so).await;
+        now.is_some_and(|now| is_so(&now.picture))
     }
 
     /// What is painted so far, if it is still there, or an empty canvas.
@@ -183,7 +202,7 @@ impl Doer<'_> {
         let Some(painting) = self.tools.takes_the_painting() else {
             return self.canvas(size).await;
         };
-        // Between two strokes of a reply nobody looks.
+        // Between two lines of a reply that is seen when it is known where the next one goes.
         if self.drew.is_some() {
             return painting;
         }
@@ -300,7 +319,7 @@ impl Doer<'_> {
             pouring.now = after;
             return Ok(0);
         }
-        self.takes_back(pouring, &fill.at).await?;
+        self.takes_back(pouring, &fill.at, after).await?;
         if !ran_over {
             return Err(self.refused(pouring.line, NO_BUCKET));
         }
@@ -312,7 +331,7 @@ impl Doer<'_> {
             sleep(APART).await;
             let after = self.fill(pouring, fill.swatch, &[*at], then).await?;
             if painting.ran_over(&pouring.now.picture, &after.picture) {
-                self.takes_back(pouring, &[*at]).await?;
+                self.takes_back(pouring, &[*at], after).await?;
                 left_out += 1;
             } else {
                 pouring.now = after;
@@ -370,22 +389,26 @@ impl Doer<'_> {
             && swatch.is_none_or(is_still)
     }
 
-    /// Until these places and what is around the picture are as they were before. Each of them was one step, or none.
-    async fn takes_back(&mut self, pouring: &mut Pouring<'_>, places: &[Spot]) -> Result<(), Outcome> {
-        for _ in places {
+    /// Until these places and what is around the picture are as they were before. Each of them was one step,
+    /// or none: then the last step is a line of the picture, and `now` shows that they are.
+    async fn takes_back(&mut self, pouring: &mut Pouring<'_>, places: &[Spot], mut now: Colors) -> Result<(), Outcome> {
+        let mut steps = places.iter();
+        while !pouring.painting.is_back(&pouring.now.picture, &now.picture, places) {
+            if steps.next().is_none() {
+                return Err(self.refused(pouring.line, RAN_OUT));
+            }
             let outcome = self.act_as(pouring.line, Some(UNDO)).await;
             let Some(act) = self.acted.filter(|_| outcome.went_well) else {
                 return Err(outcome);
             };
             self.eyes.settled(act).await;
-            if let Some(now) = self.eyes.picture().await
-                && pouring.painting.is_back(&pouring.now.picture, &now.picture, places)
-            {
-                pouring.now = now;
-                return Ok(());
-            }
+            let Some(after) = self.eyes.picture().await else {
+                return Err(self.refused(pouring.line, self.eyes.why_not()));
+            };
+            now = after;
         }
-        Err(self.refused(pouring.line, RAN_OUT))
+        pouring.now = now;
+        Ok(())
     }
 }
 

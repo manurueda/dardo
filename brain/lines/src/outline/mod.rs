@@ -5,7 +5,7 @@ mod read;
 
 use std::fmt::{self, Display, Formatter};
 
-pub use by_hand::by_hand;
+pub use by_hand::{by_hand, lasts};
 
 use crate::place::{Point, Scale};
 
