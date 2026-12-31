@@ -159,9 +159,38 @@ const ALONE: [&str; 10] = [
 /// "Verwijder niet" leaves it.
 const NOT: [&str; 2] = ["niet", "geen"];
 
-/// What a button does whose name says to what, in [one of those languages](BY_NAME): "Usuń wiadomość", "Verwijder bericht".
+/// The words of Taiwan that send or post, which no space parts from the others. What stands behind one can say that
+/// nothing is sent: 傳送門 is a link, 發布會 an event, and 發佈日期 only the day.
+const OF_TAIWAN: [(&str, &[&str]); 5] = [
+    ("傳送", &["門", "速", "日期", "者"]),
+    ("送出", &["日期"]),
+    ("發佈", POSTED),
+    ("發布", POSTED),
+    ("張貼", POSTED),
+];
+const POSTED: &[&str] = &["日期", "年份", "時間", "者", "於", "會"];
+/// Now, again, all: what a button says before such a word. Behind any other it is part of a sentence, or done already.
+const BEFORE: [&str; 6] = ["", "立即", "馬上", "直接", "重新", "全部"];
+
+/// "傳送訊息", "確認並送出".
+fn sends_in_taiwan(name: &str) -> bool {
+    OF_TAIWAN.iter().any(|(word, others)| {
+        let Some((before, behind)) = name.split_once(word) else {
+            return false;
+        };
+        let is_an_act = BEFORE.contains(&before) || before.ends_with('並');
+        is_an_act && !others.iter().any(|other| behind.starts_with(other))
+    })
+}
+
+/// What a button does whose name says to what, in [one of those languages](BY_NAME) or as in Taiwan: "Usuń wiadomość",
+/// "Verwijder bericht", "傳送訊息".
 pub fn does_to(name: &str) -> Does {
-    let words: Vec<&str> = without_key(name).split_whitespace().collect();
+    let name = without_key(name);
+    if sends_in_taiwan(name) {
+        return Does::Sends;
+    }
+    let words: Vec<&str> = name.split_whitespace().collect();
     let does = |words: &[&str], languages: &[Language]| {
         let words = words.join(" ");
         let words = words.trim_matches(|c: char| !c.is_alphanumeric());

@@ -300,7 +300,7 @@ impl Client {
                 let app = Silent {
                     query: query.clone(),
                     answer: self.ask_the_app(query.at),
-                said: None,
+                    said: None,
                     until: self.link.now() + SAYS_WITHIN,
                 };
                 // Everything goes on until it has said it.

@@ -52,8 +52,6 @@ pub(crate) const RISKY: &[Risky] = &[
             "أرسل|ارسل|انشر|إرسال|ارسال|نشر|يرسل|ترسل|भेज|सबमिट|जमा करें",
             // Chinese (simplified, traditional), Japanese
             "发送|发布|提交|發送|送信|送って|投稿|提出",
-            // Of Taiwan. 傳送門, "the door that sends", is a link.
-            r"傳送(?:[^門]|\Z)|送出|發佈|發布|張貼",
             // Korean
             "보내|전송|게시|제출|보냈|보낼|송신",
         ],

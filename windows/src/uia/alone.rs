@@ -213,7 +213,11 @@ fn tell(
     node.takes_text = is_open(&kinds[nth]).then_some(true);
     // The brain goes by every name that it is told: the bin on the row of a mail does something else than the row.
     let has_label = node.label.is_some();
-    let [inside, mut help] = if has_label { [None, None] } else { names_inside(around, nth) };
+    let [inside, mut help] = if has_label {
+        [None, None]
+    } else {
+        names_inside(around, nth)
+    };
     say(&mut node, inside);
     if node.title.is_none() && node.label.is_none() {
         let [group, its_help] = names_around(around, nth);
@@ -285,7 +289,9 @@ fn names_among(around: &dyn Outwards, mut some: impl Iterator<Item = usize>) -> 
     let name = some.find_map(|nth| {
         let named = around.named(nth)?;
         let name = non_empty(&named.name);
-        help = help.take().or_else(|| non_empty(&named.help_text).filter(|_| name.is_none()));
+        help = help
+            .take()
+            .or_else(|| non_empty(&named.help_text).filter(|_| name.is_none()));
         name
     });
     [name, help]
@@ -294,6 +300,7 @@ fn names_among(around: &dyn Outwards, mut some: impl Iterator<Item = usize>) -> 
 #[cfg(test)]
 mod tests {
     use std::cell::{Cell, RefCell};
+    use std::slice;
 
     use super::super::control::*;
     use super::super::{DIALOG_CLASS, Patterns};
@@ -385,7 +392,7 @@ mod tests {
 
         fn clicked(&self) -> Option<AxNode> {
             let first = |node: &AxNode| self.first.borrow_mut().push(node.clone());
-        clicked(self, &|pid| Some(pid.into()), &first)
+            clicked(self, &|pid| Some(pid.into()), &first)
         }
 
         fn focused(&self) -> Option<AxNode> {
@@ -659,13 +666,16 @@ mod tests {
             ..some(IMAGE, "")
         };
         let says = |around: &[UiaElement]| {
-            let all = [&[picture.clone()], around].concat();
+            let all = [slice::from_ref(&picture), around].concat();
             let node = App::new(all).clicked().expect("a button");
             [node.title, node.label, node.placeholder].map(Option::unwrap_or_default)
         };
         let group = some(GROUP, "Delete");
         assert_eq!(says(&[group.clone(), some(BUTTON, "")]), ["", "Delete", "Send"]);
-        assert_eq!(says(&[group.clone(), some(BUTTON, "Report 12")]), ["Report 12", "Delete", "Send"]);
+        assert_eq!(
+            says(&[group.clone(), some(BUTTON, "Report 12")]),
+            ["Report 12", "Delete", "Send"]
+        );
         assert_eq!(says(&[some(BUTTON, ""), group]), ["", "Delete", "Send"]);
         assert_eq!(says(&[some(BUTTON, "")]), ["", "Send", ""]);
     }
@@ -680,8 +690,16 @@ mod tests {
         let bin = some(IMAGE, "Delete");
         let pays = pressable(some(GROUP, "Pay €20 to Ana"));
         for (all, known, last) in [
-            (vec![bin.clone(), keys], ["Report 12", "Ctrl+D", ""], ["Report 12", "Ctrl+D", "Delete"]),
-            (vec![some(TEXT, "Send"), pays], ["Pay €20 to Ana", "Send", ""], ["Send", "Pay €20 to Ana", ""]),
+            (
+                vec![bin.clone(), keys],
+                ["Report 12", "Ctrl+D", ""],
+                ["Report 12", "Ctrl+D", "Delete"],
+            ),
+            (
+                vec![some(TEXT, "Send"), pays],
+                ["Pay €20 to Ana", "Send", ""],
+                ["Send", "Pay €20 to Ana", "Pay"],
+            ),
         ] {
             let app = App::new(all);
             let names = |node: AxNode| [node.title, node.label, node.placeholder].map(Option::unwrap_or_default);
