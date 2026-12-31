@@ -7,6 +7,7 @@
 //! and hands back a `Pick`. Whatever stands in the way is a `Trouble`, which says itself.
 
 mod barred;
+mod choice;
 mod near;
 mod offer;
 pub mod ollama;
@@ -17,6 +18,7 @@ mod table;
 mod trouble;
 
 pub use barred::{BARRED, Barred, WhyNot};
+pub use choice::Choice;
 pub use near::near;
 pub use offer::{Found, Is, NoList, Offer, Offered, SignIn};
 pub use pick::{Pick, key_in};

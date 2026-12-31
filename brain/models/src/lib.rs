@@ -3,6 +3,7 @@
 pub mod accounts;
 mod anthropic;
 pub mod catalog;
+pub mod choices;
 pub mod choose;
 mod claude_code;
 pub mod claude_process;
