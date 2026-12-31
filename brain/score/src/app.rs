@@ -61,7 +61,7 @@ pub struct App {
     busy: RefCell<Busy>,
     is_live: Cell<bool>,
     yes: Rc<Yes>,
-    /// Somebody wants to know when their words are text.
+    /// Somebody wants to know when they have finished, as Dardo holds it.
     notes_words: Cell<bool>,
     /// What nobody has drawn. The test ends with that.
     failed: RefCell<Option<String>>,
@@ -209,7 +209,10 @@ impl App {
             BrainEvent::LiveTranscript(said) if said.role == Speaker::Agent && !said.text.is_empty() => {
                 self.tells(said.text);
             }
-            BrainEvent::LiveTranscript(said) if self.notes_words.get() && said.is_final == Some(true) => {
+            // Dardo ends its own answers with no words.
+            BrainEvent::LiveTranscript(said)
+                if self.notes_words.get() && said.role == Speaker::User && said.is_final == Some(true) =>
+            {
                 self.diary.notes(What::Hears(said.text));
             }
             BrainEvent::Say(said) => self.tells(said.text),

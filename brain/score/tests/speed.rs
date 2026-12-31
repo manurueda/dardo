@@ -154,7 +154,7 @@ async fn no_order_computes_for_long() {
 #[test]
 fn what_is_told_is_where_the_time_comes_in() {
     let before = Stages {
-        words: Some(100),
+        finished: Some(100),
         asked: Some(120),
         letters: Some(900),
         press: Some(910),

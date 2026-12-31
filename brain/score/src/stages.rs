@@ -10,13 +10,14 @@ use crate::order::{DONE, LOOKS, Order};
 /// In milliseconds after their last sound, or after they typed it. `None`: that did not come.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Stages {
-    /// What they said last is text. Only for whoever [notes](crate::Player::notes_words) that.
-    pub words: Option<u64>,
+    /// Dardo holds that they have finished, and from now on it does what Claude writes. Claude has had their words for
+    /// a while then. Only for whoever [notes](crate::Player::notes_words) it.
+    pub finished: Option<u64>,
     /// Whoever keeps the list was asked for whom it is.
     pub director: Option<u64>,
     /// That one's first line was there.
     pub directed: Option<u64>,
-    /// Claude was asked with these words, in a question that it answered.
+    /// Claude was asked with what they said last, in a question that it answered.
     pub asked: Option<u64>,
     /// The first letters of that answer.
     pub letters: Option<u64>,
@@ -37,7 +38,7 @@ type Span = (u64, u64);
 
 impl Stages {
     pub const NAMES: [&str; 10] = [
-        "words",
+        "finished",
         "director",
         "directed",
         "asked",
@@ -83,7 +84,7 @@ impl Stages {
         let its_last = lines.next_back();
         let runs = |what: &What| matches!(what, What::Runs(_));
         Stages {
-            words: first(&|what| matches!(what, What::Hears(_))),
+            finished: first(&|what| matches!(what, What::Hears(_))),
             director: questions
                 .iter()
                 .find(|question| question.directs && question.asked >= since)
@@ -102,7 +103,7 @@ impl Stages {
     /// One for each of [`Stages::NAMES`].
     pub fn numbers(&self) -> [Option<u64>; 10] {
         [
-            self.words,
+            self.finished,
             self.director,
             self.directed,
             self.asked,
@@ -230,7 +231,7 @@ mod tests {
         // 1050 to 1150, 2300 to 2500 and 2510 to 2600.
         let own = 100 + 200 + 90;
         let expected = Stages {
-            words: Some(120),
+            finished: Some(120),
             asked: Some(150),
             letters: Some(1150),
             press: Some(1160),

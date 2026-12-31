@@ -32,7 +32,8 @@ pub enum What {
     /// They have said it.
     Quiet,
     Types(String),
-    /// What they said is text, and it is over. Only for a play that [notes](crate::Player::notes_words) it.
+    /// Dardo holds that they have finished, and that they said this. Only for a play that
+    /// [notes](crate::Player::notes_words) it.
     Hears(String),
     Asks(Question),
     /// Whoever was asked last got the rest of a sentence, and nobody has told it this beginning.
