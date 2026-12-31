@@ -3,7 +3,7 @@
 
 use std::fs;
 
-use dardo_score::{Order, Play, Player, Stages, read};
+use dardo_score::{Order, Player, Stages, read};
 
 /// So many ms more are still the same: a moment of the microphone.
 const MORE: u64 = 20;
@@ -17,6 +17,12 @@ const SLOWER: &str = "Dardo takes longer than before. If that is on purpose, put
 fn orders() -> Vec<Order> {
     let orders = read("orders/speed.jsonl", include_str!("../orders/speed.jsonl"));
     orders.unwrap_or_else(|why| panic!("{why}"))
+}
+
+async fn plays(order: &Order, works_while_talking: bool) -> Stages {
+    let player = Player::new(works_while_talking).await;
+    player.notes_words();
+    Stages::of(order, &player.play(order).await)
 }
 
 /// It is read when the test runs, for whoever makes it from what the test prints.
@@ -49,15 +55,14 @@ fn slower(before: &[Option<u64>], now: &Stages) -> Vec<String> {
 
 /// By a clock that stands still while somebody computes: every wait that Dardo has on purpose is in it to the
 /// millisecond, and on each computer the same comes out.
-#[test]
-fn no_order_waits_longer_than_before() {
-    let (before, orders) = (before(), orders());
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn no_order_waits_longer_than_before() {
+    let before = before();
     let head: String = Stages::NAMES.iter().map(|name| format!("{name:>11}")).collect();
     let (mut table, mut worse) = (row("ms after their last sound", "", &head), String::new());
-    for (order, plays) in orders.iter().zip(Play::both(&orders)) {
-        for (switch, play) in ["off", "on"].into_iter().zip(plays) {
-            let play = play.unwrap_or_else(|why| panic!("{why}"));
-            let now = Stages::of(order, &play.happened);
+    for order in &orders() {
+        for (switch, is_on) in [("off", false), ("on", true)] {
+            let now = plays(order, is_on).await;
             table += &row(&order.id, switch, &now.to_string());
             let told = match numbers(&before, &order.id, switch) {
                 Some(before) => slower(&before, &now),
@@ -90,9 +95,7 @@ async fn no_order_computes_for_long() {
         let waits = waits.unwrap_or_else(|| panic!("{}: it is not in speed.txt", order.id));
         let mut tries = vec![];
         while tries.len() < TRIES && tries.iter().all(|computes| *computes > COMPUTES) {
-            let player = Player::new(false).await;
-            let own = Stages::of(order, &player.play(order).await).own;
-            tries.push(own.saturating_sub(waits));
+            tries.push(plays(order, false).await.own.saturating_sub(waits));
         }
         println!("{}: it computes for {tries:?} ms", order.id);
         slow.extend((tries.len() == TRIES).then(|| format!("{} {tries:?}", order.id)));
