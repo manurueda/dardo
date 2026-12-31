@@ -61,6 +61,10 @@ impl Scroll {
         scroll.setAutomaticallyAdjustsContentInsets(false);
         scroll.setScrollerStyle(NSScrollerStyle::Overlay);
         scroll.setHasVerticalScroller(true);
+        // Tab would stop there, at something without a name.
+        if let Some(bar) = scroll.verticalScroller() {
+            bar.setRefusesFirstResponder(true);
+        }
         scroll.setAutohidesScrollers(true);
         scroll.setScrollerInsets(BAR);
         scroll.tile();

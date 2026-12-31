@@ -1,6 +1,7 @@
 mod app;
 mod corners;
 mod hotkeys;
+mod keys;
 mod knows;
 mod list;
 mod listens;
@@ -190,6 +191,9 @@ const TESTS: &[Test] = tests! {
         the_program_ends_with_the_app
         the_agent_opens_a_window_while_the_program_runs
         the_app_opens_again_when_system_settings_quits_it;
+    keys:
+        what_tab_leads_to_is_in_sight
+        tab_leads_into_each_page_of_the_first_window;
     speed:
         what_the_box_says_is_laid_out_once
         what_a_window_says_is_kept_while_it_is_open;
