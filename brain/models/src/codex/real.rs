@@ -535,7 +535,7 @@ async fn the_newest_hears_what_dardo_says_and_nothing_else() {
     }
 }
 
-/// Two turns of Dardo, and then one of the user's in their own Codex.
+/// Two turns of Dardo.
 async fn turns(version: &str, codex: &Path, home: &Path) {
     let config = config(codex, home);
     let mut talk = conversation("chatgpt:default", &config, &Http::new(), Box::new(|_| "SYS".into())).unwrap();
@@ -549,6 +549,10 @@ async fn turns(version: &str, codex: &Path, home: &Path) {
             "{version}"
         );
     }
+}
+
+/// And then one of the user's in their own Codex.
+async fn turn_of_theirs(version: &str, codex: &Path, home: &Path) {
     // Codex sends telemetry once a second.
     tokio::time::sleep(Duration::from_secs(3)).await;
     let mut theirs = Command::new(program(codex).unwrap());
@@ -579,6 +583,7 @@ async fn starts_nothing_of_the_users_at_the_end_of_a_turn() {
         let (settings, told) = (home.path().join(".codex").join("config.toml"), home.path().join("told"));
         let before = fs::read(&settings).unwrap();
         turns(version, codex, home.path()).await;
+        turn_of_theirs(version, codex, home.path()).await;
         all.push((*version, with_theirs(|| fs::read_to_string(&told).unwrap_or_default())));
         assert_eq!(fs::read(&settings).unwrap(), before, "{version}");
     }
@@ -593,11 +598,28 @@ async fn sends_nothing_of_a_turn_to_the_telemetry_of_the_user() {
         let service = Service::start(|_| says("ok"));
         let home = home(service.port);
         turns(version, codex, home.path()).await;
+        turn_of_theirs(version, codex, home.path()).await;
         let told = with_theirs(|| service.telemetry.lock().unwrap().clone());
         let turns = ["one of theirs", "one of Dardo", "another of Dardo"];
         all.push((*version, turns.map(|turn| told.contains(turn))));
     }
     assert_eq!(all, VERSIONS.map(|version| (version, [true, false, false])));
+}
+
+/// The user may be at work with another version, that has other skills.
+#[tokio::test(flavor = "local")]
+#[ignore = "it fetches Codex from npm"]
+async fn leaves_the_skills_of_another_codex_as_they_are() {
+    let mut all = vec![];
+    for (version, codex) in ALL.iter() {
+        let home = home(Service::start(|_| says("ok")).port);
+        let skills = home.path().join(".codex").join("skills").join(".system");
+        fs::create_dir_all(skills.join("sour")).unwrap();
+        turns(version, codex, home.path()).await;
+        let left = fs::read_dir(&skills).unwrap().map(|one| one.unwrap().file_name());
+        all.push((*version, left.collect::<Vec<_>>()));
+    }
+    assert_eq!(all, VERSIONS.map(|version| (version, vec!["sour".into()])));
 }
 
 #[tokio::test(flavor = "local")]
