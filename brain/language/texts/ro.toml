@@ -707,8 +707,8 @@ without_asking = "Ce face fără să mă întrebe"
 sends = "Trimite mesaje"
 # en: Pay
 pays = "Plătește"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Doar ce ați cerut, mereu cu 3 secunde ca să spuneți „cancel” (anulează)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Doar ce ați cerut, mereu cu {seconds} ca să spuneți „cancel” (anulează)"
 # en: Type passwords
 signs_in = "Scrie parole"
 

@@ -698,8 +698,8 @@ without_asking = "Bana sormadan yaptıkları"
 sends = "Mesaj gönder"
 # en: Pay
 pays = "Ödeme yap"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Yalnızca istediğiniz ödemeler. “cancel” (vazgeç) demek için her zaman 3 saniyeniz olur."
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Yalnızca istediğiniz ödemeler. “cancel” (vazgeç) demek için her zaman {seconds}niz olur."
 # en: Type passwords
 signs_in = "Parola yaz"
 

@@ -698,8 +698,8 @@ without_asking = "എന്നോട് ചോദിക്കാതെ ചെയ
 sends = "മെസേജുകൾ അയയ്ക്കുക"
 # en: Pay
 pays = "പണം അടയ്ക്കുക"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "നിങ്ങൾ ആവശ്യപ്പെട്ടതിന് മാത്രം പണം അടയ്ക്കും, “cancel” (റദ്ദാക്കൂ) എന്ന് പറയാൻ എപ്പോഴും 3 സെക്കൻഡ് തരും"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "നിങ്ങൾ ആവശ്യപ്പെട്ടതിന് മാത്രം പണം അടയ്ക്കും, “cancel” (റദ്ദാക്കൂ) എന്ന് പറയാൻ എപ്പോഴും {seconds} തരും"
 # en: Type passwords
 signs_in = "പാസ്‌വേഡുകൾ ടൈപ്പ് ചെയ്യുക"
 

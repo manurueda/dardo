@@ -37,7 +37,10 @@ fn without_asking(settings: &Settings, texts: &Texts) -> Vec<Row> {
     let sends = switch(settings.sends, sets(|settings, on| settings.sends = on));
     let pays = switch(settings.pays, sets(|settings, on| settings.pays = on));
     let signs_in = switch(settings.signs_in, sets(|settings, on| settings.signs_in = on));
-    let how = settings.pays.then(|| texts.how_it_pays.to_owned());
+    let how = settings.pays.then(|| {
+        let seconds = texts.seconds(settings.countdown_of_money().into());
+        texts.how_it_pays(&seconds)
+    });
     let mut rows = vec![
         heading(texts.without_asking),
         line(texts.sends).signed(Sign::Send).with(sends),
@@ -120,14 +123,16 @@ mod tests {
     }
 
     #[test]
-    fn who_lets_it_pay_reads_what_holds_all_the_same() {
-        let pays = Settings {
-            pays: true,
-            ..Settings::default()
-        };
-        let page = shown(&pays);
-        let place = page.0.iter().position(|row| row.words == PAYS).unwrap();
-        let below = &page.0[place + 1];
-        assert!(below.is_under && below.words.contains("3 seconds"), "{}", below.words);
+    fn who_lets_it_pay_reads_how_long_they_have_to_stop_it() {
+        for (countdown, holds) in [(1, "3 seconds"), (3, "3 seconds"), (10, "10 seconds")] {
+            let page = shown(&Settings {
+                pays: true,
+                countdown,
+                ..Settings::default()
+            });
+            let place = page.0.iter().position(|row| row.words == PAYS).unwrap();
+            let below = &page.0[place + 1];
+            assert!(below.is_under && below.words.contains(holds), "{}", below.words);
+        }
     }
 }

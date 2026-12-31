@@ -696,19 +696,19 @@ at_once = "Od razu"
 # en: Seconds to cancel
 to_cancel = "Sekundy na anulowanie"
 # en: {count} second
-seconds.one = "{count} sekunda"
+seconds.one = "{count} sekunda"
 # en: {count} seconds
-seconds.few = "{count} sekundy"
+seconds.few = "{count} sekundy"
 # en: {count} seconds
-seconds.other = "{count} sekund"
+seconds.other = "{count} sekund"
 # en: What it does without asking me
 without_asking = "Co robi bez pytania"
 # en: Send messages
 sends = "Wysyła wiadomości"
 # en: Pay
 pays = "Płaci"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Tylko za to, o co prosisz, i zawsze masz 3 sekundy, żeby powiedzieć „anulować”"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Tylko za to, o co prosisz, i zawsze masz {seconds}, żeby powiedzieć „anulować”"
 # en: Type passwords
 signs_in = "Wpisuje hasła"
 

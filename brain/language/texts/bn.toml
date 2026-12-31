@@ -698,8 +698,8 @@ without_asking = "আমাকে জিজ্ঞাসা না করে এ�
 sends = "মেসেজ পাঠানো"
 # en: Pay
 pays = "পেমেন্ট করা"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "শুধু আপনি যা করতে বলেছেন, আর “cancel” বলে থামানোর জন্য সব সময় 3 সেকেন্ড"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "শুধু আপনি যা করতে বলেছেন, আর “cancel” বলে থামানোর জন্য সব সময় {seconds}"
 # en: Type passwords
 signs_in = "পাসওয়ার্ড টাইপ করা"
 

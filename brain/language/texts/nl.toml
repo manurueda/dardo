@@ -698,8 +698,8 @@ without_asking = "Wat hij doet zonder het mij te vragen"
 sends = "Berichten versturen"
 # en: Pay
 pays = "Betalen"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Alleen wat je hebt gevraagd, altijd met 3 seconden om ‘annuleren’ te zeggen"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Alleen wat je hebt gevraagd, altijd met {seconds} om ‘annuleren’ te zeggen"
 # en: Type passwords
 signs_in = "Wachtwoorden typen"
 

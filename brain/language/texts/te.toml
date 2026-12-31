@@ -698,8 +698,8 @@ without_asking = "నన్ను అడగకుండా చేసేవి"
 sends = "మెసేజ్‌లు పంపడం"
 # en: Pay
 pays = "డబ్బు చెల్లించడం"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "మీరు అడిగినదానికి మాత్రమే చెల్లిస్తుంది, “cancel” (రద్దు చేయి) అని చెప్పడానికి ఎప్పుడూ 3 సెకన్లు ఇస్తుంది"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "మీరు అడిగినదానికి మాత్రమే చెల్లిస్తుంది, “cancel” (రద్దు చేయి) అని చెప్పడానికి ఎప్పుడూ {seconds} ఇస్తుంది"
 # en: Type passwords
 signs_in = "పాస్‌వర్డ్‌లు టైప్ చేయడం"
 

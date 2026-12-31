@@ -46,6 +46,7 @@ impl Phrase {
     }
 
     /// There is a button that does it.
+    #[track_caller]
     pub fn tried(self, title: impl Into<String>, press: impl Fn(&mut Own) + 'static) -> Phrase {
         let tries = Some((title.into(), Do::new(move |(), own| press(own))));
         Phrase { tries, ..self }

@@ -687,8 +687,8 @@ without_asking = "สิ่งที่ทำได้โดยไม่ต้�
 sends = "ส่งข้อความ"
 # en: Pay
 pays = "จ่ายเงิน"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "เฉพาะสิ่งที่คุณขอเท่านั้น และมีเวลา 3 วินาทีทุกครั้งให้พูดว่า “cancel” (ยกเลิก)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "เฉพาะสิ่งที่คุณขอเท่านั้น และมีเวลา {seconds}ทุกครั้งให้พูดว่า “cancel” (ยกเลิก)"
 # en: Type passwords
 signs_in = "พิมพ์รหัสผ่าน"
 

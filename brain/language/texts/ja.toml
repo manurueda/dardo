@@ -687,8 +687,8 @@ without_asking = "たずねずにすること"
 sends = "メッセージを送る"
 # en: Pay
 pays = "支払う"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "頼んだものだけを支払います。必ず3秒あるので、その間に「キャンセル」と言えます"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "頼んだものだけを支払います。必ず{seconds}あるので、その間に「キャンセル」と言えます"
 # en: Type passwords
 signs_in = "パスワードを入力する"
 

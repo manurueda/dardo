@@ -710,8 +710,8 @@ without_asking = "מה הוא עושה בלי לשאול אותי"
 sends = "שליחת הודעות"
 # en: Pay
 pays = "תשלום"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "רק מה שביקשת, ותמיד עם 3 שניות לומר ״cancel״ (ביטול)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "רק מה שביקשת, ותמיד עם {seconds} לומר ״cancel״ (ביטול)"
 # en: Type passwords
 signs_in = "הקלדת סיסמאות"
 

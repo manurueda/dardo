@@ -1,6 +1,7 @@
 mod app;
 mod corners;
 mod hotkeys;
+mod keys;
 mod knows;
 mod list;
 mod listens;
@@ -60,6 +61,7 @@ const TESTS: &[Test] = tests! {
         a_click_on_a_sign_takes_a_second_away_or_adds_one
         the_arrows_set_the_seconds_and_other_keys_go_on
         voice_over_says_the_seconds_and_sets_them
+        voice_over_hears_that_tab_is_there
         who_reads_from_the_right_has_more_at_the_left
         a_sign_that_leads_nowhere_is_grey
         both_signs_are_sharp_also_with_few_pixels
@@ -105,6 +107,7 @@ const TESTS: &[Test] = tests! {
         the_light_goes_to_whoever_thinks_now
         the_arrows_go_from_key_to_key_and_choose_none
         a_key_that_they_paste_is_tried_and_nobody_reads_it
+        whoever_reads_from_the_right_can_write_at_once_too
         a_page_that_no_browser_opens_is_named_there
         a_model_and_an_effort_are_chosen_from_menus
         each_state_fits_in_every_language_and_is_heard;
@@ -120,6 +123,7 @@ const TESTS: &[Test] = tests! {
         a_card_opens_from_its_tile_and_esc_leads_back
         return_keeps_a_card_and_with_shift_it_is_another_line
         a_new_card_begins_with_its_name
+        tab_goes_from_field_to_field
         another_card_does_not_take_what_they_type
         those_that_nobody_needed_lie_under_their_heading
         a_secret_on_a_card_is_for_their_eyes_alone
@@ -188,6 +192,10 @@ const TESTS: &[Test] = tests! {
         the_program_ends_with_the_app
         the_agent_opens_a_window_while_the_program_runs
         the_app_opens_again_when_system_settings_quits_it;
+    keys:
+        the_page_goes_with_tab
+        tab_never_stops_at_a_bar
+        tab_finds_its_way_into_the_next_page;
     speed:
         what_the_box_says_is_laid_out_once
         what_a_window_says_is_kept_while_it_is_open;

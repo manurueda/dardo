@@ -26,7 +26,7 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 | have no countdown and no questions | Choose **At once** there. Then there is no time to say no, except to money, and only [a few things](#whatever-you-choose) still ask |
 | be asked no more about what it is doing now | “Yes to all”, or “don’t ask me again” |
 | be asked each time before it sends something | Turn off **Send messages** there |
-| let it pay what you ask it to pay | Turn on **Pay** there. You still have three seconds to say “cancel” |
+| let it pay what you ask it to pay | Turn on **Pay** there. You still have at least three seconds to say “cancel” |
 | let it type a password that you tell it | Turn on **Type passwords** there |
 | have another AI think | Press its key at the top of **General**. What it lacks is asked for under the keys: that you sign in, a key or an address. Whoever thought before goes on until that one has answered. Those without a key of their own are behind **Others** |
 | have a larger model think, or have it think more | **Model and effort**, under those keys. It holds from your next order on, and each AI keeps what you chose for it. More effort takes longer and uses more of your plan. “(recommended)” stands beside what was [measured](models.md) |

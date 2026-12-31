@@ -703,21 +703,21 @@ at_once = "Takoj"
 # en: Seconds to cancel
 to_cancel = "Sekunde za preklic"
 # en: {count} second
-seconds.one = "{count} sekunda"
+seconds.one = "{count} sekunda"
 # en: {count} seconds
-seconds.two = "{count} sekundi"
+seconds.two = "{count} sekundi"
 # en: {count} seconds
-seconds.few = "{count} sekunde"
+seconds.few = "{count} sekunde"
 # en: {count} seconds
-seconds.other = "{count} sekund"
+seconds.other = "{count} sekund"
 # en: What it does without asking me
 without_asking = "Kaj naredi brez vprašanja"
 # en: Send messages
 sends = "Pošilja sporočila"
 # en: Pay
 pays = "Plačuje"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Samo to, za kar ste prosili, in vedno imate 3 sekunde, da rečete »cancel« (prekliči)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Samo to, za kar ste prosili, in vedno imate {seconds}, da rečete »cancel« (prekliči)"
 # en: Type passwords
 signs_in = "Vnaša gesla"
 

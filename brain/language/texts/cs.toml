@@ -696,19 +696,19 @@ at_once = "Hned"
 # en: Seconds to cancel
 to_cancel = "Sekundy na zrušení"
 # en: {count} second
-seconds.one = "{count} sekunda"
+seconds.one = "{count} sekunda"
 # en: {count} seconds
-seconds.few = "{count} sekundy"
+seconds.few = "{count} sekundy"
 # en: {count} seconds
-seconds.other = "{count} sekund"
+seconds.other = "{count} sekund"
 # en: What it does without asking me
 without_asking = "Co dělá bez ptaní"
 # en: Send messages
 sends = "Odesílá zprávy"
 # en: Pay
 pays = "Platí"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Jen za to, o co požádáte, a vždy máte 3 sekundy na to, abyste řekli „cancel“ (zrušit)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Jen za to, o co požádáte, a vždy máte {seconds} na to, abyste řekli „cancel“ (zrušit)"
 # en: Type passwords
 signs_in = "Zadává hesla"
 

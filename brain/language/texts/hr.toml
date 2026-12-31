@@ -696,19 +696,19 @@ at_once = "Odmah"
 # en: Seconds to cancel
 to_cancel = "Sekunde za odustajanje"
 # en: {count} second
-seconds.one = "{count} sekunda"
+seconds.one = "{count} sekunda"
 # en: {count} seconds
-seconds.few = "{count} sekunde"
+seconds.few = "{count} sekunde"
 # en: {count} seconds
-seconds.other = "{count} sekundi"
+seconds.other = "{count} sekundi"
 # en: What it does without asking me
 without_asking = "Što radi bez pitanja"
 # en: Send messages
 sends = "Šalje poruke"
 # en: Pay
 pays = "Plaća"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Samo ono što ste zatražili, a uvijek imate 3 sekunde da kažete „cancel” (odustani)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Samo ono što ste zatražili, a uvijek imate {seconds} da kažete „cancel” (odustani)"
 # en: Type passwords
 signs_in = "Upisuje lozinke"
 

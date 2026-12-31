@@ -27,7 +27,7 @@ const KEEPER: i32 = 61;
 /// Everybody uses it in tests, and no bank gave it out.
 const CARD: &str = "5105 1051 0510 5100";
 /// No part of it is only digits: the number of a task, which goes by the clock, had such a part in it by chance.
-const PASSWORD: &str = "velvet-q317-otter";
+pub(super) const PASSWORD: &str = "velvet-q317-otter";
 const CODE: &str = "804613";
 
 /// How bright it is where one of them stands, and nowhere else.
@@ -143,7 +143,7 @@ fn is_whole(jpeg: &[u8], part: Rect) -> bool {
 }
 
 /// All that Dardo has written down, with the name of each file.
-fn kept(folder: &Path) -> Vec<(String, Vec<u8>)> {
+pub(super) fn kept(folder: &Path) -> Vec<(String, Vec<u8>)> {
     let mut files = vec![];
     for entry in fs::read_dir(folder).unwrap() {
         let path = entry.unwrap().path();
@@ -339,6 +339,13 @@ fn a_form_in_a_tab_that_comes_back_is_black_at_once_and_leaves_nothing_black_ove
     }
 }
 
+/// The form with nothing in it, and the keys in this field.
+pub(super) async fn shows_the_form(world: &World, with_the_keys: usize) {
+    opens_the_form(&world.mac, [""; 3], with_the_keys);
+    world.films(Job::spawn(film(world.mac.clone(), &ALL)));
+    world.pass(3.0).await;
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn what_they_say_themselves_is_typed_where_it_belongs_and_kept_nowhere() {
     let digits: String = CARD.split(' ').collect();
@@ -357,9 +364,7 @@ async fn what_they_say_themselves_is_typed_where_it_belongs_and_kept_nowhere() {
         for (said, types, field, stays) in &orders {
             let line = format!("type \"{types}\"\n");
             let world = world(model, false, [&line, done]).await;
-            opens_the_form(&world.mac, [""; 3], *field);
-            world.films(Job::spawn(film(world.mac.clone(), &ALL)));
-            world.pass(3.0).await;
+            shows_the_form(&world, *field).await;
             world.types(said);
             world.ends(1).await;
             world.pass(3.0).await;

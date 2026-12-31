@@ -698,8 +698,8 @@ without_asking = "Què fa sense preguntar-me"
 sends = "Envia missatges"
 # en: Pay
 pays = "Paga"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Només el que has demanat, i sempre amb 3 segons per dir «cancela»"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Només el que has demanat, i sempre amb {seconds} per dir «cancela»"
 # en: Type passwords
 signs_in = "Escriu contrasenyes"
 

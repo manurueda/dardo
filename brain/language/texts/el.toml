@@ -698,8 +698,8 @@ without_asking = "Τι κάνει χωρίς να με ρωτά"
 sends = "Να στέλνει μηνύματα"
 # en: Pay
 pays = "Να πληρώνει"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Μόνο όσα ζητήσατε, πάντα με 3 δευτερόλεπτα για να πείτε «ακύρωση»"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Μόνο όσα ζητήσατε, πάντα με {seconds} για να πείτε «ακύρωση»"
 # en: Type passwords
 signs_in = "Να πληκτρολογεί συνθηματικά"
 

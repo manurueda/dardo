@@ -687,8 +687,8 @@ without_asking = "묻지 않고 하는 일"
 sends = "메시지 보내기"
 # en: Pay
 pays = "결제하기"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "부탁한 것만 결제해요. 그때마다 3초 동안 “취소해 주세요”라고 말할 수 있어요"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "부탁한 것만 결제해요. 그때마다 {seconds} 동안 “취소해 주세요”라고 말할 수 있어요"
 # en: Type passwords
 signs_in = "비밀번호 입력하기"
 

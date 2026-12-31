@@ -699,8 +699,8 @@ without_asking = "Hva den gjør uten å spørre meg"
 sends = "Sende meldinger"
 # en: Pay
 pays = "Betale"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Bare det du har bedt om, og alltid med 3 sekunder til å si «cancel» (avbryt)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Bare det du har bedt om, og alltid med {seconds} til å si «cancel» (avbryt)"
 # en: Type passwords
 signs_in = "Skrive passord"
 

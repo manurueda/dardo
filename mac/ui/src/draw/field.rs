@@ -158,9 +158,15 @@ pub fn make(
 /// What is in it begins where one begins to read. AppKit asks for that by itself: what one
 /// writes goes by the field, and its hint by what that says of itself.
 pub fn begin(field: &NSTextField) {
+    // Else AppKit ends the writing with it, leaves the side as it was, and says nothing: the light
+    // stays around the field, and nobody can write in it.
+    let is_written = field.abortEditing();
     field.setAlignment(side(field));
     if let Some(hint) = field.placeholderAttributedString() {
         field.setPlaceholderAttributedString(Some(&at_its_side(&hint, field)));
+    }
+    if is_written && let Some(window) = field.window() {
+        window.makeFirstResponder(Some(field));
     }
 }
 
