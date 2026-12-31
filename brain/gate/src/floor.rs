@@ -16,6 +16,7 @@ use crate::effect::{Effect, Effects};
 use crate::fields::{is_item, is_password, only_helps_to_write, return_may_send, signs_in, takes_text};
 use crate::keys::is_delete_key;
 use crate::misread::Meant;
+use crate::one_yes::says_nothing;
 use crate::person;
 use crate::words::{
     agrees, backs_out, button_does, closes, confirms, effects, grants, has_an_amount, is_of_a_page, matters_unseen,
@@ -32,9 +33,24 @@ pub(crate) struct Asks<'a> {
     pub on: &'a Arc<Element>,
 }
 
-/// The elements a line acts on: its own, else the ones the planner found.
+/// The elements a line acts on: its own, else the ones the planner found. Of a text in a list its app can know
+/// [more](Element::is_boxed), and then its own is one of them.
 pub(crate) fn elements<'a>(cmd: &'a Command, targets: &'a [Arc<Element>]) -> &'a [Arc<Element>] {
-    cmd.target().map_or(targets, |own| slice::from_ref(&own.element))
+    let is_boxed = targets.first().is_some_and(|on| on.is_boxed);
+    let own = cmd.target().filter(|_| !is_boxed);
+    own.map_or(targets, |own| slice::from_ref(&own.element))
+}
+
+/// By each name that it goes by.
+fn does_by_name(on: &Element) -> Effects {
+    let does = |name| effects(name).into_iter().chain(button_does(name));
+    on.names().into_iter().flat_map(does).collect()
+}
+
+/// Its app says of it what the list of its window does not, and that leads to a question: a link "x" whose title is
+/// "Delete", or a [box](Element::is_boxed) with that on it. `listed`: the "x", or the text on the box.
+pub fn says_more(on: &Element, listed: &Element) -> bool {
+    on.is_boxed && !says_nothing(on) || !does_by_name(on).is_subset(&does_by_name(listed))
 }
 
 /// `None`: the line follows its score. So does one that lands where nobody
@@ -136,8 +152,7 @@ fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) 
     // one may be paid. "Repetir contraseña" is a field.
     let says_again = || !takes_text(element) && names.iter().any(|name| tries_again(name));
     let is_the_next_try = asked.is_after_a_payment() && says_again();
-    let does = |name| effects(name).into_iter().chain(button_does(name));
-    let mut by_name: Effects = on.names().into_iter().flat_map(does).collect();
+    let mut by_name = does_by_name(&on);
     let mut by_dialog = Effects::new();
     if !backs_out(element.name()) {
         by_dialog = effects(&on.dialog);

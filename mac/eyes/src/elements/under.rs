@@ -101,16 +101,33 @@ fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bo
     let found = match is_ours(app) {
         true => in_ours(there, clicked, tell),
         false => {
+            let is_control = clicked.is_some();
+            let is_nameless = clicked.as_ref().is_none_or(|(_, facts)| name(facts).is_empty());
             let (element, facts) = match clicked {
                 Some((element, facts)) => (element, with_what_is_on_it(&boxes, facts)),
                 None => boxed(boxes)?,
             };
             let written = is_only_named(&facts).then(|| element.value()).flatten();
+            // Their app does not say that this is its name.
             let by_its_words = || {
                 let label = facts.is_control().then(|| words_for(&element))??;
-                tell(&element, &Facts { label, ..facts.clone() }, None)
+                let found = tell(&element, &Facts { label, ..facts.clone() }, None)?;
+                Some(AxElement {
+                    boxed: Some(true),
+                    ..found
+                })
             };
+            // It goes by what is on it, and its app does not say so.
+            let is_boxed = is_nameless && !name(&facts).is_empty();
+            let around = || Some(name_around(&element)).filter(|name| !name.is_empty());
             let found = tell(&element, &facts, written).or_else(by_its_words)?;
+            let found = AxElement {
+                boxed: found.boxed.or(is_boxed.then_some(true)),
+                ancestor: found
+                    .ancestor
+                    .or_else(|| (is_boxed && is_control).then(around).flatten()),
+                ..found
+            };
             match leads && facts.role == "AXLink" {
                 true => with_addresses(found, &element),
                 false => found,
@@ -727,6 +744,41 @@ mod tests {
         assert_eq!(told(bin(), "Delete"), ("Delete".into(), None));
         for nothing in [reads("Report 12"), helped("AXImage", "Paper"), low("AXImage")] {
             assert_eq!(told(nothing, "Report 12").1, None);
+        }
+    }
+
+    /// Its app does not say that it is a button, or how it is called.
+    #[test]
+    fn what_goes_by_what_is_on_it_says_so() {
+        let told = |inside: Arc<FakeElement>| {
+            let found = click(page(&[inside])).unwrap();
+            (
+                found.boxed,
+                found.placeholder.or(found.title).or(found.label),
+                found.ancestor,
+            )
+        };
+        let is_boxed = Some(true);
+        let bin = || helped("AXImage", "Delete");
+        assert_eq!(
+            told(pressable(&[reads("Delete")])),
+            (is_boxed, Some("Delete".into()), None)
+        );
+        assert_eq!(told(bin()), (is_boxed, Some("Delete".into()), None));
+        let button = |on: Arc<FakeElement>| low("AXButton").around(&[on]);
+        for on in [bin(), reads("Delete")] {
+            assert_eq!(told(button(on)), (is_boxed, Some("Delete".into()), None));
+        }
+        let title = Attribute::Element(reads("Delete"));
+        let switch = low("AXCheckBox").with("AXTitleUIElement", title);
+        assert_eq!(told(switch), (is_boxed, Some("Delete".into()), None));
+        // What is around it is a reason to ask as before.
+        let orders = low("AXGroup").titled("Order and pay").around(&[button(bin())]);
+        let around = Some("Order and pay".into());
+        assert_eq!(told(orders), (is_boxed, Some("Delete".into()), around));
+        for on in [bin(), reads("Delete")] {
+            assert_eq!(told(button(on.clone()).titled("Delete")).0, None);
+            assert_eq!(told(low("AXLink").titled("Report 12").around(&[on])).0, None);
         }
     }
 
