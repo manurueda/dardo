@@ -105,21 +105,38 @@ async fn each_key_can_be_left_again() {
 
 async fn who_and_how_much() {
     let answer = || lines(0.6, 0.1, ["DONE Ada comes at nine."]);
-    let mut windows = Windows::new(at_home(), [answer(), answer(), answer()]).await;
+    let mut windows = Windows::new(at_home(), [(); 6].map(|()| answer())).await;
     windows.opens(Window::General).await;
     let before = windows.whole();
     windows.says(ASKS).await;
     windows.ends(1).await;
     let first = windows.thinks.borrow().clone();
-    windows.choose(MODEL, "Opus 5.6").await;
-    windows.choose(EFFORT, "High").await;
-    let shown = windows.view().thinker.map(|now| (now.model, now.effort));
-    let chosen = ("claude-opus-5-6".to_owned(), Some("high".to_owned()));
-    assert_eq!(shown, Some(chosen.clone()));
-    windows.says(ASKS).await;
-    windows.ends(2).await;
-    let asked = (format!("claude-code:{}", chosen.0), chosen.1);
-    assert_eq!(*windows.thinks.borrow(), asked);
+    // As the menus say it, and as Claude Code calls it.
+    let models = [
+        ("Haiku 5.5", "claude-haiku-5-5"),
+        ("Opus 5.6", "claude-opus-5-6"),
+        ("Sonnet 5.6", "claude-sonnet-5-6"),
+    ];
+    // The first is what Dardo asks for by itself.
+    let efforts = [
+        ("Low", None),
+        ("Medium", Some("medium")),
+        ("Very high", Some("xhigh")),
+        ("Highest", Some("max")),
+        ("High", Some("high")),
+    ];
+    for (nth, (effort, how_much)) in efforts.into_iter().enumerate() {
+        let (model, id) = models[nth % models.len()];
+        let how_much = how_much.map(String::from);
+        windows.choose(MODEL, model).await;
+        windows.choose(EFFORT, effort).await;
+        let shown = windows.view().thinker.map(|now| (now.model, now.effort));
+        assert_eq!(shown, Some((id.to_owned(), how_much.clone())));
+        windows.says(ASKS).await;
+        windows.ends(nth + 2).await;
+        assert_eq!(*windows.thinks.borrow(), (format!("claude-code:{id}"), how_much));
+    }
+    let asked = windows.thinks.borrow().clone();
 
     let mut windows = windows.again([answer(), answer()]).await;
     // What there is to choose is asked for once the page opens.
@@ -189,22 +206,31 @@ async fn how_large() {
 }
 
 async fn in_which_language() {
-    let mut windows = Windows::new(at_home(), []).await;
+    // It is at the first of two steps all the while.
+    let steps = r#"plan "Lock the door" "Count the till""#;
+    let goes_on = lines(0.6, 30.0, [steps, "press tab", "DONE Both."]);
+    let mut windows = Windows::new(at_home(), [goes_on]).await;
     windows.opens(Window::General).await;
+    windows.types(NOTE);
+    windows.sees(|read| read.step.is_some()).await;
     let english = windows.whole();
     // Each has its own name, so whoever cannot read the page finds theirs.
     for language in Written::all() {
-        let name = windows
-            .view()
-            .shown_in
-            .map_or(LANGUAGE, |now| now.texts().window.language);
-        windows.choose(name, language.name()).await;
+        windows.choose(LANGUAGE, language.name()).await;
         assert_eq!(windows.view().shown_in, Some(language));
-        let texts = &language.texts().window;
-        assert_eq!(windows.page().options(texts.language).1, Some(language.name()));
-        assert!(windows.page().has(texts.arrow), "{:?}", language.name());
+        let texts = language.texts();
+        assert_eq!(windows.page().options(texts.window.language).1, Some(language.name()));
+        assert!(windows.page().has(texts.window.arrow), "{:?}", language.name());
+        let step = format!("Lock the door {}", texts.list.step("2", "1"));
+        assert_eq!(windows.read().step, Some(step));
+
+        windows.choose(texts.window.language, texts.window.as_this_mac).await;
+        assert_eq!(windows.whole(), english, "this Mac is in English");
+        assert_eq!(windows.read().step.as_deref(), Some("Lock the door 1 of 2"));
     }
-    let last = Written::all().last().unwrap();
+    let (one, last) = (Written::all().next().unwrap(), Written::all().last().unwrap());
+    windows.choose(LANGUAGE, one.name()).await;
+    windows.choose(one.texts().window.language, last.name()).await;
     let mut windows = windows.again([]).await;
     windows.opens(Window::General).await;
     assert_eq!(windows.view().shown_in, Some(last));

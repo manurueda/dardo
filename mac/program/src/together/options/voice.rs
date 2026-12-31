@@ -96,9 +96,11 @@ async fn with_which_microphone() {
     windows.opens(Window::Voice).await;
     assert_eq!(windows.page().options(MICROPHONE).1, Some("System default"));
     assert_eq!(heard_with(&windows), None);
-    windows.choose(MICROPHONE, "Studio Display Microphone").await;
-    windows.hears_them().await;
-    assert_eq!(heard_with(&windows).as_deref(), Some("2"));
+    for (name, id) in [("MacBook Pro Microphone", "1"), ("Studio Display Microphone", "2")] {
+        windows.choose(MICROPHONE, name).await;
+        windows.hears_them().await;
+        assert_eq!(heard_with(&windows).as_deref(), Some(id));
+    }
     let mut windows = windows.again([]).await;
     assert_eq!(heard_with(&windows).as_deref(), Some("2"));
     assert_eq!(windows.page().options(MICROPHONE).1, Some("Studio Display Microphone"));
@@ -110,6 +112,8 @@ async fn with_which_microphone() {
         2,
     );
     assert_eq!(page.options(MICROPHONE), (gone.0.clone(), Some(gone.0[gone.1])));
+    windows.choose(MICROPHONE, "One that is not connected").await;
+    assert_eq!(windows.view().settings.microphone.as_deref(), Some("2"));
     windows.choose(MICROPHONE, "System default").await;
     windows.hears_them().await;
     assert_eq!(heard_with(&windows), None);
@@ -174,14 +178,19 @@ async fn in_which_voice() {
         kind: Kind::Usual,
     };
     windows.own.voices.as_mut().unwrap().push(sam);
-    windows.choose(VOICE, "Sam").await;
-    assert_eq!(windows.sound.read.take(), [sample], "they hear it at once");
-    assert_eq!(windows.sound.reading.borrow().voice.as_deref(), Some("Sam en-US"));
-    windows.choose(SPEED, "Slow").await;
-    assert_eq!(windows.sound.read.take(), [sample]);
-    let slow = windows.sound.reading.borrow().rate;
-    windows.choose(SPEED, "Fast").await;
-    assert!(windows.sound.reading.borrow().rate > slow);
+    for name in ["Sam", "Samantha", "Sam"] {
+        windows.choose(VOICE, name).await;
+        assert_eq!(windows.sound.read.take(), [sample], "they hear it at once");
+        let id = windows.sound.reading.borrow().voice.clone();
+        assert_eq!(id, Some(format!("{name} en-US")));
+    }
+    let mut rates = vec![];
+    for speed in ["Slow", "Normal", "Fast"] {
+        windows.choose(SPEED, speed).await;
+        assert_eq!(windows.sound.read.take(), [sample]);
+        rates.push(windows.sound.reading.borrow().rate);
+    }
+    assert!(rates[0] < rates[1] && rates[1] < rates[2], "{rates:?}");
     windows.choose(VOICE, MORE).await;
     let leads = |todo: &Todo| matches!(todo, Todo::Browse(page) if page.starts_with("x-apple.systempreferences:"));
     assert!(windows.asked.iter().any(leads));
@@ -199,7 +208,7 @@ async fn in_which_voice() {
     windows.pass(1.0).await;
     let reading = windows.sound.reading.take();
     assert_eq!((&*reading.text, reading.voice.as_deref()), (ANSWER, Some("Sam en-US")));
-    assert!(reading.rate > slow);
+    assert!(reading.rate > rates[1]);
     windows.turn(ALOUD, false).await;
     assert!(!windows.sound.speaks.get(), "in the middle of a word");
 }
