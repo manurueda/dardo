@@ -103,6 +103,11 @@ impl Server {
         self.models.get_or_init(Models::default)
     }
 
+    /// Whether its models have tools that Dardo did not give them.
+    pub fn is_old(&self) -> bool {
+        self.launch.is_old()
+    }
+
     pub fn has_stopped(&self) -> bool {
         self.inbox.stopped.get().is_some()
     }

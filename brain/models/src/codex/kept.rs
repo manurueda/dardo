@@ -14,9 +14,15 @@ use super::ChatGpt;
 use super::thread::{Input, Said, Thread};
 use crate::prompt::transcript;
 
-/// Before the instructions. Codex tells its models of a computer and of files, too.
+/// Before the instructions.
 const PREAMBLE: &str = "You are running inside Dardo through the Codex CLI. You have no tool here. What you write \
-                        goes to Dardo as it is, so write only what these instructions ask for.\n\n";
+                        goes to Dardo as it is, so write only what your instructions ask for.";
+
+/// The same for a model that Codex gives tools and rules of its own all the same. It went for
+/// those tools in one of two orders, and at the end it had not written a word.
+const IN_AN_OLD_ONE: &str = "\n\nCodex shows you tools such as exec, wait and request_user_input, and maybe rules from \
+                             an AGENTS.md. They are for programming and do nothing here. Never call one of them: answer \
+                             at once, in text.";
 
 /// The thread is kept until it has taken its share of turns, a turn failed, or its
 /// instructions are not the ones it has. Then a new one takes its place, and so it does
@@ -51,7 +57,9 @@ impl KeptChatGpt {
 }
 
 async fn start(codex: &ChatGpt, told: &str) -> Result<Thread, ModelError> {
-    codex.start(PREAMBLE.to_owned() + told, None).await
+    let is_old = codex.server().await?.is_old();
+    let more = if is_old { IN_AN_OLD_ONE } else { "" };
+    codex.start(&(PREAMBLE.to_owned() + more), told, None).await
 }
 
 impl Conversation for KeptChatGpt {
@@ -143,7 +151,7 @@ impl Conversation for KeptChatGpt {
                 }
             }
             if answer.trim().is_empty() {
-                Err(ModelError::refused(None))?;
+                Err(here.no_words())?;
             }
             said.push(Message::new(Role::Assistant, answer));
             timing.mark_done();
@@ -165,7 +173,7 @@ mod tests {
     use crate::codex::problem::odd;
     use crate::codex::tests::{asked, minds, model, sent};
     use crate::codex::thread::INTERRUPT_LIMIT;
-    use crate::testing::{Stub, frame, stand_still, until};
+    use crate::testing::{Stub, frame, reply_to, stand_still, until};
 
     /// It says in which thread it is, and what is asked with "long" goes on until it is
     /// interrupted.
@@ -196,7 +204,8 @@ mod tests {
         assert!(timing.headers() <= timing.first_token() && timing.first_token() <= timing.done());
 
         let thread = sent(&stub, "thread/start");
-        assert_eq!(thread["baseInstructions"], PREAMBLE.to_owned() + "SYS");
+        assert_eq!(thread["baseInstructions"], PREAMBLE);
+        assert_eq!(thread["developerInstructions"], "SYS");
         assert_eq!(
             (&thread["dynamicTools"], &thread["ephemeral"]),
             (&json!(null), &json!(true))
@@ -217,6 +226,27 @@ mod tests {
         let new = json!([{"type": "text", "text": "and on", "text_elements": []}]);
         assert_eq!((&last["threadId"], &last["input"]), (&json!("thr_1"), &new));
         assert_eq!(count(&stub, "thread/start"), 1);
+    }
+
+    /// Its model has tools that nobody gave it. They are named to it, and if it goes for them
+    /// all the same the user reads what helps: a new ChatGPT, and no other words.
+    #[tokio::test(flavor = "local")]
+    async fn an_old_codex_is_what_has_to_change() {
+        let too_old = |why: &ModelError| matches!(why.trouble(), Some(Trouble::TooOld { .. }));
+        for (version, is_old) in [("0.154.0", true), ("0.180.0", false)] {
+            let stub = Stub::codex("finish");
+            stub.set(&format!("version='codex-cli {version}'"));
+            let mut kept = kept(&stub, 9);
+            kept.ready().await.unwrap();
+            let why = ask(&mut kept, "go").await.unwrap_err();
+            assert_eq!(too_old(&why), is_old, "{version}: {why}");
+            let thread = sent(&stub, "thread/start");
+            let names_them = thread["baseInstructions"].as_str().unwrap().contains("exec, wait");
+            assert_eq!(names_them, is_old, "{version}");
+            // The planner's threads too.
+            let said = reply_to(&model(&stub, ""), "go", &[], &StreamTiming::start()).await;
+            assert_eq!(said.is_err_and(|why| too_old(&why)), is_old, "{version}");
+        }
     }
 
     #[tokio::test(flavor = "local")]
@@ -267,8 +297,8 @@ mod tests {
             ask(&mut kept, "go").await.unwrap();
         }
         let threads = stub.messages().into_iter().filter(|m| m["method"] == "thread/start");
-        let told: Vec<_> = threads.map(|m| m["params"]["baseInstructions"].clone()).collect();
-        assert_eq!(told, ["SYS", "NEW"].map(|system| json!(PREAMBLE.to_owned() + system)));
+        let told: Vec<_> = threads.map(|m| m["params"]["developerInstructions"].clone()).collect();
+        assert_eq!(told, ["SYS", "NEW"]);
     }
 
     #[tokio::test(flavor = "local")]

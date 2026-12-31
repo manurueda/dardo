@@ -12,7 +12,7 @@
     "path": "app-server -c agents.enabled=false --disable shell_tool",
     "headers": {},
     "has": {
-      "thread": {"sandbox": "read-only", "approvalPolicy": "never", "ephemeral": true, "environments": [], "model": "gpt-6-luna", "config": {"web_search": "disabled", "model_reasoning_effort": "low"}},
+      "thread": {"sandbox": "read-only", "approvalPolicy": "never", "ephemeral": true, "isolatedDynamicTools": true, "environments": [], "model": "gpt-6-luna", "config": {"web_search": "disabled", "model_reasoning_effort": "low"}},
       "turn": {"threadId": "thr_1", "input": [{"type": "image"}, {"type": "text", "text": "What do you see?", "text_elements": []}], "effort": "low"}
     },
     "never": ["/thread/dynamicTools"],

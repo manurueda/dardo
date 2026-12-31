@@ -29,7 +29,7 @@ enum Part {
 
 impl Version {
     /// `None`: that is none.
-    fn of(said: &str) -> Option<Version> {
+    pub fn of(said: &str) -> Option<Version> {
         let version = said.split_whitespace().last()?;
         // What stands behind a plus is about the build.
         let version = version.split('+').next()?;

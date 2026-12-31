@@ -1,11 +1,11 @@
 //! `chatgpt:` thinks on the user's ChatGPT plan, through their own Codex CLI.
 //!
-//! Codex runs as an app-server that is locked down (`launch`): it can only write,
-//! and hand command lines to the one tool Dardo offers it. They go through the
-//! same parser and safety gate as those of any other model. In a conversation
-//! (`kept`) one thread takes many turns. For the planner, who sends the whole
-//! prompt and context every time, each turn is a thread of its own. Codex saves
-//! none of them.
+//! Codex runs as an app-server that is locked down (`launch`), and what thinks in it has
+//! nothing of Codex's own: it can only write, and hand command lines to the one tool Dardo
+//! offers it. They go through the same parser and safety gate as those of any other model.
+//! In a conversation (`kept`) one thread takes many turns. For the planner, who sends the
+//! whole prompt and context every time, each turn is a thread of its own. Codex saves none
+//! of them.
 
 mod choices;
 mod kept;
@@ -107,17 +107,24 @@ impl ChatGpt {
         Ok((codex, launch))
     }
 
-    async fn start(&self, instructions: String, tool: Option<Value>) -> Result<Thread, ModelError> {
+    /// `preamble` says where it is, and `instructions` what it is there for.
+    async fn start(&self, preamble: &str, instructions: &str, tool: Option<Value>) -> Result<Thread, ModelError> {
         let server = self.server().await?;
         let mind = server.models().mind(&self.model, &self.effort, &self.chosen);
-        let how = self.thread(instructions, tool, &mind);
+        let how = self.thread(preamble, instructions, tool, &mind);
         Thread::start(server, &how, mind).await
     }
 
     /// What a thread is started with.
-    fn thread(&self, instructions: String, tool: Option<Value>, mind: &Mind) -> Value {
+    fn thread(&self, preamble: &str, instructions: &str, tool: Option<Value>, mind: &Mind) -> Value {
         let mut thread = json!({
-            "baseInstructions": instructions,
+            // Nothing of Codex's own, nor what the user set up in it for programming: no tool, no
+            // skill, no word of their AGENTS.md. A Codex that does not know this goes on as if
+            // nobody had said it (`Launch::is_old`).
+            "isolatedDynamicTools": true,
+            // It then wants both of these, and says the first one twice where there is no tool.
+            "baseInstructions": preamble,
+            "developerInstructions": instructions,
             "sandbox": "read-only",
             "approvalPolicy": "never",
             "ephemeral": true,
@@ -168,8 +175,8 @@ impl Model for ChatGpt {
     fn stream<'a>(&'a self, turn: Turn<'a>) -> LocalBoxStream<'a, Result<String, ModelError>> {
         Box::pin(try_stream! {
             let begin = async || {
-                let how = preamble() + &system(turn.messages);
-                let mut thread = self.start(how, Some(tool())).await?;
+                let instructions = system(turn.messages);
+                let mut thread = self.start(&preamble(), &instructions, Some(tool())).await?;
                 thread.ask(input(turn.messages)).await?;
                 Ok::<_, ModelError>(thread)
             };
@@ -203,6 +210,7 @@ impl Model for ChatGpt {
                         yield format!("{}\n", strip(&chat));
                         break;
                     }
+                    Said::End if !called && thread.server.is_old() => Err(thread.no_words())?,
                     Said::End => break,
                 }
             }
@@ -222,7 +230,7 @@ fn preamble() -> String {
     format!(
         "You are running inside Dardo through the Codex CLI. You have exactly one tool, {TOOL}. Deliver this turn's \
          command lines by calling {TOOL} once with all of them, then end your turn. Do not write the commands as chat \
-         text and do not use any other tool.\n\n"
+         text and do not use any other tool."
     )
 }
 
@@ -341,6 +349,7 @@ mod tests {
             ("approvalPolicy", json!("never")),
             ("ephemeral", json!(true)),
             ("environments", json!([])),
+            ("isolatedDynamicTools", json!(true)),
             (
                 "config",
                 json!({"web_search": "disabled", "model_reasoning_effort": "low"}),
@@ -350,7 +359,8 @@ mod tests {
         ] {
             assert_eq!(thread[key], value, "{key}");
         }
-        assert_eq!(thread["baseInstructions"], preamble() + "SYS");
+        assert_eq!(thread["baseInstructions"], preamble());
+        assert_eq!(thread["developerInstructions"], "SYS");
         assert_eq!(
             sent(&stub, "turn/start"),
             json!({

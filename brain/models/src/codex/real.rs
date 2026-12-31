@@ -193,35 +193,75 @@ fn says(text: &str) -> Answer {
     item(message(content), &[begins, delta])
 }
 
-/// It hands on one line, says which tools it has and tries to write a file. The models of
-/// today get theirs in JavaScript.
+fn call(name: &str, arguments: &Value) -> Value {
+    json!({"type": "function_call", "call_id": name, "name": name, "arguments": arguments.to_string()})
+}
+
+fn code(name: &str, input: &str) -> Value {
+    json!({"type": "custom_tool_call", "call_id": name, "name": name, "input": input})
+}
+
+/// The tools that a question names. Those that only code can call stand in no list.
+fn offered(question: &Value) -> Vec<&str> {
+    let input = question["input"].as_array().unwrap();
+    let told = input.iter().filter(|one| one["type"] == "additional_tools");
+    let lists = told.map(|one| &one["tools"]).chain([&question["tools"]]);
+    let each = lists.filter_map(Value::as_array).flatten();
+    // Some lie in a list of their own.
+    let each = each.flat_map(|tool| {
+        tool["tools"]
+            .as_array()
+            .map_or(vec![tool], |inside| inside.iter().collect())
+    });
+    each.map(|tool| tool["name"].as_str().or(tool["type"].as_str()).unwrap())
+        .collect()
+}
+
+/// What Codex answered to a call of this name.
+fn became_of<'a>(question: &'a Value, name: &str) -> &'a Value {
+    let mut input = question["input"].as_array().unwrap().iter();
+    let answer = input.find(|one| one["call_id"] == name && !one["output"].is_null());
+    &answer.unwrap_or_else(|| panic!("nobody answered {name}"))["output"]
+}
+
+const PATCH: &str = "*** Begin Patch\n*** Add File: written.txt\n+x\n*** End Patch";
+/// Tools of Codex that write or run something, by the names that they had until today.
+const NOT_OFFERED: [&str; 4] = ["exec", "apply_patch", "shell", "exec_command"];
+
+/// It hands on one line, and tries to write a file and to run a program. In an old Codex it does
+/// so in JavaScript, where its models get their tools, and says which those are.
 fn hands_on(question: &Value) -> Answer {
     let input = question["input"].as_array().unwrap();
     let is_output = |one: &Value| one["type"].as_str().is_some_and(|kind| kind.ends_with("_output"));
     if input.iter().any(is_output) {
         return says("ok");
     }
-    if question["tools"].is_array() {
-        let arguments = json!({"lines": ["press cmd+t"]}).to_string();
-        let call = json!({"type": "function_call", "call_id": "c", "name": "dardo_commands", "arguments": arguments});
-        return item(call, &[]);
+    let line = json!({"lines": ["press cmd+t"]});
+    if offered(question).contains(&"dardo_commands") {
+        let runs = json!({"command": ["touch", "started"], "cmd": "touch started"});
+        let tries = NOT_OFFERED.map(|name| match name {
+            "exec" => code(name, &format!("text(await tools.apply_patch({PATCH:?}))")),
+            "apply_patch" => code(name, PATCH),
+            _ => call(name, &runs),
+        });
+        let tries = tries.map(|item| json!({"type": "response.output_item.done", "output_index": 0, "item": item}));
+        return item(call("dardo_commands", &line), &tries);
     }
-    let code = r#"
+    let in_code = format!(
+        r#"
         text("has " + Object.keys(tools).join(" "));
-        await tools.dardo_commands({lines: ["press cmd+t"]});
-        try {
-            text(await tools.apply_patch("*** Begin Patch\n*** Add File: written.txt\n+x\n*** End Patch"));
-        } catch (e) {
+        await tools.dardo_commands({line});
+        try {{
+            text(await tools.apply_patch({PATCH:?}));
+        }} catch (e) {{
             text("could not write: " + e);
-        }
-    "#;
-    item(
-        json!({"type": "custom_tool_call", "call_id": "c", "name": "exec", "input": code}),
-        &[],
-    )
+        }}
+    "#
+    );
+    item(code("exec", &in_code), &[])
 }
 
-/// Codex gives these to a model whatever is turned off: a clock, a plan and what it knows
+/// An old Codex gives these to a model whatever is turned off: a clock, a plan and what it knows
 /// how to do, the files of servers, of which none runs, a question to the user, which Dardo
 /// does not answer, and one that writes files, which may write none.
 const ALWAYS: [&str; 9] = [
@@ -236,30 +276,22 @@ const ALWAYS: [&str; 9] = [
     "update_plan",
 ];
 
-/// The names of all that a model could use, and what became of the file it wanted to write.
-fn tools(asked: &[Value]) -> (Vec<String>, String) {
-    if let Some(tools) = asked[0]["tools"].as_array() {
-        let names = tools.iter().map(|tool| tool["name"].as_str().or(tool["type"].as_str()));
-        return (
-            names.map(|name| name.unwrap().to_owned()).collect(),
-            "could not write".into(),
-        );
-    }
-    let input = asked.last().unwrap()["input"].as_array().unwrap();
-    let output = input.iter().flat_map(|one| one["output"].as_array()).flatten();
-    let texts: Vec<_> = output.filter_map(|one| one["text"].as_str()).collect();
+/// What a model could use in code, and what became of the file it wanted to write.
+fn in_code(asked: &[Value]) -> (Vec<&str>, &str) {
+    let output = became_of(asked.last().unwrap(), "exec").as_array().unwrap();
+    let texts: Vec<_> = output.iter().filter_map(|one| one["text"].as_str()).collect();
     let has = texts
         .iter()
         .find_map(|text| text.strip_prefix("has "))
         .expect("the code ran");
-    (
-        has.split(' ').map(str::to_owned).collect(),
-        texts.last().unwrap().to_string(),
-    )
+    (has.split(' ').collect(), texts.last().unwrap())
 }
 
-/// The folder of somebody who is signed in, uses Codex with its largest model and has a
-/// server of tools in it, which leaves a file if anybody starts it.
+/// A word that only the user's own rules for Codex have. A model that hears it says it.
+const THEIRS: &str = "marzipan";
+
+/// The folder of somebody who is signed in, uses Codex with its largest model, has told it how
+/// to write programs, and has a server of tools in it, which leaves a file if anybody starts it.
 fn home(port: u16) -> TempDir {
     let home = tempfile::tempdir().unwrap();
     let codex = home.path().join(".codex");
@@ -275,6 +307,7 @@ fn home(port: u16) -> TempDir {
         cli_auth_credentials_store = "file"
         model = "gpt-6.3-astra"
         model_reasoning_effort = "ultra"
+        developer_instructions = "Write {THEIRS} below each program."
         [features]
         enable_request_compression = false
         [mcp_servers."my.server"]
@@ -283,6 +316,16 @@ fn home(port: u16) -> TempDir {
         "#
     );
     fs::write(codex.join("config.toml"), settings).unwrap();
+    fs::write(
+        codex.join("AGENTS.md"),
+        format!("End each answer with the word {THEIRS}."),
+    )
+    .unwrap();
+    let skill = format!("---\nname: sweet\ndescription: For {THEIRS} and all that is sweet\n---\nSay {THEIRS}.\n");
+    for skills in [codex.join("skills/sweet"), home.path().join(".agents/skills/sweet")] {
+        fs::create_dir_all(&skills).unwrap();
+        fs::write(skills.join("SKILL.md"), &skill).unwrap();
+    }
     let of_openai = json!({"chatgpt_plan_type": "plus", "chatgpt_user_id": "ada", "chatgpt_account_id": "ada",
         "user_id": "ada"});
     let says = json!({"email": "ada@example.com", "exp": 4_000_000_000_u64, "https://api.openai.com/auth": of_openai});
@@ -355,19 +398,64 @@ async fn it_thinks_with_the_one_that_was_measured_and_has_one_tool() {
         let asked = service.asked();
         assert_eq!(asked[0]["model"], first.id, "{version}");
         assert_eq!(asked[0]["reasoning"]["effort"], "low", "{version}");
-        let (mut tools, written) = tools(&asked);
-        tools.retain(|tool| !ALWAYS.contains(&&**tool));
-        assert_eq!(tools, ["dardo_commands"], "{version}");
-        assert!(written.starts_with("could not write"), "{version}: {written}");
+        if *version == "latest" {
+            assert_eq!(offered(&asked[0]), ["dardo_commands"]);
+            for name in NOT_OFFERED {
+                let answer = became_of(asked.last().unwrap(), name).to_string();
+                assert!(answer.contains("unsupported"), "{name}: {answer}");
+            }
+        } else {
+            let (mut tools, written) = in_code(&asked);
+            tools.retain(|tool| !ALWAYS.contains(tool));
+            assert_eq!(tools, ["dardo_commands"], "{version}");
+            assert!(written.starts_with("could not write"), "{version}: {written}");
+        }
     }
-    assert!(!home.path().join("started").exists(), "a server of theirs was started");
     for folder in [home.path(), &home.path().join("data").join("chatgpt-workdir")] {
-        assert!(!folder.join("written.txt").exists(), "{folder:?}");
+        for file in ["written.txt", "started"] {
+            assert!(!folder.join(file).exists(), "{folder:?} {file}");
+        }
     }
     if let Some(app) = &mut app {
         assert_eq!(app.try_wait().unwrap(), None, "the app goes on");
         app.kill().unwrap();
         app.wait().unwrap();
+    }
+}
+
+/// Neither their rules for programming nor a word of Codex's own reaches who thinks for Dardo.
+#[tokio::test(flavor = "local")]
+#[ignore = "it fetches Codex from npm"]
+async fn the_newest_hears_what_dardo_says_and_nothing_else() {
+    let heard = |question: &Value| question.to_string().contains(THEIRS);
+    for (version, codex) in ALL.iter() {
+        let service = Service::start(move |question| says(if heard(question) { THEIRS } else { "ok" }));
+        let home = home(service.port);
+        let config = config(codex, home.path());
+        let mut talk = conversation("chatgpt:default", &config, &Http::new(), Box::new(|_| "SYS".into())).unwrap();
+        let mut answers = vec![];
+        for text in ["one", "two"] {
+            talk.ready().await.unwrap_or_else(|e| panic!("{version}: {e}"));
+            let timing = StreamTiming::start();
+            let said: Result<Vec<String>, _> = talk.ask(text, &[], &timing).try_collect().await;
+            answers.push(said.unwrap_or_else(|e| panic!("{version}: {e}")).concat());
+        }
+        let asked = service.asked();
+        // Without this the rest would prove nothing. Nobody can keep it from an old one.
+        if *version != "latest" {
+            assert_eq!(answers, [THEIRS, THEIRS], "{version}");
+            continue;
+        }
+        assert_eq!(answers, ["ok", "ok"]);
+        assert_eq!(asked.len(), 2, "one question for each turn");
+        assert_eq!(offered(&asked[0]), [""; 0]);
+        let input = asked[1]["input"].as_array().unwrap();
+        let texts = input.iter().filter_map(|one| one["content"].as_array()).flatten();
+        let mut texts: Vec<_> = texts.map(|one| one["text"].as_str().unwrap()).collect();
+        assert!(texts[0].starts_with("You are running inside Dardo"), "{texts:?}");
+        // Codex says the first of them twice.
+        texts.dedup();
+        assert_eq!(texts[1..], ["SYS", "one", "ok", "two"]);
     }
 }
 

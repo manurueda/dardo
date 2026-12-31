@@ -16,6 +16,7 @@ use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::time::{Instant, timeout, timeout_at};
 
 use super::choices::Mind;
+use super::launch::too_old;
 use super::problem::{Asked, late, odd, problem};
 use super::server::{Server, refusal};
 use crate::endpoint::count;
@@ -142,6 +143,16 @@ impl Thread {
             self.read(Where::default(), &nobody).await?;
         }
         Ok(())
+    }
+
+    /// Its turn is over and it wrote nothing. The model of an old Codex was busy with tools
+    /// that nobody gave it, and to the user that is no fault of what they asked.
+    pub fn no_words(&self) -> ModelError {
+        if self.server.is_old() {
+            too_old("the model went for the tools of this Codex CLI and wrote nothing")
+        } else {
+            ModelError::refused(None)
+        }
     }
 
     /// Before Codex has named the turn there is nothing to interrupt.

@@ -54,6 +54,10 @@ const FEATURES: [&str; 25] = [
 /// A Codex that cannot turn this off is not run.
 const SHELL: &str = "shell_tool";
 
+/// From this one on a thread can be started with nothing of Codex's own in it. The models of
+/// an older one have tools that nothing turns off.
+const ALONE_SINCE: &str = "0.179.0";
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Launch {
     pub args: Vec<String>,
@@ -68,7 +72,7 @@ impl Launch {
         let (known, version) = join(features(codex), version(codex)).await;
         let known = known?;
         if !known.contains(SHELL) {
-            return Err(too_old());
+            return Err(cannot_be_locked());
         }
         let switches = FEATURES.iter().filter(|f| known.contains(**f));
         let switches = switches.flat_map(|f| ["--disable", *f]);
@@ -91,14 +95,21 @@ impl Launch {
             version,
         })
     }
+
+    /// It said its version, and that is one that gives its models tools of its own.
+    pub fn is_old(&self) -> bool {
+        let since = Version::of(ALONE_SINCE).expect("a test reads it");
+        self.version != Version::default() && self.version < since
+    }
 }
 
-fn too_old() -> ModelError {
-    ModelError::other(
-        "this Codex CLI cannot turn off all its tools, so Dardo will not run it. \
-         Update Codex (`codex --version`) and try again.",
-    )
-    .means(CHATGPT.too_old())
+fn cannot_be_locked() -> ModelError {
+    too_old("this Codex CLI cannot turn off all its tools, so Dardo will not run it")
+}
+
+/// `why` is for the diary.
+pub fn too_old(why: &str) -> ModelError {
+    ModelError::other(format!("{why}. Update Codex (`codex --version`) and try again.")).means(CHATGPT.too_old())
 }
 
 /// What this version can turn off. One that ends with an error says why itself, such as a
@@ -109,7 +120,7 @@ async fn features(codex: &Program) -> Result<HashSet<String>, ModelError> {
     let output = list(&NO_AGENTS).await.map_err(not_started)?;
     if !output.status.success() {
         if list(&[]).await.is_ok_and(|output| output.status.success()) {
-            return Err(too_old());
+            return Err(cannot_be_locked());
         }
         let said = squash(&String::from_utf8_lossy(&output.stderr));
         return Err(stopped("", &last_words(&said), false));
@@ -221,6 +232,21 @@ mod tests {
             let codex = super::super::find(&env, "").await.unwrap();
             let error = Launch::locked_down(&codex).await.unwrap_err();
             assert_eq!(error.to_string(), format!("could not start the Codex CLI ({why})"));
+        }
+    }
+
+    #[tokio::test]
+    async fn an_old_one_is_known_by_its_version() {
+        for (version, is_old) in [
+            ("codex-cli 0.154.0", true),
+            ("codex-cli 0.179.0-alpha.2", true),
+            ("codex-cli 0.179.0", false),
+            ("codex-cli 0.180.0-alpha.5.1", false),
+            // Nobody is sent for a new one because of what is not known.
+            ("no such option", false),
+        ] {
+            let launch = launch(&format!("version='{version}'")).await.0.unwrap();
+            assert_eq!(launch.is_old(), is_old, "{version}");
         }
     }
 
