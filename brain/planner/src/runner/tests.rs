@@ -827,6 +827,24 @@ async fn a_failed_line_ends_the_turn_and_tells_what_to_do_instead() {
     }
 }
 
+/// What the line before opened is not in front. Nobody got the keys, and they can be
+/// written again once it is.
+#[tokio::test(start_paused = true)]
+async fn keys_for_an_app_that_has_not_come_are_as_if_nobody_had_written_them() {
+    let world = World::new(settings());
+    let why = "open_timeout: Chat is not in front, so nothing was typed or pressed";
+    world.hands.fails.borrow_mut().push_back(Some(why));
+    let runner = world.runner();
+    let lines = ["hold shift".to_owned(), "press return".into()];
+    let log = LocalSet::new().run_until(runner.act(&lines)).await.unwrap();
+    assert_eq!(log.len(), 1, "the rest was for the same app");
+    assert_eq!(runner.halt.stopped(), None);
+    assert!(runner.parts.gate.held().is_empty(), "Return alone may send something");
+    assert_eq!(runner.repeats.borrow().did(), None);
+    let news = runner.story.take_news();
+    assert!(news.last().unwrap().contains("Look for it"), "{news:?}");
+}
+
 /// A menu that closed, a list that moved: nothing was pressed, and the model
 /// sees what there is now.
 #[tokio::test(start_paused = true)]

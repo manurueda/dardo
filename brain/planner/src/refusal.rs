@@ -383,6 +383,10 @@ mod tests {
             ("open_failed: it can run something", "another way"),
             ("open_timeout: nothing of it has come up yet", "Look for it"),
             (
+                "open_timeout: Chat is not in front, so nothing was typed or pressed",
+                "Look for it",
+            ),
+            (
                 "open_not_found: but this computer has \"Paint 2026\"",
                 "as it stands there",
             ),
