@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## 이런 걸 부탁할 수 있어요
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="실제로 찍은 영상이에요(영어). 컴퓨터 목소리가 “기린 그려 줘”라고 말하면, 포인터가 JS Paint의 붓을 잡고 기린을 한 줄씩 그린 다음 색을 부어요. 그 전에 Claude가 생각한 7.6초는 잘라 냈어요" width="38%"></picture>
 
 “메모 열어 줘”
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 “10분마다 Ana한테서 연락 왔는지 봐 줘”
 
-“취소해 주세요”
+“기린 그려 줘”
 
-<br clear="both">
+“취소해 주세요”
 
 <details>
 <summary>더 시킬 수 있는 일과 Dardo가 하는 일</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 14개 언어를 알아들어요. “메모 열어 줘”, “아래로 스크롤해 줘”, “저장 눌러 줘”는 어떤 언어로 말해도 바로 돼요. [Dardo가 알아듣는 말 전부](../../docs/REFERENCE.md#what-you-can-say)(영어).
+
+<br clear="both">
 
 ## Dardo가 해 주는 일
 

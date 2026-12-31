@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## こんなことを頼めます
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="本物の録画です（英語）。コンピュータの声が「キリンの絵を描いて」と言うと、ポインタがJS Paintの筆を取り、キリンを1本ずつ線で描いて、色を流し込みます。その前にClaudeが考えていた7.6秒は切ってあります" width="38%"></picture>
 
 「メモを開いて」
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 「10分ごとに、Anaさんから連絡が来たか見て」
 
-「キャンセル」
+「キリンの絵を描いて」
 
-<br clear="both">
+「キャンセル」
 
 <details>
 <summary>ほかに頼めることと、Dardoがすること</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 14の言語がわかります。「メモを開いて」「下にスクロールして」「保存を押して」は、どの言語で言ってもすぐに動きます。 [Dardoに通じる言葉のすべて](../../docs/REFERENCE.md#what-you-can-say)（英語）。
+
+<br clear="both">
 
 ## Dardoにできること
 

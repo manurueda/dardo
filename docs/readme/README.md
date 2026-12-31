@@ -40,6 +40,22 @@ It has no words, because what one can say is text of the page. So one card is en
 - For a phone its `<picture>` says `prefers-color-scheme:dark`, without a space. Whoever has set GitHub itself to dark gets the first picture
   whose condition has that space, and the rest of the condition no longer counts: they would see the card for a phone on a computer.
 
+## The giraffe beside what one can say
+
+| File in `assets/readme/en` | What it is |
+|---|---|
+| `giraffe.webp` | The recording: 820 × 1440 pixels, 30 pictures a second, 31 seconds, and again |
+| `giraffe-still.webp` | Its last picture, for who has motion turned off |
+
+- It is one take of the app on a Mac of GitHub, and nothing in it is faster than it was. Only a wait is cut: Claude needed 7.6 seconds
+  until its first line, and 1.2 of them are left.
+- No account goes to GitHub. So Claude was asked before, with all that Dardo sends, and a script gave back what it wrote, each piece as
+  late as it had come. It is one of five giraffes.
+- On a Mac of GitHub a rest of 15 ms lasts 50, and the pen would creep. `sudo sysctl -w kern.timer.coalescing_enabled=0` ends that.
+- A computer voice speaks. The page is [JS Paint](https://jspaint.app), in its look “Modern”.
+- There is an English one only: `ENGLISH` in `src/page.rs` says so, and the texts of the others say it, too.
+- In a new recording the wait is another: change it in `giraffe.shows`, in every language.
+
 ## The two recordings with a clock
 
 They show Dardo at work, under “How fast is it?”. The page has them beside each other, and on a phone one below the other.
@@ -73,7 +89,7 @@ To see how a change of `src/stars.rs` looks: `docs/readme/stars.sh target/stars`
 | `{{line say.long.1}}` | The text of that name on one line, without its `<br>`. |
 | `{{picture NAME WIDTH}}` | The picture, dark or light, as wide as that. A third word names another picture for a phone: `{{picture how 720 howphone}}`. |
 | `{{moving NAME WIDTH}}` | A picture that moves, and the one that stands still for whoever wants nothing to move. |
-| `{{film NAME WIDTH}}` | A recording, the same in dark and light, and its last picture for whoever wants nothing to move. |
+| `{{film NAME WIDTH}}` | A recording, the same in dark and light, and its last picture for whoever wants nothing to move. With `right` after the width, the text stands at its left. |
 | `{{sign yes}}` | One of the signs of the table: `ours`, `yes` or `no`, from `assets/readme`. Who does not see it reads the text `sign.yes`. |
 | `{{folded questions.text}}` | Each question of the text, folded: what is bold is the question, and what follows is the answer. |
 
