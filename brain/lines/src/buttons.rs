@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 
 pub use dardo_text::Language;
 use dardo_text::text::{rstrip, strip};
-use dardo_text::unicode::{casefold, nfkc, without_marks};
+use dardo_text::unicode::{casefold, nfd, nfkc, without_marks};
 
 use crate::keys::combo;
 use crate::names::NAMES;
@@ -86,6 +86,22 @@ struct Meaning {
     language: Language,
     /// Of `NAMES`.
     row: usize,
+    word: &'static str,
+}
+
+impl Meaning {
+    /// Its accents are a part of it: "Đang tải" is loading, and "Đăng" is to post. "Xóa" is also written "Xoá", and
+    /// Greek capitals have none.
+    fn is_spelled(&self, words: &str) -> bool {
+        let letters = |text: &str| {
+            let mut letters: Vec<char> = nfd(&casefold(&nfkc(text))).chars().collect();
+            letters.sort_unstable();
+            letters
+        };
+        let words = letters(words);
+        let is_greek = self.language == Language::Greek;
+        words == letters(self.word) || is_greek && words == letters(&without_marks(self.word))
+    }
 }
 
 /// By the word, as [`plain`] writes it.
@@ -94,7 +110,7 @@ static MEANINGS: LazyLock<HashMap<String, Vec<Meaning>>> = LazyLock::new(|| {
     for (row, name) in NAMES.iter().enumerate() {
         for (language, words) in Language::ALL.into_iter().zip(name.words) {
             for word in words.split('|') {
-                meanings.entry(plain(word)).or_default().push(Meaning { language, row });
+                meanings.entry(plain(word)).or_default().push(Meaning { language, row, word });
             }
         }
     }
@@ -121,18 +137,40 @@ const BY_NAME: [Language; 5] = [
 ];
 /// So many words can say what a button does: "Hủy đăng ký", and then from what.
 const LONGEST: usize = 3;
-/// They begin with such a word and are none: "Shopping", which begins with "Buy".
-const THINGS: [&str; 1] = ["Mua sắm"];
+/// They begin with such a word and are none: "Shopping", which begins with "Buy", and what the state does.
+const THINGS: [&str; 2] = ["Mua sắm", "Pubblica amministrazione"];
+/// They say what a button does only when they stand alone. Beside others most of them say something else: "Ordina per"
+/// sorts, "Cancella filtri" clears, "Accedi alla rete" joins, "Alle plaatsen" are places, "Σύνδεση δικτύου" is a network.
+const ALONE: [&str; 10] = [
+    "Accedi",
+    "Cancella",
+    "Ordina",
+    "Aanmelden",
+    "Plaatsen",
+    "Wis",
+    "Είσοδος",
+    "Κατάργηση",
+    "Παραγγελία",
+    "Σύνδεση",
+];
+/// "Verwijder niet" leaves it.
+const NOT: [&str; 2] = ["niet", "geen"];
 
 /// What a button does whose name says to what, in [one of those languages](BY_NAME): "Usuń wiadomość", "Verwijder bericht".
 pub fn does_to(name: &str) -> Does {
     let words: Vec<&str> = without_key(name).split_whitespace().collect();
     let does = |words: &[&str], languages: &[Language]| {
-        let mut meanings = MEANINGS.get(&plain(&words.concat()))?.iter();
-        let is_one = |meaning: &&Meaning| languages.contains(&meaning.language);
+        let words = words.join(" ");
+        let words = words.trim_matches(|c: char| !c.is_alphanumeric());
+        let is_one = |meaning: &&Meaning| {
+            let counts = languages.contains(&meaning.language) && !ALONE.contains(&meaning.word);
+            counts && meaning.is_spelled(words)
+        };
+        let mut meanings = MEANINGS.get(&plain(words))?.iter();
         meanings.find(is_one).map(|meaning| NAMES[meaning.row].does)
     };
-    if THINGS.iter().any(|thing| plain(name).starts_with(&plain(thing))) {
+    let is_a_thing = THINGS.iter().any(|thing| plain(name).starts_with(&plain(thing)));
+    if is_a_thing || words.iter().any(|word| NOT.contains(&&*casefold(word))) {
         return Does::Nothing;
     }
     let mut firsts = (1..=words.len().min(LONGEST)).rev().map(|count| &words[..count]);
