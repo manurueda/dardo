@@ -225,7 +225,7 @@ impl Config {
             return None;
         }
         let older = match provider.id {
-            "chatgpt" => &self.codex_effort,
+            "chatgpt" if !self.is_quick => &self.codex_effort,
             // That one was told to think by another setting.
             "ollama" if !self.ollama_thinks(self.model_of(provider).unwrap_or_default()) => "",
             _ if provider.is_their_own() => &self.reasoning_effort,

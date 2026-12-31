@@ -415,17 +415,24 @@ mod tests {
     #[tokio::test(flavor = "local")]
     async fn a_small_job_beside_it_thinks_little() {
         let stub = Stub::codex(DONE);
-        let mut config = config(&stub);
+        // As the settings of 0.6.1 have it, and as the menu writes it since.
+        let older = Config {
+            codex_effort: "high".into(),
+            ..config(&stub)
+        };
+        let mut chosen = config(&stub);
         let high = Kept {
             model: String::new(),
             effort: "high".into(),
         };
-        config.choose(&CHATGPT, &high);
-        for (is_quick, effort) in [(false, "high"), (true, "low")] {
-            config.is_quick = is_quick;
-            text_of(&ChatGpt::new("default", &config), &[]).await;
-            let turn = stub.messages().into_iter().rfind(|m| m["method"] == "turn/start");
-            assert_eq!(turn.unwrap()["params"]["effort"], effort);
+        chosen.choose(&CHATGPT, &high);
+        for mut config in [older, chosen] {
+            for (is_quick, effort) in [(false, "high"), (true, "low")] {
+                config.is_quick = is_quick;
+                text_of(&ChatGpt::new("default", &config), &[]).await;
+                let turn = stub.messages().into_iter().rfind(|m| m["method"] == "turn/start");
+                assert_eq!(turn.unwrap()["params"]["effort"], effort);
+            }
         }
     }
 
