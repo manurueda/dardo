@@ -8,6 +8,7 @@
 
 mod access;
 mod address;
+mod chosen;
 mod env;
 mod keys;
 mod layers;
@@ -42,6 +43,7 @@ pub use access::Access;
 pub(crate) use address::host_of;
 use address::usual_addresses;
 pub use address::{base_of, is_loopback, is_loopback_url};
+pub use chosen::{Chosen, Refused, Since};
 pub use env::{Env, is_same_name};
 use keys::usual_variables;
 pub use keys::{KeyPlace, MissingKey, key_vendor, whose_key, whose_keys};
@@ -243,6 +245,10 @@ pub struct Config {
     /// Whether there is internet. The app that starts a brain says it.
     #[serde(skip)]
     pub online: Online,
+    /// Another model of whoever thinks, which the user chose while the brain runs, and those that were refused.
+    /// The app that starts a brain keeps it: see [`Config::thinks`].
+    #[serde(skip)]
+    pub chosen: Chosen,
     /// How much of their plan is used, as the program says that thinks on it.
     #[serde(skip)]
     pub limits: LimitsNow,
@@ -326,6 +332,7 @@ impl Default for Config {
             open: Words::default(),
             asked: Arc::default(),
             online: Online::default(),
+            chosen: Chosen::default(),
             limits: LimitsNow::default(),
             tongue: Shared::default(),
             choose_in: Where::default(),
