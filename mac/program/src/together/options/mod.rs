@@ -22,6 +22,7 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Deref;
 use std::panic::catch_unwind;
+use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use dardo_app::{Settings, View, Wish};
@@ -92,9 +93,17 @@ fn at_home() -> Settings {
     }
 }
 
+/// All that there is, found once for all of these tests.
+static ALL: LazyLock<BTreeSet<Found>> = LazyLock::new(options::all);
+
+/// Controls, each with one of its options. Without one, where it has none.
+type Options = BTreeSet<(Found, String)>;
+
 thread_local! {
-    /// What the proof that runs has used, and on which page.
-    static USED: RefCell<BTreeSet<(&'static str, Is, String)>> = RefCell::default();
+    /// What the proof that runs has used, and what it chose there.
+    static USED: RefCell<Options> = RefCell::default();
+    /// All that it could have chosen on the way.
+    static OFFERED: RefCell<Options> = RefCell::default();
 }
 
 /// Somebody at the windows of a Dardo that runs.
@@ -264,8 +273,18 @@ impl Windows {
             let names: Vec<_> = all.iter().map(|one| (one.found.is, &*one.found.name)).collect();
             panic!("no {name:?} for that in {names:?}");
         };
-        let Found { page, is, name, .. } = one.found.clone();
-        USED.with_borrow_mut(|used| used.insert((page, is, name)));
+        let chosen = match does {
+            Some(Use::Choose(_, place)) => one.options.get(place).cloned().unwrap_or_default(),
+            _ => String::new(),
+        };
+        USED.with_borrow_mut(|used| used.insert((one.found.clone(), chosen)));
+        let options = |one: &One| {
+            one.options
+                .iter()
+                .map(|option| (one.found.clone(), option.clone()))
+                .collect::<Vec<_>>()
+        };
+        OFFERED.with_borrow_mut(|offered| offered.extend(all.iter().flat_map(options)));
         does.expect("it was found").run(&mut self.own);
         self.comes_of_it().await;
     }
@@ -311,54 +330,85 @@ fn fits(name: &str, called: &str) -> bool {
 /// Runs the proofs of a page, each in a program of its own.
 fn holds(page: &str) {
     let (_, proofs) = PAGES.iter().find(|(name, _)| *name == page).unwrap();
-    let mut wrong = vec![];
+    let (mut wrong, mut used) = (vec![], Options::new());
     for (controls, shows) in *proofs {
         eprintln!("{page}: {controls:#?}");
-        if catch_unwind(|| holds_there(page, controls, *shows)).is_err() {
-            wrong.push(controls);
+        match catch_unwind(|| holds_there(page, controls, *shows)) {
+            Ok(these) => used.extend(these),
+            Err(_) => wrong.push(controls),
         }
     }
     assert!(wrong.is_empty(), "{page}: these do not do what they say: {wrong:#?}");
+    // Two of one name are two, and each does something of its own.
+    let is_used = |one: &Found| used.iter().any(|(of, _)| (of.is, &of.made) == (one.is, &one.made));
+    let here = ALL.iter().filter(|one| one.page == page && !is_elsewhere(one));
+    let unused: Vec<_> = here.filter(|one| !is_used(one)).collect();
+    assert!(unused.is_empty(), "{page}: no proof uses these: {unused:#?}");
 }
 
-fn holds_there(page: &str, controls: &[(Is, &str, &str)], shows: fn() -> LocalBoxFuture<'static, ()>) {
+/// What the proof has used.
+fn holds_there(page: &str, controls: &[(Is, &str, &str)], shows: fn() -> LocalBoxFuture<'static, ()>) -> Options {
     USED.take();
+    OFFERED.take();
     let mut runtime = Builder::new_current_thread();
     let runtime = runtime.enable_all().start_paused(true);
     let runtime = runtime.build_local(LocalOptions::default()).unwrap();
     runtime.block_on(shows());
-    let used = USED.take();
+    let (used, offered) = (USED.take(), OFFERED.take());
     for (is, name, _) in controls {
-        let is_it = |one: &(&str, Is, String)| (one.0, one.1) == (page, *is) && fits(name, &one.2);
-        assert!(used.iter().any(is_it), "nobody uses {is:?} {name:?} here: {used:?}");
+        let is_it = |one: &Found| (one.page, one.is) == (page, *is) && fits(name, &one.name);
+        // In another language it has another name, and the same line makes it.
+        let made: BTreeSet<_> = used
+            .iter()
+            .filter(|(one, _)| is_it(one))
+            .map(|(one, _)| &one.made)
+            .collect();
+        assert!(!made.is_empty(), "nobody uses {is:?} {name:?} here: {used:?}");
+        let of_it = |all: &Options| -> BTreeSet<String> {
+            let these = all.iter().filter(|(one, _)| one.is == *is && made.contains(&one.made));
+            these.map(|(_, option)| option.clone()).collect()
+        };
+        let (offered, chosen) = (of_it(&offered), of_it(&used));
+        let never: Vec<_> = offered.difference(&chosen).collect();
+        assert!(never.is_empty(), "nobody chooses {never:?} of {name:?}");
     }
+    used
+}
+
+fn is_about(one: &Found, name: &str, is: Is) -> bool {
+    is == one.is && fits(name, &one.name)
+}
+
+/// Tests of their own press it.
+fn is_elsewhere(one: &Found) -> bool {
+    // Whoever they take from the others has a key of its own then, and the six can also be found by their names.
+    let is_a_key = ALL.iter().any(|key| key.name == SIX_KEYS[5] && key.made == one.made);
+    let is_one_of_the_six = is_a_key && SIX_KEYS.contains(&&*one.name);
+    let is_under_the_keys = one.made.starts_with(OF_WHO_THINKS) && !is_one_of_the_six;
+    let thinks = || dardo_providers::all().any(|can| can.name == one.name);
+    is_under_the_keys && (thinks() || UNDER_THE_KEYS.iter().any(|(is, name)| is_about(one, name, *is)))
 }
 
 /// Every control that the pages can show stands in [`PAGES`], and nothing else.
 #[test]
 fn each_control_has_a_proof() {
-    let about = |one: &Found, name: &str, is: Is| is == one.is && fits(name, &one.name);
-    let thinks = |one: &Found| dardo_providers::all().any(|can| can.name == one.name);
-    let is_known = |one: &Found| thinks(one) || UNDER_THE_KEYS.iter().any(|(is, name)| about(one, name, *is));
-    let is_under_them = |one: &Found| one.made.starts_with(OF_WHO_THINKS) && !SIX_KEYS.contains(&&*one.name);
-    let is_elsewhere = |one: &Found| is_under_them(one) && is_known(one);
-    let (elsewhere, all): (Vec<_>, Vec<_>) = options::all().into_iter().partition(is_elsewhere);
+    let (elsewhere, all): (Vec<&Found>, Vec<&Found>) = ALL.iter().partition(|one| is_elsewhere(one));
     for (is, name) in UNDER_THE_KEYS {
-        let is_there = elsewhere.iter().any(|one| about(one, name, is));
+        let is_there = elsewhere.iter().any(|one| is_about(one, name, is));
         assert!(is_there, "nothing under the keys is a {is:?} {name:?} any more");
     }
     let proofs = |page: &'static str| {
         let of = PAGES.iter().filter(move |(name, _)| *name == page);
         of.flat_map(|(_, proofs)| proofs.iter().flat_map(|(controls, _)| *controls))
     };
-    let named = |one: &Found| proofs(one.page).any(|(is, name, _)| *name != THEIRS && about(one, name, *is));
+    let named = |one: &Found| proofs(one.page).any(|(is, name, _)| *name != THEIRS && is_about(one, name, *is));
     let mut theirs: BTreeMap<_, BTreeSet<&str>> = BTreeMap::new();
     let mut unproven = vec![];
-    for one in &all {
+    for one in all.iter().copied() {
         if named(one) {
             continue;
         }
-        match proofs(one.page).any(|(is, name, _)| about(one, name, *is)) {
+        match proofs(one.page).any(|(is, name, _)| is_about(one, name, *is)) {
             true => _ = theirs.entry((one.page, one.is)).or_default().insert(&one.made),
             false => unproven.push(one),
         }
@@ -374,7 +424,7 @@ fn each_control_has_a_proof() {
     );
     for (page, proofs) in PAGES {
         for (is, name, _) in proofs.iter().flat_map(|(controls, _)| *controls) {
-            let is_there = all.iter().any(|one| one.page == page && about(one, name, *is));
+            let is_there = all.iter().any(|one| one.page == page && is_about(one, name, *is));
             assert!(is_there, "{page} has no {is:?} {name:?} any more");
         }
     }

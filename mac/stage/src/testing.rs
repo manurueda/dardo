@@ -150,6 +150,8 @@ pub struct Read {
     /// The parts of what the agent does, and how many are done. Of a long request also
     /// while its list is folded.
     pub plan: Option<(Vec<String>, usize)>,
+    /// The one that a long request is at, and which of them that is, on its bar.
+    pub step: Option<String>,
     /// All of them are under the bar of a long request until they put them away.
     pub keeps_the_list: bool,
     /// What the user has to do, on its card, and whether that is done.
@@ -236,6 +238,10 @@ impl Scene {
                     let done = lines.iter().filter(|(_, is_done)| *is_done).count();
                     (lines.into_iter().map(|(says, _)| says).collect(), done)
                 }),
+            step: self.large(now).map(|large| {
+                let count = large.strip.count.map(|count| format!(" {count}"));
+                format!("{}{}", large.strip.says, count.unwrap_or_default())
+            }),
             keeps_the_list: self.large(now).is_some_and(|large| large.is_kept),
             to_do: self.to_do(now).map(|list| lines(&list)),
             small: self.small(Sight::default(), now).map(|small| {

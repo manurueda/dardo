@@ -136,6 +136,7 @@ async fn which_keys_mute() {
     windows.hears_them().await;
 
     let mut windows = windows.again([]).await;
+    windows.choose(MUTES, theirs).await;
     assert_eq!(windows.page().options(MUTES).1, Some(theirs));
     windows.choose(MUTES, "Control twice").await;
     windows.control_twice();
@@ -159,11 +160,18 @@ async fn which_keys_are_held() {
     let settings = windows.view().settings;
     windows.own.pressed("option+cmd+k".parse().unwrap(), &settings);
     windows.comes_of_it().await;
-    let windows = windows.again([click()]).await;
+    let mut windows = windows.again([click(), click()]).await;
+    windows.choose(HOLDS, theirs).await;
     assert_eq!(windows.page().options(HOLDS).1, Some(theirs));
     windows.wishes.send(Wish::Talk(true)).unwrap();
     windows.says(NOTE).await;
     windows.wishes.send(Wish::Talk(false)).unwrap();
+    assert_eq!(windows.does().await, ["click"]);
+    windows.ends(1).await;
+
+    windows.choose(HOLDS, usual).await;
+    assert_eq!(windows.page().options(HOLDS).1, Some(usual));
+    windows.holds_and_says(NOTE).await;
     assert_eq!(windows.does().await, ["click"]);
 }
 
