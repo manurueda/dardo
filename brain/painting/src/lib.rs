@@ -362,20 +362,27 @@ impl Painting {
 
     /// Whether its lines are there: most of them look like their ink, and the ground does not.
     pub fn is_on(&self, now: &Picture) -> bool {
-        let both = self.ink_in(now).zip(self.bare_in(now));
+        self.shows(now, now, None)
+    }
+
+    /// The same, with the ink and the ground that it had `before`, or with this color on them.
+    fn shows(&self, before: &Picture, now: &Picture, color: Option<Color>) -> bool {
+        let both = self.ink_in(before).zip(self.bare_in(before));
         let Some((ink, bare)) = both.filter(|(ink, bare)| self.fits(now) && !looks_like(*ink, *bare)) else {
             return false;
         };
-        let is_ink =
-            |at: Point| color_at(now, at).is_some_and(|there| difference(there, ink) < difference(there, bare));
+        let is_like = |at: Point, color: Color| {
+            color_at(now, at).is_some_and(|there| difference(there, color) < difference(there, bare))
+        };
+        let is_under = |at: Point| color.is_some_and(|color| is_like(at, color));
         // A hand cuts a corner by a pixel.
         let is_near = |(x, y): &&Point| {
-            let beside = [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)];
-            beside.into_iter().any(|(dx, dy)| is_ink((x + dx, y + dy)))
+            let beside = [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)].map(|(dx, dy)| (x + dx, y + dy));
+            beside.into_iter().any(|at| is_like(at, ink) || is_under(at))
         };
         let seen = self.middles.iter().filter(is_near).count();
         let ground = self.ground();
-        let bare = ground.iter().filter(|at| !is_ink(**at)).count();
+        let bare = ground.iter().filter(|at| !is_like(**at, ink) || is_under(**at)).count();
         seen * THERE >= self.middles.len() * (THERE - 1) && bare * THERE >= ground.len() * (THERE - 1)
     }
 
@@ -416,7 +423,12 @@ impl Painting {
     }
 
     /// Whether a color went where it should not: over the ground, or on a line and so on all that hang together with it.
-    pub fn went_wrong(&self, [before, now]: [&Picture; 2], color: Color) -> bool {
+    /// `None`: what was drawn is not there any more.
+    pub fn went_wrong(&self, [before, now]: [&Picture; 2], color: Color) -> Option<bool> {
+        // It may be on so many of them that they are no lines to look at. An eye still has the ink.
+        if !self.is_on(now) {
+            return self.shows(before, now, Some(color)).then_some(true);
+        }
         let ink = self.ink_in(before).filter(|ink| !looks_like(*ink, color));
         let has = |picture, at: Point, color| color_at(picture, at).is_some_and(|there| looks_like(there, color));
         // A thin line looks like what was filled beside it, in a compressed picture.
@@ -428,12 +440,16 @@ impl Painting {
             let turned = self.middles.iter().filter(has_turned);
             turned.filter(|at| is_poured_on(**at)).count()
         };
-        self.ran_over(before, now) || ink.is_some_and(|ink| turned(ink) >= TURNED)
+        Some(self.ran_over(before, now) || ink.is_some_and(|ink| turned(ink) >= TURNED))
     }
 
-    /// Whether these places and the ground are as they were `before`.
+    /// Whether these places, the lines and the ground are as they were `before`.
     pub fn is_back(&self, before: &Picture, now: &Picture, places: &[Spot]) -> bool {
-        !self.ran_over(before, now) && !places.iter().any(|at| has_changed_near(before, now, pixel(*at), 1))
+        // What was poured a little beside its place has turned the lines and not the place.
+        let turned = self.middles.iter().filter(|at| has_changed(before, now, **at)).count();
+        let has_lines = turned < TURNED.min(self.middles.len() / THERE).max(1);
+        let has_changed = |at: &Spot| has_changed_near(before, now, pixel(*at), 1);
+        has_lines && !self.ran_over(before, now) && !places.iter().any(has_changed)
     }
 }
 
@@ -918,13 +934,38 @@ mod tests {
         let before = canvas(&painting);
         let mut now = before.clone();
         cover(&mut now, [103, 53, 95, 45], YELLOW);
-        assert!(!painting.went_wrong([&before, &now], YELLOW));
+        assert_eq!(painting.went_wrong([&before, &now], YELLOW), Some(false));
         // Its place was on the line, which has the color from there on.
         let mut now = before.clone();
         cover(&mut now, [98, 48, 105, 5], YELLOW);
-        assert!(painting.went_wrong([&before, &now], YELLOW));
+        assert_eq!(painting.went_wrong([&before, &now], YELLOW), Some(true));
         let black = canvas(&painting);
-        assert!(!painting.went_wrong([&before, &black], [0; 3]));
+        assert_eq!(painting.went_wrong([&before, &black], [0; 3]), Some(false));
+    }
+
+    #[test]
+    fn what_a_color_has_covered_is_not_gone() {
+        let mut painting = painting();
+        draw(&mut painting, "M120 65L145 65L145 85L120 85Z", None);
+        draw(&mut painting, BODY, Some(YELLOW));
+        let before = canvas(&painting);
+        // All lines of the body, and those of the eye in it stay black.
+        let mut now = before.clone();
+        for side in [[98, 48, 105, 5], [98, 98, 105, 5], [98, 48, 5, 55], [198, 48, 5, 55]] {
+            cover(&mut now, side, YELLOW);
+        }
+        // A dark one, on a part of the ground.
+        let navy = [0, 0, 128];
+        let mut dark = before.clone();
+        cover(&mut dark, [0, 0, 300, 47], navy);
+        for (now, color) in [(&now, YELLOW), (&dark, navy)] {
+            assert!(!painting.is_on(now), "{color:?}");
+            assert_eq!(painting.went_wrong([&before, now], color), Some(true), "{color:?}");
+        }
+        // The page has moved.
+        let mut now = before.clone();
+        now.rgb.rotate_right(3 * (300 * 12 + 12));
+        assert_eq!(painting.went_wrong([&before, &now], YELLOW), None);
     }
 
     /// A thin red line is brown in a compressed picture, until red is beside it.
@@ -937,7 +978,7 @@ mod tests {
         ink.for_each(|there| there.copy_from_slice(&[183, 91, 70]));
         let mut now = before.clone();
         cover(&mut now, [98, 48, 105, 55], [244, 67, 54]);
-        assert!(!painting.went_wrong([&before, &now], [244, 67, 54]));
+        assert_eq!(painting.went_wrong([&before, &now], [244, 67, 54]), Some(false));
     }
 
     /// A glint in an eye on white paper.
@@ -1111,6 +1152,9 @@ mod tests {
         draw(&mut painting, BODY, Some(YELLOW));
         let before = canvas(&painting);
         let at = pours(&painting)[0].at[0];
+        let mut now = before.clone();
+        cover(&mut now, [98, 48, 105, 5], YELLOW);
+        assert!(!painting.is_back(&before, &now, &[at]), "a line");
         let mut now = before.clone();
         assert!(painting.is_back(&before, &now, &[at]) && !is_colored(&now, at, YELLOW));
         // A brush only makes a dot.

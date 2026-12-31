@@ -399,13 +399,11 @@ impl Doer<'_> {
         let had = pouring.had;
         let at = self.still_bare(pouring, fill.swatch, &fill.at).await.ok_or(None)?;
         let after = self.fill(pouring, fill.swatch, &at, then).await?;
-        let is_there = |after: &Colors| pouring.painting.is_on(&after.picture).then_some(()).ok_or(None);
         let went_wrong = |pouring: &Pouring<'_>, after: &Colors| {
             let both = [&pouring.now.picture, &after.picture];
-            pouring.painting.went_wrong(both, fill.swatch.color)
+            pouring.painting.went_wrong(both, fill.swatch.color).ok_or(None)
         };
-        is_there(&after)?;
-        if !went_wrong(pouring, &after) {
+        if !went_wrong(pouring, &after)? {
             let swatch = fill.swatch;
             return Ok(self.judges(pouring, &Fill { swatch, at }, had, after).await?);
         }
@@ -419,7 +417,7 @@ impl Doer<'_> {
             sleep(APART).await;
             let at = self.still_bare(pouring, fill.swatch, &[*one]).await.ok_or(None)?;
             let after = self.fill(pouring, fill.swatch, &at, then).await?;
-            if went_wrong(pouring, &after) {
+            if went_wrong(pouring, &after)? {
                 self.takes_back(pouring, &at, after).await?;
                 pouring.leaking.push(*one);
             } else {

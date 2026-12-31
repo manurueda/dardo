@@ -46,6 +46,8 @@ struct Program {
     dead: Option<&'static str>,
     /// The places the bucket is poured on that it does not hear of, by their number.
     misses: &'static [usize],
+    /// And those that lie on a line of the picture.
+    slips: &'static [usize],
     poured: Cell<usize>,
     /// Its brush leaves this out: x, y, w and h.
     gap: [usize; 4],
@@ -75,6 +77,7 @@ impl Program {
             has_palette,
             dead: None,
             misses: &[],
+            slips: &[],
             poured: Cell::default(),
             gap,
             pointer: Cell::default(),
@@ -142,14 +145,25 @@ impl Program {
             }
             return;
         }
-        if self.fills.get() && self.misses.contains(&self.poured.replace(self.poured.get() + 1)) {
+        if !self.fills.get() {
+            self.before.borrow_mut().push(self.screen.borrow().clone());
+            return self.brushes(stroke);
+        }
+        let nth = self.poured.replace(self.poured.get() + 1);
+        if self.misses.contains(&nth) {
             return;
         }
         self.before.borrow_mut().push(self.screen.borrow().clone());
-        match self.fills.get() {
-            true => self.pours(from),
-            false => self.brushes(stroke),
-        }
+        self.pours(if self.slips.contains(&nth) {
+            self.line_beside(from)
+        } else {
+            from
+        });
+    }
+
+    fn line_beside(&self, (x, y): (usize, usize)) -> (usize, usize) {
+        let is_line = |x: &usize| self.at((*x, y)) == [0; 3];
+        ((0..x).rev().find(is_line).expect("a line is there"), y)
     }
 
     fn brushes(&self, stroke: &Stroke) {
@@ -433,6 +447,28 @@ async fn what_runs_over_the_ground_is_taken_back_and_tried_once_more_alone() {
     let [yellow, brown] = ["yellow", "#804000"].map(|name| named(name).unwrap());
     let colors = [(110, 60), (250, 110), (130, 140), (62, 12)].map(|at| program.at(at));
     assert_eq!(colors, [yellow, WHITE, brown, WHITE]);
+}
+
+/// The bucket falls on a line, and all that hang together with it have its color, but not those of the sun. So it looks as if
+/// most of the picture were gone.
+#[tokio::test(start_paused = true)]
+async fn a_color_that_turns_the_lines_is_taken_back() {
+    let sun = "draw \"M230 110L280 110L280 170L230 170Z\" fill=yellow";
+    let program = Program {
+        slips: &[0, 2],
+        ..Program::new()
+    };
+    let (program, came) = paints(&World::new(), program, &[BRUSH, BODY, LEG, sun, FILL, POUR]).await;
+    let left_out = "pour (3 places, and 1 left without a color: it ran out of there)";
+    assert_eq!(told(&came)[5], (true, left_out));
+    let [yellow, brown] = ["yellow", "#804000"].map(|name| named(name).unwrap());
+    let colors = [(110, 60), (250, 140), (130, 140), (62, 12)].map(|at| program.at(at));
+    assert_eq!(colors, [WHITE, yellow, brown, WHITE]);
+    assert_eq!(
+        [(150, 50), (230, 140)].map(|at| program.at(at)),
+        [[0; 3]; 2],
+        "a line of each"
+    );
 }
 
 /// They hear so, and nothing is pressed.
