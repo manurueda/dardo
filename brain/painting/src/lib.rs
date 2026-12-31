@@ -63,6 +63,8 @@ pub struct Painting {
     canvas: Option<Canvas>,
     /// And where it was when another picture was painted on it: by now it is no plain area any more.
     known: Option<Area>,
+    /// The empty sheet that the first line is on, and so all of it.
+    sheet: Option<Area>,
     ink: Mask,
     /// Where the middle of its lines is.
     middles: Vec<Point>,
@@ -94,6 +96,7 @@ impl Painting {
             off: Mask::empty(width, height),
             canvas: None,
             known: None,
+            sheet: None,
             ink: Mask::empty(width, height),
             middles: vec![],
             last: 0,
@@ -143,7 +146,11 @@ impl Painting {
             let inside = marks.iter().filter(|mark| area.contains(pixel(mark.at)));
             2 * inside.count() > marks.len()
         };
-        Some(self.known.filter(has_most).or_else(|| canvas.under(marks)))
+        let known = self.known.filter(has_most);
+        if known.is_none() && self.middles.is_empty() {
+            self.sheet = canvas.sheet_under(marks);
+        }
+        Some(known.or(self.sheet).or_else(|| canvas.under(marks)))
     }
 
     /// What a pen draws of it. With a color each of its strokes is a shape, closed or not. `None`: all of it is hidden.
@@ -573,6 +580,69 @@ mod tests {
         assert_eq!(draw(&mut window(&[]), line, None), [line]);
     }
 
+    /// White paper is a plain part of these, and as compressed as the brain gets it.
+    fn paper_on(ground: Color, [left, top, wide, high]: [usize; 4]) -> Picture {
+        let mut screen = Picture {
+            width: 300,
+            height: 200,
+            rgb: ground.repeat(300 * 200),
+        };
+        for y in top..top + high {
+            screen.rgb[3 * (y * 300 + left)..][..3 * wide].fill(255);
+        }
+        Picture::from_jpeg(&screen.to_jpeg(91)).unwrap()
+    }
+
+    /// Most pages are white and a very light gray by now. A head that looks over the edge of the paper is cut there, and an
+    /// ear beside it is not drawn at all, however much of the page is around.
+    #[test]
+    fn paper_ends_where_a_light_gray_begins() {
+        let grounds = [[0xf1, 0xf2, 0xf5], [0xf5, 0xf5, 0xf7], [0xf8, 0xf9, 0xfa]];
+        for (ground, paper) in grounds
+            .iter()
+            .flat_map(|ground| [(ground, [50, 20, 200, 160]), (ground, [40, 30, 140, 130])])
+        {
+            let screen = paper_on(*ground, paper);
+            let [left, top, wide, high] = paper.map(|side| side as i64);
+            let is_it = |area: &Area| {
+                let off = [
+                    area.x - left,
+                    area.y - top,
+                    area.x + area.w - left - wide,
+                    area.y + area.h - top - high,
+                ];
+                off.iter().all(|off| off.abs() <= 3)
+            };
+            let told = plain_areas(&screen);
+            assert!(told.iter().any(|(area, _)| is_it(area)), "{ground:?} {told:?}");
+            let mut painting = Painting::on(screen);
+            let head = Outline::read("M100 25L170 25L170 110L100 110Z", Scale::Pixels(300, 200)).unwrap();
+            assert!(painting.canvas_of(&head).is_some_and(|area| is_it(&area)), "{ground:?}");
+            draw(&mut painting, "M100 25L170 25L170 110L100 110Z", Some(YELLOW));
+            assert_eq!(draw(&mut painting, "M120 5L140 5L140 15L120 15Z", Some(BROWN)), [""; 0]);
+            assert!(painting.middles.iter().all(|(_, y)| *y >= top), "{ground:?}");
+        }
+    }
+
+    /// Paper that is not the same everywhere, on a gray page.
+    #[test]
+    fn rough_paper_is_a_canvas_as_well() {
+        let mut screen = Picture {
+            width: 300,
+            height: 200,
+            rgb: vec![192; 300 * 200 * 3],
+        };
+        for (y, x) in (20..180).flat_map(|y| (50..250).map(move |x| (y, x))) {
+            screen.rgb[3 * (y * 300 + x)..][..3].fill(232 + ((7 * x + 11 * y) % 24) as u8);
+        }
+        let told = plain_areas(&screen);
+        let is_paper = |area: &Area| [area.x, area.y, area.w, area.h] == [51, 21, 198, 158];
+        assert!(told.iter().any(|(area, _)| is_paper(area)), "{told:?}");
+        let mut painting = Painting::on(screen);
+        let line = Outline::read("M100 50L200 150", Scale::Pixels(300, 200)).unwrap();
+        assert!(painting.canvas_of(&line).is_some_and(|area| is_paper(&area)));
+    }
+
     /// A canvas in the middle of a plain page, and a button that is too small for one.
     #[test]
     fn the_largest_plain_areas_come_first() {
@@ -586,7 +656,7 @@ mod tests {
                 screen.rgb[3 * (y * 600 + x)..][..3].copy_from_slice(&color);
             }
         }
-        let areas = plain_areas(screen);
+        let areas = plain_areas(&screen);
         let told: Vec<([i64; 4], Color)> = areas.iter().map(|(a, color)| ([a.x, a.y, a.w, a.h], *color)).collect();
         assert_eq!(told, [([1, 1, 598, 398], [192; 3]), ([201, 101, 178, 148], [255; 3])]);
     }
