@@ -241,6 +241,10 @@ waits_for_speech_model.short = "Menunggu model pertuturan"
 waits_for_speech_model.full = "Model pertuturan sedang dimuat turun. Dengan model itu, Mac ini menulis apa yang anda sebut."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Model pertuturan gagal dimuat turun: {why}. Saya akan cuba lagi sendiri."
+# en: No speech model
+speech_model_stopped.short = "Model pertuturan tiada"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Model pertuturan gagal dimuat turun: {why}. Saya berhenti mencuba supaya tidak memuat turunnya berulang kali."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "perlu {gigabytes} GB ruang kosong pada cakera"
 # en: the connection broke

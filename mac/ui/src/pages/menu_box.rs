@@ -89,19 +89,32 @@ fn what_is_wrong(view: &View, own: &Own, texts: &Texts) -> Option<Row> {
         return Some(missing(&what, step, texts));
     }
 
+    let stopped = view.download.as_ref().filter(|download| download.is_over);
+    let stopped = stopped.and_then(|download| download.share.as_ref().err());
     let waits = view.live_waits.as_ref().map(|why| match view.is_shut {
         true => shut(why, own, texts),
+        false if stopped == Some(&why.full) => try_again(why, texts),
         false => in_a_line(why),
+    });
+    // Nothing waits for it there, and any other model writes down what they say.
+    let is_deaf = view.settings.holds_to_talk && !view.speech.iter().any(|model| model.is_here);
+    let stopped = stopped.filter(|_| is_deaf).map(|why| {
+        let notice = Notice::new(texts.notices.speech_model_stopped.short, why);
+        try_again(&notice, texts)
     });
     let another_app = match &view.talk {
         Talk::Waits(why) => Some(line(why)),
         _ => None,
     };
-    problem.or(waits).or(another_app).or(keys)
+    problem.or(waits).or(stopped).or(another_app).or(keys)
 }
 
 fn in_a_line(notice: &Notice) -> Row {
     line(&*notice.short).hinted(&*notice.full)
+}
+
+fn try_again(notice: &Notice, texts: &Texts) -> Row {
+    in_a_line(notice).with(primary(texts.menu_box.try_again, |own| own.wish(Wish::Again)))
 }
 
 fn wrong(problem: &Problem, texts: &Texts) -> Row {
@@ -116,7 +129,7 @@ fn wrong(problem: &Problem, texts: &Texts) -> Row {
             let choose = primary(texts.who_thinks.choose_one, |own| own.open(Window::General));
             in_a_line(notice).with(choose)
         }
-        _ => in_a_line(notice).with(primary(texts.menu_box.try_again, |own| own.wish(Wish::Again))),
+        _ => try_again(notice, texts),
     }
 }
 
@@ -195,7 +208,7 @@ fn foot(view: &View, all: &Texts) -> Vec<Row> {
 mod tests {
     use std::sync::Arc;
 
-    use dardo_app::{Missing, Settings, Way};
+    use dardo_app::{Missing, Settings, SpeechModel, Way};
     use dardo_data::Lack;
     use dardo_language::Written;
     use dardo_protocol::Label;
@@ -680,6 +693,39 @@ mod tests {
         let all = page(&View { problem, ..waits }, &own);
         assert_eq!(all.words()[1], "It does not work");
         assert_eq!(all.words().len(), 3, "one thing at a time, and then the foot");
+    }
+
+    /// A try costs them as much as the model is large, so it is for them to say.
+    #[test]
+    fn a_model_that_is_fetched_no_more_comes_with_the_button_for_it() {
+        let stopped = samples::without_model();
+        let holds = View {
+            download: stopped.download.clone(),
+            ..holds()
+        };
+        for view in [&stopped, &holds] {
+            let (mut own, page) = (own(), shown(view));
+            assert_eq!(page.words()[1], "No speech model");
+            assert!(page.0[1].tip.starts_with("The speech model did not come: "));
+            page.press("Try again", &mut own);
+            assert!(matches!(own.wishes()[..], [Wish::Again]));
+        }
+        let other = SpeechModel {
+            spec: "parakeet:v3".into(),
+            is_here: true,
+            hears: vec![],
+        };
+        let hears = View {
+            speech: vec![other],
+            ..holds
+        };
+        let muted = View {
+            download: stopped.download,
+            ..muted()
+        };
+        for (view, why) in [(hears, "another one hears them"), (muted, "they need none")] {
+            assert!(wrong(&view).is_empty(), "{why}");
+        }
     }
 
     #[test]

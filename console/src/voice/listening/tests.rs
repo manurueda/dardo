@@ -594,6 +594,52 @@ fn why_the_model_does_not_come_they_read_once() {
     assert_eq!(world.news(), [model(Model::Comes(0.3)), model(failed)]);
 }
 
+/// Each time can cost them all of it, so nobody else asks for it.
+#[test]
+fn whoever_wants_to_be_heard_has_the_model_fetched_again() {
+    let model = |model| News::Tells(Tells::Model(model));
+    let why = || "what came was not the model".to_owned();
+    for gone in [Model::Failed(why()), Model::Stopped(why())] {
+        let mut world = with(true, Some(481_000_000));
+        world.room.model(gone.clone());
+        world.wait(10).wait(60_000);
+        assert_eq!(
+            (world.news(), world.room.inside().asked_again),
+            (vec![model(gone.clone())], 0)
+        );
+        for (t, nth, typed) in [(1.0, 1, false), (9.0, 2, true)] {
+            // Twice, before anything came of it.
+            for _ in 0..2 {
+                match typed {
+                    true => world.voice.wishes.send(HEAR).unwrap(),
+                    false => drop(world.does(&shortcut(t, 0.1))),
+                }
+                world.wait(10);
+                let comes = vec![model(Model::Comes(0.0))];
+                assert_eq!((world.news(), world.room.inside().asked_again), (comes, nth));
+            }
+            world.room.model(gone.clone());
+            world.wait(10);
+            assert_eq!(world.news(), [model(gone.clone())], "they read it once more");
+        }
+    }
+}
+
+/// The editors of JetBrains have Control twice, too.
+#[test]
+fn control_twice_costs_nobody_a_model_that_comes_wrong() {
+    let why = || "what came was not the model".to_owned();
+    for (gone, asked) in [(Model::Failed(why()), 1), (Model::Stopped(why()), 0)] {
+        let mut world = with(true, Some(481_000_000));
+        world.room.model(gone.clone());
+        world.wait(10).news();
+        world.does(&twice(1.0, 0.1));
+        assert_eq!(world.room.inside().asked_again, asked, "{gone:?}");
+        let reads = if asked == 0 { gone } else { Model::Comes(0.0) };
+        assert_eq!(world.news(), [News::Tells(Tells::Model(reads))]);
+    }
+}
+
 #[test]
 fn with_a_model_that_cannot_run_the_microphone_never_opens() {
     let mut world = with(true, Some(1));

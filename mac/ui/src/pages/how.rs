@@ -88,7 +88,11 @@ mod tests {
         view.shown_in = Written::of("es");
         assert_eq!(how(&view), "Arrancando");
         let (spec, share) = (String::new(), Ok(0.624));
-        view.download = Some(Download { spec, share });
+        view.download = Some(Download {
+            spec,
+            share,
+            is_over: false,
+        });
         assert_eq!(how(&view), "Cargando, 62 %");
         view.talk = Talk::Off;
         assert_eq!(how(&view), "En silencio");
@@ -120,7 +124,11 @@ mod tests {
             (Err("The disk is full.".into()), "Can't hear you"),
         ] {
             let spec = String::new();
-            view.download = Some(Download { spec, share });
+            view.download = Some(Download {
+                spec,
+                share,
+                is_over: false,
+            });
             assert_eq!(how(&view), says);
         }
     }
@@ -132,6 +140,7 @@ mod tests {
             download: Some(Download {
                 spec: String::new(),
                 share: Ok(0.5),
+                is_over: false,
             }),
             ..with(Talk::LiveStarts)
         };

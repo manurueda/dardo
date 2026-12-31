@@ -249,6 +249,10 @@ waits_for_speech_model.short = "ଶୁଣିବା ପାଇଁ ସ୍ପିଚ�
 waits_for_speech_model.full = "ସ୍ପିଚ୍ ମଡେଲ୍ ଡାଉନଲୋଡ୍ ହେଉଛି। ଏହାର ସାହାଯ୍ୟରେ ଏହି Mac ଆପଣଙ୍କ କଥା ଲେଖିନିଏ।"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "ସ୍ପିଚ୍ ମଡେଲ୍ ଡାଉନଲୋଡ୍ ହେଲା ନାହିଁ: {why}। ମୁଁ ନିଜେ ପୁଣି ଚେଷ୍ଟା କରିବି।"
+# en: No speech model
+speech_model_stopped.short = "ସ୍ପିଚ୍ ମଡେଲ୍ ନାହିଁ"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "ସ୍ପିଚ୍ ମଡେଲ୍ ଡାଉନଲୋଡ୍ ହେଲା ନାହିଁ: {why}। ଏହା ବାରମ୍ବାର ଡାଉନଲୋଡ୍ ନ ହେବା ପାଇଁ ମୁଁ ଚେଷ୍ଟା ବନ୍ଦ କଲି।"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ଡିସ୍କରେ {gigabytes} GB ଖାଲି ଜାଗା ଦରକାର"
 # en: the connection broke

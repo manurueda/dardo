@@ -641,6 +641,22 @@ pub fn loading() -> View {
         download: Some(Download {
             spec: "cohere:transcribe-2-nano".into(),
             share: Ok(0.62),
+            is_over: false,
+        }),
+        ..new()
+    }
+}
+
+/// The same did not come, and is fetched again only if they want it.
+pub fn without_model() -> View {
+    let says = &ENGLISH.notices;
+    let why = says.speech_model_stopped.full(says.speech_model_was_another);
+    View {
+        live_waits: Some(Notice::new(says.speech_model_stopped.short, &*why)),
+        download: Some(Download {
+            spec: "cohere:transcribe-2-nano".into(),
+            share: Err(why),
+            is_over: true,
         }),
         ..new()
     }

@@ -251,6 +251,10 @@ waits_for_speech_model.short = "سننے کے لیے اسپیچ ماڈل کا ا
 waits_for_speech_model.full = "اسپیچ ماڈل ڈاؤن لوڈ ہو رہا ہے۔ اسی سے یہ Mac آپ کی بات کو تحریر میں بدلتا ہے۔"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "اسپیچ ماڈل ڈاؤن لوڈ نہ ہو سکا: {why}۔ میں خود ہی دوبارہ کوشش کروں گا۔"
+# en: No speech model
+speech_model_stopped.short = "اسپیچ ماڈل نہیں ہے"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "اسپیچ ماڈل ڈاؤن لوڈ نہ ہو سکا: {why}۔ میں نے کوشش روک دی ہے، تاکہ یہ بار بار ڈاؤن لوڈ نہ ہو۔"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ڈسک پر {gigabytes} GB خالی جگہ چاہیے"
 # en: the connection broke

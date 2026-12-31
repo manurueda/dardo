@@ -241,6 +241,10 @@ waits_for_speech_model.short = "音声モデルを待っています"
 waits_for_speech_model.full = "音声モデルをダウンロードしています。話した言葉は、これを使ってこのMacの中で文字にします。"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "音声モデルをダウンロードできませんでした：{why}。自動でもう一度試します。"
+# en: No speech model
+speech_model_stopped.short = "音声モデルがありません"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "音声モデルをダウンロードできませんでした：{why}。何度もダウンロードしないように、試すのをやめました。"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ディスクに{gigabytes}GBの空きが必要です"
 # en: the connection broke

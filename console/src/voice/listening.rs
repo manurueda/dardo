@@ -328,7 +328,7 @@ impl Listening {
     }
 
     fn press(&mut self, at: f64, is_ours: bool) {
-        if !self.can_hear() {
+        if !self.can_hear(is_ours) {
             return;
         }
         let is_on = self.converses && self.is_on && self.yields().is_none();
@@ -387,8 +387,21 @@ impl Listening {
         }
     }
 
-    /// If not, they read how far the model is.
-    fn can_hear(&self) -> bool {
+    /// If not, they read how far the model is. One that did not come is fetched
+    /// now. That can cost them all of it once more, so one that was given up
+    /// waits for what is surely meant for Dardo.
+    fn can_hear(&mut self, is_ours: bool) -> bool {
+        let is_wanted = match self.speech.is {
+            Some(Model::Failed(_)) => true,
+            Some(Model::Stopped(_)) => is_ours,
+            _ => false,
+        };
+        if is_wanted {
+            self.ears.fetch_again();
+            self.speech.is = Some(Model::Comes(0.0));
+            // Why it does not come is news again.
+            (self.speech.quarters, self.speech.why) = (1, None);
+        }
         let is_ready = self.speech.is == Some(Model::Ready);
         if let Some(model) = self.speech.is.clone().filter(|_| !is_ready) {
             self.tell(News::Tells(Tells::Model(model)));
@@ -448,7 +461,7 @@ impl Listening {
     /// They typed that they want to be heard: from now on, or until they type that they
     /// have finished.
     fn hears_them(&mut self) {
-        let can_hear = self.can_hear();
+        let can_hear = self.can_hear(true);
         match self.converses {
             true if self.yields().is_some() => self.others.let_be(),
             true => self.switch(true),
@@ -474,7 +487,7 @@ impl Listening {
                     is_more
                 }
                 Model::Failed(now) => why.replace(now.clone()).as_ref() != Some(now),
-                Model::Ready | Model::Useless(_) => true,
+                Model::Ready | Model::Stopped(_) | Model::Useless(_) => true,
             };
             *is = Some(model.clone());
             if is_news {

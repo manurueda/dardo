@@ -242,6 +242,10 @@ waits_for_speech_model.short = "Menunggu model suara"
 waits_for_speech_model.full = "Model suara sedang diunduh. Dengan model itu, Mac ini menuliskan apa yang Anda katakan."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Model suara gagal diunduh: {why}. Saya akan mencoba lagi sendiri."
+# en: No speech model
+speech_model_stopped.short = "Model suara belum ada"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Model suara gagal diunduh: {why}. Saya berhenti mencoba agar tidak mengunduhnya berulang kali."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "perlu ruang kosong {gigabytes} GB di disk"
 # en: the connection broke

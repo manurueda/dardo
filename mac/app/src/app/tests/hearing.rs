@@ -31,6 +31,19 @@ async fn ends(world: &World, how: Result<(), &str>) {
     settle().await;
 }
 
+/// It came for nothing once too often.
+async fn gives_up(world: &World) {
+    let download = world.brains.download.take().unwrap();
+    download.gives_up("what came was not the model");
+    settle().await;
+}
+
+/// Within an hour.
+async fn is_fetched(world: &World) -> bool {
+    sleep(Duration::from_secs(3600)).await;
+    world.brains.download.borrow().is_some()
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn live_fetches_it_and_waits_for_it() {
     let mut world = new_here();
@@ -216,6 +229,77 @@ async fn it_is_tried_again_after_a_while() {
     assert_eq!((world.view().live_waits, world.sound.is_open()), (None, true));
     sleep(Duration::from_secs(60)).await;
     assert_eq!(comes(&world), None);
+}
+
+/// Each of these is as large as the model, and a line can be paid by the gigabyte.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_comes_for_nothing_each_time_is_not_fetched_for_ever() {
+    let mut world = new_here();
+    world.start();
+    settle().await;
+    gives_up(&world).await;
+    let why = "The speech model did not come: what came was not the model. I stopped trying, \
+               so that I do not download it again and again.";
+    let (scene, waits) = (world.scene(), world.view().live_waits.unwrap());
+    assert_eq!((&*scene.pill, scene.bubble.as_deref()), ("No speech model", Some(why)));
+    assert_eq!((&*waits.short, &*waits.full), ("No speech model", why));
+    assert!(!is_fetched(&world).await);
+    // This is about something else.
+    world.wish(Wish::Ask("open Notes".into())).await;
+    world.wish(Wish::Talk(true)).await;
+    world.let_go().await;
+    assert!(!is_fetched(&world).await, "they did not ask for it");
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn whoever_wants_it_after_all_has_it_fetched_once_more() {
+    let mut world = new_here();
+    world.start();
+    settle().await;
+    gives_up(&world).await;
+    let begins = Some((EAR.into(), Ok(0.0)));
+    world.wish(Wish::Again).await;
+    assert_eq!(comes(&world), begins);
+    gives_up(&world).await;
+    assert!(!is_fetched(&world).await, "once for each time");
+    world.wish(Wish::Live(false)).await;
+    assert!(!is_fetched(&world).await, "nobody asks for it");
+    world.wish(Wish::Live(true)).await;
+    assert_eq!(comes(&world), begins);
+    ends(&world, Ok(())).await;
+    assert_eq!((world.view().live_waits, world.sound.is_open()), (None, true));
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn another_one_does_not_wait_for_the_one_that_did_not_come() {
+    let mut world = new_here();
+    world.start();
+    settle().await;
+    gives_up(&world).await;
+    world.change(|settings| settings.speech = Some(OTHER.into())).await;
+    let is_other = |view: &View| view.download.as_ref().is_some_and(|download| download.spec == OTHER);
+    assert_eq!(world.until(is_other).await.download.unwrap().share, Ok(0.0));
+}
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn it_is_tried_less_and_less_often_until_the_internet_is_back() {
+    let mut world = new_here();
+    world.start();
+    settle().await;
+    let is_fetched = || world.brains.download.borrow().is_some();
+    for pause in [10, 10, 10, 10, 16, 32, 60, 60] {
+        ends(&world, Err("HTTP 503")).await;
+        sleep(Duration::from_secs(pause - 1)).await;
+        assert!(!is_fetched(), "before {pause} s");
+        sleep(Duration::from_secs(2)).await;
+        assert!(is_fetched(), "after {pause} s");
+    }
+    world.internet(false).await;
+    ends(&world, Err("no server answered")).await;
+    sleep(Duration::from_secs(5)).await;
+    assert!(!is_fetched());
+    world.internet(true).await;
+    assert!(is_fetched(), "at once");
 }
 
 #[tokio::test(flavor = "local", start_paused = true)]

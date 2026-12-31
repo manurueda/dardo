@@ -248,6 +248,10 @@ waits_for_speech_model.short = "Ik wacht op de spraakherkenning"
 waits_for_speech_model.full = "De spraakherkenning is onderweg. Daarmee schrijft deze Mac op wat je zegt."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "De spraakherkenning is niet aangekomen: {why}. Ik probeer het vanzelf opnieuw."
+# en: No speech model
+speech_model_stopped.short = "Geen spraakherkenning"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "De spraakherkenning is niet aangekomen: {why}. Ik probeer het niet meer, zodat die niet steeds opnieuw wordt gedownload."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "er is {gigabytes} GB vrije ruimte op de schijf nodig"
 # en: the connection broke

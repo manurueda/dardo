@@ -248,6 +248,10 @@ waits_for_speech_model.short = "A beszédfelismerő modellre várok"
 waits_for_speech_model.full = "Most töltődik le a beszédfelismerő modell. Ezzel írja le ez a Mac, amit Ön mond."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Nem sikerült letölteni a beszédfelismerő modellt: {why}. Magamtól újra megpróbálom."
+# en: No speech model
+speech_model_stopped.short = "Nincs beszédfelismerő"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Nem sikerült letölteni a beszédfelismerő modellt: {why}. Nem próbálom tovább, hogy ne töltsem le újra meg újra."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "{gigabytes} GB szabad hely kell a lemezen"
 # en: the connection broke

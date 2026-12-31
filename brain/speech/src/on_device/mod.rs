@@ -10,6 +10,7 @@ mod language;
 mod spelling;
 mod store;
 mod titles;
+mod tries;
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -26,6 +27,7 @@ pub use language::tongue_of;
 use spelling::as_the_user_writes;
 pub use store::{Store, StoreError};
 use titles::said_of;
+pub use tries::Tries;
 
 /// Whether what runs the models is here: somebody may have copied the program alone.
 pub fn can_run() -> Result<(), SpeechError> {

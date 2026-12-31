@@ -253,6 +253,10 @@ waits_for_speech_model.short = "Жду модель распознавания �
 waits_for_speech_model.full = "Модель распознавания речи загружается. С ней этот Mac превращает ваши слова в текст."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Модель распознавания речи не загрузилась: {why}. Я сам попробую еще раз."
+# en: No speech model
+speech_model_stopped.short = "Нет модели речи"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Модель распознавания речи не загрузилась: {why}. Я больше не пробую, чтобы не загружать ее снова и снова."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "на диске нужно {gigabytes} ГБ свободного места"
 # en: the connection broke

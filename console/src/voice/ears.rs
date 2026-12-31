@@ -12,17 +12,20 @@ use dardo_http::Http;
 use dardo_kernel::egress::gets_words;
 use dardo_kernel::job::unless;
 use dardo_kernel::{Config, Recognizer, private};
-use dardo_speech::{MODELS, OnDevice, SpeechModel, Store, can_run, find};
+use dardo_speech::{MODELS, OnDevice, SpeechModel, Store, StoreError, Tries, can_run, find};
 use dardo_voice::{Heard, Microphone, Others, Whom};
 use tokio::runtime::Builder;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
-use tokio::time::sleep;
+use tokio::time::{Instant, timeout};
 
+use super::patience::Patience;
 use super::telling::is_not_there;
 use crate::link::{Outsiders, installed};
 
-/// Before a model that did not come is fetched again. It goes on where it was.
+/// Before a model that did not come is fetched again, at least and at most. It
+/// goes on where it was.
 const PAUSE: Duration = Duration::from_secs(10);
+const LONGEST: Duration = Duration::from_secs(60);
 
 /// How far the speech model is.
 #[derive(Debug, Clone, PartialEq)]
@@ -31,6 +34,9 @@ pub enum Model {
     Comes(f64),
     /// It did not come, and why, for the end of a sentence. It is fetched again.
     Failed(String),
+    /// The same, and that has cost them enough: it is fetched again only when
+    /// they want it ([`Ears::fetch_again`]).
+    Stopped(String),
     /// It can write down what they say.
     Ready,
     /// It never will with what is here. Why is a sentence for the user.
@@ -51,6 +57,9 @@ pub trait Ears: Send {
 
     /// Brings the model here, and gets it ready.
     fn prepare(&mut self, config: &Config) -> UnboundedReceiver<Model>;
+
+    /// They want the model now, and it did not come.
+    fn fetch_again(&mut self);
 
     /// Opens the microphone.
     fn listen(&mut self) -> Told<Heard>;
@@ -73,6 +82,8 @@ pub fn here() -> Option<Box<dyn Ears>> {
 #[derive(Default)]
 struct Here {
     turn: Option<Turn>,
+    /// Whoever fetches the model hears here that they want it.
+    wanted: Option<UnboundedSender<()>>,
 }
 
 /// One Dardo hears the user at a time, as one acts. Two would do the same words, a shortcut of
@@ -124,13 +135,18 @@ impl Ears for Here {
 
     fn prepare(&mut self, config: &Config) -> UnboundedReceiver<Model> {
         let (news, told) = unbounded_channel();
+        let (want, mut wanted) = unbounded_channel();
+        self.wanted = Some(want);
         let config = config.clone();
         let failed = news.clone();
         let work = move || {
             let runtime = Builder::new_current_thread().enable_all().build();
             match runtime {
                 // Another program could not fetch it as long as this one does.
-                Ok(runtime) => drop(runtime.block_on(unless(news.closed(), prepare(&config, &news)))),
+                Ok(runtime) => {
+                    let work = prepare(&config, &news, &mut wanted);
+                    let _ = runtime.block_on(unless(news.closed(), work));
+                }
                 Err(why) => tell(&news, Model::Useless(why.to_string())),
             }
         };
@@ -138,6 +154,13 @@ impl Ears for Here {
             tell(&failed, Model::Useless(why.to_string()));
         }
         told
+    }
+
+    fn fetch_again(&mut self) {
+        if let Some(wanted) = &self.wanted {
+            // It has come by now.
+            let _ = wanted.send(());
+        }
     }
 
     fn listen(&mut self) -> Told<Heard> {
@@ -152,18 +175,13 @@ impl Ears for Here {
     }
 }
 
-async fn prepare(config: &Config, news: &UnboundedSender<Model>) {
+async fn prepare(config: &Config, news: &UnboundedSender<Model>, wanted: &mut UnboundedReceiver<()>) {
     let store = Store::new(&config.env);
     if let Some(model) = missing(config, &store) {
         tell(news, Model::Comes(0.0));
         let http = Http::new();
-        while let Err(why) = store
-            .install(model, &http, |share| tell(news, Model::Comes(share)))
-            .await
-        {
-            tell(news, Model::Failed(why.told(config.tongue.lock().texts())));
-            sleep(PAUSE).await;
-        }
+        let comes = |share| tell(news, Model::Comes(share));
+        fetch(async || store.install(model, &http, comes).await, config, news, wanted).await;
     }
     // The first words do not wait for it then. And whoever cannot run it reads why
     // before the microphone opens.
@@ -178,6 +196,35 @@ async fn prepare(config: &Config, news: &UnboundedSender<Model>) {
         news,
         ready.map_or_else(|why| Model::Useless(why.to_string()), |()| Model::Ready),
     );
+}
+
+/// Until it is here. `once`: one try, which goes on where the last one was.
+async fn fetch(
+    once: impl AsyncFn() -> Result<(), StoreError>,
+    config: &Config,
+    news: &UnboundedSender<Model>,
+    wanted: &mut UnboundedReceiver<()>,
+) {
+    let (mut tries, mut patience) = (Tries::default(), Patience::default());
+    while let Err(why) = once().await {
+        // What they asked for until now was this one.
+        while wanted.try_recv().is_ok() {}
+        let goes_on = tries.goes_on(&why);
+        let why = why.told(config.tongue.lock().texts());
+        let now = Instant::now().into_std();
+        let pause = PAUSE.max(patience.failed(now, LONGEST) - now);
+        match goes_on {
+            true => {
+                tell(news, Model::Failed(why));
+                // Whoever asks for it does not wait.
+                let _ = timeout(pause, wanted.recv()).await;
+            }
+            false => {
+                tell(news, Model::Stopped(why));
+                wanted.recv().await;
+            }
+        }
+    }
 }
 
 fn tell(news: &UnboundedSender<Model>, model: Model) {
@@ -207,10 +254,79 @@ fn missing(config: &Config, store: &Store) -> Option<&'static SpeechModel> {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
+    use std::iter;
+
+    use dardo_kernel::SpeechError;
+    use dardo_language::ENGLISH;
     use tempfile::TempDir;
+    use tokio::time::{sleep, sleep_until};
 
     use super::*;
     use crate::testing::env;
+
+    type Done = Result<(), StoreError>;
+
+    fn wrong() -> Done {
+        Err(StoreError::Lost(Box::new(StoreError::Unexpected("a.onnx"))))
+    }
+
+    fn cut_off() -> Done {
+        Err(StoreError::Download(SpeechError::Network))
+    }
+
+    /// When each try begins, in seconds, and what is told of them. After these it
+    /// comes. `lasts`: each of them. `asks`: when they want it.
+    fn fetched(tries: Vec<Done>, lasts: u64, asks: &[u64]) -> (Vec<u64>, Vec<Model>) {
+        let runtime = Builder::new_current_thread().enable_time().start_paused(true).build();
+        runtime.unwrap().block_on(async {
+            let (news, mut told) = unbounded_channel();
+            let (want, mut wanted) = unbounded_channel();
+            let (start, config) = (Instant::now(), Config::default());
+            let (began, tries) = (RefCell::new(vec![]), RefCell::new(tries.into_iter()));
+            let once = async || {
+                began.borrow_mut().push(start.elapsed().as_secs());
+                sleep(Duration::from_secs(lasts)).await;
+                tries.borrow_mut().next().unwrap_or(Ok(()))
+            };
+            let a_day = async {
+                for at in asks {
+                    sleep_until(start + Duration::from_secs(*at)).await;
+                    want.send(()).unwrap();
+                }
+                sleep(Duration::from_secs(86_400)).await;
+            };
+            let _ = unless(a_day, fetch(once, &config, &news, &mut wanted)).await;
+            let told = iter::from_fn(|| told.try_recv().ok()).collect();
+            (began.take(), told)
+        })
+    }
+
+    /// Each time all of it comes, and some pay their line for that.
+    #[test]
+    fn what_is_wrong_each_time_is_fetched_no_more_until_they_want_it() {
+        let all = || iter::repeat_with(wrong).take(9).collect();
+        let why = ENGLISH.notices.speech_model_was_another.to_owned();
+        let (failed, stopped) = (Model::Failed(why.clone()), Model::Stopped(why));
+        let mut told = vec![failed.clone(), failed, stopped.clone()];
+        assert_eq!(fetched(all(), 0, &[]), (vec![0, 10, 20], told.clone()));
+        // Once for each time that they do.
+        told.extend([stopped.clone(), stopped]);
+        let began = vec![0, 10, 20, 500, 900];
+        assert_eq!(fetched(all(), 0, &[500, 900]), (began, told));
+    }
+
+    #[test]
+    fn what_waiting_cures_is_tried_again_and_less_and_less_often() {
+        let all = |count| iter::repeat_with(cut_off).take(count).collect();
+        let (began, told) = fetched(all(9), 0, &[]);
+        assert_eq!(began, [0, 10, 20, 30, 40, 56, 88, 148, 208, 268]);
+        let why = Model::Failed(ENGLISH.notices.speech_model_was_cut_off.into());
+        assert_eq!(told, vec![why; 9]);
+        // They have plugged it in, and do not wait.
+        assert_eq!(fetched(all(1), 0, &[3]).0, [0, 3]);
+        assert_eq!(fetched(all(1), 5, &[3]).0, [0, 15], "that was the first try");
+    }
 
     /// Nothing is fetched, and nobody writes anything down here.
     #[test]

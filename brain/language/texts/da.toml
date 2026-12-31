@@ -248,6 +248,10 @@ waits_for_speech_model.short = "Jeg venter på talegenkendelsen"
 waits_for_speech_model.full = "Talegenkendelsen er på vej. Med den skriver denne Mac ned, hvad du siger."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Talegenkendelsen nåede ikke frem: {why}. Jeg prøver igen af mig selv."
+# en: No speech model
+speech_model_stopped.short = "Talegenkendelsen mangler"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Talegenkendelsen nåede ikke frem: {why}. Jeg er holdt op med at prøve, så den ikke hentes igen og igen."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "Den skal bruge {gigabytes} GB ledig plads på disken"
 # en: the connection broke

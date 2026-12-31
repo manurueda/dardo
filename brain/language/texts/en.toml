@@ -51,6 +51,7 @@ one = "n = 1"
 "claude.is_missing" = 40
 "claude.is_signed_out" = 40
 "claude.was_not_told" = 40
+"notices.speech_model_stopped.short" = 26
 "notices.*.short" = 40
 "notices.cannot_be_stopped" = 40
 "notices.settings_file" = 40
@@ -274,6 +275,10 @@ waits_for_microphone.full = "The microphone stopped: {why}. Live goes on when it
 waits_for_speech_model.short = "Live waits for its speech model"
 waits_for_speech_model.full = "The speech model is on its way. With it this Mac writes down what you say."
 speech_model_failed = "The speech model did not come: {why}. I try again by myself."
+# What came was for nothing too often, so it comes again only when they ask for
+# it. The short one stands beside "Try again".
+speech_model_stopped.short = "No speech model"
+speech_model_stopped.full = "The speech model did not come: {why}. I stopped trying, so that I do not download it again and again."
 # Why it did not come.
 speech_model_needs_room = "it needs {gigabytes} GB of free space on the disk"
 speech_model_was_cut_off = "the connection broke"

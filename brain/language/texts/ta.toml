@@ -248,6 +248,10 @@ waits_for_speech_model.short = "பேச்சு மாடலுக்கா�
 waits_for_speech_model.full = "பேச்சு மாடல் வந்துகொண்டிருக்கிறது. அதை வைத்து இந்த Mac நீங்கள் சொல்வதை எழுத்தாக மாற்றும்."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "பேச்சு மாடல் வந்து சேரவில்லை: {why}. நானே மீண்டும் முயற்சி செய்கிறேன்."
+# en: No speech model
+speech_model_stopped.short = "பேச்சு மாடல் இல்லை"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "பேச்சு மாடல் வந்து சேரவில்லை: {why}. மீண்டும் மீண்டும் பதிவிறக்காமல் இருக்க, முயற்சியை நிறுத்திவிட்டேன்."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "அதற்கு டிஸ்கில் {gigabytes} GB காலி இடம் தேவை"
 # en: the connection broke

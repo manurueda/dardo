@@ -145,6 +145,8 @@ pub struct InTheRoom {
     pub trouble: Option<String>,
     /// So many bytes of the model are still to come. Otherwise it is there at once.
     pub missing: Option<u64>,
+    /// How often they wanted it after it did not come.
+    pub asked_again: usize,
     /// How often the microphone was opened.
     pub opened: usize,
     /// What the brain has not heard yet of what was said here.
@@ -284,6 +286,10 @@ impl Ears for Room {
         }
         inside.model = Some(told);
         news
+    }
+
+    fn fetch_again(&mut self) {
+        self.inside().asked_again += 1;
     }
 
     fn listen(&mut self) -> Told<Heard> {

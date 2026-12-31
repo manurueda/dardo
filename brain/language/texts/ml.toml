@@ -248,6 +248,10 @@ waits_for_speech_model.short = "സ്പീച്ച് മോഡലിനാ�
 waits_for_speech_model.full = "സ്പീച്ച് മോഡൽ ഡൗൺലോഡ് ആകുന്നു. നിങ്ങൾ പറയുന്നത് ഈ Mac എഴുതിയെടുക്കുന്നത് അതുപയോഗിച്ചാണ്."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "സ്പീച്ച് മോഡൽ കിട്ടിയില്ല: {why}. ഞാൻ തനിയെ വീണ്ടും ശ്രമിക്കും."
+# en: No speech model
+speech_model_stopped.short = "സ്പീച്ച് മോഡൽ ഇല്ല"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "സ്പീച്ച് മോഡൽ കിട്ടിയില്ല: {why}. വീണ്ടും വീണ്ടും ഡൗൺലോഡ് ചെയ്യാതിരിക്കാൻ ഞാൻ ശ്രമം നിർത്തി."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "അതിന് ഡിസ്കിൽ {gigabytes} GB ഒഴിഞ്ഞ സ്ഥലം വേണം"
 # en: the connection broke

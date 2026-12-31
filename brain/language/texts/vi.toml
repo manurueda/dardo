@@ -241,6 +241,10 @@ waits_for_speech_model.short = "Đang chờ mô hình giọng nói"
 waits_for_speech_model.full = "Mô hình giọng nói đang được tải về. Nhờ có nó, máy Mac này chuyển lời bạn nói thành chữ."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Không tải được mô hình giọng nói: {why}. Tôi sẽ tự thử lại."
+# en: No speech model
+speech_model_stopped.short = "Thiếu mô hình giọng nói"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Không tải được mô hình giọng nói: {why}. Tôi đã ngừng thử để không phải tải đi tải lại."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "cần {gigabytes} GB trống trên ổ đĩa"
 # en: the connection broke

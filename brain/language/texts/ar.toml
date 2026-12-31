@@ -270,6 +270,10 @@ waits_for_speech_model.short = "الاستماع بانتظار نموذج ال�
 waits_for_speech_model.full = "يجري تنزيل نموذج الكلام. به يحوّل هذا الـ Mac كلامك إلى نص."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "تعذّر تنزيل نموذج الكلام: {why}. سأعيد المحاولة تلقائيًا."
+# en: No speech model
+speech_model_stopped.short = "نموذج الكلام غير موجود"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "تعذّر تنزيل نموذج الكلام: {why}. توقفت عن المحاولة حتى لا أنزّله مرارًا وتكرارًا."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "يحتاج إلى {gigabytes} غيغابايت من المساحة الخالية على القرص"
 # en: the connection broke

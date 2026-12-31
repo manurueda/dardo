@@ -248,6 +248,10 @@ waits_for_speech_model.short = "స్పీచ్ మోడల్ కోసం 
 waits_for_speech_model.full = "స్పీచ్ మోడల్ వస్తోంది. మీరు చెప్పేదాన్ని ఈ Mac దానితోనే టెక్స్ట్‌గా మారుస్తుంది."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "స్పీచ్ మోడల్ రాలేదు: {why}. నేనే మళ్లీ ప్రయత్నిస్తాను."
+# en: No speech model
+speech_model_stopped.short = "స్పీచ్ మోడల్ లేదు"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "స్పీచ్ మోడల్ రాలేదు: {why}. మళ్లీ మళ్లీ డౌన్‌లోడ్ కాకుండా, నేను ప్రయత్నించడం ఆపేశాను."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "దానికి డిస్క్‌లో {gigabytes} GB ఖాళీ స్థలం కావాలి"
 # en: the connection broke

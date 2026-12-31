@@ -248,6 +248,10 @@ waits_for_speech_model.short = "ऐकण्यासाठी स्पीच �
 waits_for_speech_model.full = "स्पीच मॉडेल डाउनलोड होत आहे. त्याच्या मदतीने हा Mac तुमचे बोलणे लिहून घेतो."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "स्पीच मॉडेल डाउनलोड झाले नाही: {why}. मी आपोआप पुन्हा प्रयत्न करेन."
+# en: No speech model
+speech_model_stopped.short = "स्पीच मॉडेल नाही"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "स्पीच मॉडेल डाउनलोड झाले नाही: {why}. ते पुन्हा पुन्हा डाउनलोड होऊ नये म्हणून मी प्रयत्न थांबवला."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "डिस्कवर {gigabytes} GB मोकळी जागा हवी"
 # en: the connection broke

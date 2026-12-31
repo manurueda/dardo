@@ -253,6 +253,10 @@ waits_for_speech_model.short = "Îmi aștept încă modelul vocal"
 waits_for_speech_model.full = "Modelul vocal este pe drum. Cu el, acest Mac scrie ce spuneți."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Modelul vocal nu a sosit: {why}. Încerc din nou singur."
+# en: No speech model
+speech_model_stopped.short = "Lipsește modelul vocal"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Modelul vocal nu a sosit: {why}. Nu mai încerc, ca să nu îl descarc iar și iar."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "are nevoie de {gigabytes} GB de spațiu liber pe disc"
 # en: the connection broke
