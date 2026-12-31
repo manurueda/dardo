@@ -59,12 +59,11 @@ fn with_a_box(shown: Arc<Element>, there: Asked) -> Vec<Found> {
     let listed = shown.clone();
     let boxed = async move {
         let there = there.await?;
-        let is_one = there.is_boxed || says_more(&there, &listed);
         let boxed = || Element {
             is_boxed: true,
             ..(*there).clone()
         };
-        is_one.then(|| Arc::new(boxed()))
+        says_more(&there, &listed).then(|| Arc::new(boxed()))
     };
     let shown = known(shown);
     vec![or_else(Some(boxed.boxed_local().shared()), shown.clone()), shown]
@@ -684,6 +683,18 @@ mod tests {
         for (words, help) in [("Delete", ""), ("Delete", "Delete"), ("Report 12", "Open it")] {
             let only = [("AXStaticText".to_owned(), false)];
             assert_eq!(lands(text(words), link(words, help)), only, "{words}, {help}");
+        }
+        // What stands on a button without a name need not say what it does, and then the list has all of it.
+        for (words, on) in [
+            ("Delete", vec!["AXButton", "AXStaticText"]),
+            ("Go on", vec!["AXStaticText"]),
+        ] {
+            let button = Element {
+                is_boxed: true,
+                ..element("AXButton", words)
+            };
+            let roles: Vec<String> = lands(text(words), button).into_iter().map(|(role, _)| role).collect();
+            assert_eq!(roles, on, "{words}");
         }
     }
 

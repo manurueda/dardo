@@ -16,6 +16,7 @@ use crate::effect::{Effect, Effects};
 use crate::fields::{is_item, is_password, only_helps_to_write, return_may_send, signs_in, takes_text};
 use crate::keys::is_delete_key;
 use crate::misread::Meant;
+use crate::one_yes::says_nothing;
 use crate::person;
 use crate::words::{
     agrees, backs_out, button_does, closes, confirms, effects, grants, has_an_amount, is_of_a_page, matters_unseen,
@@ -47,9 +48,9 @@ fn does_by_name(on: &Element) -> Effects {
 }
 
 /// Its app says of it what the list of its window does not, and that leads to a question: a link "x" whose title is
-/// "Delete". `listed`: the "x" in it.
+/// "Delete", or a [box](Element::is_boxed) with that on it. `listed`: the "x", or the text on the box.
 pub fn says_more(on: &Element, listed: &Element) -> bool {
-    !does_by_name(on).is_subset(&does_by_name(listed))
+    on.is_boxed && !says_nothing(on) || !does_by_name(on).is_subset(&does_by_name(listed))
 }
 
 /// `None`: the line follows its score. So does one that lands where nobody

@@ -546,6 +546,8 @@ fn some_boxes() -> Vec<Element> {
         ("Quit", "Quit"),
         ("Invia messaggio", "Invia"),
         ("Elimina conversazione", "Elimina"),
+        ("Send the report", "Send the report"),
+        ("Find and send", "Send"),
     ]
     .map(|(name, word)| boxed(name, word))
     .to_vec()
@@ -612,4 +614,55 @@ async fn what_nobody_calls_a_button_asks_no_less_later() {
         }
     }
     assert!(less.is_empty(), "{}: {:#?}", less.len(), &less[..less.len().min(40)]);
+}
+
+/// As the eyes tell a button that its app gives no name: by what stands on it.
+fn reads(words: &str) -> Element {
+    Element {
+        label: words.into(),
+        is_boxed: true,
+        ..element("AXButton", "")
+    }
+}
+
+/// "Go on" does not say what it does. Where they read it on a button without a name, that takes no question away and adds
+/// none, now and after a yes or a no.
+#[tokio::test]
+async fn a_word_that_says_nothing_asks_as_no_name_does() {
+    let to_three = "write to Ana, Nora and Theo that I am late";
+    let writes = ("type \"llego tarde\"", Some(element("AXTextArea", "Message to Ana")));
+    let mut other = vec![];
+    for case in Case::all(&[ORDERS[0], ORDERS[5], ORDERS[10], to_three], &[None]) {
+        for words in ["Go on", "Search", "Report 12"] {
+            for yes in [true, false] {
+                let clicks = |on: Option<Element>| [("click 5 5", on.clone()), writes.clone(), ("click 9 9", on)];
+                let hears = case.hears(yes, &clicks(Some(reads(words)))).await;
+                let nameless = case.hears(yes, &clicks(None)).await;
+                if hears != nameless {
+                    other.push(format!("{words} {hears:?}, {nameless:?} | {yes} | {}", case.told()));
+                }
+            }
+        }
+    }
+    assert!(
+        other.is_empty(),
+        "{}: {:#?}",
+        other.len(),
+        &other[..other.len().min(40)]
+    );
+}
+
+/// They read it on the card, and so does the model that wrote the line.
+#[tokio::test]
+async fn the_card_says_what_stands_on_a_button_without_a_name() {
+    let desk = careful_desk(Asks::First, None);
+    desk.user
+        .asked_for
+        .replace(AskedFor::in_words("send the photo to Ana and delete it here"));
+    let verdict = judged(&desk.gate_alone(), "", "click 5 5", Some(&Arc::new(reads("Go on")))).await;
+    assert_eq!(desk.heard().last().unwrap(), "asked: Press “Go on”?");
+    assert_eq!(
+        (verdict.target.clone(), verdict.on().as_deref()),
+        (None, Some("\"Go on\""))
+    );
 }

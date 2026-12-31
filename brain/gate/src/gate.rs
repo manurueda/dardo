@@ -33,7 +33,7 @@ use crate::hidden::Hidden;
 use crate::keyboard::Keyboard;
 use crate::keys::{Held, MODIFIER_KEYS, reported_name};
 use crate::misread::Meant;
-use crate::one_yes::{is_send, says_it_does};
+use crate::one_yes::{says_it_does, says_nothing};
 use crate::payment::paid_by;
 use crate::removes::removes;
 use crate::reply::Reply;
@@ -408,7 +408,17 @@ impl Gate {
         let strictest = without
             .into_iter()
             .fold(by_name, |one, other| one.or_stricter(Some(other)));
-        Verdict { may_send, ..strictest }
+        let (target, reads) = match elements {
+            // Nobody can say what that does. They read "Go on", and a yes to it is one to something without a name.
+            [on] if says_nothing(on) => (None, Some(on.clone())),
+            _ => (strictest.target.clone(), None),
+        };
+        Verdict {
+            may_send,
+            target,
+            reads,
+            ..strictest
+        }
     }
 
     /// `elements`: what the line acts on, as far as anybody knows.
@@ -718,7 +728,7 @@ impl Gate {
         let asked = self.user.asked_for();
         let (does, on) = (verdict.does.as_ref(), verdict.target.as_deref());
         let goes = || asked.has_their_yes(does) || self.looks_twice(&asked, does);
-        verdict.action == Action::Confirm && self.can_send(cmd, on) && !self.is_theirs_alone(on) && goes()
+        verdict.action == Action::Confirm && self.can_send(cmd, on) && !self.is_theirs_alone(&verdict) && goes()
     }
 
     /// The user hears of what could go wrong: they want to, it is another program
@@ -946,8 +956,8 @@ impl Gate {
                 reason: MAY_GO_OUT.into(),
                 ..verdict.or_stricter(Some(Verdict::confirm("").doing([Effect::Sends])))
             },
-            // "Don't send it" gives leave to nothing. And what is called "Send" may send something else.
-            Some(false) if asked.wants_it_sent() && !verdict.target.as_deref().is_some_and(is_send) => {
+            // "Don't send it" gives leave to nothing. And a box that says "Send" may send something else.
+            Some(false) if asked.wants_it_sent() && !verdict.target.as_deref().is_some_and(says_that_it_sends) => {
                 verdict.sending_nothing()
             }
             _ => verdict,
@@ -1023,7 +1033,7 @@ impl Gate {
                 return (Verdict { reason, ..verdict }, false);
             }
             // In the other ways that one asks by itself.
-            if can_send && !self.is_theirs_alone(on) && self.looks_twice(&asked, does) {
+            if can_send && !self.is_theirs_alone(&verdict) && self.looks_twice(&asked, does) {
                 return (self.for_a_second_look(verdict, &Effects::new()), false);
             }
             if self.is_agreed(&verdict) {
@@ -1224,12 +1234,13 @@ impl Gate {
         let hears_of_a_list = || self.way(asked) != Asks::AtOnce || is_held_back();
         let is_another = || asked.has_a_list() && hears_of_a_list() && is_a_message();
         let hears_of_it = !self.settings.may.sends || is_another();
-        verdict.does_send() && hears_of_it && !self.is_theirs_alone(on)
+        verdict.does_send() && hears_of_it && !self.is_theirs_alone(verdict)
     }
 
-    /// Nobody gets what they look for, or a command that they run.
-    fn is_theirs_alone(&self, on: Option<&Element>) -> bool {
-        on.is_some_and(is_search) || self.is_command(on) == Some(true)
+    /// Nobody gets what they look for, or a command that they run. A [box](Element::is_boxed) can say so and send it.
+    fn is_theirs_alone(&self, verdict: &Verdict) -> bool {
+        let is_alone = |on: Option<&Element>| on.is_some_and(is_search) || self.is_command(on) == Some(true);
+        is_alone(verdict.target.as_deref()) && is_alone(verdict.known())
     }
 
     /// Whether the line is there to send what is written.
@@ -1361,7 +1372,7 @@ impl Gate {
         let about = self.asks_about(cmd, verdict, &asked, costs, sends);
         let line = question::Line {
             cmd,
-            on,
+            on: verdict.shown(),
             does,
             about: &about,
             costs,
@@ -1443,6 +1454,11 @@ struct Then {
     /// Else nobody saw what the window shows when it was time to press. One that is slow would show them the same sum
     /// again and again.
     can_look: bool,
+}
+
+/// It stands on a [box](Element::is_boxed), so that is not all that it may do.
+fn says_that_it_sends(on: &Element) -> bool {
+    on.is_boxed && says_it_does(on).contains(&Effect::Sends)
 }
 
 /// When nobody knows what it does, it may be anything.

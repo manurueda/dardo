@@ -2,6 +2,7 @@
 //! the app says can tell. Who gets it stands on the screen, and that is for whoever sees it.
 
 use dardo_kernel::config::split_spec;
+use dardo_lines::buttons::{Does, does};
 use dardo_lines::repeating::Words;
 use dardo_lines::{Command, Deed, Element, Verb};
 
@@ -13,7 +14,7 @@ use crate::gate::uses_a_button;
 use crate::reading::seen;
 use crate::spoken::plain;
 use crate::word_tables::LOOKS;
-use crate::words::{button_does, effects};
+use crate::words::{button_does, effects, speaks_of_money};
 
 /// An app tells no more than the beginning of a long text, on a Mac 120 characters, and of blanks in a row only one is
 /// counted. So many are a beginning, and fewer all of it.
@@ -67,6 +68,12 @@ pub fn may_send_unseen(cmd: &Command, on: Option<&Element>) -> bool {
 pub(crate) fn says_it_does(on: &Element) -> Effects {
     let does = |name| effects(name).into_iter().chain(button_does(name));
     on.own_names().flat_map(does).collect()
+}
+
+/// Neither its names nor its dialog say what it does: "Go on".
+pub(crate) fn says_nothing(on: &Element) -> bool {
+    let is_silent = |words: &str| does(words) == Does::Nothing && effects(words).is_empty() && !speaks_of_money(words);
+    on.names().into_iter().chain([&*on.dialog]).all(is_silent)
 }
 
 /// It takes text, or has a name that says more than how it looks. One that [nobody calls a button](Element::is_boxed)

@@ -540,7 +540,7 @@ impl Runner {
         // A drag can go on from what takes no click.
         let is_click = cmd.has_to_show() && cmd.end_point() == cmd.point();
         let clicked = cmd.point().filter(|_| is_click && !settings.dry_run());
-        let Some(at) = clicked.filter(|_| is_off(verdict.target.as_deref())) else {
+        let Some(at) = clicked.filter(|_| is_off(verdict.shown())) else {
             return false;
         };
         let latest = clock.now() + TURNS_ON_WITHIN;

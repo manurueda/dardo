@@ -108,16 +108,21 @@ fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bo
                 None => boxed(boxes)?,
             };
             let written = is_only_named(&facts).then(|| element.value()).flatten();
+            // Their app does not say that this is its name.
             let by_its_words = || {
                 let label = facts.is_control().then(|| words_for(&element))??;
-                tell(&element, &Facts { label, ..facts.clone() }, None)
+                let found = tell(&element, &Facts { label, ..facts.clone() }, None)?;
+                Some(AxElement {
+                    boxed: Some(true),
+                    ..found
+                })
             };
             // It goes by what is on it, and its app does not say so.
             let is_boxed = is_nameless && !name(&facts).is_empty();
             let around = || Some(name_around(&element)).filter(|name| !name.is_empty());
             let found = tell(&element, &facts, written).or_else(by_its_words)?;
             let found = AxElement {
-                boxed: is_boxed.then_some(true),
+                boxed: found.boxed.or(is_boxed.then_some(true)),
                 ancestor: found
                     .ancestor
                     .or_else(|| (is_boxed && is_control).then(around).flatten()),
@@ -761,7 +766,12 @@ mod tests {
         );
         assert_eq!(told(bin()), (is_boxed, Some("Delete".into()), None));
         let button = |on: Arc<FakeElement>| low("AXButton").around(&[on]);
-        assert_eq!(told(button(bin())), (is_boxed, Some("Delete".into()), None));
+        for on in [bin(), reads("Delete")] {
+            assert_eq!(told(button(on)), (is_boxed, Some("Delete".into()), None));
+        }
+        let title = Attribute::Element(reads("Delete"));
+        let switch = low("AXCheckBox").with("AXTitleUIElement", title);
+        assert_eq!(told(switch), (is_boxed, Some("Delete".into()), None));
         // What is around it is a reason to ask as before.
         let orders = low("AXGroup").titled("Order and pay").around(&[button(bin())]);
         let around = Some("Order and pay".into());
@@ -770,11 +780,6 @@ mod tests {
             assert_eq!(told(button(on.clone()).titled("Delete")).0, None);
             assert_eq!(told(low("AXLink").titled("Report 12").around(&[on])).0, None);
         }
-        assert_eq!(
-            told(button(reads("Delete"))),
-            (None, Some("Delete".into()), None),
-            "all of it is read"
-        );
     }
 
     #[test]

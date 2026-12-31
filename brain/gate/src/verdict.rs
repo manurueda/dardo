@@ -48,6 +48,9 @@ pub struct Verdict {
     /// The element the line acts on, if anybody knows, and of two the one
     /// that made it ask.
     pub target: Option<Arc<Element>>,
+    /// What stands on something that [its app does not name](Element::is_boxed), when that does not say what it does:
+    /// "Go on". Whoever reads of it hears that, and to the rules it has no name: `target` is `None`.
+    pub reads: Option<Arc<Element>>,
     /// It acts in a window of Dardo itself, and that was checked.
     pub own: bool,
     /// All that it lands on is a text that they keep, such as a script in an editor. Nothing runs there what it types.
@@ -135,7 +138,7 @@ impl Verdict {
 
     /// What nobody can take back once this line has run, as far as anybody knows. Nobody gets what one looks for.
     pub fn for_good(&self) -> Effects {
-        let is_looked_for = || self.target.as_deref().is_some_and(is_search);
+        let is_looked_for = || self.known().is_some_and(is_search);
         let deletes = |does: &Effects| does.contains(&Effect::Deletes);
         let all = [
             (Effect::Sends, self.sends || self.does_send() && !is_looked_for()),
@@ -178,6 +181,7 @@ impl Verdict {
             backend: String::new(),
             fast: false,
             target: None,
+            reads: None,
             own: false,
             kept: false,
             may_run: None,
@@ -279,9 +283,14 @@ impl Verdict {
         self.target.as_deref().filter(|on| !on.is_boxed)
     }
 
+    /// What the line acts on, for whoever reads of it.
+    pub fn shown(&self) -> Option<&Element> {
+        self.target.as_deref().or(self.reads.as_deref())
+    }
+
     /// The app's name for what the line acts on, in quotes: `"Send"`.
     pub fn on(&self) -> Option<String> {
-        self.target.as_deref().map(name)
+        self.shown().map(name)
     }
 
     /// `other` when it is stricter, with what judged this one. When both ask,
