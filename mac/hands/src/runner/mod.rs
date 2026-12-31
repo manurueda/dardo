@@ -55,7 +55,7 @@ use crate::came_up::CameUp;
 use crate::echo::Echo;
 use crate::field::Selection;
 use crate::order::{Action, Done, Order, Refusal, Scope};
-use crate::pace::Pace;
+use crate::pace::{Heard, Pace};
 use crate::plan::{Held, Route, To};
 use crate::poster::Poster;
 use crate::touched::Touched;
@@ -98,6 +98,7 @@ pub struct Runner {
     went_down: Option<(Point, To)>,
     /// Of the app that it went down in.
     pace: Option<Pace>,
+    heard: Heard,
     /// The window that a pen draws in, as it was when the line began.
     drawn_in: Option<u32>,
     /// The app behind the others that the last line went to. The next one
@@ -154,6 +155,7 @@ impl Runner {
             touched: Touched::default(),
             held: Held::default(),
             pace: None,
+            heard: Heard::default(),
             went_down: None,
             drawn_in: None,
             app: None,
@@ -297,6 +299,7 @@ impl Runner {
 
     /// What comes now does not go on from the lines until now.
     pub fn forget(&mut self) {
+        self.heard = Heard::default();
         self.app = None;
         self.works_in.clear();
         self.seen.get_mut().clear();

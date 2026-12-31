@@ -1299,6 +1299,26 @@ fn a_pen_goes_down_again_when_the_app_has_seen_it_go_up() {
     assert_eq!(then, (1, 1));
 }
 
+/// A game, or the screen of another computer.
+#[test]
+fn an_app_that_never_answers_is_waited_for_in_one_stroke_of_an_order() {
+    let mut world = world();
+    let app = FakeElement::new("AXApplication").of(NOTES);
+    let app = app.silent_on("AXRole", Unanswered::NoReply);
+    world.desk.describe(NOTES, app.clone());
+    let dots = Action::Trace(vec![vec![INSIDE], vec![INSIDE.moved(9.0, 0.0)], vec![INSIDE]]);
+    let start = Instant::now();
+    assert!(world.act(dots.clone(), &everywhere(Mode::Drive)).is_ok());
+    let (took, asked) = (start.elapsed(), app.reads());
+    assert!(took < Duration::from_secs(4), "2 s, and not for each: {took:?}");
+    assert!(world.act(dots.clone(), &everywhere(Mode::Drive)).is_ok());
+    assert_eq!(app.reads(), asked, "nor in the next line");
+    world.runner.forget();
+    let _ = stops_at(1, &app, world.brake.clone());
+    assert_eq!(world.act(dots, &everywhere(Mode::Drive)), Err("interrupted"));
+    assert_eq!(app.reads(), asked + 1, "another order asks it again");
+}
+
 #[test]
 fn an_order_from_before_a_stop_does_nothing() {
     let mut world = world();

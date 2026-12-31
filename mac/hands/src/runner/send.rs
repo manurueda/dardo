@@ -147,8 +147,8 @@ impl Runner {
                 .map(|window| window.pid)
                 .filter(|app| asks != Some(*app))
         };
-        let pace = self.pace.get_or_insert_with(|| Pace::of(to, clicked));
-        pace.wait(desk, ticket)
+        let pace = self.pace.get_or_insert_with(|| Pace::of(to, clicked, self.heard));
+        pace.wait(desk, ticket, &mut self.heard)
     }
 
     /// Keys for an app go to the window of it that has them, wherever the field

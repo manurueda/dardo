@@ -59,6 +59,40 @@ fn whatever_stops_a_click_stops_it_where_it_is() {
     assert!(world.runner.held().is_empty());
 }
 
+/// Whoever stops it in the middle of a stroke waits for the answer that the hands are waiting for, however long the
+/// stroke has gone on, and for no other step.
+#[test]
+fn a_stop_ends_a_slow_stroke_with_the_answer_under_way() {
+    for answer in [1, 20] {
+        let mut world = world();
+        let app = FakeElement::new("AXApplication").of(NOTES);
+        world.desk.describe(NOTES, app.clone());
+        let (asked, after) = (AtomicUsize::new(0), Arc::new(AtomicUsize::new(0)));
+        let (sent, brake, more) = (world.sent.clone(), world.brake.clone(), after.clone());
+        let _ = app.meanwhile(move || {
+            // From the pen going down until it is up again.
+            if !matches!(sent.so_far().last(), Some(Input::Down { .. } | Input::Draw(..))) {
+                return;
+            }
+            match asked.fetch_add(1, Ordering::Relaxed) + 1 {
+                now if now == answer => brake.pull(),
+                now if now > answer => _ = more.fetch_add(1, Ordering::Relaxed),
+                _ => thread::sleep(Duration::from_millis(40)),
+            }
+        });
+        let stopped = world.act(Action::Trace(vec![line()]), &everywhere(Mode::Drive));
+        assert_eq!(stopped, Err("interrupted"));
+        assert!(
+            after.load(Ordering::Relaxed) <= 2,
+            "the app and the page in it, and no other step"
+        );
+        let sent = world.sent.sent();
+        let at = if answer == 1 { INSIDE } else { drawn(&sent) };
+        assert_eq!(lifted(&sent), [at], "it goes up where it is");
+        assert!(world.runner.held().is_empty());
+    }
+}
+
 #[test]
 fn a_window_that_comes_over_it_gets_none_of_it() {
     for mode in [Mode::Drive, Mode::Background] {
