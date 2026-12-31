@@ -38,8 +38,8 @@ so mute it when others talk. `dardo --stt off` never listens.
 **What you say** is written down on your own computer: the words go to whoever thinks, and your voice to
 nobody, unless your settings name a service for it.
 
-**It cannot yet** talk back, so you read what it answers. Nor can it see a second screen, go to a tab by its
-name or update itself.
+**It cannot yet** talk back, so you read what it answers. Nor can it draw a picture, see a second screen, go to
+a tab by its name or update itself.
 
 ## A model of your own
 
