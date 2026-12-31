@@ -423,7 +423,7 @@ async fn it_thinks_with_the_one_that_was_measured_and_has_one_tool() {
             let no = ["unsupported", "No execution environment"];
             assert!(no.iter().any(|no| answer.contains(no)), "{version}, {name}: {answer}");
         };
-        UNASKED.map(refused);
+        UNASKED.into_iter().for_each(refused);
         if is_old(version) {
             let (mut tools, tried) = in_code(&asked);
             tools.retain(|tool| !ALWAYS.contains(tool));
