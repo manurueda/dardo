@@ -377,8 +377,10 @@ impl Planning {
     /// Before a task asks a model for the first time. Once for each thing that they ask: what they close after that stays
     /// closed for all that goes on by itself.
     pub(super) async fn opens(&self, model: &str) {
-        if !self.was_opened.replace(true) {
+        if !self.was_opened.get() {
+            // Whoever is broken off here has not waited for it to the end, and somebody goes on with that task.
             self.place.services.opens(model).await;
+            self.was_opened.set(true);
         }
     }
 
