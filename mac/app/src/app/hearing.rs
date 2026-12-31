@@ -137,7 +137,14 @@ impl App {
             false => self.offline().into(),
         };
         if is_over {
-            self.notify(&Notice::new(shown.notices.speech_model_stopped.short, &*why));
+            // Another one may hear them all the same.
+            let is_deaf = !self.view.speech.iter().any(|model| model.is_here);
+            let short = if is_deaf {
+                shown.notices.speech_model_stopped.short
+            } else {
+                &why
+            };
+            self.notify(&Notice::new(short, &*why));
         } else if self.why_it_did_not_come() != Some(&why) {
             // It is tried again and again, and the same reason is no news.
             self.evidence().fails_in_passing(&why);

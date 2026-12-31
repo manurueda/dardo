@@ -381,3 +381,23 @@ async fn another_one_does_its_work_until_then() {
     ends(&world, Ok(())).await;
     assert!(world.sound.is_open() && world.brains.started().len() == 1, "it goes on");
 }
+
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn another_one_does_its_work_when_it_never_comes() {
+    let mut world = new_here();
+    let models = vec![speech_model(EAR, false), speech_model(OTHER, true)];
+    world.brains.speech_models.replace(models);
+    world.start();
+    settle().await;
+    gives_up(&world).await;
+    let why = "The speech model did not come: what came was not the model. I stopped trying, \
+        so that I do not download it again and again.";
+    let (scene, view) = (world.scene(), world.view());
+    let told = (&*scene.pill, scene.bubble.as_deref());
+    assert_eq!(
+        told,
+        ("The speech model did not come: what…", Some(why)),
+        "there is one"
+    );
+    assert_eq!((view.live_waits, world.sound.is_open()), (None, true));
+}
