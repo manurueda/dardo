@@ -4,6 +4,7 @@
 //! reads the same line again. All of them do it with this crate.
 
 pub mod apps;
+pub mod boxes;
 pub mod buttons;
 pub mod called;
 pub mod closed;

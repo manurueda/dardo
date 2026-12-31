@@ -2,8 +2,10 @@
 
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, ProcessProbe, TargetBinding};
+use dardo_lines::boxes::Named;
 
 use super::around::{outwards, tell};
+use super::boxed;
 use super::roles::{ROLE_PAGE_TAB_LIST, ROLE_PANEL, has_state, state};
 use super::{MAX_DEPTH, NodeInfo, ObjRef, Source, role_of};
 
@@ -79,7 +81,8 @@ fn is_in([x, y]: [i32; 2], area: [i32; 4]) -> bool {
 }
 
 /// The control or the field that takes a click at a place of a window, without
-/// what is written in it. `apps`: the connections of the program whose window it
+/// what is written in it. What only [goes by the name](boxed::name_of) of a
+/// button is one, too. `apps`: the connections of the program whose window it
 /// is. `None`: there is none, or nobody can say which one it is.
 pub fn under(
     src: &mut dyn Source,
@@ -93,24 +96,65 @@ pub fn under(
     let from = on_top(src, apps, window, place).unwrap_or(top);
     let there = innermost(src, from, &window.said(place, &told));
     let chain = outwards(src, &there)?;
-    let taker = chain.iter().take(TAKES).position(|(_, info)| takes_a_click(info))?;
-    let chain = &chain[taker..];
-    let area = window.place_of(&chain.first()?.1).filter(|area| is_in(place, *area))?;
-    let node = tell(src, probe, chain, window.owner, Some(area), picture)?;
+    let near = &chain[..chain.len().min(TAKES)];
+    let taker = near.iter().position(|(_, info)| takes_a_click(info));
+    // What is written on a button is its name. A picture on one can do
+    // something else: the bin on the row of a mail.
+    let is_shown = |nth: usize| nth > 0 && !is_a_field(&near[nth].1) && role_of(&near[0].1) != "text";
+    let on_it = &near[..taker.unwrap_or(near.len())];
+    let named = taker.is_none_or(is_shown).then(|| boxed::name_of(src, on_it, window, picture)).flatten();
+    let nth = taker.or(named.as_ref().map(|named| named.nth))?;
+    let (_, info) = &chain[nth];
+    let area = window.place_of(info).filter(|area| is_in(place, *area))?;
+    let node = tell(src, probe, &chain[nth..], window.owner, Some(area), picture)?;
+    let node = match named {
+        Some(named) => goes_by(named, node, taker.is_some()),
+        None => node,
+    };
     // A field takes text, whatever it is called. Of a button without a name
     // nobody knows what it does.
-    let is_known = node.title.is_some() || node.label.is_some() || matches!(&*node.role, "field" | "terminal");
+    let has_a_name = [&node.title, &node.label, &node.placeholder].into_iter().any(Option::is_some);
+    let is_known = has_a_name || is_a_field(info);
     is_known.then_some(node)
+}
+
+/// The brain hears of a box as a button: it asks before it presses one of this
+/// name. Of a button it hears both names, its own and the one of the picture.
+fn goes_by(Named { name, does, .. }: Named, node: AxNode, is_a_control: bool) -> AxNode {
+    let node = match is_a_control {
+        true => AxNode {
+            boxed: node.title.is_none(),
+            ..node
+        },
+        false => AxNode {
+            role: "button".into(),
+            title: Some(name),
+            boxed: true,
+            ..node
+        },
+    };
+    // It knows a word by itself in more languages than in a sentence.
+    let is_told = [&node.title, &node.label].into_iter().flatten().any(|told| *told == does);
+    AxNode {
+        placeholder: (!is_told).then_some(does),
+        ..node
+    }
 }
 
 /// What a click on anything else does, only its app knows: on a text, a picture,
 /// a row.
 fn takes_a_click(info: &NodeInfo) -> bool {
-    let takes = matches!(
-        role_of(info),
-        "button" | "checkbox" | "combobox" | "field" | "link" | "menuitem" | "radio" | "slider" | "tab" | "terminal"
-    );
-    takes && has_state(&info.states, state::SHOWING)
+    is_a_control(info) && has_state(&info.states, state::SHOWING)
+}
+
+pub fn is_a_control(info: &NodeInfo) -> bool {
+    let is_pressed =
+        matches!(role_of(info), "button" | "checkbox" | "combobox" | "link" | "menuitem" | "radio" | "slider" | "tab");
+    is_pressed || is_a_field(info)
+}
+
+fn is_a_field(info: &NodeInfo) -> bool {
+    matches!(role_of(info), "field" | "terminal")
 }
 
 /// The same window in the words of its app.
@@ -175,7 +219,7 @@ fn page_of(src: &mut dyn Source, notebook: &ObjRef) -> Option<ObjRef> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::atspi::roles::ROLE_DIALOG;
+    use crate::atspi::roles::{ROLE_DIALOG, ROLE_HEADING};
     use crate::atspi::target_apps;
     use crate::atspi::testing::{APP, FakeBus, alive, obj};
 
@@ -187,6 +231,9 @@ mod tests {
     };
     const BUTTON: u32 = 43;
     const LABEL: u32 = 29;
+    const IMAGE: u32 = 27;
+    /// `<div>`.
+    const SECTION: u32 = 85;
 
     /// What a click there would press, in a picture of half the size.
     fn click(bus: &mut FakeBus, place: [i32; 2]) -> Option<AxNode> {
@@ -196,7 +243,9 @@ mod tests {
         };
         let apps = target_apps(bus, APP, &alive()).unwrap();
         let found = under(bus, &alive(), &apps, &WINDOW, place, &picture);
-        assert!(bus.text_reads.is_empty(), "what is written there is nobody's business");
+        let info = |read: &ObjRef| &bus.nodes[read].0;
+        let is_theirs = |read: &ObjRef| is_a_field(info(read)) || has_state(&info(read).states, state::EDITABLE);
+        assert!(!bus.text_reads.iter().any(is_theirs), "what is written there is nobody's business");
         found
     }
 
@@ -303,12 +352,85 @@ mod tests {
         }
     }
 
+    /// What it is called, what it says that it does if that is not all of it, and whether its app calls it so.
+    fn told(found: Option<AxNode>) -> Option<(String, Option<String>, bool)> {
+        found.map(|node| (node.title.or(node.label).unwrap(), node.placeholder, node.boxed))
+    }
+
     #[test]
-    fn of_a_text_nobody_knows_what_a_click_on_it_does() {
-        let mut bus = FakeBus::fixture();
-        bus.put("/text", LABEL, "Delete", [300, 250, 100, 20], &[]);
-        bus.show("/text");
-        assert_eq!(click(&mut bus, [310, 260]), None);
+    fn of_most_texts_nobody_knows_what_a_click_on_them_does() {
+        let row = 32;
+        for (role, name) in [
+            (SECTION, "Report 12"),
+            (SECTION, "Delete the old files first"),
+            (ROLE_HEADING, "Delete"),
+            (row, "Delete"),
+        ] {
+            let mut bus = FakeBus::fixture();
+            bus.put("/text", LABEL, name, [300, 250, 100, 20], &[]);
+            bus.put("/around", role, "", [300, 250, 100, 20], &["/text"]);
+            bus.show("/around");
+            assert_eq!(click(&mut bus, [310, 260]), None, "{role} {name}");
+        }
+    }
+
+    /// `<div onclick>Delete</div>`, a picture with that name, and an app that draws its buttons itself.
+    #[test]
+    fn what_a_page_made_a_button_is_one() {
+        let boxed = |name: &str, does: Option<&str>| Some((name.into(), does.map(String::from), true));
+        let (on_it, beside_it) = ([310, 260], [285, 245]);
+        let everywhere = &[on_it, beside_it][..];
+        for (role, name, does, places) in [
+            (LABEL, "Delete", None, everywhere),
+            (LABEL, "Pay 40 €", Some("Pay €"), everywhere),
+            (IMAGE, "Send", None, &[on_it]),
+        ] {
+            let mut bus = FakeBus::fixture();
+            bus.put("/it", role, name, [300, 250, 40, 20], &[]);
+            bus.put("/box", SECTION, "", [280, 240, 100, 40], &["/it"]);
+            bus.show("/box");
+            for place in places {
+                let found = click(&mut bus, *place);
+                assert_eq!(found.as_ref().map(|node| &*node.role), Some("button"), "{name} at {place:?}");
+                assert_eq!(told(found), boxed(name, does), "{name} at {place:?}");
+            }
+        }
+    }
+
+    /// Firefox lists no text: the box around it says what is written there.
+    #[test]
+    fn a_box_says_what_is_written_in_it() {
+        let written = |text: &str| {
+            let mut bus = FakeBus::fixture();
+            bus.put("/box", SECTION, "", [280, 240, 100, 40], &[]);
+            let (info, _, said) = bus.nodes.get_mut(&obj(":1.5", "/box")).unwrap();
+            info.interfaces.push("org.a11y.atspi.Text".into());
+            *said = Some(text.into());
+            bus.show("/box");
+            bus
+        };
+        let found = |text: &str| click(&mut written(text), [300, 250]);
+        assert_eq!(told(found("\u{fffc} Delete")), Some(("Delete".into(), None, true)));
+        assert_eq!(told(found("Ada wants to delete it")), None);
+        // What somebody writes there is not looked at.
+        let mut bus = written("Delete");
+        bus.set("/box", state::EDITABLE);
+        assert_eq!(told(click(&mut bus, [300, 250])), None);
+    }
+
+    /// The bin on the row of a mail, which is a link.
+    #[test]
+    fn a_picture_on_a_link_can_do_something_else() {
+        let link = 88;
+        for (name, is_boxed) in [("Report 12", false), ("", true)] {
+            let mut bus = FakeBus::fixture();
+            bus.put("/bin", IMAGE, "Delete", [300, 250, 20, 20], &[]);
+            bus.put("/link", link, name, [280, 240, 100, 40], &["/bin"]);
+            bus.show("/link");
+            let node = click(&mut bus, [310, 260]).unwrap();
+            assert_eq!((&*node.role, node.placeholder.as_deref(), node.boxed), ("link", Some("Delete"), is_boxed));
+            assert_eq!(click(&mut bus, [285, 245]).and_then(|node| node.placeholder), None);
+        }
     }
 
     /// It tells every place as one in its window.

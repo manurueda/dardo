@@ -3,6 +3,7 @@
 //! lists the elements of a whole screen.
 
 use dardo_console::privacy::{AxNode, dialog_text};
+use dardo_lines::boxes::{self, App, Kind, Named, Shown};
 
 use super::{UiaElement, is_dialog, non_empty, role, to_ax};
 
@@ -23,16 +24,85 @@ pub trait Outwards {
     fn named(&self, nth: usize) -> Option<UiaElement>;
     /// The same with what is in it, as much of it as says what a dialog asks.
     fn whole(&self, nth: usize) -> Option<UiaElement>;
+    /// So many pixels of the screen are one point.
+    fn dense(&self) -> f64;
 }
 
 /// What a click on the first of them presses, and no word of what is written in
 /// it. `None`: nothing there takes one, or nothing says what it is.
 pub fn clicked(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Option<AxNode> {
     let kinds = around.kinds();
-    let nth = password(kinds).or_else(|| takes_a_click(kinds))?;
+    let Some(nth) = password(kinds).or_else(|| takes_a_click(kinds)) else {
+        return boxed(around, start_time);
+    };
     let node = tell(around, nth, start_time)?;
     let is_named = node.title.is_some() || node.label.is_some();
     (is_named || is_written_in(&kinds[nth])).then_some(node)
+}
+
+/// What a page made a button and its browser calls a box, a picture or a text:
+/// `<div onclick>Delete</div>`. The brain hears of it as a button: it asks
+/// before it presses one of [this name](boxes::name_of).
+fn boxed(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Option<AxNode> {
+    let size = |of: &UiaElement| [of.rect[2], of.rect[3]].map(|side| side as f64 / around.dense());
+    let near = around.kinds().iter().take(TAKES);
+    let low = near.take_while(|kind| boxes::is_low(size(kind))).count();
+    let named: Vec<UiaElement> = (0..low).map(|nth| around.named(nth)).collect::<Option<_>>()?;
+    let shown = |of: &UiaElement| Shown {
+        kind: match role(of.control_type) {
+            _ if of.is_heading => Kind::Heading,
+            "text" => Kind::Text,
+            _ => Kind::Other,
+        },
+        size: Some(size(of)),
+        // A text is called what is written in it.
+        names: match role(of.control_type) {
+            "text" => vec![of.help_text.clone()],
+            _ => vec![of.name.clone(), of.help_text.clone()],
+        },
+    };
+    let shown: Vec<Shown> = named.iter().map(shown).collect();
+    let Named { nth, name, does } = boxes::name_of(&shown, &mut Asked { around, named: &named })?;
+    let node = tell(around, nth, start_time)?;
+    Some(AxNode {
+        role: "button".into(),
+        label: node.label.filter(|label| *label != name),
+        // It knows a word by itself in more languages than in a sentence.
+        placeholder: (does != name).then_some(does),
+        title: Some(name),
+        boxed: true,
+        ..node
+    })
+}
+
+struct Asked<'a> {
+    around: &'a dyn Outwards,
+    named: &'a [UiaElement],
+}
+
+impl App for Asked<'_> {
+    fn text(&mut self, nth: usize) -> Option<String> {
+        non_empty(&self.named[nth].name)
+    }
+
+    /// One that says so [takes the click](takes_a_click), and is no box.
+    fn can_press(&mut self, _nth: usize) -> bool {
+        false
+    }
+
+    fn texts(&mut self, nth: usize) -> Vec<String> {
+        let mut texts = vec![];
+        let mut left: Vec<UiaElement> = self.around.whole(nth).into_iter().collect();
+        while let Some(part) = left.pop() {
+            match role(part.control_type) {
+                "text" => texts.push(part.name),
+                "group" | "image" if !part.is_password => left.extend(part.children),
+                // What is on a control in it is about that one.
+                _ => {}
+            }
+        }
+        texts
+    }
 }
 
 /// What has the keys, whatever it is. The first of them says that it has.
@@ -239,6 +309,9 @@ mod tests {
         fn whole(&self, nth: usize) -> Option<UiaElement> {
             (!self.hangs).then(|| self.all[nth].clone())
         }
+        fn dense(&self) -> f64 {
+            1.0
+        }
     }
 
     /// Its role and the first of its names.
@@ -263,8 +336,24 @@ mod tests {
 
     #[test]
     fn what_no_click_is_for_is_told_by_nobody() {
-        for nothing in [some(TEXT, "Delete"), some(IMAGE, "Delete"), some(PANE, "Delete")] {
-            assert_eq!(App::new([nothing]).clicked(), None);
+        let delete = || some(TEXT, "Delete");
+        let heading = |of: UiaElement| UiaElement { is_heading: true, ..of };
+        let high = |of: UiaElement| UiaElement { rect: [0, 0, 300, 200], ..of };
+        let holds = |inside: &[&str]| UiaElement {
+            children: inside.iter().map(|text| some(TEXT, text)).collect(),
+            ..some(GROUP, "")
+        };
+        for nothing in [
+            vec![some(TEXT, "Report 12")],
+            vec![heading(delete())],
+            vec![delete(), heading(some(GROUP, ""))],
+            vec![high(some(IMAGE, "Delete"))],
+            // The words of a sentence, and a row with more to read in it.
+            vec![some(TEXT, "delete the old files")],
+            vec![delete(), holds(&["Do not", "Delete", "the old files yet"])],
+        ] {
+            let told = format!("{nothing:?}");
+            assert_eq!(App::new(nothing).clicked(), None, "{told}");
         }
         // A page is under all that is on it, and its title is not what is there.
         let page = some(DOCUMENT, "How to delete a note");
@@ -276,6 +365,29 @@ mod tests {
         // Far out it is something else.
         let far = (0..TAKES).map(|_| some(GROUP, "")).chain([some(BUTTON, "Delete")]);
         assert_eq!(App::new(far).clicked(), None);
+    }
+
+    #[test]
+    fn what_a_page_made_a_button_is_one() {
+        let around = |inside: UiaElement| UiaElement {
+            children: vec![inside],
+            ..some(GROUP, "")
+        };
+        let on_it = |inside: UiaElement| vec![inside.clone(), around(inside)];
+        for (app, name, does) in [
+            (vec![some(TEXT, "Delete")], "Delete", None),
+            (on_it(some(TEXT, "Delete")), "Delete", None),
+            // Beside the text, in the same box.
+            (vec![around(some(TEXT, "Pay 40 €"))], "Pay 40 €", Some("Pay €")),
+            (on_it(some(IMAGE, "Send")), "Send", None),
+            (vec![some(IMAGE, ""), some(GROUP, "Delete")], "Delete", None),
+        ] {
+            let node = App::new(app).clicked().expect(name);
+            assert_eq!((&*node.role, node.title.as_deref(), node.boxed), ("button", Some(name), true));
+            assert_eq!(node.placeholder.as_deref(), does, "{name}");
+        }
+        // A button says itself that it is one.
+        assert!(!App::new([some(BUTTON, "Delete")]).clicked().unwrap().boxed);
     }
 
     #[test]

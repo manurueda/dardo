@@ -16,7 +16,7 @@ use zbus::blocking::{Connection, MessageIterator};
 use zbus::zvariant::{DynamicType, OwnedObjectPath, OwnedValue, Type, Value};
 use zbus::{MatchRule, block_on, message};
 
-use crate::atspi::{NodeInfo, ObjRef, Source, press_action_index, text_length};
+use crate::atspi::{NodeInfo, ObjRef, Source, is_a_press, press_action_index, text_length};
 
 const REGISTRY: &str = "org.a11y.atspi.Registry";
 const ROOT: &str = "/org/a11y/atspi/accessible/root";
@@ -275,6 +275,11 @@ impl Source for DbusSource {
 
     fn text(&mut self, o: &ObjRef, max: i32) -> Option<String> {
         self.call(&o.bus, &o.path, TEXT, "GetText", &(0i32, max)).ok()
+    }
+
+    fn can_press(&mut self, o: &ObjRef) -> bool {
+        let first: Result<String, _> = self.call(&o.bus, &o.path, ACTION, "GetName", &(0i32,));
+        first.is_ok_and(|name| is_a_press(&name))
     }
 
     fn do_action(&mut self, o: &ObjRef, preferred: &[&str]) -> Result<(), String> {

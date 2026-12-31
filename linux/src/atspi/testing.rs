@@ -17,6 +17,8 @@ pub struct FakeBus {
     pub parents: HashMap<ObjRef, ObjRef>,
     /// The last one that got the keys.
     pub keys: Option<ObjRef>,
+    /// They say that a click does something.
+    pub pressable: Vec<ObjRef>,
     pub text_reads: Vec<ObjRef>,
     pub info_reads: Vec<ObjRef>,
     pub acted: Vec<(String, ObjRef)>,
@@ -271,6 +273,10 @@ impl Source for FakeBus {
         self.text_reads.push(o.clone());
         self.nodes.get(o).and_then(|n| n.2.clone())
     }
+    fn can_press(&mut self, o: &ObjRef) -> bool {
+        self.pressable.contains(o)
+    }
+
     fn do_action(&mut self, o: &ObjRef, _preferred: &[&str]) -> Result<(), String> {
         self.acted.push(("press".into(), o.clone()));
         Ok(())

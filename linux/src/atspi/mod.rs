@@ -13,6 +13,7 @@
 //! - Hidden subtrees (no SHOWING state) are skipped, and the walk is capped.
 
 mod around;
+mod boxed;
 mod focus;
 mod roles;
 #[cfg(test)]
@@ -84,6 +85,9 @@ pub trait Source {
     fn app_name(&mut self, app: &ObjRef) -> Option<String> {
         self.info(app).ok().map(|i| i.name)
     }
+    /// Whether it says itself that a click does something there: its own first action, and not the one of what is
+    /// around it.
+    fn can_press(&mut self, obj: &ObjRef) -> bool;
     /// Action.DoAction on the first action named in `preferred`. An element
     /// with none of them is refused: action 0 could be anything.
     fn do_action(&mut self, obj: &ObjRef, preferred: &[&str]) -> Result<(), String>;
@@ -111,6 +115,12 @@ pub const PRESS_ACTIONS: [&str; 12] = [
     "switch",
     "clickancestor",
 ];
+
+/// Whether an action of this name presses the element itself, and not what is around it.
+pub fn is_a_press(action: &str) -> bool {
+    let action = action.to_lowercase();
+    PRESS_ACTIONS.contains(&&*action) && action != "clickancestor"
+}
 
 /// How long a text is for the toolkit that takes it. It cuts it there.
 pub fn text_length(text: &str, toolkit: &str) -> usize {

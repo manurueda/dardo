@@ -17,6 +17,8 @@ use windows::Win32::UI::Accessibility::{
     CUIAutomation8, IUIAutomation2, IUIAutomationCacheRequest, IUIAutomationElement, IUIAutomationTreeWalker,
     TreeScope, TreeScope_Children, TreeScope_Element,
 };
+use windows::Win32::UI::HiDpi::GetDpiForSystem;
+use windows::Win32::UI::WindowsAndMessaging::USER_DEFAULT_SCREEN_DPI;
 
 use super::{err, flag, known, parts, request};
 use crate::uia::alone::{Outwards, clicked, focused};
@@ -175,6 +177,11 @@ struct Around<'a> {
 }
 
 impl Outwards for Around<'_> {
+    fn dense(&self) -> f64 {
+        // SAFETY: it only asks the system for a number.
+        f64::from(unsafe { GetDpiForSystem() }) / f64::from(USER_DEFAULT_SCREEN_DPI)
+    }
+
     fn kinds(&self) -> &[UiaElement] {
         &self.kinds
     }

@@ -36,6 +36,7 @@ speech-beside = ["speech-models", "dardo-speech/engine-beside"]
 
 [dependencies]
 dardo-console.workspace = true
+dardo-lines.workspace = true
 dardo-picture.workspace = true
 dardo-protocol.workspace = true
 dardo-speech.workspace = true
