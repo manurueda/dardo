@@ -147,7 +147,11 @@ fn an_app_has_opened_once_the_keys_go_there() {
         });
         let start = Instant::now();
         let done = world.open("Chat", &drive()).unwrap();
-        assert_eq!((who_gets_the_keys(&world), done.stayed_behind), (Some(CHAT), false), "{why}");
+        assert_eq!(
+            (who_gets_the_keys(&world), done.stayed_behind),
+            (Some(CHAT), false),
+            "{why}"
+        );
         assert!(
             done.at > start + SHOWS_WITHIN,
             "{why}: an older picture does not show it"
@@ -320,6 +324,32 @@ fn what_is_there_gets_its_keys_at_once() {
         world.goes_at_once(Order::Open("Chat".into()), &drive(), "it was in front");
         world.goes_at_once(Order::Act(key), &drive(), "it was in front");
     }
+}
+
+/// It ran before, and its windows are those of the app. It can be in front already.
+#[test]
+fn a_program_in_the_folder_of_the_app_is_the_app() {
+    let ways = [(TERMINAL, false), (HELPER, false), (TERMINAL, true)];
+    each(&ways, |(front, is_an_app_by_itself)| {
+        let mut world = with_a_terminal();
+        let desk = world.desk.clone();
+        desk.open_app(HELPER, "Chat Windows", "org.example.chat.windows");
+        desk.lies_at(HELPER, "/Applications/Chat.app/Contents/Chat Windows.app".as_ref());
+        desk.open_window(4, HELPER, WINDOW);
+        if !is_an_app_by_itself {
+            desk.leave_the_dock(HELPER);
+        }
+        desk.bring_forward(front);
+        world.mac.then(move || desk.bring_forward(HELPER));
+        let start = Instant::now();
+        let done = world.open("Chat", &drive()).unwrap();
+        assert_eq!(done.stayed_behind, is_an_app_by_itself);
+        if is_an_app_by_itself {
+            return world.refuses(text("Call the plumber"), "it is not the app that was opened");
+        }
+        assert!(start.elapsed() < 2 * SHOWS_WITHIN, "{:?}", start.elapsed());
+        world.goes_at_once(Order::Act(text("Call the plumber")), &drive(), "it is there");
+    });
 }
 
 /// The browser is in front already, with another page that may have the caret.

@@ -125,6 +125,7 @@ impl Runner {
         let is_there = match app.filter(|app| self.is_running(*app)) {
             // While it shows nothing yet, the front would go back to the one before.
             Some(app) if app.pid == keys => self.front() == Some(app) || !self.is_front(app),
+            Some(app) if self.is_part_of(app.pid, keys) => true,
             _ if self.is_macos_asking(keys) => return Goes::ToMacos,
             // macOS can be a second late to say who is in front.
             _ if before.there.contains(&Some(keys)) => false,
@@ -134,6 +135,16 @@ impl Runner {
             None => true,
         };
         if is_there { Goes::There } else { Goes::Elsewhere }
+    }
+
+    /// The windows of some apps are of another program in their folder, as those of Steam.
+    /// One with a place in the Dock is an app by itself, as the Simulator in Xcode.
+    fn is_part_of(&self, app: i32, keys: i32) -> bool {
+        let part = self.desk.running(keys).filter(|part| !part.in_dock);
+        let paths = part
+            .and_then(|part| part.path)
+            .zip(self.desk.running(app).and_then(|app| app.path));
+        paths.is_some_and(|(part, app)| part.starts_with(app))
     }
 
     /// In a window of the program that has the keys.
