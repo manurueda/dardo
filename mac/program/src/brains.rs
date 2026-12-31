@@ -440,7 +440,7 @@ mod tests {
         let model = json!({"name": "qwen3-vl:4b", "model": "qwen3-vl:4b", "capabilities": ["completion", "vision"]});
         let list = || Answer::ok(json!({"models": [model]}).to_string());
         let word = json!({"message": {"content": "yellow"}, "done": true, "done_reason": "stop"});
-        let word = Answer::ok(format!("{word}\n"));
+        let word = Answer::ok(format!("{word}\n")).header("content-type", "application/x-ndjson");
         let theirs = theirs(true, [nobody(), nobody(), list(), list(), word]);
         assert_eq!(theirs.press().await, (Ok(()), 1));
         assert_eq!(settings(&theirs.brains).provider, "ollama:qwen3-vl:4b");

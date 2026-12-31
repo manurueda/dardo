@@ -67,9 +67,16 @@ pub fn has_app(id: &str, place: &str) -> bool {
     app_of(id, place).is_some()
 }
 
-/// Opens it hidden: whatever they look at stays in front.
+/// It may still be starting.
+fn runs(id: &str) -> bool {
+    !NSRunningApplication::runningApplicationsWithBundleIdentifier(&NSString::from_str(id)).is_empty()
+}
+
+/// Opens it hidden: whatever they look at stays in front. One that runs is left alone, for it would show its window.
 pub fn open_out_of_sight(id: &str, place: &str, arguments: &[&str]) {
-    let Some(app) = app_of(id, place) else { return };
+    let Some(app) = app_of(id, place).filter(|_| !runs(id)) else {
+        return;
+    };
     let how = NSWorkspaceOpenConfiguration::configuration();
     how.setActivates(false);
     how.setHides(true);
@@ -292,6 +299,7 @@ mod tests {
 
     #[test]
     fn an_app_is_known_by_its_id() {
+        assert!(runs("com.apple.finder") && !runs("com.example.nobody"));
         assert!(has_app("com.apple.finder", ""));
         let notes = "/System/Applications/Notes.app";
         for (place, is_there) in [(notes, true), ("/Applications/Nobody.app", false)] {
