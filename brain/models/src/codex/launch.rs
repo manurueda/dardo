@@ -57,6 +57,8 @@ const SHELL: &str = "shell_tool";
 /// From this one on a thread can be started with nothing of Codex's own in it. The models of
 /// an older one have tools that nothing turns off.
 const ALONE_SINCE: &str = "0.179.0";
+/// The oldest that Dardo runs: from this one on Codex keeps no question in its log.
+const OLDEST: &str = "0.148.0";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Launch {
@@ -70,6 +72,9 @@ pub struct Launch {
 impl Launch {
     pub async fn locked_down(codex: &Program) -> Result<Launch, ModelError> {
         let (known, version) = join(features(codex), version(codex)).await;
+        if is_before(&version, OLDEST) {
+            return Err(too_old(&format!("Dardo runs no Codex older than {OLDEST}")));
+        }
         let known = known?;
         if !known.contains(SHELL) {
             return Err(cannot_be_locked());
@@ -102,9 +107,14 @@ impl Launch {
 
     /// It said its version, and that is one that gives its models tools of its own.
     pub fn is_old(&self) -> bool {
-        let since = Version::of(ALONE_SINCE).expect("a test reads it");
-        self.version != Version::default() && self.version < since
+        is_before(&self.version, ALONE_SINCE)
     }
+}
+
+/// Whether it said its version, and that is an older one.
+fn is_before(version: &Version, since: &str) -> bool {
+    let since = Version::of(since).expect("a test reads it");
+    *version != Version::default() && *version < since
 }
 
 fn cannot_be_locked() -> ModelError {
@@ -237,6 +247,21 @@ mod tests {
             let codex = super::super::find(&env, "").await.unwrap();
             let error = Launch::locked_down(&codex).await.unwrap_err();
             assert_eq!(error.to_string(), format!("could not start the Codex CLI ({why})"));
+        }
+    }
+
+    #[tokio::test]
+    async fn the_oldest_that_is_run_is_known_by_its_version() {
+        for (version, is_run) in [
+            ("codex-cli 0.147.0", false),
+            ("codex-cli 0.148.0-alpha.9", false),
+            ("codex-cli 0.148.0", true),
+            // Nobody is sent for a new one because of what is not known.
+            ("no such option", true),
+        ] {
+            let launch = launch(&format!("version='{version}'")).await.0;
+            let is_too_old = launch.is_err_and(|why| why.starts_with("Dardo runs no Codex older than 0.148.0. Update"));
+            assert_eq!(is_too_old, !is_run, "{version}");
         }
     }
 

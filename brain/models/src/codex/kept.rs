@@ -249,6 +249,22 @@ mod tests {
         }
     }
 
+    /// Whoever got a new one has nothing more to do here.
+    #[tokio::test(flavor = "local")]
+    async fn it_goes_on_once_codex_is_new_enough() {
+        let stub = Stub::codex(ANSWER);
+        stub.set("version='codex-cli 0.147.0'");
+        let mut kept = kept(&stub, 9);
+        for _ in 0..2 {
+            let why = kept.ready().await.unwrap_err();
+            assert!(matches!(why.trouble(), Some(Trouble::TooOld { .. })), "{why}");
+        }
+        assert!(stub.seen("pids").is_empty(), "it was not started");
+        stub.set("version='codex-cli 0.180.0'");
+        assert_eq!(kept.ready().await, Ok(true));
+        ask(&mut kept, "go").await.unwrap();
+    }
+
     #[tokio::test(flavor = "local")]
     async fn a_thread_takes_its_share_of_turns() {
         let stub = Stub::codex(ANSWER);

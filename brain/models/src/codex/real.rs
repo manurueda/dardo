@@ -24,9 +24,9 @@ use tempfile::TempDir;
 use super::choices::choices;
 use crate::{conversation, make};
 
-/// 0.145.0 is of July 2026, and an older one is not taken. The last two are those between which
+/// 0.148.0 is of August 2026, and an older one is not taken. The last two are those between which
 /// it changed: from then on a thread can be started without anything of Codex's own.
-const VERSIONS: [&str; 5] = ["latest", "0.145.0", "0.154.0", "0.178.0", "0.179.0"];
+const VERSIONS: [&str; 5] = ["latest", "0.148.0", "0.154.0", "0.178.0", "0.179.0"];
 
 fn is_old(version: &str) -> bool {
     !["latest", "0.179.0"].contains(&version)
@@ -442,7 +442,7 @@ async fn it_thinks_with_the_one_that_was_measured_and_has_one_tool() {
         );
         let first = &choices[0];
         // The first two are older than the Terra that was measured.
-        let is_older = ["0.145.0", "0.154.0"].contains(version);
+        let is_older = ["0.148.0", "0.154.0"].contains(version);
         let kind = if is_older { "-luna" } else { "-terra" };
         assert!(first.id.ends_with(kind), "{version}: {named:?}");
 
