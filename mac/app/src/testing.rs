@@ -20,7 +20,7 @@ use dardo_protocol::Mode;
 use dardo_protocol::brain::{ClientEvent, Incoming, encode_brain};
 use dardo_protocol::ends::{Sign, Works};
 use dardo_protocol::media::{self, MediaKind};
-use dardo_providers::{Offer, Pick, Trouble};
+use dardo_providers::{Choice, Kept, Offer, Pick, Trouble};
 use dardo_system::testing::FakeDesk;
 use dardo_system::{Desk, Display, OwnWindows, Rect};
 use dardo_voice::{Access, Heard, Permission, Reading, Whom};
@@ -540,8 +540,12 @@ pub struct FakeBrains {
     broken: RefCell<Option<String>>,
     pub providers: RefCell<Vec<Provider>>,
     pub offers: RefCell<Vec<Offer>>,
-    /// The names of the models that anybody has.
-    pub models: RefCell<Vec<&'static str>>,
+    /// What there is to choose of anybody.
+    pub choices: RefCell<Vec<Choice>>,
+    /// What was written into their settings: of whom, which model and which effort.
+    pub kept: RefCell<Vec<(&'static str, Kept)>>,
+    /// Why nothing can be written there.
+    pub is_shut: RefCell<Option<String>>,
     pub takes: FakeTakes,
     /// Whose keys were forgotten.
     pub forgotten: RefCell<Vec<&'static str>>,
@@ -674,9 +678,16 @@ impl Brains for FakeBrains {
         Box::pin(ready(self.offers.borrow().clone()))
     }
 
-    fn models(&self, _pick: Pick, _config: Rc<Config>) -> LocalBoxFuture<'static, Result<Vec<String>, Trouble>> {
-        let models = self.models.borrow().iter().map(|id| id.to_string()).collect();
-        Box::pin(ready(Ok(models)))
+    fn choices(&self, _config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Choice>> {
+        Box::pin(ready(self.choices.borrow().clone()))
+    }
+
+    fn keep(&self, provider: &dardo_providers::Provider, kept: &Kept, _config: &Config) -> Result<(), String> {
+        if let Some(why) = self.is_shut.borrow().clone() {
+            return Err(why);
+        }
+        self.kept.borrow_mut().push((provider.id, kept.clone()));
+        Ok(())
     }
 
     fn take(&self, pick: Pick, _config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {

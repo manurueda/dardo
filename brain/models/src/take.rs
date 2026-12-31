@@ -21,19 +21,38 @@ use crate::ping::ping;
 
 /// A server of the user's may have to read a large model from its disk first.
 const PATIENCE: Duration = Duration::from_secs(180);
+/// And so many of those that it has are asked, one after another.
+const TRIES: usize = 4;
 
 /// The key goes into the safe place of the system, and who it is into the settings file
 /// of the user.
 pub async fn take(pick: &Pick, config: &Config, http: &Http) -> Result<(), Trouble> {
     let file = user_file(&config.env);
-    take_into(&file, pick, config, http).await.map(drop)
+    let taken = take_into(&file, pick, config, http).await;
+    let Err(Trouble::WhichModel { models, .. }) = &taken else {
+        return taken.map(drop);
+    };
+    // They see then which one that is, and may choose another.
+    let mut why = None;
+    for model in models.iter().take(TRIES) {
+        let one = Pick {
+            model: model.clone(),
+            ..pick.clone()
+        };
+        match take_into(&file, &one, config, http).await {
+            Ok(_) => return Ok(()),
+            Err(trouble) if is_no_use(&trouble) => why = why.or(Some(trouble)),
+            Err(trouble) => return Err(trouble),
+        }
+    }
+    why.map_or(taken.map(drop), Err)
 }
 
 /// The same with another file for who it is.
 pub async fn take_into(file: &Path, pick: &Pick, config: &Config, http: &Http) -> Result<Chosen, Trouble> {
     let (provider, of) = (pick.provider, pick.provider.name);
     let mut settings = here(with_typed(pick, config)?);
-    let chosen = choose_from(provider, &pick.model, pick.address(), &mut settings, http).await?;
+    let mut chosen = choose_from(provider, &pick.model, pick.address(), &mut settings, http).await?;
     if provider.is_a_plan() {
         let is = Is::Plan(accounts::check(&settings).await.sign_in(provider));
         if let Some(trouble) = (Offer { provider, is }).trouble(settings.choose_in) {
@@ -43,11 +62,23 @@ pub async fn take_into(file: &Path, pick: &Pick, config: &Config, http: &Http) -
     if let Some(missing) = settings.missing_key(&chosen.spec) {
         return Err(missing.trouble(settings.choose_in));
     }
-    let model = make(&chosen.spec, &settings, http).map_err(|why| Trouble::Odd {
-        of,
-        said: why.to_string(),
-    })?;
-    answers(provider, &*model, settings.choose_in).await?;
+    let asked = async |spec: &str| {
+        let model = make(spec, &settings, http).map_err(|why| Trouble::Odd {
+            of,
+            said: why.to_string(),
+        })?;
+        answers(provider, &*model, settings.choose_in).await
+    };
+    let said = asked(&chosen.spec).await;
+    let start = provider.start.map(|start| format!("{}:{start}", provider.id));
+    match start.filter(|start| pick.model.is_empty() && *start != chosen.spec) {
+        // The one that they had of it the last time is there no longer.
+        Some(start) if matches!(said, Err(Trouble::NoModel { .. })) => {
+            asked(&start).await?;
+            chosen.spec = start;
+        }
+        _ => said?,
+    }
     let (file, pick) = (file.to_owned(), pick.clone());
     let kept = off_thread(move || keep(&chosen, &pick, &file, &settings).map(|()| chosen)).await;
     kept.map_err(|why| Trouble::NotKept { of, why })
@@ -251,9 +282,10 @@ mod tests {
         format!("{key} {}", server.url("/v1"))
     }
 
-    /// The lines of whoever does all of it.
+    /// The lines of whoever does all of it, and which model of theirs that is.
     fn both(spec: &str) -> String {
-        format!("provider = \"{spec}\"\nlive_provider = \"{spec}\"\n")
+        let (of, model) = spec.split_once(':').unwrap();
+        format!("provider = \"{spec}\"\nlive_provider = \"{spec}\"\nmodels.{of} = \"{model}\"\n")
     }
 
     /// The settings that the app runs with, from their file. `chosen`: whom an older version
@@ -397,11 +429,19 @@ mod tests {
             ("DARDO_CLAUDE_BIN", claude.to_str().unwrap()),
             ("DARDO_CODEX_BIN", "/nowhere/codex"),
         ]);
-        user.wrote(&both("openai:gpt-6-luna"));
+        user.wrote("provider = \"openai:gpt-6-luna\"\nlive_provider = \"openai:gpt-6-luna\"\n");
         user.config = as_in_the_app(&env, Some("claude-code:claude-opus-5-6"));
         assert_eq!(user.config.live_provider, "claude-code:claude-opus-5-6");
         assert_eq!(user.takes(&pick("claude-code", "", "", "")).await, Ok(()));
-        assert_eq!(user.has().0, both("claude-code:claude-sonnet-5-6"));
+        // The one of Claude's that they chose there.
+        let opus = "claude-code:claude-opus-5-6";
+        let lines = [
+            "models.claude-code = \"claude-opus-5-6\"\n",
+            "provider = ",
+            "live_provider = ",
+        ];
+        let [model, thinks, talks] = lines;
+        assert_eq!(user.has().0, format!("{model}{thinks}\"{opus}\"\n{talks}\"{opus}\"\n"));
     }
 
     /// The first question leaves no room for a word to one that thinks unless told otherwise.
@@ -519,16 +559,56 @@ mod tests {
         let both = ["a", "b"].map(String::from).to_vec();
         assert_eq!(models(&typed).await, Ok(both.clone()));
         assert_eq!(server.requests()[0].header("authorization"), Some("Bearer k-typed"));
-        // Only the user knows which.
+        // In a terminal they say which.
         let which = Trouble::WhichModel {
             of: "vLLM",
             models: both,
         };
-        assert_eq!(user.takes(&typed).await, Err(which));
+        let file = user_file(&user.config.env);
+        let taken = take_into(&file, &typed, &user.config, &Http::new()).await;
+        assert_eq!(taken, Err(which));
         assert_eq!(user.has(), (String::new(), vec![]));
         let nowhere = find("azure").unwrap().no_address(NoAddress::Unknown, Where::Here);
         assert_eq!(models(&pick("azure", "", "", "k")).await, Err(nowhere));
         assert_eq!(models(&pick("claude-code", "", "", "")).await, Ok(vec![]));
+    }
+
+    /// In a window they see then which one that is, and may choose another.
+    #[tokio::test]
+    async fn of_several_on_a_server_the_first_that_sees_is_taken() {
+        let list = || Answer::ok(json!({"data": [{"id": "blind"}, {"id": "sees"}]}).to_string());
+        let black = || events(&[json!({"choices": [{"delta": {"content": "black"}}]})]);
+        let server = StubServer::start([list(), black(), yellow()]);
+        let user = User::with(&[]);
+        assert_eq!(user.takes(&pick("vllm", "", &server.url("/v1"), "")).await, Ok(()));
+        assert!(user.has().0.ends_with(&both("vllm:sees")), "{}", user.has().0);
+        // Of none that does they hear what is wrong with the first.
+        let server = StubServer::start([list(), black(), black()]);
+        let user = User::with(&[]);
+        let blind = Trouble::Blind {
+            id: "vllm",
+            model: "blind".into(),
+            choose_in: Where::Here,
+        };
+        assert_eq!(user.takes(&pick("vllm", "", &server.url("/v1"), "")).await, Err(blind));
+        assert_eq!(user.has().0, "");
+    }
+
+    /// Whoever comes back to an AI has the model that they had there, if it is there still.
+    #[tokio::test]
+    async fn whoever_comes_back_has_the_model_that_they_had() {
+        let gone = || Answer::status(404, r#"{"error": {"message": "The model `m` does not exist"}}"#);
+        for (answers, spec, model) in [(vec![yellow()], "groq:m", "m"), (vec![gone(), yellow()], "groq", "")] {
+            let server = StubServer::start(answers);
+            let mut user = User::with(&[("groq", &for_it("k", &server))]);
+            user.config.base_urls.insert("groq".into(), server.url("/v1"));
+            user.config.models.insert("groq".into(), "m".into());
+            user.wrote("models.groq = 'm'\n");
+            assert_eq!(user.takes(&pick("groq", "", "", "")).await, Ok(()));
+            let file = user.has().0;
+            assert!(file.starts_with(&format!("provider = \"{spec}\"\n")), "{file}");
+            assert!(file.ends_with(&format!("models.groq = \"{model}\"\n")), "{file}");
+        }
     }
 
     #[tokio::test]

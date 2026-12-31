@@ -280,8 +280,10 @@ enum Errand {
     Providers,
     /// Everybody who could think.
     Offers,
-    /// The models of the one that they look at.
-    ModelsOfOne,
+    /// What there is to choose of whoever thinks.
+    Choices,
+    /// Until a model that they chose is refused.
+    Refused,
     /// Until whom they took has said a word.
     Take,
     ForgetKey,
@@ -560,9 +562,12 @@ impl App {
             Wish::Know(change) => self.change_what_it_knows(change),
             Wish::Bring(provider) => self.bring(provider),
             Wish::AddToClaude => self.add_to_claude(),
-            Wish::SeeOffers => self.look_at_offers(),
-            Wish::SeeModels(pick) => self.look_at_models_of(pick),
+            Wish::SeeOffers => {
+                self.look_at_offers();
+                self.look_at_choices();
+            }
             Wish::Take(pick) => self.take(pick),
+            Wish::Choose(wanted) => self.choose(&wanted),
             Wish::Stay => self.stay(),
             Wish::ForgetKey(provider) => self.forget_key(provider),
             Wish::Allow => self.allow(),

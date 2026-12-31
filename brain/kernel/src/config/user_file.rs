@@ -9,8 +9,8 @@ use std::path::{Path, PathBuf};
 use toml::de::{DeTable, DeValue};
 use toml::{Table, Value};
 
-use super::{CLAUDE, ConfigError, Env};
-use crate::egress::is_the_same_model;
+use super::{CLAUDE, ConfigError, Env, split_spec};
+use crate::egress::{is_of_the_same, is_the_same_model};
 use crate::private;
 
 pub fn user_file(env: &Env) -> PathBuf {
@@ -21,12 +21,34 @@ pub fn user_file(env: &Env) -> PathBuf {
 /// rest, or `off`. Only the file tells. In the settings that run, a variable may name
 /// another one, and whoever has no key is left out.
 pub fn has_its_own_talker(file: &Path) -> bool {
+    let plans = word_in(file, "provider").unwrap_or_else(|| CLAUDE.into());
+    let is_another = |talks: String| {
+        let (one, other) = (split_spec(&talks), split_spec(&plans));
+        // Without a model it is whichever one thinks.
+        let is_whichever = (one.1.is_empty() || other.1.is_empty()) && is_of_the_same(&talks, &plans);
+        !is_whichever && !is_the_same_model(&talks, &plans)
+    };
+    word_in(file, "live_provider").is_some_and(is_another)
+}
+
+/// Whether this file has that setting, whatever it says of it.
+pub fn is_in(file: &Path, setting: &Setting) -> bool {
+    value_in(file, setting.name).is_some_and(|value| match setting.of {
+        Some(of) => value.get(of).is_some(),
+        None => true,
+    })
+}
+
+/// What this file says of that setting. `None`: nothing, or that is no word.
+pub fn word_in(file: &Path, name: &str) -> Option<String> {
+    Some(value_in(file, name)?.as_str()?.to_owned())
+}
+
+fn value_in(file: &Path, name: &str) -> Option<Value> {
     let text = fs::read_to_string(file).unwrap_or_default();
     // Whoever writes into it says what is wrong with it.
-    let settings = parsed(&text).unwrap_or_default();
-    let named = |name| settings.get(&name_in(&settings, name))?.as_str();
-    let plans = named("provider").unwrap_or(CLAUDE);
-    named("live_provider").is_some_and(|talks| !is_the_same_model(talks, plans))
+    let mut settings = parsed(&text).unwrap_or_default();
+    settings.remove(&name_in(&settings, name))
 }
 
 /// A setting that a program writes.

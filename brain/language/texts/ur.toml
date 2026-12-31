@@ -416,8 +416,31 @@ make_key = "نئی بنائیں"
 address = "آپ کے سرور کا پتہ"
 # en: No answer. Check the address
 no_answer = "کوئی جواب نہیں۔ پتہ چیک کریں"
-# en: Which model?
-which_model = "کون سا ماڈل؟"
+
+# en: Model and effort
+model_and_effort = "ماڈل اور محنت"
+# en: Model
+model = "ماڈل"
+# en: Effort
+effort = "محنت"
+# en: None
+not_at_all = "بالکل نہیں"
+# en: Minimal
+minimal = "کم سے کم"
+# en: Low
+low = "کم"
+# en: Medium
+medium = "درمیانی"
+# en: High
+high = "زیادہ"
+# en: Very high
+very_high = "بہت زیادہ"
+# en: Highest
+highest = "سب سے زیادہ"
+# en: {name} (recommended)
+recommended = "{name} (تجویز کردہ)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "ماڈل {model} آپ کے لیے دستیاب نہیں، اس لیے {other} کام جاری رکھتا ہے۔"
 
 # en: Find another
 find_another = "کوئی اور تلاش کریں"

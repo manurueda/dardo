@@ -406,8 +406,31 @@ make_key = "키 만들기"
 address = "내 서버 주소"
 # en: No answer. Check the address
 no_answer = "응답이 없어요. 주소를 확인하세요"
-# en: Which model?
-which_model = "어떤 모델을 쓸까요?"
+
+# en: Model and effort
+model_and_effort = "모델 및 추론 강도"
+# en: Model
+model = "모델"
+# en: Effort
+effort = "추론 강도"
+# en: None
+not_at_all = "없음"
+# en: Minimal
+minimal = "최소"
+# en: Low
+low = "낮음"
+# en: Medium
+medium = "중간"
+# en: High
+high = "높음"
+# en: Very high
+very_high = "매우 높음"
+# en: Highest
+highest = "최고"
+# en: {name} (recommended)
+recommended = "{name}(권장)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model}은(는) 사용할 수 없어서 {other}이(가) 이어서 해요."
 
 # en: Find another
 find_another = "다른 AI 찾기"

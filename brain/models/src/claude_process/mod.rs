@@ -10,6 +10,7 @@
 //! The one of `lookup` is another: it has two tools, for the web, and asks
 //! before each use.
 
+mod choices;
 mod events;
 mod kept;
 mod launch;
@@ -40,6 +41,7 @@ use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::time::{Instant, timeout, timeout_at};
 
 use crate::anthropic::Content;
+pub use choices::{EFFORT, choices};
 use events::{Event, read};
 pub use kept::KeptClaude;
 pub use launch::ClaudeCode;

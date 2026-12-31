@@ -413,8 +413,31 @@ make_key = "Oluştur"
 address = "Sunucunuzun adresi"
 # en: No answer. Check the address
 no_answer = "Yanıt yok. Adresi kontrol edin"
-# en: Which model?
-which_model = "Hangi model?"
+
+# en: Model and effort
+model_and_effort = "Model ve çaba"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Çaba"
+# en: None
+not_at_all = "Yok"
+# en: Minimal
+minimal = "Asgari"
+# en: Low
+low = "Düşük"
+# en: Medium
+medium = "Orta"
+# en: High
+high = "Yüksek"
+# en: Very high
+very_high = "Çok yüksek"
+# en: Highest
+highest = "En yüksek"
+# en: {name} (recommended)
+recommended = "{name} (önerilen)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} sizin için kullanılamıyor, bu yüzden {other} devam ediyor."
 
 # en: Find another
 find_another = "Başkasını bul"

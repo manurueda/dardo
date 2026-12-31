@@ -43,7 +43,7 @@ pub use access::Access;
 pub(crate) use address::host_of;
 use address::usual_addresses;
 pub use address::{base_of, is_loopback, is_loopback_url};
-pub use chosen::{Chosen, Refused, Since};
+pub use chosen::{Chosen, Refused};
 pub use env::{Env, is_same_name};
 use keys::usual_variables;
 pub use keys::{KeyPlace, MissingKey, key_vendor, whose_key, whose_keys};
@@ -51,7 +51,7 @@ pub use load::Sources;
 pub use remembered::{Book, Card, MOST_OF_CARDS, Remembered};
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
 pub use to_do::ToDo;
-pub use user_file::{Setting, has_its_own_talker, user_file, write_settings};
+pub use user_file::{Setting, has_its_own_talker, is_in, user_file, word_in, write_settings};
 pub use words::Words;
 
 /// Who thinks and talks when the user names nobody: Claude Code, with the plan
@@ -131,6 +131,10 @@ pub struct Config {
     /// model allows any model of that vendor (`egress`).
     pub allowed_providers: Vec<String>,
     pub allowed_deciders: Vec<String>,
+    /// Which of its models thinks where nobody names one, and how much it is to, by the id of whoever offers it
+    /// (`dardo models`). Empty: what is recommended. What one can ask for is what its maker says, such as `low`.
+    pub models: BTreeMap<String, String>,
+    pub efforts: BTreeMap<String, String>,
 
     // The planner loop.
     /// Screenshots kept in memory.
@@ -245,8 +249,8 @@ pub struct Config {
     /// Whether there is internet. The app that starts a brain says it.
     #[serde(skip)]
     pub online: Online,
-    /// Another model of whoever thinks, which the user chose while the brain runs, and those that were refused.
-    /// The app that starts a brain keeps it: see [`Config::thinks`].
+    /// What the user chose of whoever thinks while the brain runs, and what was refused. The app that starts a
+    /// brain keeps it: see [`Config::now`].
     #[serde(skip)]
     pub chosen: Chosen,
     /// How much of their plan is used, as the program says that thinks on it.
@@ -291,6 +295,8 @@ impl Default for Config {
             decider: "local".into(),
             allowed_providers: vec![],
             allowed_deciders: vec![],
+            models: BTreeMap::new(),
+            efforts: BTreeMap::new(),
             ring_size: 8,
             max_turns: 0,
             max_seconds: 0.0,

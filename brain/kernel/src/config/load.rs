@@ -48,7 +48,14 @@ impl Config {
         if let Some(app) = app_provider.filter(|_| !flag_provider) {
             config.meet_app_provider(app);
         }
+        config.provider = config.whole(&config.provider);
+        // Of a company with models that hear, its name alone stands for one of those.
+        if egress::gets_words(&config.live_provider) {
+            config.live_provider = config.whole(&config.live_provider);
+        }
         config.go_by_the_named();
+        config.keeps_the_named();
+        config.asks_codex();
         config.check()?;
         config.stt_language = language::normalize(&config.stt_language).map_err(ConfigError::new)?;
         // No shell reads what is written in a file.

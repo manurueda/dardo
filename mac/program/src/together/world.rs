@@ -20,7 +20,7 @@ use dardo_kernel::testing::{Reply, ScriptedModel};
 use dardo_kernel::{Config, Conversation, Job, Model, Recognizer};
 use dardo_protocol::Mode;
 use dardo_protocol::brain::End;
-use dardo_providers::{Offer, Pick, Trouble};
+use dardo_providers::{Choice, Kept, Offer, Pick, Trouble};
 use dardo_speech::find;
 use dardo_stage::testing::Read;
 use futures_util::future::{LocalBoxFuture, ready};
@@ -311,8 +311,12 @@ impl dardo_app::Brains for Equipped {
         self.brains.offers(config)
     }
 
-    fn models(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<Vec<String>, Trouble>> {
-        self.brains.models(pick, config)
+    fn choices(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Choice>> {
+        self.brains.choices(config)
+    }
+
+    fn keep(&self, provider: &dardo_providers::Provider, kept: &Kept, config: &Config) -> Result<(), String> {
+        self.brains.keep(provider, kept, config)
     }
 
     fn take(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<(), Trouble>> {

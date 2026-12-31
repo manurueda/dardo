@@ -14,7 +14,7 @@ use dardo_text::text::quoted;
 
 use crate::anthropic::Anthropic;
 use crate::claude_code::ClaudeCodeModel;
-use crate::claude_process::{ClaudeCode, KeptClaude};
+use crate::claude_process::{ClaudeCode, EFFORT, KeptClaude};
 use crate::codex::{ChatGpt, KeptChatGpt};
 use crate::computer_use::ComputerUse;
 use crate::fake::Fake;
@@ -31,9 +31,6 @@ const FAKE: &str = "fake";
 /// Turns of one Claude Code process, or of one thread of Codex: it keeps every
 /// screenshot it was sent.
 const TURNS: u32 = 24;
-/// It does as many goals as with more thought, and begins sooner
-/// (BENCHMARKS.md).
-const EFFORT: &str = "low";
 
 /// A service without its key is made all the same: its first request says
 /// which key is missing, and nothing is sent.
@@ -108,8 +105,9 @@ pub(crate) fn talk_with(
     Some(match provider.speaks {
         Speaks::ClaudeCode => {
             let claude = ClaudeCode::of(config);
+            let effort = config.effort_of(provider).unwrap_or(EFFORT);
             let system = move || system(Space::Pixels);
-            Box::new(KeptClaude::new(claude, model, Some(EFFORT), system, TURNS))
+            Box::new(KeptClaude::new(claude, model, Some(effort), system, TURNS))
         }
         Speaks::Codex => {
             let codex = ChatGpt::new(model, config);

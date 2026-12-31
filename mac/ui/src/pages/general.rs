@@ -8,7 +8,7 @@ use dardo_stage::TextSize;
 use dardo_text::unicode::lower_without_marks;
 use dardo_voice::login_item::State;
 
-use super::{apart, minds, with_a_note};
+use super::{apart, minds, model, with_a_note};
 use crate::own::{Login, Own, Todo, Trouble};
 use crate::page::{Page, Row, Sign, choice, line, sets, switch};
 
@@ -20,7 +20,9 @@ pub fn page(view: &View, own: &Own) -> Page {
     does.extend(at_login(&own.login, texts));
     let mut shows = vec![arrow(settings, texts), list_in_corner(view)];
     shows.extend(limits(view));
-    let all = [minds::rows(view, own), apart(does), apart(shows)];
+    let mut thinks = minds::rows(view, own);
+    thinks.extend(model::row(view, own));
+    let all = [thinks, apart(does), apart(shows)];
     Page(all.into_iter().flatten().collect())
 }
 

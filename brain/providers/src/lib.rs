@@ -8,21 +8,25 @@
 
 mod barred;
 mod choice;
+mod named;
 mod near;
 mod offer;
 pub mod ollama;
 mod pick;
 mod provider;
+mod recommended;
 mod spec;
 mod table;
 mod trouble;
 
 pub use barred::{BARRED, Barred, WhyNot};
-pub use choice::Choice;
+pub use choice::{Choice, Kept, Wanted};
+pub use named::name_of;
 pub use near::near;
 pub use offer::{Found, Is, NoList, Offer, Offered, SignIn};
 pub use pick::{Pick, key_in};
 pub use provider::{Ask, At, Chat, Keeps, Key, Picture, Program, Provider, Speaks, Start, Thinking};
+pub use recommended::Recommended;
 pub use spec::{bare_model, split_spec};
 pub use table::{CHATGPT, all, find};
 pub use trouble::{Helps, NoAddress, NotOpen, Trouble, Where, typed_path};
