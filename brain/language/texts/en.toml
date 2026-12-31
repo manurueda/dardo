@@ -2425,6 +2425,10 @@ today = "{number}, today"
 yesterday = "{number}, yesterday"
 dated = "{number}, {date}"
 
+[news."0.7.0"]
+date = 2026-12-31
+new.apps.draw_a_picture = true
+
 [news."0.6.0"]
 date = 2026-12-30
 new.dardo.who_thinks = true
