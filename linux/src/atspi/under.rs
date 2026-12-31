@@ -83,7 +83,8 @@ fn is_in([x, y]: [i32; 2], area: [i32; 4]) -> bool {
 /// The control or the field that takes a click at a place of a window, without
 /// what is written in it. What only [goes by the name](boxed::name_of) of a
 /// button is one, too. `apps`: the connections of the program whose window it
-/// is. `None`: there is none, or nobody can say which one it is.
+/// is. `None`: there is none, or nobody can say which one it is. `first` hears
+/// what is known before more is asked.
 pub fn under(
     src: &mut dyn Source,
     probe: &dyn ProcessProbe,
@@ -91,6 +92,7 @@ pub fn under(
     window: &Shown,
     place: [i32; 2],
     picture: &Mapping,
+    first: &dyn Fn(&AxNode),
 ) -> Option<AxNode> {
     let (top, told) = window_of(src, apps, window)?;
     let from = on_top(src, apps, window, place).unwrap_or(top);
@@ -111,25 +113,30 @@ pub fn under(
         Some(nth) => Some(told(src, nth)?),
         None => None,
     };
+    if let Some(control) = control.as_ref().filter(|control| is_known(control)) {
+        first(control);
+    }
     let named = taker
         .is_none_or(is_shown)
         .then(|| boxed::name_of(src, on_it, window, picture))
         .flatten();
-    let nth = taker.or(named.as_ref().map(|named| named.nth))?;
-    let (_, info) = &chain[nth];
     let node = match (control, named) {
         (Some(control), None) => control,
         (Some(control), Some(named)) => with_what_is_on_it(control, named),
-        (None, Some(named)) => goes_by(named, told(src, nth)?),
+        (None, Some(named)) => {
+            let of = told(src, named.nth)?;
+            goes_by(named, of)
+        }
         (None, None) => return None,
     };
-    // A field takes text, whatever it is called. Of a button without a name
-    // nobody knows what it does.
-    let has_a_name = [&node.title, &node.label, &node.placeholder]
-        .into_iter()
-        .any(Option::is_some);
-    let is_known = has_a_name || is_a_field(info);
-    is_known.then_some(node)
+    Some(node).filter(is_known)
+}
+
+/// A field takes text, whatever it is called. Of a button without a name
+/// nobody knows what it does.
+fn is_known(node: &AxNode) -> bool {
+    let names = [&node.title, &node.label, &node.placeholder];
+    names.into_iter().any(Option::is_some) || matches!(&*node.role, "field" | "terminal")
 }
 
 /// The brain hears of a box as a button: it asks before it presses one of this name.
@@ -235,6 +242,7 @@ fn page_of(src: &mut dyn Source, notebook: &ObjRef) -> Option<ObjRef> {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
     use std::time::Duration;
 
     use super::*;
@@ -256,19 +264,26 @@ mod tests {
 
     /// What a click there would press, in a picture of half the size.
     fn click(bus: &mut FakeBus, place: [i32; 2]) -> Option<AxNode> {
+        clicks(bus, place).1
+    }
+
+    /// And what is known of it before more is asked.
+    fn clicks(bus: &mut FakeBus, place: [i32; 2]) -> (Vec<AxNode>, Option<AxNode>) {
         let picture = Mapping {
             region: [0.0, 0.0, 800.0, 600.0],
             frame: [400, 300],
         };
         let apps = target_apps(bus, APP, &alive()).unwrap();
-        let found = under(bus, &alive(), &apps, &WINDOW, place, &picture);
+        let first = RefCell::new(vec![]);
+        let hears = |node: &AxNode| first.borrow_mut().push(node.clone());
+        let found = under(bus, &alive(), &apps, &WINDOW, place, &picture, &hears);
         let info = |read: &ObjRef| &bus.nodes[read].0;
         let is_theirs = |read: &ObjRef| is_a_field(info(read)) || has_state(&info(read).states, state::EDITABLE);
         assert!(
             !bus.text_reads.iter().any(is_theirs),
             "what is written there is nobody's business"
         );
-        found
+        (first.take(), found)
     }
 
     fn name(found: Option<AxNode>) -> Option<String> {
@@ -329,6 +344,21 @@ mod tests {
         let ok = click(&mut bus, [170, 210]).unwrap();
         assert_eq!(ok.title.as_deref(), Some("OK"));
         assert_eq!(ok.in_dialog.as_deref(), Some("Delete report? This cannot be undone."));
+    }
+
+    /// An app can hang before it has said what is on it.
+    #[test]
+    fn what_a_link_is_called_is_known_first() {
+        for (link, known) in [("Report 12", vec!["Report 12"]), ("", vec![])] {
+            let mut bus = FakeBus::fixture();
+            bus.put("/mail/bin", IMAGE, "Delete", [160, 200, 20, 20], &[]);
+            bus.put("/mail", 88, link, [160, 200, 60, 20], &["/mail/bin"]);
+            bus.show("/mail");
+            let (first, last) = clicks(&mut bus, [165, 205]);
+            let first = Vec::from_iter(first.into_iter().filter_map(|node| node.title));
+            assert_eq!(first, known);
+            assert_eq!(last.unwrap().placeholder.as_deref(), Some("Delete"));
+        }
     }
 
     /// First it says what it always did, and then what is on it.

@@ -6,7 +6,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dardo_console::backend::{Answer, Backends, One, SAYS_WITHIN};
+use dardo_console::backend::{Answer, Backends, One, SAYS_WITHIN, last_word};
 use dardo_console::plan::{Button, Mapping, PlannedEvent};
 use dardo_console::privacy::AxNode;
 use dardo_protocol::Mode;
@@ -48,7 +48,7 @@ impl Screen {
     }
 
     pub fn at(&mut self, place: [f64; 2]) -> Option<AxNode> {
-        self.asks_at(place).recv().ok()?
+        last_word(&self.asks_at(place), SAYS_WITHIN)
     }
 
     fn asks_at(&mut self, place: [f64; 2]) -> Answer {

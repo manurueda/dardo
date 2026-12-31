@@ -34,15 +34,24 @@ pub trait Outwards {
 }
 
 /// What a click on the first of them presses, and no word of what is written in
-/// it. `None`: nothing there takes one, or nothing says what it is.
-pub fn clicked(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Option<AxNode> {
+/// it. `None`: nothing there takes one, or nothing says what it is. `first`
+/// hears what is known before more is asked: an app can hang.
+pub fn clicked(
+    around: &dyn Outwards,
+    start_time: &dyn Fn(u32) -> Option<u64>,
+    first: &dyn Fn(&AxNode),
+) -> Option<AxNode> {
     let kinds = around.kinds();
     let nth = password(kinds).or_else(|| takes_a_click(kinds));
     // First what is said of what says itself that it takes one: a slow app may say no more in time.
-    let is_named = |node: &AxNode| node.title.is_some() || node.label.is_some();
     let told = nth.and_then(|nth| {
-        let node = tell(around, nth, start_time)?;
-        (is_named(&node) || is_written_in(&kinds[nth])).then_some(node)
+        let is_known = |node: &AxNode| node.title.is_some() || node.label.is_some() || is_written_in(&kinds[nth]);
+        let first = |node: &AxNode| {
+            if is_known(node) {
+                first(node);
+            }
+        };
+        tell(around, nth, start_time, &first).filter(is_known)
     });
     if nth.is_some_and(|nth| kinds[nth].is_password || !is_a_box(&kinds[nth])) {
         return told;
@@ -152,7 +161,7 @@ impl App for Asked<'_> {
 
 /// What has the keys, whatever it is. The first of them says that it has.
 pub fn focused(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Option<AxNode> {
-    tell(around, password(around.kinds()).unwrap_or(0), start_time)
+    tell(around, password(around.kinds()).unwrap_or(0), start_time, &|_| ())
 }
 
 /// Whatever is in a password field counts as that field.
@@ -188,7 +197,12 @@ fn is_open(kind: &UiaElement) -> bool {
     role(kind.control_type) == "document" && kind.patterns.value
 }
 
-fn tell(around: &dyn Outwards, nth: usize, start_time: &dyn Fn(u32) -> Option<u64>) -> Option<AxNode> {
+fn tell(
+    around: &dyn Outwards,
+    nth: usize,
+    start_time: &dyn Fn(u32) -> Option<u64>,
+    first: &dyn Fn(&AxNode),
+) -> Option<AxNode> {
     let kinds = around.kinds();
     let mut node = to_ax(&around.named(nth)?, start_time);
     // That it is one is enough, and a picture waits to have it black: nobody asks
@@ -198,7 +212,8 @@ fn tell(around: &dyn Outwards, nth: usize, start_time: &dyn Fn(u32) -> Option<u6
     }
     node.takes_text = is_open(&kinds[nth]).then_some(true);
     // The brain goes by every name that it is told: the bin on the row of a mail does something else than the row.
-    let [inside, mut help] = names_inside(around, nth);
+    let has_label = node.label.is_some();
+    let [inside, mut help] = if has_label { [None, None] } else { names_inside(around, nth) };
     say(&mut node, inside);
     if node.title.is_none() && node.label.is_none() {
         let [group, its_help] = names_around(around, nth);
@@ -209,6 +224,12 @@ fn tell(around: &dyn Outwards, nth: usize, start_time: &dyn Fn(u32) -> Option<u6
         say(&mut node, help);
     }
     node.in_dialog = dialog_around(around, nth, start_time)?;
+    first(&node);
+    if has_label {
+        for name in names_inside(around, nth) {
+            say(&mut node, name);
+        }
+    }
     Some(node)
 }
 
@@ -328,6 +349,8 @@ mod tests {
         /// Once it is asked about boxes, it says nothing more.
         tires: bool,
         is_tired: Cell<bool>,
+        /// What was known before more was asked.
+        first: RefCell<Vec<AxNode>>,
     }
 
     impl App {
@@ -356,11 +379,13 @@ mod tests {
                 hangs: false,
                 tires: false,
                 is_tired: Cell::default(),
+                first: RefCell::default(),
             }
         }
 
         fn clicked(&self) -> Option<AxNode> {
-            clicked(self, &|pid| Some(pid.into()))
+            let first = |node: &AxNode| self.first.borrow_mut().push(node.clone());
+        clicked(self, &|pid| Some(pid.into()), &first)
         }
 
         fn focused(&self) -> Option<AxNode> {
@@ -643,6 +668,29 @@ mod tests {
         assert_eq!(says(&[group.clone(), some(BUTTON, "Report 12")]), ["Report 12", "Delete", "Send"]);
         assert_eq!(says(&[some(BUTTON, ""), group]), ["", "Delete", "Send"]);
         assert_eq!(says(&[some(BUTTON, "")]), ["", "Send", ""]);
+    }
+
+    /// An app can hang before it has said the rest.
+    #[test]
+    fn what_it_is_called_is_known_first() {
+        let keys = UiaElement {
+            help_text: "Ctrl+D".into(),
+            ..some(BUTTON, "Report 12")
+        };
+        let bin = some(IMAGE, "Delete");
+        let pays = pressable(some(GROUP, "Pay €20 to Ana"));
+        for (all, known, last) in [
+            (vec![bin.clone(), keys], ["Report 12", "Ctrl+D", ""], ["Report 12", "Ctrl+D", "Delete"]),
+            (vec![some(TEXT, "Send"), pays], ["Pay €20 to Ana", "Send", ""], ["Send", "Pay €20 to Ana", ""]),
+        ] {
+            let app = App::new(all);
+            let names = |node: AxNode| [node.title, node.label, node.placeholder].map(Option::unwrap_or_default);
+            assert_eq!(app.clicked().map(names).unwrap(), last);
+            let first = Vec::from_iter(app.first.take().into_iter().map(names));
+            assert_eq!(first, [known]);
+        }
+        let nameless = App::new([some(BUTTON, "")]);
+        assert_eq!((nameless.clicked(), nameless.first.take()), (None, vec![]));
     }
 
     /// First it says what it always did, and then what more there is.

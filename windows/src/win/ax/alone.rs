@@ -47,24 +47,27 @@ pub(super) enum Question {
 pub(super) fn ask(question: Question, picture: Mapping, within: Duration) -> Answer {
     let (tell, answer) = mpsc::channel();
     let asks = move || {
-        let _ = tell.send(look(question, picture, within));
+        let says = |node: Option<AxNode>| drop(tell.send(node));
+        says(look(question, picture, within, &|node| says(Some(node))));
     };
     let _ = thread::Builder::new().spawn(asks);
     answer
 }
 
-fn look(question: Question, picture: Mapping, within: Duration) -> Option<AxNode> {
+/// `first` hears what is known before more is asked.
+fn look(question: Question, picture: Mapping, within: Duration, first: &dyn Fn(AxNode)) -> Option<AxNode> {
     let eyes = Eyes::open(within).ok()?;
     let around = eyes.around(question)?;
     let start_time = probe::memo_start_time();
-    let node = match question {
-        Question::At(_) => clicked(&around, &start_time),
-        Question::Focus => focused(&around, &start_time),
-    }?;
-    Some(AxNode {
+    let in_picture = |node: AxNode| AxNode {
         rect: picture.to_picture(node.rect.map(|side| side as f64)),
         ..node
-    })
+    };
+    let node = match question {
+        Question::At(_) => clicked(&around, &start_time, &|node| first(in_picture(node.clone()))),
+        Question::Focus => focused(&around, &start_time),
+    }?;
+    Some(in_picture(node))
 }
 
 /// UI Automation for one question, that waits for no app for long.

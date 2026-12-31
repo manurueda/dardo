@@ -9,7 +9,7 @@ use dardo_protocol::brain::{AxElement, AxResult, FrameMeta};
 use dardo_protocol::{AxPlace, AxQuery, Mode, ev};
 
 use super::{Client, Terms};
-use crate::backend::{Answer, Backends, One, SAYS_SOON, SAYS_WITHIN};
+use crate::backend::{Answer, Backends, One, SAYS_SOON, SAYS_WITHIN, last_word};
 use crate::plan::Mapping;
 use crate::privacy::{
     AxNode, CapturePlan, can_be_read, element_table, owner_at, plan_capture, pressed_at, told_alone, without_secrets,
@@ -46,6 +46,8 @@ struct Look {
 pub(super) struct Silent {
     query: AxQuery,
     answer: Answer,
+    /// What it said first counts if it hangs then.
+    said: Option<AxNode>,
     until: Instant,
 }
 
@@ -226,15 +228,20 @@ impl Client {
     /// Tells the brain what the apps have said by now. Returns when to look again.
     pub(super) fn heed_the_apps(&mut self) -> Option<Instant> {
         let now = self.link.now();
-        for app in mem::take(&mut self.silent) {
-            match app.answer.try_recv() {
-                Err(TryRecvError::Empty) if now < app.until => self.silent.push(app),
-                said => {
-                    let found = said.ok().flatten().map(|found| self.as_told(&found));
-                    self.keep_in_mind(&app.query, found.as_ref());
-                    self.tell_of(&app.query, Vec::from_iter(found), false);
+        for mut app in mem::take(&mut self.silent) {
+            let more = loop {
+                match app.answer.try_recv() {
+                    Ok(said) => app.said = said,
+                    Err(more) => break more,
                 }
+            };
+            if more == TryRecvError::Empty && now < app.until {
+                self.silent.push(app);
+                continue;
             }
+            let found = app.said.map(|found| self.as_told(&found));
+            self.keep_in_mind(&app.query, found.as_ref());
+            self.tell_of(&app.query, Vec::from_iter(found), false);
         }
         (!self.silent.is_empty()).then(|| now + LISTENS_EVERY)
     }
@@ -259,7 +266,7 @@ impl Client {
         if self.terms.scope.app().is_some() {
             return self.listed_at(at);
         }
-        let found = self.ask_the_app(Some(at)).recv_timeout(SAYS_SOON).ok()??;
+        let found = last_word(&self.ask_the_app(Some(at)), SAYS_SOON)?;
         Some(self.as_told(&found))
     }
 
@@ -293,6 +300,7 @@ impl Client {
                 let app = Silent {
                     query: query.clone(),
                     answer: self.ask_the_app(query.at),
+                said: None,
                     until: self.link.now() + SAYS_WITHIN,
                 };
                 // Everything goes on until it has said it.
