@@ -193,8 +193,9 @@ const TESTS: &[Test] = tests! {
         the_agent_opens_a_window_while_the_program_runs
         the_app_opens_again_when_system_settings_quits_it;
     keys:
-        what_tab_leads_to_is_in_sight
-        tab_leads_into_each_page_of_the_first_window;
+        the_page_goes_with_tab
+        tab_never_stops_at_a_bar
+        tab_finds_its_way_into_the_next_page;
     speed:
         what_the_box_says_is_laid_out_once
         what_a_window_says_is_kept_while_it_is_open;

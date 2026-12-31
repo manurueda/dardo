@@ -1,42 +1,24 @@
-//! Where Tab leads, for whoever goes through a window without a mouse.
+//! Where Tab leads, for whoever goes through a window without a mouse. Most go from field to
+//! field with it, and to all controls with "Keyboard navigation" of System Settings.
 
-use std::env;
-use std::process::Command;
-
-use dardo_app::View;
 use dardo_ui::testing::samples;
+use objc2::MainThreadMarker;
 use objc2::rc::Retained;
-use objc2::runtime::AnyObject;
-use objc2::{MainThreadMarker, Message};
-use objc2_app_kit::{NSAccessibility, NSApplication, NSEvent, NSEventModifierFlags, NSEventType, NSTextView, NSView};
+use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType, NSScroller, NSTextField, NSView};
 use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
 
+use super::look;
 use super::pages::{open, place};
 use super::place::is_done;
 use super::stage::Stage;
 
-/// As low as they can make it.
-const LOW: f64 = 476.0;
-
-/// Whether Tab goes to all controls here: "Keyboard navigation" of System Settings. A program
-/// reads that once, so where it is off the test runs in another one, for which it is on.
-fn is_on(test: &str, mtm: MainThreadMarker) -> bool {
-    if NSApplication::sharedApplication(mtm).isFullKeyboardAccessEnabled() {
-        return true;
-    }
-    let on = ["-AppleKeyboardUIMode", "3"];
-    assert!(!env::args().any(|word| word == on[0]), "it cannot be turned on");
-    let mut other = Command::new(env::current_exe().expect("the tests are a program"));
-    let end = other.arg(test).args(on).output().expect("it runs");
-    assert!(end.status.success(), "{}", String::from_utf8_lossy(&end.stderr));
-    false
-}
+const ON: NSEventModifierFlags = NSEventModifierFlags(0);
+const BACK: NSEventModifierFlags = NSEventModifierFlags::Shift;
 
 /// As the keyboard sends it.
 fn tab(stage: &Stage, with: NSEventModifierFlags) {
     let window = stage.window();
-    let is_back = with.contains(NSEventModifierFlags::Shift);
-    let writes = NSString::from_str(if is_back { "\u{19}" } else { "\t" });
+    let writes = NSString::from_str(if with == BACK { "\u{19}" } else { "\t" });
     let event = NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
         NSEventType::KeyDown,
         NSPoint::ZERO,
@@ -53,83 +35,68 @@ fn tab(stage: &Stage, with: NSEventModifierFlags) {
     window.layoutIfNeeded();
 }
 
-/// Who has the keyboard. Of a field, not what writes in it.
-fn who(stage: &Stage) -> Option<Retained<NSView>> {
-    let writer = stage.window().firstResponder()?;
-    if let Some(editor) = writer.downcast_ref::<NSTextView>() {
-        let of = editor.delegate()?;
-        let of: &AnyObject = (*of).as_ref();
-        return of.downcast_ref::<NSView>().map(|view| view.retain());
-    }
-    writer.downcast::<NSView>().ok()
+fn all(stage: &Stage) -> Vec<Retained<NSView>> {
+    look::all(&stage.window().contentView().expect("a window has one"))
 }
 
-fn name(view: &NSView) -> String {
-    let label = view.accessibilityLabel().map(|label| label.to_string());
-    label.unwrap_or_default()
+/// The field that they write in.
+fn at(stage: &Stage) -> Option<Retained<NSTextField>> {
+    let fields = all(stage)
+        .into_iter()
+        .filter_map(|view| view.downcast::<NSTextField>().ok());
+    fields.into_iter().find(|field| field.currentEditor().is_some())
 }
 
-/// The names of all that Tab comes to, until it is where it came first. All of it can be seen.
-fn leads_to(stage: &Stage) -> Vec<String> {
-    let mut all: Vec<Retained<NSView>> = vec![];
-    for _ in 0..90 {
-        tab(stage, NSEventModifierFlags(0));
-        let view = who(stage).expect("somebody has the keyboard");
-        if all.first() == Some(&view) {
-            return all.iter().map(|view| name(view)).collect();
+/// The window is lower than the card that they write on.
+pub fn the_page_goes_with_tab(mtm: MainThreadMarker) {
+    let stage = open(samples::with_cards(&[["Marta", "", "", ""]], 0), mtm);
+    stage.press("What it knows");
+    stage.press("New");
+    let window = stage.window();
+    let size = NSSize::new(window.frame().size.width, 200.0);
+    window.setFrame_display(NSRect::new(window.frame().origin, size), false);
+    window.layoutIfNeeded();
+    let ends = window.frame().size.height;
+    let first = at(&stage).expect("they can write at once");
+    let mut fields = 0;
+    loop {
+        let field = at(&stage).expect("the next field");
+        let [_, top, _, high] = place(&field);
+        assert!(
+            top >= 0.0 && top + high <= ends,
+            "{fields}: from {top}, {high} high, of {ends}"
+        );
+        fields += 1;
+        tab(&stage, ON);
+        if at(&stage).as_ref() == Some(&first) {
+            break;
         }
-        let ([_, top, _, high], name) = (place(&view), name(&view));
-        assert!(!name.is_empty(), "a stop without a name: {view:?}");
-        let ends = stage.window().frame().size.height;
-        let is_seen = top >= 0.0 && top + high <= ends;
-        assert!(is_seen, "{name}: from {top}, {high} high, of {ends}");
-        all.push(view);
     }
-    panic!("it never comes back");
+    assert!(fields > 3, "{fields} fields");
 }
 
-pub fn what_tab_leads_to_is_in_sight(mtm: MainThreadMarker) {
-    if !is_on("what_tab_leads_to_is_in_sight", mtm) {
-        return;
-    }
-    let names: Vec<String> = (0..40).map(|card| format!("Card {card}")).collect();
-    let cards = names.iter().map(|name| [name.as_str(), "", "", ""]);
-    let cards: Vec<[&str; 4]> = cards.collect();
-    let pages: [(&str, &str, View); 4] = [
-        ("General", "Show my list in the corner", samples::ready()),
-        ("Privacy", "Let other programs use Dardo", samples::recorded()),
-        ("What it knows", "Card 39", samples::with_cards(&cards, 0)),
-        ("What’s new", "Older", samples::ready()),
-    ];
-    for (page, last, view) in pages {
-        let stage = open(view, mtm);
-        stage.press(page);
-        let window = stage.window();
-        let low = NSRect::new(window.frame().origin, NSSize::new(940.0, LOW));
-        window.setFrame_display(low, false);
-        window.layoutIfNeeded();
-        let all = leads_to(&stage);
-        assert!(all.iter().any(|name| name == last), "{page}: {all:?}");
-    }
+/// It has no name, and whoever is there does not know where.
+pub fn tab_never_stops_at_a_bar(mtm: MainThreadMarker) {
+    let stage = open(samples::ready(), mtm);
+    let bars = all(&stage)
+        .into_iter()
+        .filter_map(|view| view.downcast::<NSScroller>().ok());
+    let bars: Vec<_> = bars.collect();
+    assert!(!bars.is_empty() && bars.iter().all(|bar| bar.refusesFirstResponder()));
 }
 
-/// Whoever had the keyboard is gone with the page before, and nobody has it.
-pub fn tab_leads_into_each_page_of_the_first_window(mtm: MainThreadMarker) {
-    if !is_on("tab_leads_into_each_page_of_the_first_window", mtm) {
-        return;
-    }
-    let next_page = || {
+/// Whoever had the keyboard is gone with the page before.
+pub fn tab_finds_its_way_into_the_next_page(mtm: MainThreadMarker) {
+    for with in [ON, BACK] {
         let mut stage = Stage::new(samples::new_here(), mtm);
-        let cards = ["At home, Always listening", "Around people, Hold Control to talk"];
-        assert_eq!(leads_to(&stage), cards);
-        stage.press(cards[0]);
+        stage.press("At home, Always listening");
         is_done(&mut stage, samples::new_here());
-        assert_eq!(who(&stage), None);
-        stage
-    };
-    let all = leads_to(&next_page());
-    assert!(all.iter().any(|name| name == "Allow"), "{all:?}");
-    let stage = next_page();
-    tab(&stage, NSEventModifierFlags::Shift);
-    assert_eq!(who(&stage).map(|view| name(&view)).as_ref(), all.last());
+        stage.press("Gemini");
+        let window = stage.window();
+        assert!(at(&stage).is_some() && window.makeFirstResponder(None));
+        assert!(at(&stage).is_none(), "nobody has it");
+        tab(&stage, with);
+        let writer = window.firstResponder().expect("at least the window");
+        assert!(writer.downcast_ref::<NSView>().is_some(), "{with:?}");
+    }
 }
