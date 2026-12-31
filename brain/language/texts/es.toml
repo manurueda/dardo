@@ -224,8 +224,8 @@ tried_for.other = "Lo he vuelto a intentar durante {count} segundos, y sigo"
 
 # en: I can't hear you: the lid is closed
 lid.short = "No te oigo: la tapa está cerrada"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Con la tapa cerrada, este Mac apaga su propio micrófono. Conecta unos auriculares, elige otro micrófono en Ajustes o abre la tapa."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Con la tapa cerrada, este Mac apaga su propio micrófono. Conecta unos auriculares, elige otro micrófono en «Ver opciones» o abre la tapa."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Este Mac no tiene micrófono: conecta uno"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -526,8 +526,8 @@ to_talk = "Pulsa {drawn_keys} para hablar"
 asks = "Enviar datos de uso anónimos, sin voz, pantalla ni texto"
 # en: Done
 done = "Listo"
-# en: Thank you. Change it in **Settings**.
-thanks = "Gracias. Lo cambias en **Ajustes**."
+# en: Thank you. Change it under **See options**.
+thanks = "Gracias. Lo cambias en **Ver opciones**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1615,6 +1615,10 @@ nothing_paid = "No he pagado nada: el pago ya no está en la pantalla."
 may_be_paid = "Ya he pulsado {it} y no sé si se ha pagado."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ya he pulsado algo y no sé si se ha pagado."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ya he pulsado {it} y parece que se ha pagado."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Ya he pulsado algo y parece que se ha pagado."
 # en: This may run {command}.
 may_run = "Esto puede ejecutar {command}."
 # en: This was hidden in codes.

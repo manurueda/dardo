@@ -219,8 +219,8 @@ tried_for.other = "Tentei de novo por {count} segundos, e continuo"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Não ouço você: a tampa está fechada"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Com a tampa fechada, este Mac desliga o próprio microfone. Conecte fones de ouvido com microfone, escolha outro microfone em Ajustes ou abra a tampa."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Com a tampa fechada, este Mac desliga o próprio microfone. Conecte fones de ouvido com microfone, escolha outro microfone em “Ver opções” ou abra a tampa."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Este Mac não tem microfone: conecte um"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -521,8 +521,8 @@ to_talk = "Aperte {drawn_keys} para falar"
 asks = "Enviar dados de uso anônimos, sem voz, tela nem texto"
 # en: Done
 done = "Pronto"
-# en: Thank you. Change it in **Settings**.
-thanks = "Obrigado. Você muda isso nos **Ajustes**."
+# en: Thank you. Change it under **See options**.
+thanks = "Obrigado. Você muda isso em **Ver opções**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1610,6 +1610,10 @@ nothing_paid = "Não paguei nada: o pagamento não está mais na tela."
 may_be_paid = "Já apertei {it} e não sei se o pagamento foi feito."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Já apertei algo e não sei se o pagamento foi feito."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Já apertei {it} e parece que o pagamento foi feito."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Já apertei algo e parece que o pagamento foi feito."
 # en: This may run {command}.
 may_run = "Isso pode executar {command}."
 # en: This was hidden in codes.

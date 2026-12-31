@@ -603,6 +603,7 @@ mod tests {
             pays: None,
             told_in: Tongue::ENGLISH,
             payment: None,
+            again: None,
             does: Effects::new(),
             on: None,
         }

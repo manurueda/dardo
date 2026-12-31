@@ -219,8 +219,8 @@ tried_for.other = "Ich habe es {count} Sekunden lang noch einmal versucht und ma
 
 # en: I can't hear you: the lid is closed
 lid.short = "Ich höre dich nicht: Der Deckel ist zu"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Ist der Deckel zu, schaltet dieser Mac sein eigenes Mikrofon aus. Schließ ein Headset an, wähl in den Einstellungen ein anderes Mikrofon oder klapp den Mac auf."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Ist der Deckel zu, schaltet dieser Mac sein eigenes Mikrofon aus. Schließ ein Headset an, wähl unter „Optionen ansehen“ ein anderes Mikrofon oder klapp den Mac auf."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Kein Mikrofon am Mac: Schließ eins an"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -521,8 +521,8 @@ to_talk = "Mit {drawn_keys} kannst du reden"
 asks = "Anonyme Nutzungsdaten senden, ohne Stimme, Bildschirm oder Text"
 # en: Done
 done = "Fertig"
-# en: Thank you. Change it in **Settings**.
-thanks = "Danke. Du änderst es in den **Einstellungen**."
+# en: Thank you. Change it under **See options**.
+thanks = "Danke. Du änderst es unter **Optionen ansehen**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1572,6 +1572,10 @@ nothing_paid = "Ich habe nichts bezahlt: Die Zahlung ist nicht mehr auf dem Bild
 may_be_paid = "Ich habe schon auf {it} gedrückt und weiß nicht, ob bezahlt wurde."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ich habe schon auf etwas gedrückt und weiß nicht, ob bezahlt wurde."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ich habe schon auf {it} gedrückt, und es scheint bezahlt zu sein."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Ich habe schon auf etwas gedrückt, und es scheint bezahlt zu sein."
 # en: This may run {command}.
 may_run = "Das führt vielleicht {command} aus."
 # en: This was hidden in codes.

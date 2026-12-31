@@ -45,6 +45,10 @@ impl Canvas {
         }
     }
 
+    pub fn picture(&self) -> &Picture {
+        &self.picture
+    }
+
     /// What of the screen a line through these can be drawn on. `None`: nobody can tell. A picture that was there before
     /// has several plain areas, and a line may go through all of them.
     pub fn under(&mut self, marks: &[Mark]) -> Option<Area> {

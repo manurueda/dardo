@@ -8,7 +8,7 @@ mod mask;
 mod palette;
 mod trial;
 
-use dardo_lines::outline::{Mark, Outline, Spot, Stroke, pixel};
+use dardo_lines::outline::{Mark, Outline, Spot, Stroke, distance, pixel};
 use dardo_lines::{Area, Point};
 use dardo_picture::Picture;
 
@@ -43,6 +43,14 @@ const RAN_OVER: usize = 5;
 const NEAR: i64 = 16;
 /// Of its lines, all but one in so many have to be seen where they were drawn.
 const THERE: usize = 4;
+/// The pointer, or the shape of a brush under it, hides nothing that is so far from it.
+const POINTER: f64 = 28.0;
+/// A line is drawn no farther than this from where it should be: some programs make it smooth.
+const SMOOTH: i64 = 2;
+/// Nor does it reach as far as this, however wide a brush is.
+const BESIDE: f64 = 9.0;
+/// So many places of a line are looked at.
+const PLACES: usize = 60;
 
 /// What is painted so far, on a screenshot of one size.
 #[derive(Debug, Clone)]
@@ -58,6 +66,8 @@ pub struct Painting {
     ink: Mask,
     /// Where the middle of its lines is.
     middles: Vec<Point>,
+    /// From this one on it is that of the last ones.
+    last: usize,
     /// Which of the shapes is seen at each pixel, by its number. 0: none that gets a color.
     seen: Vec<u16>,
     colors: Vec<Color>,
@@ -86,6 +96,7 @@ impl Painting {
             known: None,
             ink: Mask::empty(width, height),
             middles: vec![],
+            last: 0,
             seen: vec![0; width * height],
             colors: vec![],
         }
@@ -151,6 +162,7 @@ impl Painting {
         // Where nothing looks like a canvas, a line would drag whatever is there.
         let is_there = |at: Point| canvas.is_none_or(|area| area.is_some_and(|area| area.contains(at)));
         let (mut drawn, mut shapes) = (vec![], vec![]);
+        let first = self.middles.len();
         for stroke in &strokes {
             let (parts, shape) = self.stroke(stroke, &before, is_there);
             drawn.extend(parts);
@@ -179,7 +191,43 @@ impl Painting {
                 self.taken.add(&shape.inside);
             }
         }
-        (!drawn.is_empty()).then_some(Outline(drawn))
+        if drawn.is_empty() {
+            return None;
+        }
+        self.last = first;
+        Some(Outline(drawn))
+    }
+
+    /// Its last lines are its first ones.
+    pub fn has_just_begun(&self) -> bool {
+        self.last == 0
+    }
+
+    /// Whether `next` can be drawn on this screen: the last lines are seen there, and nothing has come
+    /// around them or where these go since the picture began, as a window does. The pointer is still where
+    /// the last ones end.
+    pub fn takes(&self, next: &Outline, now: &Picture) -> bool {
+        let Some(before) = self.canvas.as_ref().map(Canvas::picture) else {
+            // Nobody knows what was there.
+            return true;
+        };
+        if !self.fits(now) || self.ran_over(before, now) {
+            return false;
+        }
+        let last = &self.middles[self.last..];
+        let is_hidden = |at: &Point| last.last().is_some_and(|pointer| apart(*pointer, *at) < POINTER);
+        let is_drawn = |at: &Point| has_changed_near(before, now, *at, SMOOTH);
+        let seen: Vec<Point> = some_of(last).filter(|at| !is_hidden(at)).collect();
+        let drawn = seen.iter().filter(|at| is_drawn(at)).count();
+        let is_its_own =
+            |at: &Point| self.taken.has(spot(*at)) || self.middles.iter().any(|it| apart(*it, *at) < BESIDE);
+        let is_covered = |at: &Point| has_changed(before, now, *at) && !is_hidden(at) && !is_its_own(at);
+        let marks: Vec<Mark> = next.0.iter().flat_map(|stroke| stroke.marks(1.0)).collect();
+        let way: Vec<Point> = some_of(&marks).map(|mark| pixel(mark.at)).collect();
+        let covered = way.iter().filter(|at| is_covered(at)).count();
+        // Whatever a stroke begins on goes along with it.
+        let mut begins = next.0.iter().map(|stroke| pixel(stroke.from));
+        2 * drawn >= seen.len() && THERE * covered <= way.len() && !begins.any(|at| is_covered(&at))
     }
 
     /// `before`: what hides something of it, which other strokes of the same line do not.
@@ -345,7 +393,7 @@ impl Painting {
 
     /// Whether these places and the ground are as they were `before`.
     pub fn is_back(&self, before: &Picture, now: &Picture, places: &[Spot]) -> bool {
-        !self.ran_over(before, now) && !places.iter().any(|at| has_changed(before, now, pixel(*at)))
+        !self.ran_over(before, now) && !places.iter().any(|at| has_changed_near(before, now, pixel(*at), 1))
     }
 }
 
@@ -358,9 +406,28 @@ fn looks_like(a: Color, b: Color) -> bool {
     difference(a, b) <= VISIBLE
 }
 
+/// Of many places these are enough.
+fn some_of<T: Copy>(all: &[T]) -> impl Iterator<Item = T> {
+    all.iter().copied().step_by(all.len().div_ceil(PLACES).max(1))
+}
+
+fn apart(a: Point, b: Point) -> f64 {
+    distance(spot(a), spot(b))
+}
+
+fn spot((x, y): Point) -> Spot {
+    (x as f64, y as f64)
+}
+
 fn has_changed(before: &Picture, now: &Picture, at: Point) -> bool {
     let both = color_at(before, at).zip(color_at(now, at));
     both.is_some_and(|(before, now)| !looks_like(before, now))
+}
+
+/// The same, or no farther than `near` from there.
+fn has_changed_near(before: &Picture, now: &Picture, (x, y): Point, near: i64) -> bool {
+    let row = |dy: i64| (-near..=near).map(move |dx| (x + dx, y + dy));
+    (-near..=near).flat_map(row).any(|at| has_changed(before, now, at))
 }
 
 fn color_of(picture: &Picture, pixel: usize) -> Color {
@@ -725,6 +792,73 @@ mod tests {
         assert_eq!(palette.nearest(painting.ink_in(&now).unwrap()).color, [80; 3]);
         assert_eq!(painting.ink_of(&now, &palette).map(|ink| ink.color), Some([0; 3]));
         assert_eq!(painting.pours(&now)[0].at.len(), 1);
+    }
+
+    /// Its lines on the screen that it began on, in this color and so many pixels lower.
+    fn drawn(painting: &Painting, color: Color, lower: usize) -> Picture {
+        let mut now = painting.canvas.as_ref().unwrap().picture().clone();
+        for (x, y) in &painting.middles {
+            let at = 3 * ((*y as usize + lower) * now.width + *x as usize);
+            now.rgb[at..at + 3].copy_from_slice(&color);
+        }
+        now
+    }
+
+    fn cover(screen: &mut Picture, [left, top, wide, high]: [usize; 4], color: Color) {
+        for y in top..top + high {
+            screen.rgb[3 * (y * 300 + left)..][..3 * wide].copy_from_slice(&color.repeat(wide));
+        }
+    }
+
+    #[test]
+    fn a_line_goes_on_where_the_last_one_is_seen() {
+        let read = |d: &str| Outline::read(d, Scale::Pixels(300, 200)).unwrap();
+        let leg = read("M120 110L120 160L140 160");
+        let mut painting = window(&[([50, 20, 200, 160], [255; 3])]);
+        draw(&mut painting, BODY, Some(YELLOW));
+        assert!(painting.has_just_begun());
+        // Whatever its color is, and where a program makes it smooth.
+        for (color, lower) in [([0; 3], 0), (YELLOW, 0), ([0; 3], 2)] {
+            assert!(
+                painting.takes(&leg, &drawn(&painting, color, lower)),
+                "{color:?} {lower}"
+            );
+        }
+        // The brush was put away, or the page is scrolled.
+        let empty = painting.canvas.as_ref().unwrap().picture().clone();
+        assert!(!painting.takes(&leg, &empty));
+        assert!(!painting.takes(&leg, &drawn(&painting, [0; 3], 30)));
+        // The last one counts, and not those before it.
+        let body = drawn(&painting, [0; 3], 0);
+        draw(&mut painting, "M220 40L220 160", None);
+        assert!(!painting.has_just_begun());
+        assert!(painting.takes(&leg, &drawn(&painting, [0; 3], 0)));
+        assert!(!painting.takes(&leg, &body));
+        // An eye is all under the pointer.
+        let lines = drawn(&painting, [0; 3], 0);
+        draw(&mut painting, "M110 60L116 60L116 66Z", None);
+        assert!(painting.takes(&leg, &lines));
+    }
+
+    /// Another line, or a color, is no window.
+    #[test]
+    fn nothing_is_drawn_on_what_came_over_the_canvas() {
+        let mut painting = window(&[([50, 20, 200, 160], [255; 3])]);
+        draw(&mut painting, BODY, Some(YELLOW));
+        let read = |d: &str| Outline::read(d, Scale::Pixels(300, 200)).unwrap();
+        let leg = read("M120 101L120 160L140 160L140 101");
+        let mut now = drawn(&painting, [0; 3], 0);
+        cover(&mut now, [101, 51, 98, 48], YELLOW);
+        assert!(painting.takes(&leg, &now) && painting.takes(&read("M150 75L150 140"), &now));
+        // It covers half of the way, the place where a stroke begins, or all of the canvas.
+        for window in [[60, 130, 150, 40], [225, 50, 20, 20], [50, 20, 200, 160]] {
+            let mut now = now.clone();
+            cover(&mut now, window, [40, 44, 52]);
+            let next = read("M120 110L120 160L140 160M230 60L230 150L160 150");
+            assert!(!painting.takes(&next, &now), "{window:?}");
+        }
+        // Another screen.
+        assert!(!painting.takes(&leg, &Picture::black(10, 10)));
     }
 
     #[test]

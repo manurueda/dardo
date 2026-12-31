@@ -218,8 +218,8 @@ tried_for.other = "{count} másodpercig próbáltam újra, és folytatom"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Nem hallom Önt: a fedél le van csukva"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Ha a fedél le van csukva, ez a Mac kikapcsolja a saját mikrofonját. Csatlakoztasson headsetet, válasszon másik mikrofont a Dardo beállításaiban, vagy nyissa fel a fedelet."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Ha a fedél le van csukva, ez a Mac kikapcsolja a saját mikrofonját. Csatlakoztasson headsetet, válasszon másik mikrofont az „Opciók megtekintése” alatt, vagy nyissa fel a fedelet."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Nincs mikrofon: csatlakoztasson egyet"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -520,8 +520,8 @@ to_talk = "Ha beszélni szeretne, nyomja meg: {drawn_keys}"
 asks = "Névtelen használati adatok küldése, hang, képernyő és szöveg nélkül"
 # en: Done
 done = "Kész"
-# en: Thank you. Change it in **Settings**.
-thanks = "Köszönjük. A **Beállítások** között módosíthatja."
+# en: Thank you. Change it under **See options**.
+thanks = "Köszönjük. Módosítás: **Opciók megtekintése**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1571,6 +1571,10 @@ nothing_paid = "Nem fizettem ki semmit: a fizetés már nincs a képernyőn."
 may_be_paid = "Ezt már megnyomtam: {it}, és nem tudom, hogy megtörtént-e a fizetés."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Valamit már megnyomtam, és nem tudom, hogy megtörtént-e a fizetés."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ezt már megnyomtam: {it}, és úgy tűnik, hogy a fizetés megtörtént."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Valamit már megnyomtam, és úgy tűnik, hogy a fizetés megtörtént."
 # en: This may run {command}.
 may_run = "Ez lefuttathatja ezt: {command}."
 # en: This was hidden in codes.

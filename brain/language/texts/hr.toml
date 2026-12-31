@@ -223,8 +223,8 @@ tried_for.other = "Pokušavao sam ponovno {count} sekundi i nastavljam"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Ne čujem vas: poklopac je zatvoren"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Kad je poklopac zatvoren, ovaj Mac isključuje svoj mikrofon. Priključite slušalice s mikrofonom, u postavkama odaberite drugi mikrofon ili otvorite poklopac."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Kad je poklopac zatvoren, ovaj Mac isključuje svoj mikrofon. Priključite slušalice s mikrofonom, pod „Pogledaj opcije” odaberite drugi mikrofon ili otvorite poklopac."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Ovaj Mac nema mikrofon: priključite ga"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -527,8 +527,8 @@ to_talk = "Za govor pritisnite {drawn_keys}"
 asks = "Šalji anonimne podatke o upotrebi, bez glasa, zaslona i teksta"
 # en: Done
 done = "Gotovo"
-# en: Thank you. Change it in **Settings**.
-thanks = "Hvala. To mijenjate u **Postavkama**."
+# en: Thank you. Change it under **See options**.
+thanks = "Hvala. To mijenjate pod **Pogledaj opcije**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1598,6 +1598,10 @@ nothing_paid = "Ništa nisam platio: plaćanja više nema na zaslonu."
 may_be_paid = "Već sam pritisnuo {it} i ne znam je li plaćeno."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Već sam nešto pritisnuo i ne znam je li plaćeno."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Već sam pritisnuo {it} i čini se da je plaćeno."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Već sam nešto pritisnuo i čini se da je plaćeno."
 # en: This may run {command}.
 may_run = "Ovo može pokrenuti {command}."
 # en: This was hidden in codes.

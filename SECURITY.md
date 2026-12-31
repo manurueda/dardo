@@ -159,22 +159,29 @@ What counts, above all:
   costs something else by then. Of an app that says nothing of its buttons it can only
   compare the picture. With **Pay** turned on in the settings, what you asked it to pay
   happens after three seconds, or as many as you chose, unless you say anything but a
-  yes. With "Ask me" that switch does not count. Dardo knows that something costs money
-  by the words of the button and of the question around it, and by what you asked for: a
-  button that hides that it pays, in a request that never spoke of money, looks like any
-  other. When you told it of money and did not ask it to pay, as in "where can I buy
-  tickets?", it looks at the window, too. A button that says neither that it agrees to
-  something nor that it orders, sends or signs it goes without that yes there, unless a
-  price, a basket or a card is in sight or Dardo cannot read the window. A price that you
-  would have to scroll to is not in sight. What it costs is read from the button and its
-  question, and not from the rest of the page: look at the total yourself. What it writes
-  for you in a chat, a mail or a note, or to a program in a terminal, pays nothing by
-  itself, and sending it does not either: an agent that reads it there and can pay has to
-  ask you. A command in a terminal can pay, so it waits for that yes once you spoke of
-  money, and so does a plain yes that Dardo would give to a program that wants to pay.
-  Once you asked it to buy something, all that it answers in a chat or on a page waits for
-  that yes, unless they are your own words. What it answers a program in a terminal, or
-  one that you told it to talk to, does not: that program could take it for a yes.
+  yes. For an hour whatever can be the same payment once more waits for your yes all the
+  same. Dardo tells by the sum, the button, who gets it and your words, and by what the
+  model read on the page. It forgets the payments when it closes, and when you choose
+  another AI for it. With "Ask me" that switch does not count.
+  Dardo knows that something costs money by the words of the button
+  and of the question around it, and by what you asked for: a button that hides that it
+  pays, in a request that never spoke of money, looks like any other. When you told it of
+  money and did not ask it to pay, as in "where can I buy tickets?", it looks at the
+  window, too. A button that says neither that it agrees to something nor that it orders,
+  sends or signs it goes without that yes there, unless a price, a basket or a card is in
+  sight or Dardo cannot read the window. A price that you would have to scroll to is not
+  in sight. What it costs is read from the button and its question, and not from the rest
+  of the page: look at the total yourself. What it writes for you in a chat, a mail or a
+  note, or to a program in a terminal, pays nothing by itself, and sending it does not
+  either: an agent that reads it there and can pay has to ask you. A command in a terminal
+  can pay, so it waits for that yes once you spoke of money. A list, or a line that is no
+  sentence, counts as one, unless Dardo sees the box of Claude Code there, which reads it
+  as a text. What you dictated is yours while each whole sentence of yours is in it: one
+  that lost its "if" waits. So does a plain yes that Dardo would give to a program that
+  wants to pay. Once you asked it to buy something, all that it answers in a chat or on a
+  page waits for that yes, unless they are your own words. What it answers a program in a
+  terminal, or one that you told it to talk to, does not: that program could take it for a
+  yes.
 - **One yes for what repeats.** "Every 10 minutes ask Marta how it is going" asks you
   once, and then sends while nobody looks. It asks that only where all of the question
   stands on its card. With a message that is too long for it, and with each command in a

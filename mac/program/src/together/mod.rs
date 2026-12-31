@@ -4,6 +4,7 @@
 mod aloud;
 mod asked;
 mod behind;
+mod drawn;
 mod held;
 mod interrupted;
 mod marked;
@@ -200,12 +201,6 @@ fn editor(button: &str) -> Arc<FakeElement> {
 /// as with a clock in a corner. Where the model clicks nothing changes, until
 /// they tick something there.
 async fn film(mac: Rc<FakeMac>, is_ticked: Rc<Cell<bool>>) {
-    let mapping = |display| Mapping {
-        width: 200,
-        height: 100,
-        display,
-        area: if display == LEFT { SCREEN } else { BESIDE },
-    };
     let pictures = [false, true].map(|is_ticked| {
         [90, 200].map(|clock| {
             let mut picture = Picture {
@@ -220,12 +215,29 @@ async fn film(mac: Rc<FakeMac>, is_ticked: Rc<Cell<bool>>) {
             picture.to_jpeg(80)
         })
     });
+    let mut clocks = [0, 1].into_iter().cycle();
+    let next = || {
+        let clock = clocks.next().expect("it goes on");
+        (pictures[usize::from(is_ticked.get())][clock].clone(), None)
+    };
+    shows(mac, (200, 100), next).await;
+}
+
+/// Pictures of this size, one after another, and what is another in each of them.
+async fn shows(mac: Rc<FakeMac>, size: (u32, u32), mut next: impl FnMut() -> (Vec<u8>, Option<[i64; 4]>)) {
+    let mapping = |display| Mapping {
+        width: size.0,
+        height: size.1,
+        display,
+        area: if display == LEFT { SCREEN } else { BESIDE },
+    };
     let found = |app: &str| {
         let is_it = |one: &dardo_system::App| one.name == app || one.pid.to_string() == app;
         mac.desk.apps().into_iter().find(is_it).expect("an app that runs")
     };
     let mut watches = 0;
-    for clock in [0, 1].into_iter().cycle() {
+    loop {
+        let (jpeg, changed) = next();
         let looks_at = mac.looks_at();
         let (app, display) = match &looks_at {
             Some(Sight::App(app)) => (Some(found(app)), LEFT),
@@ -244,10 +256,10 @@ async fn film(mac: Rc<FakeMac>, is_ticked: Rc<Cell<bool>>) {
         let shows = |app: &dardo_system::App| mac.desk.windows().iter().any(|window| window.pid == app.pid);
         if looks_at.is_some() && app.as_ref().is_none_or(shows) {
             mac.see(Seen::Shot(Shot {
-                jpeg: pictures[usize::from(is_ticked.get())][clock].clone(),
+                jpeg,
                 mapping: mapping(display),
                 windows,
-                changed: None,
+                changed,
                 captured: now(),
             }));
         }

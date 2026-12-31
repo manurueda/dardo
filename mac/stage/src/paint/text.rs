@@ -2,8 +2,13 @@
 //! one wants it. What is between backticks in it is a key or code, and lies on
 //! a cap.
 
-use objc2::AnyThread;
+#[cfg(any(test, feature = "testing"))]
+use std::cell::Cell;
+use std::cell::RefCell;
+use std::rc::Rc;
+
 use objc2::rc::Retained;
+use objc2::{AnyThread, Message};
 use objc2_app_kit::{
     NSColor, NSFont, NSForegroundColorAttributeName, NSGraphicsContext, NSLineBreakMode, NSLineBreakStrategy,
     NSMutableParagraphStyle, NSParagraphStyleAttributeName, NSTextAlignment, NSTextContainer, NSTextStorage,
@@ -49,7 +54,61 @@ pub struct Text {
     base: f64,
 }
 
+/// What tells one text from the others. Where all of it is the same, so is what one sees.
+#[derive(PartialEq)]
+struct Kind {
+    words: String,
+    width: f64,
+    letters: Letters,
+    font: Retained<NSFont>,
+    ink: Retained<NSColor>,
+    wraps: bool,
+    is_dark: bool,
+    is_strong: bool,
+    is_mirrored: bool,
+}
+
+/// More than there are on one page, each in the two or three rooms that it is measured in.
+const MANY: usize = 200;
+
+thread_local! {
+    /// Those that were asked for last. To lay out a text takes longer than to paint it.
+    static KEPT: RefCell<Vec<(Kind, Rc<Text>)>> = const { RefCell::new(Vec::new()) };
+
+    /// So many were laid out.
+    #[cfg(any(test, feature = "testing"))]
+    pub(crate) static LAID: Cell<usize> = const { Cell::new(0) };
+}
+
 impl Text {
+    /// As a [new](Text::new) one, and laid out only when nobody has asked for the same one lately.
+    pub fn kept(words: &str, how: &Setting, width: f64) -> Rc<Text> {
+        let kind = Kind {
+            words: words.to_owned(),
+            width,
+            letters: how.letters,
+            font: how.font.retain(),
+            ink: how.ink.retain(),
+            wraps: how.wraps,
+            is_dark: how.is_dark,
+            is_strong: how.is_strong,
+            is_mirrored: Pixels::here().are_mirrored(),
+        };
+        let known = KEPT.with_borrow_mut(|kept| {
+            let place = kept.iter().position(|(other, _)| *other == kind)?;
+            kept[place..].rotate_left(1);
+            kept.last().map(|(_, text)| Rc::clone(text))
+        });
+        known.unwrap_or_else(|| {
+            let text = Rc::new(Text::new(words, how, width));
+            KEPT.with_borrow_mut(|kept| {
+                kept.drain(..(kept.len() + 1).saturating_sub(MANY));
+                kept.push((kind, Rc::clone(&text)));
+            });
+            text
+        })
+    }
+
     /// `width`: of its room.
     pub fn new(words: &str, how: &Setting, width: f64) -> Text {
         let mut words = signs(words);
@@ -96,6 +155,8 @@ impl Text {
 
     /// `codes`: these parts of it lie on a cap.
     fn laid(set: &NSMutableAttributedString, codes: &[NSRange], letters: Letters, how: &Setting, width: f64) -> Text {
+        #[cfg(any(test, feature = "testing"))]
+        LAID.set(LAID.get() + 1);
         let all = NSRange::new(0, set.length());
         let style = NSMutableParagraphStyle::new();
         style.setMinimumLineHeight(letters.pitch);
@@ -273,7 +334,7 @@ mod tests {
 
     const LETTERS: [Letters; 3] = [TITLE, BODY, SMALL];
 
-    fn how(letters: Letters, wraps: bool, tell: impl Fn(&Setting) -> Text) -> Text {
+    fn how<T>(letters: Letters, wraps: bool, tell: impl Fn(&Setting) -> T) -> T {
         tell(&Setting {
             letters,
             font: &font(letters, Weight::Regular, false),
@@ -310,6 +371,82 @@ mod tests {
 
     fn rows(painted: &[Vec<u8>], scale: f64) -> [f64; 2] {
         ink(painted.iter().map(|row| row.iter().any(|ink| *ink > 90)), scale)
+    }
+
+    /// What is kept is of the same words, look and room, or it would stay when one of them changes.
+    #[test]
+    fn a_text_is_laid_out_once_and_anew_for_whatever_is_another() {
+        let [regular, strong] = [Weight::Regular, Weight::Strong].map(|weight| font(BODY, weight, false));
+        let [white, black] = [NSColor::whiteColor(), NSColor::blackColor()];
+        let how = |font, ink| Setting {
+            letters: BODY,
+            font,
+            ink,
+            wraps: false,
+            is_dark: true,
+            is_strong: false,
+        };
+        let usual = || how(&regular, &white);
+        let words = "12 trains, or press `Esc`";
+        let first = Text::kept(words, &usual(), 200.0);
+        assert!(Rc::ptr_eq(&first, &Text::kept(words, &usual(), 200.0)));
+        let smaller = Letters { points: 12.0, ..BODY };
+        for (what, words, how, width) in [
+            ("words", "13 trains, or press `Esc`", usual(), 200.0),
+            ("room", words, usual(), 90.0),
+            (
+                "letters",
+                words,
+                Setting {
+                    letters: smaller,
+                    ..usual()
+                },
+                200.0,
+            ),
+            ("font", words, how(&strong, &white), 200.0),
+            ("ink", words, how(&regular, &black), 200.0),
+            ("lines", words, Setting { wraps: true, ..usual() }, 200.0),
+            (
+                "light",
+                words,
+                Setting {
+                    is_dark: false,
+                    ..usual()
+                },
+                200.0,
+            ),
+            (
+                "contrast",
+                words,
+                Setting {
+                    is_strong: true,
+                    ..usual()
+                },
+                200.0,
+            ),
+        ] {
+            let there = room(20.0, 0.0, 200.0, 100.0);
+            let [kept, new] = [Text::kept(words, &how, width), Rc::new(Text::new(words, &how, width))];
+            assert!(!Rc::ptr_eq(&first, &kept), "{what}");
+            assert_eq!(painted(&kept, there, 2.0), painted(&new, there, 2.0), "{what}");
+        }
+        let in_a_mirror = || {
+            mirrored(room(0.0, 0.0, 400.0, 100.0), || {
+                assert!(!Rc::ptr_eq(&first, &Text::kept(words, &usual(), 200.0)));
+            })
+        };
+        picture::painted(Size::new(400.0, 100.0), 2.0, in_a_mirror);
+    }
+
+    #[test]
+    fn a_text_that_nobody_asks_for_any_more_is_not_kept() {
+        let kept = |words: &str| how(BODY, false, |how| Text::kept(words, how, 200.0));
+        let (seldom, often) = (kept("seldom"), kept("often"));
+        for number in 0..2 * MANY {
+            kept(&number.to_string());
+            assert!(Rc::ptr_eq(&often, &kept("often")), "{number}");
+        }
+        assert_eq!((Rc::strong_count(&seldom), Rc::strong_count(&often)), (1, 2));
     }
 
     #[test]

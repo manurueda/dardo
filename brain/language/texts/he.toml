@@ -226,8 +226,8 @@ tried_for.other = "ניסיתי שוב במשך {count} שניות, ואני מ�
 
 # en: I can't hear you: the lid is closed
 lid.short = "אני לא שומע אותך: המכסה סגור"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "כשהמכסה סגור, ה-Mac הזה מכבה את המיקרופון שלו. אפשר לחבר אוזניות עם מיקרופון, לבחור מיקרופון אחר בהגדרות או לפתוח את המכסה."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "כשהמכסה סגור, ה-Mac הזה מכבה את המיקרופון שלו. אפשר לחבר אוזניות עם מיקרופון, לבחור מיקרופון אחר ב״הצגת אפשרויות״ או לפתוח את המכסה."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "אין מיקרופון ב-Mac הזה: יש לחבר אחד"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -530,8 +530,8 @@ to_talk = "כדי לדבר יש ללחוץ על {drawn_keys}"
 asks = "שליחת נתוני שימוש אנונימיים, בלי קול, מסך או טקסט"
 # en: Done
 done = "סיום"
-# en: Thank you. Change it in **Settings**.
-thanks = "תודה. אפשר לשנות את זה ב**הגדרות**."
+# en: Thank you. Change it under **See options**.
+thanks = "תודה. אפשר לשנות את זה ב**הצגת אפשרויות**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1601,6 +1601,10 @@ nothing_paid = "לא שילמתי דבר: התשלום כבר לא מופיע ע
 may_be_paid = "כבר לחצתי על {it}, ואני לא יודע אם התשלום בוצע."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "כבר לחצתי על משהו, ואני לא יודע אם התשלום בוצע."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "כבר לחצתי על {it}, ונראה שהתשלום בוצע."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "כבר לחצתי על משהו, ונראה שהתשלום בוצע."
 # en: This may run {command}.
 may_run = "זה עלול להריץ את {command}."
 # en: This was hidden in codes.

@@ -26,6 +26,7 @@ use crate::buttons::{self, BUTTONS, Kind, Named};
 use crate::combos::Combos;
 use crate::deny::{destroys, normalize_for_deny, spelled_out, spells_command};
 use crate::dont::{is_han_or_kana, is_hangul};
+use crate::earlier::{Came, Earlier};
 use crate::effect::{Effect, Effects};
 use crate::fields::{is_mail, is_password, is_row, is_terminal, keeps_return, reader, sends_with_return, takes_text};
 use crate::hidden::Hidden;
@@ -69,6 +70,18 @@ pub(crate) fn may_be_paid(pressed: &str, texts: &Texts) -> String {
     match pressed {
         "" => texts.asks.may_be_paid_unnamed.into(),
         name => texts.asks.may_be_paid(&texts.writing.quoted(&short(name, NAME_CHARS))),
+    }
+}
+
+/// The same of one that they wanted before, or that is paid as far as anybody knows. Of one that was refused there is
+/// nothing to say.
+pub(crate) fn paid_before(earlier: &Earlier, texts: &Texts) -> Option<String> {
+    let pressed = earlier.button.as_ref().map_or("", Element::name);
+    match (earlier.came, pressed) {
+        (Came::Nothing, _) => None,
+        (Came::Unknown, _) => Some(may_be_paid(pressed, texts)),
+        (Came::Paid, "") => Some(texts.asks.seems_paid_unnamed.into()),
+        (Came::Paid, name) => Some(texts.asks.seems_paid(&texts.writing.quoted(&short(name, NAME_CHARS)))),
     }
 }
 

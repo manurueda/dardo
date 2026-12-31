@@ -124,10 +124,10 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
 - **A picture.** “Draw me a giraffe”, with a paint program in front of you. Dardo takes the brush of that
   program, draws one line after another as a hand does, and then its bucket, which gives each shape the
   nearest color of the palette. Where it finds no bucket or no colors, as on many whiteboards, it draws
-  the lines alone and tells you. It draws only when you ask for a picture, and only on a canvas. The first
-  line is a short one: if that does not show, there is no canvas, and nothing else is drawn. Take your
-  mouse, press a key or say “stop”, and it stops in the middle of a line. It draws on a Mac only, and not
-  while it works behind your windows.
+  the lines alone and tells you. It draws only when you ask for a picture, and only on a canvas. It begins
+  with a dot: if that does not show, there is no canvas, and nothing is drawn. Take your mouse, press a
+  key or say “stop”, and it stops in the middle of a line. ⌘Z in the program takes the picture back, one
+  line after another. It draws on a Mac only, and not while it works behind your windows.
 - **Names.** “Learn Supabase” teaches it a word, and **My words** has them all: your products,
   people, places. It hears them better then. If it got one wrong, say so, and that one is gone.
   It knows the names of your apps and of your open tabs and windows by itself. **My words** is under
@@ -397,8 +397,10 @@ note or an agent in your terminal go their usual way. That agent has to ask you 
 A button that agrees to something, orders it or signs it waits for “yes, pay” all the same, and so does
 any other beside a price. Once you ask Dardo to buy or to pay something, whatever may be the payment
 waits for it, with a price in sight or without one, and so does what it writes to whoever sells it in a
-chat or on a page, unless the words are yours. A text that may make somebody pay is asked about like any
-other, without the card.
+chat or on a page, unless the words are yours: your whole sentences, with the marks that you did not
+say. In a terminal a list, or a line that is no sentence, can be a command and waits too, but not where
+Dardo sees the box of Claude Code. A text that may make somebody pay is asked about like any other,
+without the card.
 
 ### Three switches
 
@@ -410,8 +412,10 @@ Under **Before it acts** they say what it does without asking you:
   What goes out again and again asks once, when it begins, with this on or off. What you ask an AI in
   your browser goes out [without a question](#what-you-ask-an-ai) when nobody else reads that chat.
 - **Pay** is off. Turn it on, and what you asked it to pay or buy needs no yes. You always have three
-  seconds to say “cancel”, or more if you chose more. Money you never spoke of still waits for “yes, pay”,
-  and so does a second payment when Dardo can't tell whether the first one went through.
+  seconds to say “cancel”, or more if you chose more. Money you never spoke of still waits for “yes, pay”.
+  So does, for an hour, whatever may be the same payment once more: the same sum, the same button, or the
+  same order said again. The question says that it seems to be paid, or that Dardo can't tell. The next
+  bill goes by itself.
 - **Type passwords** is off. Dardo then types one by itself only when you asked it to sign in. Turn it on,
   and it also types one that you gave it in the same request. With **At once** as well it asks about none, not
   even about one that you did not give it. It never looks one up.

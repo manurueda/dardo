@@ -220,8 +220,8 @@ tried_for.other = "Ho riprovato per {count} secondi, e continuo"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Non ti sento: lo schermo è chiuso"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Con lo schermo chiuso, questo Mac spegne il suo microfono. Collega delle cuffie con microfono, scegli un altro microfono nelle impostazioni, o apri lo schermo."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Con lo schermo chiuso, questo Mac spegne il suo microfono. Collega delle cuffie con microfono, scegli un altro microfono in “Vedi opzioni”, o apri lo schermo."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Il Mac non ha microfono: collegane uno"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -522,8 +522,8 @@ to_talk = "Premi {drawn_keys} per parlare"
 asks = "Invia dati di utilizzo anonimi, senza voce, schermo o testo"
 # en: Done
 done = "Fine"
-# en: Thank you. Change it in **Settings**.
-thanks = "Grazie. Puoi cambiarlo nelle **Impostazioni**."
+# en: Thank you. Change it under **See options**.
+thanks = "Grazie. Puoi cambiarlo in **Vedi opzioni**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1611,6 +1611,10 @@ nothing_paid = "Non ho pagato nulla: il pagamento non è più sullo schermo."
 may_be_paid = "Ho già premuto {it}, e non so se il pagamento è andato a buon fine."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ho già premuto qualcosa, e non so se il pagamento è andato a buon fine."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ho già premuto {it}, e sembra che il pagamento sia andato a buon fine."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Ho già premuto qualcosa, e sembra che il pagamento sia andato a buon fine."
 # en: This may run {command}.
 may_run = "Questo potrebbe eseguire {command}."
 # en: This was hidden in codes.

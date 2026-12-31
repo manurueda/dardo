@@ -223,8 +223,8 @@ tried_for.other = "Я пробував ще раз {count} секунд і пр�
 
 # en: I can't hear you: the lid is closed
 lid.short = "Не чую вас: кришку закрито"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Коли кришку закрито, цей Mac вимикає свій мікрофон. Підʼєднайте гарнітуру, виберіть інший мікрофон у параметрах Dardo або відкрийте кришку."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Коли кришку закрито, цей Mac вимикає свій мікрофон. Підʼєднайте гарнітуру, виберіть інший мікрофон через «Переглянути опції» або відкрийте кришку."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "У Mac немає мікрофона: підʼєднайте його"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -527,8 +527,8 @@ to_talk = "Щоб говорити, натисніть {drawn_keys}"
 asks = "Надсилати анонімні дані про використання, без голосу, екрана й тексту"
 # en: Done
 done = "Готово"
-# en: Thank you. Change it in **Settings**.
-thanks = "Дякуємо. Це змінюється в **Параметрах**."
+# en: Thank you. Change it under **See options**.
+thanks = "Дякуємо. Змінити: **Переглянути опції**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1598,6 +1598,10 @@ nothing_paid = "Нічого не сплачено: платежу на екра
 may_be_paid = "Я вже натиснув {it} і не знаю, чи пройшла оплата."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Я вже щось натиснув і не знаю, чи пройшла оплата."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Я вже натиснув {it}, і, схоже, оплата пройшла."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Я вже щось натиснув, і, схоже, оплата пройшла."
 # en: This may run {command}.
 may_run = "Це може запустити {command}."
 # en: This was hidden in codes.

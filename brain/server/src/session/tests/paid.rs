@@ -254,25 +254,34 @@ async fn what_goes_away_after_the_first_press_can_be_paid() {
     }
 }
 
-/// "Paga las dos facturas": what comes next is a first one again. When the card was declined it is
-/// another try, and that waits for them. Nobody says there that it may be paid.
+/// "Paga las dos facturas": what comes next is a first one again, if it costs something else. The same button once more
+/// waits for them. When the card was declined it is another try, and nobody says there that it may be paid.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn once_the_page_has_answered_only_what_was_paid_is_behind_them() {
-    for (came, ended, goes) in [
-        ("paid", "paid", true),
-        ("not paid \"sin saldo\"", "not paid: Sin saldo", false),
+    for (came, ended, button, goes, payment) in [
+        ("paid", "paid", "Pagar 18 €", true, json!({"amount": "18 €"})),
+        ("paid", "paid", "Pagar 41,20 €", false, json!({})),
+        (
+            "not paid \"sin saldo\"",
+            "not paid: Sin saldo",
+            "Pagar 41,20 €",
+            false,
+            json!({"amount": "41,20 €"}),
+        ),
     ] {
-        let next = format!("{came}\n{PRESSES}");
-        let (world, _) = at_the_shop(json!({"pays": true}), [PRESSES, next.as_str(), "paid\nDONE"]).await;
+        let next = pays::slowly(&format!("{came}\n{PRESSES}"));
+        let replies = [PRESSES.into(), next, "paid\nDONE".into()];
+        let (world, _) = at_the_shop(json!({"pays": true}), replies).await;
         pays::clicks_yes(&world).await;
+        shows(&world, button);
         sleep(Duration::from_secs(20)).await;
         let asked = world.app.heard("confirm.request");
         assert_eq!(
             (&asked[0]["by_itself"], &asked[1]["by_itself"] == true),
             (&json!(true), goes),
-            "{came}"
+            "{came}, {button}"
         );
-        assert_eq!(asked[1]["payment"], json!({"amount": "41,20 €"}));
+        assert_eq!(asked[1]["payment"], payment, "{came}, {button}");
         pays::clicks_yes(&world).await;
         sleep(Duration::from_secs(20)).await;
         assert_eq!(payments(&world), ["let go", ended, "let go", "paid"]);
@@ -284,10 +293,16 @@ async fn once_the_page_has_answered_only_what_was_paid_is_behind_them() {
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_bill_that_is_paid_in_the_end_makes_no_other_wait() {
     let [again, next] = ["not paid \"sin saldo\"", "paid"].map(|came| format!("{came}\n{PRESSES}"));
-    let replies = [PRESSES, again.as_str(), next.as_str(), "paid\nDONE"];
+    let replies = [
+        PRESSES.into(),
+        again.as_str().into(),
+        pays::slowly(&next),
+        "paid\nDONE".into(),
+    ];
     let (world, _) = at_the_shop(json!({"pays": true}), replies).await;
-    for _ in 0..3 {
+    for next in ["Pagar 41,20 €", "Pagar 18 €", ""] {
         pays::clicks_yes(&world).await;
+        shows(&world, next);
         sleep(Duration::from_secs(20)).await;
     }
     let asked = world.app.heard("confirm.request");

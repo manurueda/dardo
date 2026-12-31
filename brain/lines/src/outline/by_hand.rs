@@ -1,6 +1,8 @@
 //! How fast a hand draws: quick where it goes straight, slowly around a bend.
 
-use super::{Spot, distance};
+use std::time::Duration;
+
+use super::{Outline, Spot, distance};
 
 /// A paint program joins the places that it hears of with straight lines. A hand that is faster
 /// draws corners. In points of the screen, for each second.
@@ -44,6 +46,16 @@ pub fn by_hand(places: &[Spot], rate: f64) -> Vec<Spot> {
         hand.push(*last);
     }
     hand
+}
+
+/// How long the pen is down in all of it, on a screen with a point for each pixel.
+pub fn lasts(outline: &Outline) -> Duration {
+    const RATE: f64 = 60.0;
+    let strokes = outline.0.iter().map(|stroke| {
+        let places: Vec<Spot> = stroke.marks(1.0).iter().map(|mark| mark.at).collect();
+        by_hand(&places, RATE).len()
+    });
+    Duration::from_secs_f64(strokes.sum::<usize>() as f64 / RATE)
 }
 
 /// As fast as the bend there lets it.
@@ -95,6 +107,17 @@ mod tests {
         for (hand, frames) in [(straight, 36..46), (eye, 12..24), (head, 28..44)] {
             assert!(frames.contains(&hand.len()), "{} frames", hand.len());
         }
+    }
+
+    #[test]
+    fn a_line_lasts_as_long_as_its_way() {
+        let lasts = |d: &str| super::lasts(&Outline::read(d, Scale::Unknown).unwrap()).as_secs_f64();
+        assert!((0.5..0.8).contains(&lasts("M0 0L600 0")));
+        let twice = lasts("M0 0L600 0M0 50L600 50") - 2.0 * lasts("M0 0L600 0");
+        assert!(twice.abs() < 0.1, "{twice}");
+        // One that goes from side to side ten times.
+        let rows: String = (1..=10).map(|row| format!("L{} {row}", 1000 * (row % 2))).collect();
+        assert!((9.0..13.0).contains(&lasts(&format!("M0 0{rows}"))));
     }
 
     #[test]

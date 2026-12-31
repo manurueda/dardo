@@ -218,8 +218,8 @@ tried_for.other = "Ik heb het {count} seconden lang opnieuw geprobeerd en ga ver
 
 # en: I can't hear you: the lid is closed
 lid.short = "Ik hoor je niet: de klep is dicht"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Met de klep dicht zet deze Mac zijn eigen microfoon uit. Sluit een headset aan, kies een andere microfoon in Instellingen of doe de klep open."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Met de klep dicht zet deze Mac zijn eigen microfoon uit. Sluit een headset aan, kies een andere microfoon onder ‘Bekijk opties’ of doe de klep open."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Geen microfoon: sluit er een aan"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -520,8 +520,8 @@ to_talk = "Druk op {drawn_keys} om te praten"
 asks = "Anonieme gebruiksgegevens versturen, zonder stem, scherm of tekst"
 # en: Done
 done = "Klaar"
-# en: Thank you. Change it in **Settings**.
-thanks = "Bedankt. Je wijzigt het bij **Instellingen**."
+# en: Thank you. Change it under **See options**.
+thanks = "Bedankt. Je wijzigt het onder **Bekijk opties**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1571,6 +1571,10 @@ nothing_paid = "Ik heb niets betaald: de betaling staat niet meer op het scherm.
 may_be_paid = "Ik heb al op {it} gedrukt en ik weet niet of er is betaald."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ik heb al op iets gedrukt en ik weet niet of er is betaald."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ik heb al op {it} gedrukt en het lijkt erop dat er betaald is."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Ik heb al op iets gedrukt en het lijkt erop dat er betaald is."
 # en: This may run {command}.
 may_run = "Dit voert misschien {command} uit."
 # en: This was hidden in codes.

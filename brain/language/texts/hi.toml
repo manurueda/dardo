@@ -218,8 +218,8 @@ tried_for.other = "मैंने {count} सेकंड तक फिर स�
 
 # en: I can't hear you: the lid is closed
 lid.short = "आपकी आवाज़ नहीं आ रही: लिड बंद है"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "लिड बंद होने पर यह Mac अपना माइक्रोफ़ोन बंद कर देता है। हेडसेट कनेक्ट करें, सेटिंग में दूसरा माइक्रोफ़ोन चुनें या लिड खोलें।"
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "लिड बंद होने पर यह Mac अपना माइक्रोफ़ोन बंद कर देता है। हेडसेट कनेक्ट करें, “विकल्प देखें” में दूसरा माइक्रोफ़ोन चुनें या लिड खोलें।"
 # en: This Mac has no microphone: connect one
 no_microphone.short = "माइक्रोफ़ोन नहीं है: एक कनेक्ट करें"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -520,8 +520,8 @@ to_talk = "बात करने के लिए {drawn_keys} दबाएँ"
 asks = "इस्तेमाल का गुमनाम डेटा भेजें, बिना आवाज़, स्क्रीन या टेक्स्ट के"
 # en: Done
 done = "हो गया"
-# en: Thank you. Change it in **Settings**.
-thanks = "शुक्रिया। इसे **सेटिंग** में बदल सकते हैं।"
+# en: Thank you. Change it under **See options**.
+thanks = "शुक्रिया। इसे **विकल्प देखें** में बदल सकते हैं।"
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -1571,6 +1571,10 @@ nothing_paid = "मैंने कोई पेमेंट नहीं कि
 may_be_paid = "मैं {it} पहले ही दबा चुका हूँ, और मुझे पता नहीं कि पेमेंट हुआ या नहीं।"
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "मैं पहले ही कुछ दबा चुका हूँ, और मुझे पता नहीं कि पेमेंट हुआ या नहीं।"
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "मैं {it} पहले ही दबा चुका हूँ, और लगता है कि पेमेंट हो गया है।"
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "मैं पहले ही कुछ दबा चुका हूँ, और लगता है कि पेमेंट हो गया है।"
 # en: This may run {command}.
 may_run = "इससे {command} चल सकता है।"
 # en: This was hidden in codes.

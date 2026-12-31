@@ -153,6 +153,14 @@ impl MenuBox {
     pub fn press(&self) -> bool {
         press(&self.panel) || self.sheet.press_what_invites()
     }
+
+    /// The same for the space bar. Whatever has the keyboard hears that one by
+    /// itself.
+    pub fn press_with_space(&self) -> bool {
+        let writer = self.panel.firstResponder();
+        let is_free = writer.is_none_or(|writer| writer.downcast::<NSWindow>().is_ok());
+        is_free && self.sheet.press_what_invites()
+    }
 }
 
 /// Over the other windows of every space.
