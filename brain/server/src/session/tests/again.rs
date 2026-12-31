@@ -57,6 +57,21 @@ async fn what_is_paid_waits_when_they_say_it_all_once_more() {
     }
 }
 
+/// "Repeat", under what did not work, is the same order once more. By then the page can have another price.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn what_is_paid_waits_when_they_press_repeat() {
+    let lost = "failed \"No encuentro el justificante.\" \"Mirar en la página: nada\" \"or again\"";
+    for button in ["Pagar 62,50 €", "Pagar 64,10 €"] {
+        let world = has_paid(&[lost, CLICKS, "DONE Comprado."]).await;
+        shows(&world, button);
+        let error = world.app.heard("error").pop().unwrap();
+        let repeats = json!({"text": error["ways"][0]["order"], "replay": true});
+        world.say("input.text.append", repeats).await;
+        sleep(Duration::from_secs(1)).await;
+        waits_for_their_yes(&world, button);
+    }
+}
+
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn a_model_that_presses_twice_waits_for_their_yes() {
     let world = has_paid(&[CLICKS, "DONE Comprado."]).await;

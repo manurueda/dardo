@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use dardo_gate::{
-    AskedFor, Asks, Came, Earlier, Effect, Effects, Looked, Reply, Turn, approves, asks_first, is_a_bare_no,
+    AskedFor, Asks, Came, Earlier, Effect, Effects, Looked, Reply, Turn, Wanted, approves, asks_first, is_a_bare_no,
     is_another_try, is_still, is_worth, is_yes_or_no, looks_twice, pays_for, reader, refers_back, says_how_it_pays,
 };
 use dardo_kernel::noted::{NoNotes, Noted, Notes, Who};
@@ -1091,6 +1091,7 @@ impl Asked {
     /// They pressed a button to have this once more. A press says yes to nothing, so what is done already is not done
     /// again without them. The answer is what that is, of all that nobody can take back.
     pub fn is_pressed(&self) -> Effects {
+        self.open.borrow_mut().is_pressed();
         let done = self.open.borrow().done.get(&self.request.get()).cloned();
         let done = done.unwrap_or_default();
         if !done.is_empty() {
@@ -1115,6 +1116,7 @@ impl Asked {
         self.request.set(request);
         self.does(&before.unwrap_or_default());
         self.is_pressed();
+        self.open.borrow_mut().refers = Some(Wanted::Again);
     }
 }
 

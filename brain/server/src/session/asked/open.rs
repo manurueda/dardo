@@ -37,7 +37,9 @@ pub struct Open {
     pub(super) request: usize,
     /// That one in their words, and what these say of the one before it.
     pub(super) words: String,
-    refers: Option<Wanted>,
+    pub(super) refers: Option<Wanted>,
+    /// They pressed a button to have it once more. What has a lower number was pressed before that.
+    once_more: usize,
     /// How many there were when something was done in an app, the last time.
     acted: usize,
     /// What was done for each that nobody can take back, by the number that
@@ -94,6 +96,11 @@ impl Open {
         swap(&mut self.before, &mut self.pressed);
     }
 
+    /// They want this very request once more: "Repeat", under what did not work.
+    pub(super) fn is_pressed(&mut self) {
+        self.once_more = self.count;
+    }
+
     /// Something is done in an app for what they want now.
     pub(super) fn acts(&mut self) {
         self.acted = self.requests;
@@ -104,6 +111,7 @@ impl Open {
     /// [`AskedFor::with_earlier`]: dardo_gate::AskedFor::with_earlier
     pub(super) fn earlier(&self) -> Vec<Earlier> {
         let wanted = |it: &Pressed| match self.refers {
+            _ if it.request == self.request && it.nth < self.once_more => Wanted::Again,
             _ if it.request == self.request => Wanted::More,
             Some(wanted) => wanted,
             None if is_the_same_order(&it.words, &self.words) => Wanted::Again,
@@ -128,6 +136,7 @@ impl Open {
             self.request = open.request;
             self.words.clone_from(&open.words);
             self.refers = open.refers;
+            self.once_more = open.once_more;
         }
         self.over.extend(&open.over);
         for (request, done) in &open.done {

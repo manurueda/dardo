@@ -132,6 +132,26 @@ fn what_is_paid_is_known_to_both() {
     assert_eq!(came(&second), []);
 }
 
+/// What is paid for it stays paid when they press "Repeat", or say what stands on such a button.
+#[test]
+fn a_button_has_it_done_once_more() {
+    let wanted = |asked: &Asked| -> Vec<Wanted> { asked.earlier().iter().map(|it| it.wanted).collect() };
+    let asked = Asked::default();
+    asked.hear("pay the water and the gas", true, false);
+    presses(&asked, &["Pay water"]);
+    asked.is_answered(true);
+    assert_eq!(wanted(&asked), [Wanted::More]);
+    asked.is_pressed();
+    assert_eq!(wanted(&asked), [Wanted::Again]);
+    presses(&asked, &["Pay gas"]);
+    asked.is_answered(true);
+    assert_eq!(wanted(&asked), [Wanted::Again, Wanted::More]);
+    asked.hear("look in another shop", true, false);
+    assert_eq!(wanted(&asked), [Wanted::Else; 2]);
+    asked.is_said_of(None);
+    assert_eq!(wanted(&asked), [Wanted::Again; 2]);
+}
+
 /// The card was declined, and then it was tried again.
 #[test]
 fn what_was_tried_again_is_over_with_that_try() {

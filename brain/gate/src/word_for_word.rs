@@ -202,6 +202,21 @@ mod tests {
         }
     }
 
+    /// The second of two equal orders ends in one point more.
+    #[test]
+    fn the_same_order_can_be_said_in_other_words() {
+        for (one, other, is_the_same) in [
+            ("move the link up", "move the link up..", true),
+            ("quita el enlace", "por favor, haz lo de quitar el enlace", true),
+            ("move the link up", "write to Nora about the boat", false),
+            // Nobody can say of what.
+            ("try it", "move the link up", true),
+            ("", "move the link up", false),
+        ] {
+            assert_eq!(is_the_same_order(one, other), is_the_same, "{one}, {other}");
+        }
+    }
+
     #[test]
     fn an_order_that_lost_its_if_says_something_else() {
         for (said, text, is_turned) in [
