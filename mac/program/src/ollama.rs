@@ -11,7 +11,7 @@ use dardo_http::Http;
 use dardo_kernel::config::{ConfigError, Env, is_loopback_url};
 use dardo_kernel::model::System;
 use dardo_kernel::{Config, Conversation, Model, Recognizer, split_spec};
-use dardo_models::offers::{has_ollama, look};
+use dardo_models::offers::{has_ollama, look, opens_at};
 use dardo_models::take::with_typed;
 use dardo_providers::{Found, NoList, Pick, Trouble, Where, find};
 use dardo_system::{has_app, open_out_of_sight};
@@ -70,7 +70,7 @@ impl Ollama {
             self.is_silent.set(false);
             return found;
         }
-        let is_app = self.app.is_here();
+        let is_app = opens_at(&found.address, env) && self.app.is_here();
         match is_app || has_ollama(env) {
             true => Found {
                 models: Err(NoList::Closed { is_app }),

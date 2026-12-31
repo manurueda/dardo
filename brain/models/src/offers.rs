@@ -13,6 +13,7 @@ use tokio::time::Instant;
 use crate::anthropic;
 use crate::endpoint::{key_header, without_server};
 use crate::meant::Meant;
+pub use crate::ollama::opens_at;
 use crate::program::Programs;
 
 /// One on this computer answers at once, unless it is loading a model or reads which it has:

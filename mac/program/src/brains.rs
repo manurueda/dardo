@@ -381,7 +381,8 @@ mod tests {
 
     fn theirs(is_here: bool, answers: impl IntoIterator<Item = Answer>) -> Theirs {
         let server = StubServer::start(answers);
-        let (home, mut brains) = brains(&[("DARDO_OLLAMA_BASE_URL", &server.url("/v1"))]);
+        let there = server.url("/v1");
+        let (home, mut brains) = brains(&[("DARDO_OLLAMA_BASE_URL", &there), ("OLLAMA_HOST", &there)]);
         let app = Rc::new(FakeApp {
             is_here,
             opened: Cell::new(0),
@@ -449,6 +450,19 @@ mod tests {
         );
         assert!(is_app && opened == 1, "{end:?} {opened}");
         assert!((60..70).contains(&start.elapsed().as_secs()), "{:?}", start.elapsed());
+    }
+
+    /// Theirs is in a container that is off. The app listens somewhere else.
+    #[tokio::test(start_paused = true)]
+    async fn the_app_is_not_opened_for_an_ollama_at_another_port() {
+        let (mut theirs, start) = (theirs(true, []), Instant::now());
+        let container = ("DARDO_OLLAMA_BASE_URL".to_owned(), "http://localhost:9/v1".to_owned());
+        theirs.config = Rc::new(Config {
+            env: [container].into_iter().collect(),
+            ..(*theirs.config).clone()
+        });
+        let (end, opened) = theirs.press().await;
+        assert_eq!((end.is_err(), opened, start.elapsed().as_secs()), (true, 0, 0));
     }
 
     #[tokio::test]
