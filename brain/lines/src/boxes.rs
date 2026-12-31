@@ -79,7 +79,10 @@ pub fn name_of(shown: &[Shown], app: &mut dyn App) -> Option<Named> {
     // An icon that can be pressed says more: "Delete conversation". A larger picture says what is on it.
     let is_small = low[nth].size.is_some_and(|[wide, _]| wide <= ROW);
     let is_icon = pressed.is_some() && is_small && texts.is_empty();
-    let own = low[..=nth].iter().flat_map(|shown| &shown.names).filter_map(|name| {
+    // Some browsers call the cell of a table what is written in it.
+    let is_read = |name: &&String| is_a_row && texts.iter().any(|text| text.trim() == name.trim());
+    let own = low[..=nth].iter().flat_map(|shown| &shown.names).filter(|name| !is_read(name));
+    let own = own.filter_map(|name| {
         let says_more = is_icon && name.chars().count() <= HELP;
         let mut words = name.split_whitespace().filter(|_| says_more);
         let does = does_by_name(name).or_else(|| words.find_map(does_by_name))?;
@@ -187,6 +190,23 @@ mod tests {
         // What waits for the click is a button all the same.
         for kind in [Kind::Heading, Kind::Row] {
             assert_eq!(on_a_text(kind, &["Delete"], Some(1)), named(1, "Delete", "Delete"), "{kind:?}");
+        }
+    }
+
+    /// The row of a mail waits for the click, and the cell with its title has that for a name.
+    #[test]
+    fn a_cell_called_what_is_written_in_it_is_none() {
+        for kind in [Kind::Row, Kind::Other] {
+            let mut page = Page {
+                texts: vec![
+                    vec!["Delete"],
+                    vec!["Delete"],
+                    vec!["Delete", "Ana", "The plan for the noon"],
+                ],
+                pressed: Some(2),
+            };
+            let row = [shown(Kind::Text, ""), shown(kind, "Delete"), shown(kind, "")];
+            assert_eq!(name_of(&row, &mut page), None, "{kind:?}");
         }
     }
 
