@@ -398,7 +398,7 @@ mod tests {
     async fn a_closed_ollama_is_opened_and_then_taken() {
         // To a Mac that is nobody, too: its own AirPlay says so.
         let nobody = || Answer::status(403, "");
-        let model = json!({"name": "qwen3-vl:4b", "model": "qwen3-vl:4b", "capabilities": ["vision"]});
+        let model = json!({"name": "qwen3-vl:4b", "model": "qwen3-vl:4b", "capabilities": ["completion", "vision"]});
         let list = || Answer::ok(json!({"models": [model]}).to_string());
         let word = json!({"message": {"content": "yellow"}, "done": true, "done_reason": "stop"});
         let word = Answer::ok(format!("{word}\n"));

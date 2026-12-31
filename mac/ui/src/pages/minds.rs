@@ -433,7 +433,8 @@ fn badge(provider: &'static Provider) -> Badge {
     }
 }
 
-/// Those with this in their name, first those that begin with it. Of nothing, the best known ones.
+/// Those with this in their name: first the one that is called so, then those that begin with it.
+/// Of nothing, the best known ones.
 fn found(name: &str) -> Vec<&'static Provider> {
     let name = name.trim().to_lowercase();
     if name.is_empty() {
@@ -449,7 +450,10 @@ fn found(name: &str) -> Vec<&'static Provider> {
     };
     let has = |provider: &&Provider| names(provider).iter().any(|known| known.contains(&name));
     let mut found: Vec<_> = all().filter(is_for_them).filter(has).collect();
-    found.sort_by_key(|provider| !names(provider).iter().any(|known| known.starts_with(&name)));
+    found.sort_by_key(|provider| {
+        let is_it = provider.name.to_lowercase() == name;
+        (!is_it, !names(provider).iter().any(|known| known.starts_with(&name)))
+    });
     if found.is_empty() {
         // A slip of the finger.
         found = near(&name).into_iter().filter_map(find).filter(is_for_them).collect();
@@ -822,6 +826,9 @@ mod tests {
             ("  NVID", "NVIDIA"),
             ("cerebra", "Cerebras"),
             ("xai", "Grok"),
+            // And not their clouds and plans.
+            ("ollama", "Ollama"),
+            ("StepFun", "StepFun"),
         ] {
             they.page().write("Find another", typed, &mut they.own);
             assert_eq!(shown(&they).first().map(String::as_str), Some(first), "{typed}");
