@@ -1,0 +1,21 @@
+ms after their last sound                  words   director   directed      asked    letters      press last_press       over        own       asks
+needs-no-model                   off           -          -          -          -          -        250          -        350        250          0
+needs-no-model                   on            -          -          -          -          -        250          -        350        250          0
+opens-an-app                     off           -          -          -        150       1550       1550       1550       1650        150          1
+opens-an-app                     on            -          -          -        150       1550       1550       1550       1650        150          1
+presses-one-thing                off           -          -          -        170       1570       1570       1570       1920        420          1
+presses-one-thing                on            -          -          -        170       1570       1570       1570       1920        420          1
+answers-a-message                off           -          -          -        170       1570       1570       3500       3850       2050          1
+answers-a-message                on            -          -          -        170       1570       1570       3500       3850       2050          1
+tells-the-terminal               off           -          -          -        170       1570       1570       3500       3850       2150          1
+tells-the-terminal               on            -          -          -        170       1570       1570       3500       3850       2150          1
+takes-five-steps                 off           -          -          -        170       1570       1570       7220       7320       1220          4
+takes-five-steps                 on            -          -          -        170       1570       1570       7220       7320       1220          4
+goes-through-two-apps            off           -          -          -        170       1570       1570       7070       7170       1070          4
+goes-through-two-apps            on            -          -          -        170       1570       1570       7070       7170       1070          4
+is-only-answered                 off           -          -          -        170       1570          -          -       1570        170          1
+is-only-answered                 on            -          -          -        170       1570          -          -       1570        170          1
+says-more-while-it-works         off           -          -          -        150       1550       1550       5400       5500        800          6
+says-more-while-it-works         on            -        150        950       4800       6200        950       6200       6300        800          6
+asks-for-a-press-while-it-works  off           -          -          -        150       1550       1550       5800       6150       1250          6
+asks-for-a-press-while-it-works  on            -        150        950       4800       6200        950       6200       6550       1050          6
