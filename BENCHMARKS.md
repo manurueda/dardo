@@ -328,7 +328,7 @@ How long each of ten orders waits for Dardo itself stands in `brain/score/speed.
 when Claude is asked, the first press, the last one, and how much of all that nobody waited for Claude nor for the
 Mac. Both of them are played (`brain/score`), and Claude always takes 1.4 s. `brain/score/tests/speed.rs` plays them
 again in each try and is red when one of these is 20 ms longer, when Dardo asks Claude once more than before, or when
-it computes for more than 600 ms.
+it computes for too long, as the first order or after fifty others.
 
 ## What nobody measured
 

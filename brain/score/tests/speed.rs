@@ -2,18 +2,24 @@
 //! stands in `speed.txt`. Nothing writes that file by itself.
 
 use std::fs;
+use std::hint::black_box;
+use std::time::{Duration, Instant};
 
 use dardo_score::{Order, Player, Stages, read};
 
 /// So many ms more are still the same: a moment of the microphone.
 const MORE: u64 = 20;
-/// So long it may compute for one order, in a build that nobody has made fast. The machines of GitHub took 0 to
-/// 350 ms, the most with four pictures of the screen.
-const COMPUTES: u64 = 600;
+/// No order computes for longer than this computer needs for so many of [`sum`], in a build that nobody has made fast.
+/// On the machines of GitHub the longest one takes half of that.
+const SUMS: u32 = 10;
 /// One slow moment of the computer is no slow Dardo.
-const TRIES: usize = 3;
+const TRIES: usize = 5;
+/// So many orders are a long conversation.
+const BEFORE: usize = 50;
 const SLOWER: &str = "Dardo takes longer than before. If that is on purpose, put the text below into \
                       brain/score/speed.txt and say so in the commit.";
+const COMPUTES: &str = "Dardo computes for too long until such an order is over. Claude, the Mac and every wait are \
+                        played, and take no time here:";
 
 fn orders() -> Vec<Order> {
     let orders = read("orders/speed.jsonl", include_str!("../orders/speed.jsonl"));
@@ -80,28 +86,61 @@ async fn no_order_waits_longer_than_before() {
     }
 }
 
-/// By the clock of this computer: what it computes comes on top of what it waits.
-#[tokio::test(flavor = "local")]
-async fn no_order_computes_for_long() {
-    let before = before();
-    let mut slow = vec![];
-    // What they say while it works would only take more time here.
-    for order in orders().iter().filter(|order| order.say.len() == 1) {
-        let names = Stages::NAMES
-            .iter()
-            .zip(numbers(&before, &order.id, "off").unwrap_or_default());
-        let waits = names
-            .into_iter()
-            .find_map(|(name, number)| number.filter(|_| *name == "own"));
-        let waits = waits.unwrap_or_else(|| panic!("{}: it is not in speed.txt", order.id));
-        let mut tries = vec![];
-        while tries.len() < TRIES && tries.iter().all(|computes| *computes > COMPUTES) {
-            tries.push(plays(order, false).await.own.saturating_sub(waits));
-        }
-        println!("{}: it computes for {tries:?} ms", order.id);
-        slow.extend((tries.len() == TRIES).then(|| format!("{} {tries:?}", order.id)));
+/// The same work on every computer. It tells how fast this one is now, with all else that it does.
+fn sum() -> Duration {
+    let began = Instant::now();
+    let mut sum = 0_u64;
+    for n in 0..5_000_000 {
+        sum = (sum ^ black_box(n)).wrapping_mul(0x0100_0000_01b3);
     }
-    assert!(slow.is_empty(), "for more than {COMPUTES} ms: {slow:?}");
+    black_box(sum);
+    began.elapsed()
+}
+
+/// When it computes for too long: how long that was, and how long it may be. Such a clock goes on at once when nobody
+/// computes, so a play takes what is computed in it, wherever in the order that is: also while Claude writes, where the
+/// table shows nothing of it.
+async fn computes_for_long(order: &Order, player: &Player) -> Option<String> {
+    let mut told = None;
+    for _ in 0..TRIES {
+        let before = sum();
+        let began = Instant::now();
+        player.play(order).await;
+        let takes = began.elapsed();
+        // However fast this computer is, and whatever else it does.
+        let most = (before + sum()) * SUMS;
+        let numbers = format!(
+            "{} ms, and at most {} on this computer",
+            takes.as_millis(),
+            most.as_millis()
+        );
+        println!("{}: {numbers}", order.id);
+        if takes <= most {
+            return None;
+        }
+        told = Some(numbers);
+    }
+    told
+}
+
+/// Neither as the first one nor in a long conversation.
+#[tokio::test(flavor = "local", start_paused = true)]
+async fn no_order_computes_for_long() {
+    let (orders, long) = (orders(), Player::new(false).await);
+    for order in orders.iter().cycle().take(BEFORE) {
+        long.play(order).await;
+    }
+    let after = format!("after {BEFORE} others");
+    let mut slow = String::new();
+    for order in &orders {
+        let first = Player::new(false).await;
+        for (when, player) in [("as the first one", &first), (&*after, &long)] {
+            if let Some(numbers) = computes_for_long(order, player).await {
+                slow += &format!("{} {when}: {numbers}\n", order.id);
+            }
+        }
+    }
+    assert!(slow.is_empty(), "{COMPUTES}\n\n{slow}");
 }
 
 #[test]

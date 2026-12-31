@@ -17,7 +17,7 @@ use dardo_protocol::brain::SessionUpdate;
 use futures_util::future::{LocalBoxFuture, ready};
 use tempfile::TempDir;
 use tokio::sync::mpsc::UnboundedReceiver;
-use tokio::time::{Instant, interval_at, sleep, sleep_until};
+use tokio::time::{Instant, sleep, sleep_until};
 
 use crate::app::App;
 use crate::claude::Claude;
@@ -54,8 +54,7 @@ pub struct Player {
 }
 
 impl Player {
-    /// Only inside of a test with the flavor `local`. With a paused clock an order takes a moment, and what is computed
-    /// takes no time. It fails when the brain does not begin.
+    /// Only inside of a test with the flavor `local` and a paused clock. It fails when the brain does not begin.
     pub async fn new(works_while_talking: bool) -> Player {
         let on = works_while_talking.then_some(SWITCH);
         Player::with(on.as_slice()).await
@@ -235,11 +234,10 @@ fn config(home: &Path, chosen: &[(&str, &str)]) -> Result<Config, ConfigError> {
     }
 }
 
-/// It hears the room, too. When somebody else has kept this computer busy, it makes up for that, as a real one does.
+/// It hears the room, too.
 async fn microphone(app: Rc<App>, voice: Rc<Voice>) {
-    let mut moments = interval_at(Instant::now() + MOMENT, MOMENT);
     loop {
-        moments.tick().await;
+        sleep(MOMENT).await;
         app.sounds(&voice.next());
     }
 }
