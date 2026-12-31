@@ -385,8 +385,8 @@ choose_one = "Chọn"
 
 # en: Needs a paid Claude plan
 needs_claude = "Cần gói Claude trả phí"
-# en: Needs Codex, from OpenAI
-needs_codex = "Cần có Codex của OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Cần có ứng dụng ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Cần có Ollama"
 # en: Get it

@@ -34,16 +34,16 @@ pub use self::choices::choices;
 pub use self::kept::KeptChatGpt;
 use self::launch::Launch;
 use self::newest::newest;
-use self::problem::not_ready;
+use self::problem::{not_ready, odd};
 use self::server::Server;
 use self::thread::{Input, MAX_LINES, Said, TOOL, Thread};
 use crate::program::{Program, Programs};
 use crate::prompt::{images, said, system, transcript};
 
 pub const SIGN_IN_HINT: &str = "Run `codex login` in Terminal and choose Sign in with ChatGPT.";
-pub const MISSING: &str = "Dardo could not find a trusted Codex CLI. Install it yourself (see \
-                           learn.chatgpt.com/docs/codex/cli), run `codex login`, or set codex_bin / DARDO_CODEX_BIN to \
-                           its absolute path.";
+pub const MISSING: &str = "Dardo found no Codex that it can trust. The ChatGPT app brings one (chatgpt.com/download): \
+    get it and sign in there. Or install the Codex CLI (learn.chatgpt.com/docs/codex/cli) and run `codex login`. \
+    For one in another place, set codex_bin / DARDO_CODEX_BIN to its absolute path.";
 
 /// The user's Codex: the path they chose in the settings or in `DARDO_CODEX_BIN`,
 /// otherwise the newest there is.
@@ -89,8 +89,12 @@ impl ChatGpt {
 
     async fn server(&self) -> Result<Rc<Server>, ModelError> {
         let (codex, launch) = self.found.get_or_try_init(|| self.find()).await?;
-        private_folder(&self.folder)
-            .map_err(|e| ModelError::other(format!("could not create {}: {e}", self.folder.display())))?;
+        private_folder(&self.folder).map_err(|e| {
+            odd(
+                &format!("could not create {}: {e}", self.folder.display()),
+                &e.to_string(),
+            )
+        })?;
         Server::shared(codex, launch, &self.folder).await
     }
 
@@ -115,6 +119,8 @@ impl ChatGpt {
             "sandbox": "read-only",
             "approvalPolicy": "never",
             "ephemeral": true,
+            // Its tool for files is always there, and without a place to work in it writes nothing.
+            "environments": [],
             // The ChatGPT app writes there how long it thinks about programs.
             "config": {"web_search": "disabled", "model_reasoning_effort": mind.effort},
             "serviceName": "dardo",
@@ -255,6 +261,7 @@ fn input(messages: &[Message]) -> Vec<Input<'_>> {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+    use crate::codex::problem::HAS_TOOLS;
     use crate::testing::{Stub, counted, frame, reply_to, stand_still, text_of, until};
     use dardo_kernel::Role::{System, User};
     use dardo_kernel::model::Cause;
@@ -331,6 +338,7 @@ mod tests {
             ("sandbox", json!("read-only")),
             ("approvalPolicy", json!("never")),
             ("ephemeral", json!(true)),
+            ("environments", json!([])),
             (
                 "config",
                 json!({"web_search": "disabled", "model_reasoning_effort": "low"}),
@@ -621,12 +629,12 @@ mod tests {
             stub.set(settings);
             let codex = model(&stub, "");
             let error = reply_to(&codex, "go", &[], &StreamTiming::start()).await.unwrap_err();
-            let said = error.to_string();
-            assert!(said.starts_with(expected), "{said}");
-            // Whoever reads another language gets these words in a sentence of theirs.
-            let is_unsure = said.starts_with("could not confirm");
-            let odd = Trouble::Odd { of: "ChatGPT", said };
-            assert_eq!(error.trouble(), is_unsure.then_some(&odd));
+            assert!(error.to_string().starts_with(expected), "{error}");
+            let odd = Trouble::Odd {
+                of: "ChatGPT",
+                said: HAS_TOOLS.into(),
+            };
+            assert_eq!(error.trouble(), Some(&odd));
             assert!(!asked(&stub).contains(&"thread/start".into()));
         }
     }
@@ -792,10 +800,7 @@ mod tests {
     /// Its words count where it has some, however far it had come.
     #[tokio::test(flavor = "local")]
     async fn whoever_ends_before_the_first_word_has_not_broken_off_in_the_middle() {
-        let ended = Trouble::Ended {
-            of: "Codex CLI",
-            command: "codex",
-        };
+        let ended = Trouble::Closed { of: "ChatGPT" };
         let no_room = Trouble::Odd {
             of: "ChatGPT",
             said: "no room on the disk".into(),

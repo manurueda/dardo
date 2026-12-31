@@ -10,8 +10,8 @@ use std::rc::Rc;
 
 use dardo_language::Texts;
 use dardo_protocol::brain::Tokens;
-pub use dardo_providers::Helps;
 use dardo_providers::Trouble;
+pub use dardo_providers::{CHATGPT, Helps};
 use dardo_text::text::prefix;
 use futures_util::future::{LocalBoxFuture, ready};
 use futures_util::stream::LocalBoxStream;
@@ -364,6 +364,8 @@ impl ModelError {
         if let Some(trouble) = self.trouble() {
             let told = trouble.told(texts);
             return match (self.cause, trouble) {
+                // Codex says it as if they used Codex, and knows no more.
+                (_, Trouble::NoMore { of, .. } | Trouble::NoModel { of, .. }) if *of == CHATGPT.name => told,
                 // Their own words may know more of it: until when there is no more, or which plan
                 // has that model.
                 (Cause::Status { .. }, _) | (_, Trouble::NoMore { wait: None, .. } | Trouble::NoModel { .. }) => {

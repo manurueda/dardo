@@ -9,7 +9,6 @@ use std::process::Stdio;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use dardo_kernel::redact::redact_provider_text;
 use dardo_kernel::{Job, ModelError};
 use dardo_providers::{SignIn, Trouble};
 use futures_util::future::join4;
@@ -25,7 +24,7 @@ use tokio::time::timeout;
 use super::SIGN_IN_HINT;
 use super::choices::Models;
 use super::launch::Launch;
-use super::problem::{Asked, late, more_in, not_ready, not_started, odd, problem, stopped};
+use super::problem::{HAS_TOOLS, last_words, late, more_in, not_ready, not_started, odd, problem, stopped};
 use crate::program::Program;
 
 const START_LIMIT: Duration = Duration::from_secs(30);
@@ -39,7 +38,6 @@ pub const END_LIMIT: Duration = Duration::from_secs(60);
 /// So long its last words may take once it has stopped.
 const WORDS_LIMIT: Duration = Duration::from_secs(2);
 const MAX_PAGES: usize = 50;
-const MAX_ERROR: usize = 400;
 
 thread_local! {
     /// The one that runs. It outlives the models that use it, so the next
@@ -171,9 +169,9 @@ impl Server {
     /// turned off, without tools.
     async fn check_servers_are_off(&self) -> Result<(), ModelError> {
         let unsure = |why: &str| {
-            odd(&format!(
-                "could not confirm that Codex MCP servers are off ({why}), so Dardo will not use this Codex"
-            ))
+            let message =
+                format!("could not confirm that Codex MCP servers are off ({why}), so Dardo will not use this Codex");
+            odd(&message, HAS_TOOLS)
         };
         let mut ask = json!({"detail": "toolsAndAuthOnly"});
         for _ in 0..MAX_PAGES {
@@ -185,10 +183,9 @@ impl Server {
                     .as_object()
                     .map_or(!server["tools"].is_null(), |t| !t.is_empty());
                 if tools || !self.launch.servers_off.iter().any(|off| off == name) {
-                    return Err(ModelError::other(format!(
-                        "the Codex MCP server {name:?} is still on, so Dardo will not use this Codex. Disable it in \
-                         ~/.codex/config.toml"
-                    )));
+                    let message =
+                        format!("the Codex MCP server {name:?} is still on, so Dardo will not use this Codex");
+                    return Err(odd(&message, HAS_TOOLS));
                 }
             }
             match page["nextCursor"].as_str() {
@@ -224,7 +221,7 @@ impl Server {
             .map_err(is_late)?
             .map_err(|_| self.stopped("", false))?;
         match answer.get("error") {
-            Some(error) => Err(problem(&format!("Codex {method} failed"), error, Asked::Unknown)),
+            Some(error) => Err(problem(&format!("Codex {method} failed"), error, None)),
             None => Ok(answer["result"].take()),
         }
     }
@@ -314,10 +311,8 @@ async fn read(output: ChildStdout, errors: ChildStderr, inbox: Rc<Inbox>, replie
         }
         bytes.clear();
     }
-    // Before it is cut: nobody recognizes half of a key.
-    let why = redact_provider_text(&timeout(WORDS_LIMIT, errors).await.unwrap_or_default());
-    let cut = why.chars().count().saturating_sub(MAX_ERROR);
-    let _ = inbox.stopped.set(why.chars().skip(cut).collect());
+    let why = timeout(WORDS_LIMIT, errors).await.unwrap_or_default();
+    let _ = inbox.stopped.set(last_words(&why));
     inbox.answers.take();
     inbox.threads.take();
 }
@@ -367,6 +362,7 @@ async fn last_lines(errors: ChildStderr) -> String {
 mod tests {
     use super::*;
     use crate::codex::newest::Version;
+    use crate::codex::problem::MAX_LAST_WORDS;
     use crate::program::Programs;
     use crate::testing::{Stub, until};
 
@@ -409,7 +405,7 @@ mod tests {
         let server = started(&stub);
         until("it stops", || server.inbox.stopped.get().is_some()).await;
         let why = server.inbox.stopped.get().unwrap();
-        assert_eq!(why.chars().count(), MAX_ERROR);
+        assert_eq!(why.chars().count(), MAX_LAST_WORDS);
         assert!(why.starts_with("[redacted] is no key and so on"), "{why}");
     }
 

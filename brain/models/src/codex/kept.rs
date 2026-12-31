@@ -162,6 +162,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+    use crate::codex::problem::odd;
     use crate::codex::tests::{asked, minds, model, sent};
     use crate::codex::thread::INTERRUPT_LIMIT;
     use crate::testing::{Stub, frame, stand_still, until};
@@ -301,8 +302,8 @@ mod tests {
         kept.ready().await.unwrap();
         kept.ask("go", &[], &StreamTiming::start()).next().await;
         let later = async {
-            // The start (5), the thread, the turn.
-            stub.wait_seen("messages", 8).await;
+            // The start (7), the thread, the turn.
+            stub.wait_seen("messages", 10).await;
             tokio::time::advance(2 * INTERRUPT_LIMIT).await;
         };
         assert_eq!(join(kept.ready(), later).await.0, Ok(true));
@@ -316,7 +317,7 @@ mod tests {
             (format!("{again}; chat one; finish"), vec![Ok("one".into())]),
             (
                 format!("chat one; {again}; chat one; finish"),
-                vec![Ok("one".into()), Err(ModelError::other("Codex error: it broke off"))],
+                vec![Ok("one".into()), Err(odd("Codex error: it broke off", "it broke off"))],
             ),
             (
                 "chat ' '; finish".into(),

@@ -402,8 +402,8 @@ choose_one = "Izberi"
 
 # en: Needs a paid Claude plan
 needs_claude = "Potrebuje plačljiv paket Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "Potrebuje Codex podjetja OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Potrebuje aplikacijo ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Potrebuje program Ollama"
 # en: Get it

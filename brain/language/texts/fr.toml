@@ -392,8 +392,8 @@ choose_one = "Choisir"
 
 # en: Needs a paid Claude plan
 needs_claude = "Il faut un abonnement Claude payant"
-# en: Needs Codex, from OpenAI
-needs_codex = "Il faut Codex, d’OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Il faut l’application ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Il faut Ollama"
 # en: Get it

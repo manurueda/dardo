@@ -392,8 +392,8 @@ choose_one = "ਚੁਣੋ"
 
 # en: Needs a paid Claude plan
 needs_claude = "Claude ਦਾ ਪੇਡ ਪਲਾਨ ਚਾਹੀਦਾ ਹੈ"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI ਦਾ Codex ਚਾਹੀਦਾ ਹੈ"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT ਐਪ ਚਾਹੀਦੀ ਹੈ"
 # en: Needs Ollama
 needs_ollama = "Ollama ਚਾਹੀਦਾ ਹੈ"
 # en: Get it

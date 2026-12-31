@@ -392,8 +392,8 @@ choose_one = "Επιλογή"
 
 # en: Needs a paid Claude plan
 needs_claude = "Χρειάζεται συνδρομή στο Claude επί πληρωμή"
-# en: Needs Codex, from OpenAI
-needs_codex = "Χρειάζεται το Codex της OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Χρειάζεται την εφαρμογή ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Χρειάζεται το Ollama"
 # en: Get it

@@ -394,8 +394,8 @@ choose_one = "Scegli"
 
 # en: Needs a paid Claude plan
 needs_claude = "Serve un abbonamento a Claude a pagamento"
-# en: Needs Codex, from OpenAI
-needs_codex = "Serve Codex, di OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Serve l’app di ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Serve Ollama"
 # en: Get it

@@ -393,8 +393,8 @@ choose_one = "ಆರಿಸಿ"
 
 # en: Needs a paid Claude plan
 needs_claude = "ಪೇಯ್ಡ್ Claude ಪ್ಲಾನ್ ಬೇಕು"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI ನ Codex ಬೇಕು"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT ಆ್ಯಪ್ ಬೇಕು"
 # en: Needs Ollama
 needs_ollama = "Ollama ಬೇಕು"
 # en: Get it

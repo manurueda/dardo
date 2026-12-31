@@ -385,8 +385,8 @@ choose_one = "고르기"
 
 # en: Needs a paid Claude plan
 needs_claude = "Claude 유료 요금제가 필요해요"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI의 Codex가 필요해요"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT 앱이 필요해요"
 # en: Needs Ollama
 needs_ollama = "Ollama가 필요해요"
 # en: Get it

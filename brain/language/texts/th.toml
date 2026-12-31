@@ -385,8 +385,8 @@ choose_one = "เลือก"
 
 # en: Needs a paid Claude plan
 needs_claude = "ต้องมีแพ็กเกจ Claude แบบเสียเงิน"
-# en: Needs Codex, from OpenAI
-needs_codex = "ต้องมี Codex จาก OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ต้องมีแอป ChatGPT"
 # en: Needs Ollama
 needs_ollama = "ต้องมี Ollama"
 # en: Get it

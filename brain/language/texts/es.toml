@@ -398,8 +398,8 @@ choose_one = "Elegir"
 
 # en: Needs a paid Claude plan
 needs_claude = "Necesita un plan de pago de Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "Necesita Codex, de OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Necesita la aplicación de ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Necesita Ollama"
 # en: Get it
@@ -2134,6 +2134,14 @@ ended = "{name} se ha cerrado sin decir nada. Escribe {command} en un terminal y
 no_words = "{name} ha contestado sin decir nada. Elige otro modelo."
 # en: {name} did not answer as it should: {said}
 odd = "{name} no ha contestado como debería: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} es demasiado antiguo en este ordenador para Dardo. Consigue el nuevo aquí: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} no arranca: sus ajustes en este ordenador tienen un error. Elige otro modelo."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Tu plan de {name} se queda corto para Dardo. Elige allí uno mayor, u otro modelo."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} se ha cerrado sin decir nada. Inténtalo otra vez."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} contesta, pero Dardo no ha podido guardar tu elección. {why}"
 

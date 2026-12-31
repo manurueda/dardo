@@ -392,8 +392,8 @@ choose_one = "ఎంచుకోండి"
 
 # en: Needs a paid Claude plan
 needs_claude = "పెయిడ్ Claude ప్లాన్ కావాలి"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI వారి Codex కావాలి"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT యాప్ కావాలి"
 # en: Needs Ollama
 needs_ollama = "Ollama కావాలి"
 # en: Get it

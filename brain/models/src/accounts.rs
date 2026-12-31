@@ -324,7 +324,7 @@ mod tests {
                 "(not a ChatGPT plan)",
                 "",
             ),
-            (None, "Codex CLI not found", "Dardo could not find a trusted Codex CLI."),
+            (None, "Codex CLI not found", "Dardo found no Codex that it can trust."),
         ] {
             let programs: Vec<_> = codex.map(|body| ("codex", body)).into_iter().collect();
             let (_home, config) = home(&programs);

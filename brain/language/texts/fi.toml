@@ -392,8 +392,8 @@ choose_one = "Valitse"
 
 # en: Needs a paid Claude plan
 needs_claude = "Vaatii maksullisen Claude-tilauksen"
-# en: Needs Codex, from OpenAI
-needs_codex = "Vaatii OpenAI:n Codexin"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Vaatii ChatGPT-sovelluksen"
 # en: Needs Ollama
 needs_ollama = "Vaatii Ollaman"
 # en: Get it

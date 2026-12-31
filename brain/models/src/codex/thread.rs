@@ -16,7 +16,7 @@ use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::time::{Instant, timeout, timeout_at};
 
 use super::choices::Mind;
-use super::problem::{Asked, late, problem};
+use super::problem::{Asked, late, odd, problem};
 use super::server::{Server, refusal};
 use crate::endpoint::count;
 
@@ -176,10 +176,8 @@ impl Thread {
     }
 
     fn asked(&self, choose_in: Where) -> Asked<'_> {
-        match &*self.mind.model {
-            "" => Asked::Nothing,
-            model => Asked::Model(model, choose_in),
-        }
+        let model = &*self.mind.model;
+        (!model.is_empty()).then_some((model, choose_in))
     }
 
     /// What comes next in its turn. After an error it takes no other one. `choose_in`:
@@ -324,9 +322,10 @@ fn check_allowed(item: &Value) -> Result<(), ModelError> {
 }
 
 fn not_allowed(what: &str) -> ModelError {
-    ModelError::other(format!(
-        "Codex {what}, which Dardo does not allow; the step was stopped"
-    ))
+    odd(
+        &format!("Codex {what}, which Dardo does not allow; the step was stopped"),
+        "it wanted to use a tool of its own, and Dardo does not allow that",
+    )
 }
 
 /// The command lines in the tool's arguments: no blank ones, and not too

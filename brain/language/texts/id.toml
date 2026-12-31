@@ -386,8 +386,8 @@ choose_one = "Pilih"
 
 # en: Needs a paid Claude plan
 needs_claude = "Perlu paket Claude berbayar"
-# en: Needs Codex, from OpenAI
-needs_codex = "Perlu Codex dari OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Perlu aplikasi ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Perlu Ollama"
 # en: Get it

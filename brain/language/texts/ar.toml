@@ -414,8 +414,8 @@ choose_one = "اختيار"
 
 # en: Needs a paid Claude plan
 needs_claude = "يتطلب اشتراكًا مدفوعًا في Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "يتطلب Codex من OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "يتطلب تطبيق ChatGPT"
 # en: Needs Ollama
 needs_ollama = "يتطلب Ollama"
 # en: Get it

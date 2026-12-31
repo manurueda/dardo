@@ -153,7 +153,7 @@ mod tests {
             (
                 "no-program",
                 [Rests, Pressed, Rests, Rests, Rests, Lit],
-                "Needs Codex, from OpenAI",
+                "Needs the ChatGPT app",
             ),
             (
                 "installs",

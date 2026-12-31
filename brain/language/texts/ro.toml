@@ -397,8 +397,8 @@ choose_one = "Alegeți"
 
 # en: Needs a paid Claude plan
 needs_claude = "Necesită un abonament Claude plătit"
-# en: Needs Codex, from OpenAI
-needs_codex = "Necesită Codex, de la OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Necesită aplicația ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Necesită Ollama"
 # en: Get it

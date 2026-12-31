@@ -12,7 +12,7 @@
     "path": "app-server -c agents.enabled=false --disable shell_tool",
     "headers": {},
     "has": {
-      "thread": {"sandbox": "read-only", "approvalPolicy": "never", "ephemeral": true, "model": "gpt-6-luna", "config": {"web_search": "disabled", "model_reasoning_effort": "low"}},
+      "thread": {"sandbox": "read-only", "approvalPolicy": "never", "ephemeral": true, "environments": [], "model": "gpt-6-luna", "config": {"web_search": "disabled", "model_reasoning_effort": "low"}},
       "turn": {"threadId": "thr_1", "input": [{"type": "image"}, {"type": "text", "text": "What do you see?", "text_elements": []}], "effort": "low"}
     },
     "never": ["/thread/dynamicTools"],
@@ -91,8 +91,7 @@
         {"method": "error", "params": {"error": {"message": "To use Codex with your ChatGPT plan, upgrade to Plus: https://chatgpt.com/explore/plus.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
         {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "To use Codex with your ChatGPT plan, upgrade to Plus: https://chatgpt.com/explore/plus.", "codexErrorInfo": "usageLimitExceeded", "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
       ],
-      "trouble": null,
-      "told": "The model failed: Codex error: To use Codex with your ChatGPT plan, upgrade to Plus: https://chatgpt.com/explore/plus."
+      "trouble": "NotInPlan"
     },
     {
       "of": "https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/error.rs",
@@ -202,8 +201,8 @@
         {"method": "error", "params": {"error": {"message": "Access blocked by Cloudflare. This usually happens when connecting from a restricted region (status 403 Forbidden)", "codexErrorInfo": {"httpConnectionFailed": {"httpStatusCode": 403}}, "additionalDetails": null}, "willRetry": false, "threadId": "thr_1", "turnId": "U"}},
         {"method": "turn/completed", "params": {"threadId": "thr_1", "turn": {"id": "U", "items": [], "itemsView": "notLoaded", "status": "failed", "error": {"message": "Access blocked by Cloudflare. This usually happens when connecting from a restricted region (status 403 Forbidden)", "codexErrorInfo": {"httpConnectionFailed": {"httpStatusCode": 403}}, "additionalDetails": null}, "startedAt": 1, "completedAt": 2, "durationMs": 900}}}
       ],
-      "trouble": null,
-      "told": "The model failed: Codex error: Access blocked by Cloudflare. This usually happens when connecting from a restricted region (status 403 Forbidden)"
+      "trouble": "Odd",
+      "told": "ChatGPT did not answer as it should: Access blocked by Cloudflare."
     }
   ],
   "not_found": [

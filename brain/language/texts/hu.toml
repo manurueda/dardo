@@ -392,8 +392,8 @@ choose_one = "Választás"
 
 # en: Needs a paid Claude plan
 needs_claude = "Fizetős Claude-előfizetés kell hozzá"
-# en: Needs Codex, from OpenAI
-needs_codex = "Az OpenAI Codex programja kell hozzá"
+# en: Needs the ChatGPT app
+needs_chatgpt = "A ChatGPT alkalmazás kell hozzá"
 # en: Needs Ollama
 needs_ollama = "Az Ollama kell hozzá"
 # en: Get it

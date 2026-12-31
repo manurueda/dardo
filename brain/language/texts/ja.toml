@@ -385,8 +385,8 @@ choose_one = "選ぶ"
 
 # en: Needs a paid Claude plan
 needs_claude = "Claudeの有料プランが必要です"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAIのCodexが必要です"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPTアプリが必要です"
 # en: Needs Ollama
 needs_ollama = "Ollamaが必要です"
 # en: Get it

@@ -392,8 +392,8 @@ choose_one = "Seç"
 
 # en: Needs a paid Claude plan
 needs_claude = "Ücretli bir Claude aboneliği gerekiyor"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI’nin Codex’i gerekiyor"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT uygulaması gerekiyor"
 # en: Needs Ollama
 needs_ollama = "Ollama gerekiyor"
 # en: Get it

@@ -387,8 +387,8 @@ choose_one = "選擇"
 
 # en: Needs a paid Claude plan
 needs_claude = "需要 Claude 付費方案"
-# en: Needs Codex, from OpenAI
-needs_codex = "需要 OpenAI 的 Codex"
+# en: Needs the ChatGPT app
+needs_chatgpt = "需要 ChatGPT App"
 # en: Needs Ollama
 needs_ollama = "需要 Ollama"
 # en: Get it

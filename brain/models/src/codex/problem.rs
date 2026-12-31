@@ -1,42 +1,48 @@
-//! What went wrong inside Codex, in plain words.
+//! What went wrong inside Codex. The user chose ChatGPT, so that is what they read of; the
+//! words of Codex itself are for the diary.
 
 use std::io;
-use std::sync::LazyLock;
 use std::time::Duration;
 
 use dardo_kernel::ModelError;
 use dardo_kernel::model::Cause;
-use dardo_kernel::redact::redact;
+use dardo_kernel::redact::{redact, redact_provider_text};
 use dardo_providers::{CHATGPT, Is, Offer, SignIn, Trouble, Where};
 use dardo_text::text::prefix;
-use regex::Regex;
 use serde_json::Value;
 
 use crate::json::json_in;
-use crate::meant::{MAX_MODEL, Meant, is_against_their_rules};
+use crate::meant::{Meant, is_against_their_rules};
 
 const MAX_ERROR: usize = 300;
+pub const MAX_LAST_WORDS: usize = 400;
 
-// In the words of Codex 0.180, codex-rs/protocol/src/error.rs, and in small letters.
+/// For whoever hears that Codex may have more than Dardo's own tool, and is not run.
+pub const HAS_TOOLS: &str = "it has tools of its own that Dardo cannot turn off";
 
+// In the words of Codex 0.180 (codex-rs/protocol/src/error.rs, login/src/auth/manager.rs),
+// and in small letters.
 /// No time brings this back, though Codex says of it what it says of a plan that is used
 /// up for now.
-const MONEY: [&str; 3] = ["out of credits", "spend cap", "check your plan and billing"];
-/// The same of a plan that Codex is no part of. Its words say how one gets it.
-const NOT_IN_IT: &str = "to use codex with your chatgpt plan";
+const MONEY: &[&str] = &["out of credits", "spend cap", "check your plan and billing"];
+const NOT_IN_PLAN: &[&str] = &["to use codex with your chatgpt plan"];
+const SIGNED_OUT: &[&str] = &["sign in again", "unauthorized (401)"];
+/// The first is what it asks OpenAI before anything else: which of its places answers for
+/// this account.
+const NO_WAY_THERE: &[&str] = &[
+    "workspace routing discovery",
+    "failed to refresh token",
+    "error sending request",
+];
+const BROKE_OFF: &[&str] = &["stream disconnected"];
+/// The file is `~/.codex/config.toml`. The ChatGPT app writes there, too.
+const BAD_SETTINGS: &[&str] = &["config.toml", "load configuration", "loading configuration"];
 /// The model does not answer to that. Another question may be all right.
 const RULES: [&str; 3] = ["cyberPolicy", "bioPolicy", "misalignmentPolicyViolation"];
 
-/// The model Dardo asked Codex for.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Asked<'a> {
-    /// And where the user can take another one.
-    Model(&'a str, Where),
-    /// None, so Codex uses the one in its own settings.
-    Nothing,
-    /// This request has nothing to do with a model.
-    Unknown,
-}
+/// The model that Dardo asked for, and where the user can take another one. `None`: this
+/// has nothing to do with it, or Codex took the one in its own settings.
+pub type Asked<'a> = Option<(&'a str, Where)>;
 
 /// The program is not there, or nobody is signed in to it.
 pub fn not_ready(message: &str, is: SignIn) -> ModelError {
@@ -62,7 +68,16 @@ fn failed(message: &str, trouble: Option<Trouble>) -> ModelError {
 
 /// It did not even start, or a command of it did not end in time.
 pub fn not_started(why: io::Error) -> ModelError {
-    ModelError::other(format!("could not start the Codex CLI ({why})"))
+    let e = ModelError::other(format!("could not start the Codex CLI ({why})"));
+    e.means(CHATGPT.ended(false))
+}
+
+/// The end of what it wrote: it warns first, and says last why it stops. Cut after it was
+/// scrubbed: nobody recognizes half of a key.
+pub fn last_words(said: &str) -> String {
+    let said = redact_provider_text(said);
+    let cut = said.chars().count().saturating_sub(MAX_LAST_WORDS);
+    said.chars().skip(cut).collect()
 }
 
 /// It ended by itself. `when`: in the middle of what, if of anything. `said`: what it wrote
@@ -72,10 +87,8 @@ pub fn stopped(when: &str, said: &str, has_begun: bool) -> ModelError {
     let e = ModelError::other(format!("the Codex CLI stopped{when}{colon}{said}"));
     e.means(match said {
         "" => CHATGPT.ended(has_begun),
-        _ => Trouble::Odd {
-            of: CHATGPT.name,
-            said: said.into(),
-        },
+        _ if says(said, BAD_SETTINGS) => Trouble::BadSettings { of: CHATGPT.name },
+        _ => unknown(said),
     })
 }
 
@@ -87,58 +100,64 @@ pub fn late(message: &str, limit: Duration) -> ModelError {
     })
 }
 
-/// It answered, and nobody can go by that. Only these words say why.
-pub fn odd(message: &str) -> ModelError {
-    let e = ModelError::other(message);
-    // As the error has them: without a key.
-    let said = e.to_string();
-    e.means(Trouble::Odd { of: CHATGPT.name, said })
+/// It answered, and nobody can go by that. `message` is for the diary, `said` for the user.
+pub fn odd(message: &str, said: &str) -> ModelError {
+    ModelError::other(message).means(unknown(said))
 }
 
-/// Codex often hands on the service's JSON body as its message. The message
-/// inside is the readable part. A model that the user's plan does not have
-/// gets a next step.
+/// Codex often hands on the service's JSON body as its message. The message inside is the
+/// readable part.
 pub fn problem(what: &str, error: &Value, asked: Asked) -> ModelError {
     let raw = error["message"].as_str().filter(|m| !m.is_empty()).unwrap_or("unknown");
-    let (text, code) = inner(raw).unwrap_or_else(|| (raw.to_owned(), String::new()));
-    let hint = if code == "model_not_found" || is_about_the_model(raw) {
-        next_step(asked)
-    } else {
-        String::new()
-    };
+    let text = inner(raw).unwrap_or_else(|| raw.to_owned());
     // Scrubbed before it is cut, so a key is never left half visible.
-    let message = format!("{what}: {}{hint}", prefix(&redact(&text), MAX_ERROR));
+    let text = redact(&text);
+    let text = prefix(&text, MAX_ERROR);
+    let message = format!("{what}: {text}");
     let kind = &error["codexErrorInfo"];
     let is_refused = kind.as_str().is_some_and(|kind| RULES.contains(&kind));
-    if is_refused || is_against_their_rules(&text) {
+    if is_refused || is_against_their_rules(text) {
         return ModelError::refused(Some(&message));
     }
-    failed(&message, trouble(kind, raw, asked))
+    failed(
+        &message,
+        Some(trouble(kind, raw, asked).unwrap_or_else(|| unknown(text))),
+    )
 }
 
 /// What stands in the way of the user, if the kind of the error says it, or its words.
 fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
+    let of = CHATGPT.name;
+    if says(said, NOT_IN_PLAN) {
+        return Some(Trouble::NotInPlan { of });
+    }
+    if says(said, BAD_SETTINGS) {
+        return Some(Trouble::BadSettings { of });
+    }
+    if says(said, SIGNED_OUT) {
+        return Some(CHATGPT.bad_key());
+    }
+    if says(said, NO_WAY_THERE) {
+        return Some(CHATGPT.away(""));
+    }
+    if kind.as_str() == Some("other") && says(said, BROKE_OFF) {
+        return Some(CHATGPT.ended(true));
+    }
     // Where their service gave a number, it is in there.
     let (name, code) = match kind.as_object().and_then(|kind| kind.iter().next()) {
         Some((name, of)) => (name.as_str(), of["httpStatusCode"].as_u64()),
         None => (kind.as_str().unwrap_or_default(), None),
     };
     let code = code.and_then(|code| u16::try_from(code).ok());
-    let (name, words) = (in_words(name), said.to_lowercase());
-    if words.contains(NOT_IN_IT) {
-        return None;
-    }
-    let meant = if MONEY.iter().any(|phrase| words.contains(phrase)) {
+    let name = in_words(name);
+    let meant = if says(said, MONEY) {
         Some(Meant::Money)
     } else if name.ends_with("capacity unavailable") {
         Some(Meant::Busy)
     } else {
         Meant::of(None, &name).or_else(|| Meant::of(code, said))
     };
-    let (model, choose_in) = match asked {
-        Asked::Model(model, choose_in) => (model, choose_in),
-        Asked::Nothing | Asked::Unknown => ("", Where::default()),
-    };
+    let (model, choose_in) = asked.unwrap_or_default();
     match meant {
         // Nobody can say which one that is.
         Some(meant) if meant.is_about_the_model() && model.is_empty() => None,
@@ -146,6 +165,18 @@ fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
         // The connection broke, and nobody answered it. With a number somebody did.
         None => (kind.is_object() && code.is_none()).then(|| CHATGPT.away("")),
     }
+}
+
+fn unknown(said: &str) -> Trouble {
+    Trouble::Odd {
+        of: CHATGPT.name,
+        said: redact(said).into(),
+    }
+}
+
+fn says(text: &str, any_of: &[&str]) -> bool {
+    let text = text.to_lowercase();
+    any_of.iter().any(|phrase| text.contains(phrase))
 }
 
 /// "usageLimitExceeded" as "usage limit exceeded".
@@ -166,121 +197,94 @@ pub fn more_in(limits: &Value, now: u64) -> Option<u64> {
     begin.max()?.checked_sub(now)
 }
 
-/// The message and the code of the JSON body in `raw`, after any words
-/// before it.
-fn inner(raw: &str) -> Option<(String, String)> {
+/// The message of the JSON body in `raw`, after any words before it.
+fn inner(raw: &str) -> Option<String> {
     let (before, body) = json_in(raw)?;
     let error = if body["error"].is_object() {
         &body["error"]
     } else {
         &body
     };
-    let message = error["message"].as_str().map(str::trim).filter(|m| !m.is_empty())?;
+    let message = error["message"].as_str().or(error["detail"].as_str());
+    let message = message.map(str::trim).filter(|m| !m.is_empty())?;
     let before = before.trim_matches([' ', ':']);
-    let text = if before.is_empty() {
+    Some(if before.is_empty() {
         message.to_owned()
     } else {
         format!("{before}: {message}")
-    };
-    Some((text, error["code"].as_str().unwrap_or_default().to_owned()))
-}
-
-fn is_about_the_model(raw: &str) -> bool {
-    static MODEL: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new("(?i)model_not_found|model is not supported|model[^.]{0,80}does not exist").expect("a constant")
-    });
-    MODEL.is_match(raw)
-}
-
-fn next_step(asked: Asked) -> String {
-    match asked {
-        Asked::Model(model, _) => format!(
-            " Dardo asked Codex for \"{}\". Set the model to \"default\" so Codex picks one your ChatGPT plan includes.",
-            prefix(model, MAX_MODEL)
-        ),
-        Asked::Nothing => {
-            " Dardo asked for no model, so Codex used the model in its own settings (the \"model\" line in \
-                           ~/.codex/config.toml). Remove that line or set a model your ChatGPT plan includes."
-                .into()
-        }
-        Asked::Unknown => " Set the model to \"default\", and check the \"model\" line in ~/.codex/config.toml.".into(),
-    }
+    })
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use dardo_language::{ENGLISH, Written};
+    use dardo_providers::At;
     use serde_json::json;
 
-    fn shown(message: Value, asked: Asked) -> String {
-        problem("Codex error", &json!({"message": message}), asked).to_string()
+    use super::*;
+
+    const ASKED: Asked = Some(("gpt-x", Where::Settings("dardo")));
+    const NOT_SUPPORTED: &str = "The 'gpt-x' model is not supported when using Codex with a ChatGPT account.";
+    const NO_PLAN: &str = "To use Codex with your ChatGPT plan, upgrade to Plus: https://chatgpt.com/explore/plus.";
+    const NO_TOML: &str = "Error: /home/ada/.codex/config.toml:4:11: invalid basic string, expected `\"`";
+    const SIGN_IN_AGAIN: &str = "Your access token could not be refreshed because your refresh token was revoked. \
+                                 Please log out and sign in again.";
+
+    fn error(kind: Value, said: &str) -> ModelError {
+        problem("Codex error", &json!({"message": said, "codexErrorInfo": kind}), ASKED)
     }
 
     #[test]
-    fn a_model_the_plan_does_not_have_says_what_to_do() {
-        let message = "The 'gpt-6.1-terra' model is not supported when using Codex with a ChatGPT account.";
-        let body = json!({"type": "error", "error": {"message": message, "code": "model_not_found"}}).to_string();
-        for (asked, hint) in [
-            (Asked::Nothing, "Codex used the model in its own settings"),
-            (
-                Asked::Model("gpt-6.1-terra", Where::default()),
-                "Dardo asked Codex for \"gpt-6.1-terra\". Set the model to \"default\"",
-            ),
-        ] {
-            let text = shown(json!(body), asked);
-            assert!(
-                text.starts_with(&format!("Codex error: {message} Dardo asked")) && text.contains(hint),
-                "{text}"
-            );
-        }
-        // Cut short it is no JSON: the raw text stays, and so does the hint.
-        let text = shown(json!(body[..body.len() - 9]), Asked::Unknown);
-        assert!(
-            text.starts_with("Codex error: {\"error\"") && text.contains("Set the model to \"default\""),
-            "{text}"
-        );
-    }
-
-    #[test]
-    fn plain_messages_stay_as_they_are() {
-        for (message, expected) in [
-            (json!("rate limited"), "Codex error: rate limited"),
-            (json!(null), "Codex error: unknown"),
+    fn a_message_is_the_readable_part_of_its_body() {
+        let body = json!({"type": "error", "error": {"message": "No such thing.", "code": "x"}}).to_string();
+        let cut = &body[..body.len() - 9];
+        for (said, expected) in [
+            (json!(body), "No such thing."),
+            // Cut short it is no JSON, and stays as it is.
+            (json!(cut), cut),
+            (json!(r#"{"detail":"No such thing."}"#), "No such thing."),
+            (json!(r#"{"detail":1}"#), r#"{"detail":1}"#),
             (
                 json!(r#"upstream 400: {"error":{"message":"bad"}}"#),
-                "Codex error: upstream 400: bad",
+                "upstream 400: bad",
             ),
-            (json!(r#"{"detail":1}"#), r#"Codex error: {"detail":1}"#),
+            (json!("it broke off"), "it broke off"),
+            (json!(null), "unknown"),
+            (json!("x".repeat(400)), &"x".repeat(300)),
         ] {
-            assert_eq!(shown(message, Asked::Nothing), expected);
+            let e = problem("Codex error", &json!({"message": said}), ASKED);
+            assert_eq!(e.to_string(), format!("Codex error: {expected}"));
+            let odd = Trouble::Odd {
+                of: "ChatGPT",
+                said: expected.into(),
+            };
+            assert_eq!(e.trouble(), Some(&odd));
         }
-        let long = shown(json!("x".repeat(400)), Asked::Nothing);
-        assert_eq!(long, format!("Codex error: {}", "x".repeat(300)));
     }
 
     #[test]
     fn no_half_of_a_key_is_left_where_its_words_are_cut() {
         let before = "x ".repeat(145);
-        let said = shown(json!(format!("{before}sk-test-not-real")), Asked::Nothing);
-        assert_eq!(said, format!("Codex error: {before}[redacted]"));
+        let e = error(json!(null), &format!("{before}sk-test-not-real"));
+        assert_eq!(e.to_string(), format!("Codex error: {before}[redacted]"));
+        let told = e.told(ENGLISH);
+        assert!(told.contains("[redacted]") && !told.contains("sk-"), "{told}");
     }
 
     #[test]
     fn only_an_answer_that_had_begun_can_break_off() {
-        let ended = Trouble::Ended {
-            of: "Codex CLI",
-            command: "codex",
-        };
+        let of = "ChatGPT";
         let odd = Trouble::Odd {
-            of: "ChatGPT",
+            of,
             said: "no room".into(),
         };
         for (said, has_begun, trouble) in [
-            ("", true, Trouble::BrokeOff { of: "ChatGPT" }),
-            ("", false, ended),
+            ("", true, Trouble::BrokeOff { of }),
+            ("", false, Trouble::Closed { of }),
             // Its own words say more than how far it had come.
             ("no room", true, odd.clone()),
             ("no room", false, odd),
+            (NO_TOML, false, Trouble::BadSettings { of }),
         ] {
             let e = stopped(" mid-turn", said, has_begun);
             assert_eq!(e.trouble(), Some(&trouble), "{said}, {has_begun}");
@@ -294,49 +298,156 @@ mod tests {
             of,
             id: "chatgpt",
             model: "gpt-x".into(),
-            choose_in: Where::Here,
+            choose_in: Where::Settings("dardo"),
         };
         let no_more = Trouble::NoMore { of, wait: None };
-        let not_supported = "The 'gpt-x' model is not supported when using Codex with a ChatGPT account.";
+        let detail = json!({"detail": NOT_SUPPORTED}).to_string();
         for (kind, said, expected) in [
-            (json!("usageLimitExceeded"), "Try again at 3 PM.", Some(no_more.clone())),
-            (json!(null), "You've hit your usage limit.", Some(no_more)),
-            (json!("unauthorized"), "", Some(CHATGPT.bad_key())),
-            (
-                json!("organizationSpendLimitExceeded"),
-                "",
-                Some(Trouble::NoMoney { of }),
-            ),
-            (
-                json!("serverOverloaded"),
-                "It is at capacity.",
-                Some(Trouble::Busy { of }),
-            ),
-            (json!("internalServerError"), "", Some(Trouble::Busy { of })),
-            (json!("modelNotFound"), "", Some(no_model.clone())),
-            (json!("badRequest"), not_supported, Some(no_model)),
+            (json!("usageLimitExceeded"), "Try again at 3 PM.", no_more.clone()),
+            (json!(null), "You've hit your usage limit.", no_more),
+            (json!("usageLimitExceeded"), NO_PLAN, Trouble::NotInPlan { of }),
+            (json!("organizationSpendLimitExceeded"), "", Trouble::NoMoney { of }),
+            (json!("unauthorized"), "", CHATGPT.bad_key()),
+            (json!("other"), SIGN_IN_AGAIN, CHATGPT.bad_key()),
+            (json!("serverOverloaded"), "It is at capacity.", Trouble::Busy { of }),
+            (json!("internalServerError"), "", Trouble::Busy { of }),
+            (json!("modelNotFound"), "", no_model.clone()),
+            (json!("badRequest"), NOT_SUPPORTED, no_model.clone()),
+            // As the service of OpenAI writes it.
+            (json!("other"), &detail, no_model.clone()),
+            (json!(null), "The model gpt-x does not exist", no_model),
             (
                 json!({"responseStreamDisconnected": {"httpStatusCode": 503}}),
                 "",
-                Some(Trouble::Busy { of }),
+                Trouble::Busy { of },
             ),
             (
                 json!({"httpConnectionFailed": {"httpStatusCode": null}}),
                 "",
-                Some(Trouble::Offline { of: "Codex CLI" }),
+                Trouble::Offline { of },
             ),
-            (json!("other"), "it broke off", None),
+            (
+                json!("other"),
+                "stream disconnected before completion: error sending request for url (https://chatgpt.com/)",
+                Trouble::Offline { of },
+            ),
+            (
+                json!("other"),
+                "stream disconnected before completion: stream closed before response.completed",
+                Trouble::BrokeOff { of },
+            ),
+            // Codex 0.180, at its start and in a turn.
+            (
+                json!(null),
+                "workspace routing discovery failed",
+                Trouble::Offline { of },
+            ),
+            (
+                json!("other"),
+                "workspace routing discovery unauthorized (401)",
+                CHATGPT.bad_key(),
+            ),
+            (
+                json!(null),
+                "failed to load configuration: Model provider `nobody` not found",
+                Trouble::BadSettings { of },
+            ),
         ] {
-            let error = json!({"message": said, "codexErrorInfo": kind});
-            let asked = Asked::Model("gpt-x", Where::Here);
-            let e = problem("Codex error", &error, asked);
-            assert_eq!(e.trouble(), expected.as_ref(), "{error}");
-            let is_signed_out = expected == Some(CHATGPT.bad_key());
-            assert_eq!(e.cause == Cause::SignedOut, is_signed_out, "{error}");
+            let e = error(kind.clone(), said);
+            assert_eq!(e.trouble(), Some(&expected), "{kind} {said}");
+            let is_signed_out = expected == CHATGPT.bad_key();
+            assert_eq!(e.cause == Cause::SignedOut, is_signed_out, "{kind} {said}");
         }
         // The one in their own settings of Codex has no name here.
-        let error = json!({"message": not_supported});
-        assert_eq!(problem("Codex error", &error, Asked::Nothing).trouble(), None);
+        let e = problem("Codex error", &json!({"message": NOT_SUPPORTED}), None);
+        assert!(matches!(e.trouble(), Some(Trouble::Odd { .. })), "{e}");
+    }
+
+    /// All that can come of it, as the window shows it: whoever chose ChatGPT may never have
+    /// heard of Codex or of its files.
+    #[test]
+    fn they_read_of_chatgpt_and_of_what_they_can_do() {
+        let At::Program(program) = CHATGPT.at else {
+            panic!("a plan has a program");
+        };
+        let page = program.page;
+        let too_old = ModelError::other("x").means(CHATGPT.too_old());
+        for (e, english, spanish) in [
+            (
+                not_ready("x", SignIn::NotInstalled),
+                format!("Dardo does not find ChatGPT on this computer. Get it here: {page}"),
+                format!("Dardo no encuentra ChatGPT en este ordenador. Consíguelo aquí: {page}"),
+            ),
+            (
+                too_old,
+                format!("ChatGPT on this computer is too old for Dardo. Get the new one here: {page}"),
+                format!("ChatGPT es demasiado antiguo en este ordenador para Dardo. Consigue el nuevo aquí: {page}"),
+            ),
+            (
+                not_ready("x", SignIn::No),
+                "Nobody is signed in to ChatGPT. Type “codex login” in a terminal and sign in.".into(),
+                "Nadie ha iniciado sesión en ChatGPT. Escribe «codex login» en un terminal e inicia sesión.".into(),
+            ),
+            (
+                stopped("", NO_TOML, false),
+                "ChatGPT does not start: its settings on this computer have a mistake. Take another model.".into(),
+                "ChatGPT no arranca: sus ajustes en este ordenador tienen un error. Elige otro modelo.".into(),
+            ),
+            (
+                error(json!("usageLimitExceeded"), NO_PLAN),
+                "Your ChatGPT plan is too small for Dardo. Take a larger one there, or another model.".into(),
+                "Tu plan de ChatGPT se queda corto para Dardo. Elige allí uno mayor, u otro modelo.".into(),
+            ),
+            (
+                error(json!("other"), NOT_SUPPORTED),
+                "ChatGPT has no model “gpt-x”, or not for you. Take another one in the settings, under General.".into(),
+                "ChatGPT no tiene el modelo «gpt-x», o no para ti. Elige otro en los ajustes, en General.".into(),
+            ),
+            (
+                error(json!("usageLimitExceeded"), "You've hit your usage limit."),
+                "ChatGPT gives you no more for now. Try again later, or take another model.".into(),
+                "ChatGPT no te da más por ahora. Vuelve a intentarlo más tarde, o elige otro modelo.".into(),
+            ),
+            (
+                error(json!(null), "workspace routing discovery failed"),
+                "ChatGPT cannot reach the internet. Check your connection or proxy, then try again.".into(),
+                "ChatGPT no llega a internet. Revisa tu conexión o tu proxy, y vuelve a intentarlo.".into(),
+            ),
+            (
+                error(json!("serverOverloaded"), "Selected model is at capacity."),
+                "ChatGPT is busy, or has a problem of its own. Try again in a minute.".into(),
+                "ChatGPT está ocupado, o tiene un problema propio. Vuelve a intentarlo en un minuto.".into(),
+            ),
+            (
+                late("x", Duration::from_secs(90)),
+                "ChatGPT has not said a word in 2 minutes. Try again.".into(),
+                "ChatGPT no ha dicho nada en 2 minutos. Inténtalo otra vez.".into(),
+            ),
+            (
+                not_started(io::ErrorKind::NotFound.into()),
+                "ChatGPT closed before it said anything. Try again.".into(),
+                "ChatGPT se ha cerrado sin decir nada. Inténtalo otra vez.".into(),
+            ),
+            (
+                stopped(" mid-turn", "", true),
+                "ChatGPT broke off in the middle of its answer. Try again.".into(),
+                "ChatGPT se ha cortado a mitad de su respuesta. Inténtalo otra vez.".into(),
+            ),
+            (
+                odd("x", HAS_TOOLS),
+                "ChatGPT did not answer as it should: it has tools of its own that Dardo cannot turn off".into(),
+                "ChatGPT no ha contestado como debería: it has tools of its own that Dardo cannot turn off".into(),
+            ),
+        ] {
+            for (texts, expected) in [(ENGLISH, english), (Written::of("es").unwrap().texts(), spanish)] {
+                let told = e.told(texts);
+                assert_eq!(told, expected);
+                assert!(
+                    !["Codex", ".toml", "~", "MCP", "`"].iter().any(|no| told.contains(no)),
+                    "{told}"
+                );
+            }
+        }
     }
 
     #[test]

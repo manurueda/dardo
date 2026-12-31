@@ -395,8 +395,8 @@ choose_one = "چنیں"
 
 # en: Needs a paid Claude plan
 needs_claude = "اس کے لیے Claude کا بامعاوضہ پلان چاہیے"
-# en: Needs Codex, from OpenAI
-needs_codex = "اس کے لیے OpenAI کا Codex چاہیے"
+# en: Needs the ChatGPT app
+needs_chatgpt = "اس کے لیے ChatGPT ایپ چاہیے"
 # en: Needs Ollama
 needs_ollama = "اس کے لیے Ollama چاہیے"
 # en: Get it
