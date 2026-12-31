@@ -86,7 +86,11 @@ pub fn keep(kept: &Kept, provider: &Provider, config: &Config, file: &Path) -> R
         .iter()
         .any(|name| word_in(file, name).is_some());
     let effort = Some(of("efforts", &kept.effort)).filter(|effort| has_older || says_more(file, effort));
-    let model = Some(of("models", &kept.model)).filter(|model| says_more(file, model));
+    // Another one may think in place of theirs by now, or they chose somebody in a terminal.
+    let Some(model) = &kept.model else {
+        return write_settings(file, effort.as_slice());
+    };
+    let model = Some(of("models", model)).filter(|model| says_more(file, model));
     let settings: Vec<_> = effort.into_iter().chain(model).chain(live).chain(thinks).collect();
     write_settings(file, &settings)
 }
@@ -417,6 +421,14 @@ mod tests {
 
     /// What a file says once they have chosen this of an AI that thinks for them or not.
     fn once_kept(file: &str, of: &str, model: &str, effort: &str) -> String {
+        let kept = Kept {
+            model: Some(model.into()),
+            effort: effort.into(),
+        };
+        with(file, of, &kept)
+    }
+
+    fn with(file: &str, of: &str, kept: &Kept) -> String {
         let folder = tempfile::tempdir().unwrap();
         let place = folder.path().join("config.toml");
         fs::write(&place, file).unwrap();
@@ -425,13 +437,9 @@ mod tests {
             ..Sources::default()
         };
         let mut config = Config::load(sources).unwrap();
-        let kept = Kept {
-            model: model.into(),
-            effort: effort.into(),
-        };
         let provider = find(of).unwrap();
-        config.choose(provider, &kept);
-        keep(&kept, provider, &config, &place).unwrap();
+        config.choose(provider, kept);
+        keep(kept, provider, &config, &place).unwrap();
         fs::read_to_string(&place).unwrap()
     }
 
@@ -461,6 +469,26 @@ mod tests {
             gemini,
             format!("models.claude-code = \"{opus}\"\nprovider = 'gemini'\n")
         );
+    }
+
+    #[test]
+    fn an_effort_alone_touches_no_other_line() {
+        let alone = |effort: &str| Kept {
+            model: None,
+            effort: effort.into(),
+        };
+        let opus = "claude-code:claude-opus-5-6";
+        for file in [
+            String::new(),
+            format!("provider = '{opus}' # by hand\n"),
+            format!("provider = 'claude-code'\nlive_provider = '{opus}'\nmodels.claude-code = 'claude-opus-5-6'\n"),
+            // In a terminal, since the app began.
+            "provider = 'openai:gpt-6-luna'\n".into(),
+        ] {
+            let high = with(&file, "claude-code", &alone("high"));
+            assert_eq!(high, format!("efforts.claude-code = \"high\"\n{file}"));
+            assert_eq!(with(&file, "claude-code", &alone("")), file);
+        }
     }
 
     /// So Dardo wrote it before there was a choice of it.

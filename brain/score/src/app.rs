@@ -61,6 +61,8 @@ pub struct App {
     busy: RefCell<Busy>,
     is_live: Cell<bool>,
     yes: Rc<Yes>,
+    /// Somebody wants to know when they have finished, as Dardo holds it.
+    notes_words: Cell<bool>,
     /// What nobody has drawn. The test ends with that.
     failed: RefCell<Option<String>>,
 }
@@ -87,6 +89,7 @@ impl App {
             pointer: Cell::default(),
             busy: RefCell::default(),
             is_live: Cell::default(),
+            notes_words: Cell::default(),
             failed: RefCell::default(),
         })
     }
@@ -116,6 +119,10 @@ impl App {
 
     pub fn sets(&self, changed: &brain::SessionUpdate) {
         self.wire.tell(ev::SESSION_UPDATE, changed);
+    }
+
+    pub fn notes_words(&self) {
+        self.notes_words.set(true);
     }
 
     pub fn keeps_a_record(&self) {
@@ -201,6 +208,12 @@ impl App {
             BrainEvent::LiveActivity(activity) if activity.who == Speaker::User => self.yes.they_talk(activity.active),
             BrainEvent::LiveTranscript(said) if said.role == Speaker::Agent && !said.text.is_empty() => {
                 self.tells(said.text);
+            }
+            // Dardo ends its own answers with no words.
+            BrainEvent::LiveTranscript(said)
+                if self.notes_words.get() && said.role == Speaker::User && said.is_final == Some(true) =>
+            {
+                self.diary.notes(What::Hears(said.text));
             }
             BrainEvent::Say(said) => self.tells(said.text),
             BrainEvent::Error(error) if error.code == UNREADABLE => self.fails(error.message),

@@ -436,8 +436,8 @@ very_high = "Molt alt"
 highest = "Màxim"
 # en: {name} (recommended)
 recommended = "{name} (recomanat)"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "{model} no està disponible per a tu, així que continua {other}."
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} no està disponible per a tu, així que continua {other} fins que triïs un altre model."
 
 # en: Find another
 find_another = "Cerca’n un altre"

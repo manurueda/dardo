@@ -436,8 +436,8 @@ very_high = "Πολύ υψηλή"
 highest = "Μέγιστη"
 # en: {name} (recommended)
 recommended = "{name} (προτείνεται)"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "Το {model} δεν είναι διαθέσιμο για εσάς, οπότε συνεχίζει το {other}."
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "Το {model} δεν είναι διαθέσιμο για εσάς, οπότε συνεχίζει το {other}, μέχρι να επιλέξετε άλλο μοντέλο."
 
 # en: Find another
 find_another = "Αναζήτηση άλλου"

@@ -3,7 +3,7 @@
 use dardo_http::Http;
 use dardo_kernel::Config;
 use dardo_kernel::config::split_spec;
-use dardo_providers::{Choice, Provider, Speaks, find, name_of};
+use dardo_providers::{Choice, Provider, Speaks, find};
 
 use crate::offers::look;
 use crate::{claude_process, codex, efforts};
@@ -94,7 +94,7 @@ fn service(provider: &Provider, id: &str, said: Vec<String>) -> Choice {
     };
     Choice {
         id: id.into(),
-        name: name_of(id),
+        name: provider.name_of(id),
         efforts,
         effort,
         recommended: false,

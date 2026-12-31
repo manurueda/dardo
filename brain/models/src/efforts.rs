@@ -72,6 +72,12 @@ pub fn room(effort: &str) -> u32 {
     }
 }
 
+/// Whether one that is to think so much may need minutes before it says a word. The user chose that, and pays
+/// for a thought that is broken off, too.
+pub fn needs_minutes(effort: &str) -> bool {
+    ["high", "xhigh", "max"].contains(&effort)
+}
+
 #[cfg(test)]
 mod tests {
     use dardo_http::Http;

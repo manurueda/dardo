@@ -436,8 +436,8 @@ very_high = "बहुत ज़्यादा"
 highest = "सबसे ज़्यादा"
 # en: {name} (recommended)
 recommended = "{name} (सुझाया गया)"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "{model} आपके लिए उपलब्ध नहीं है, इसलिए {other} काम जारी रखता है।"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} आपके लिए उपलब्ध नहीं है, इसलिए जब तक आप कोई दूसरा मॉडल न चुनें, {other} काम जारी रखेगा।"
 
 # en: Find another
 find_another = "कोई और खोजें"

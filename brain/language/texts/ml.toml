@@ -436,8 +436,8 @@ very_high = "വളരെ കൂടുതൽ"
 highest = "പരമാവധി"
 # en: {name} (recommended)
 recommended = "{name} (ശുപാർശ ചെയ്യുന്നത്)"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "{model} നിങ്ങൾക്ക് ലഭ്യമല്ല, അതിനാൽ {other} തുടരുന്നു."
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} നിങ്ങൾക്ക് ലഭ്യമല്ല, അതിനാൽ നിങ്ങൾ മറ്റൊരു AI മോഡൽ തിരഞ്ഞെടുക്കുംവരെ {other} തുടരും."
 
 # en: Find another
 find_another = "മറ്റൊന്ന് തിരയുക"

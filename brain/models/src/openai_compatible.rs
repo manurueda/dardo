@@ -919,14 +919,20 @@ mod tests {
     async fn a_server_that_nobody_knows_is_asked_without_the_word_whatever_it_says() {
         let value = "Invalid value: 'none'. Supported values are: 'low', 'medium', and 'high'.";
         for (code, said) in [
-            (400, json!({"error": {"message": value, "param": "reasoning_effort"}}).to_string()),
+            (
+                400,
+                json!({"error": {"message": value, "param": "reasoning_effort"}}).to_string(),
+            ),
             (422, json!({"message": "The request could not be read."}).to_string()),
             (400, String::new()),
         ] {
             let server = StubServer::start([Answer::status(code, said.clone()), events(&[text("wait 1")])]);
             let model = made("openai-compatible:m", server.url("/v1"), &[]);
             assert_eq!(text_of(&*model, &[]).await, "wait 1", "{said}");
-            let words: Vec<_> = sent(&server).iter().map(|asked| asked["reasoning_effort"].clone()).collect();
+            let words: Vec<_> = sent(&server)
+                .iter()
+                .map(|asked| asked["reasoning_effort"].clone())
+                .collect();
             assert_eq!(words, [json!("none"), Value::Null], "{said}");
         }
         // Without that word in it there is nothing left to leave out, and what is plain is not about it.
@@ -948,7 +954,10 @@ mod tests {
             let model = made(&format!("openai-compatible:{model}"), server.url("/v1"), &[]);
             assert_eq!(text_of(&*model, &[]).await, "wait 1");
         }
-        let had_the_word: Vec<_> = sent(&server).iter().map(|asked| asked.get("reasoning_effort").is_some()).collect();
+        let had_the_word: Vec<_> = sent(&server)
+            .iter()
+            .map(|asked| asked.get("reasoning_effort").is_some())
+            .collect();
         assert_eq!(had_the_word, [true, false, false, true, false]);
     }
 

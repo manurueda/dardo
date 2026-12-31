@@ -436,8 +436,8 @@ very_high = "Nagyon magas"
 highest = "Legmagasabb"
 # en: {name} (recommended)
 recommended = "{name} (ajánlott)"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "A(z) {model} nem érhető el Önnek, ezért a(z) {other} folytatja."
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "A(z) {model} nem érhető el Önnek, ezért a(z) {other} folytatja, amíg Ön másik modellt nem választ."
 
 # en: Find another
 find_another = "Másik keresése"

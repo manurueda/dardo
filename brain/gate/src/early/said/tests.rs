@@ -217,6 +217,30 @@ fn a_courtesy_asks_for_nothing_in_any_language() {
     assert!(waits("tu peux le supprimer") && waits("możesz go usunąć"));
 }
 
+/// They ask each other, too, and not for anything that Dardo does.
+#[test]
+fn a_polite_sentence_begins_with_an_act_or_with_none() {
+    for step in [
+        "Öffne bitte die Mail.",
+        "Kannst du bitte die Mail öffnen?",
+        "メールを開いてください。",
+        "메일을 열어 주세요.",
+        "Ouvre le courrier, s'il te plaît.",
+    ] {
+        assert!(begins_with_an_act(step), "{step}");
+    }
+    for step in [
+        "Komm bitte zum Essen.",
+        "Das ist schön.",
+        "座ってください。",
+        "앉아 주세요.",
+        "Assieds-toi, s'il te plaît.",
+        "Bitte!",
+    ] {
+        assert!(!begins_with_an_act(step), "{step}");
+    }
+}
+
 #[test]
 fn a_short_word_counts_only_with_the_one_that_makes_it_clear() {
     for (step, must) in [

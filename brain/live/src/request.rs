@@ -7,9 +7,15 @@
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
-use dardo_gate::words::imperative;
+use dardo_gate::early::begins_with_an_act;
+use dardo_gate::words::{around_courtesy, imperative};
 use dardo_gate::{approves, is_yes_or_no, lets_go};
+use dardo_text::Language;
+use dardo_text::sentences::sentences;
+use dardo_text::tongue::Tongue;
 use dardo_text::unicode::lower_without_marks;
+
+use crate::matching::{LAST, ORDINALS};
 
 /// In this many words "the one on the right" is all there is to say.
 const SHORT: usize = 6;
@@ -126,38 +132,100 @@ const QUESTIONS: [&str; 17] = [
     "where", "which", "who", "why",
 ];
 
-pub fn needs_screen(said: &str) -> bool {
+/// How much, or which one of several, when somebody asks for it politely.
+#[rustfmt::skip]
+const WHICH: [&str; 28] = [
+    "again", "another", "anterior", "bigger", "closer", "faster", "further", "higher", "larger", "less", "longer",
+    "mas", "menos", "more", "next", "other", "otra", "otras", "otro", "otros", "previous", "proxima", "proximo",
+    "shorter", "siguiente", "slower", "smaller", "wider",
+];
+
+/// No second one of several is meant.
+const MOMENTS: [&str; 4] = ["a second", "one second", "un segundo", "um segundo"];
+
+/// Where a part of a sentence ends or begins.
+const MARKS: [char; 8] = ['.', ',', ';', ':', '!', '?', '¿', '¡'];
+
+/// People ask each other politely, too. So a word of courtesy makes no order of
+/// "sit down, please", and beside an order it changes nothing.
+pub fn needs_screen(said: &str, tongue: Tongue) -> bool {
+    let parts = around_courtesy(said);
+    let asked = parts.join(" ");
+    let is_act = || tongue.other().is_some() && sentences(said, tongue).into_iter().any(begins_with_an_act);
+    is_for_the_screen(&asked, tongue)
+        // "I am late, so please reply to Ana."
+        || parts[1..].iter().any(|part| begins_with_an_order(part, tongue))
+        || parts.len() > 1 && (says_which(&asked) || is_act())
+}
+
+fn is_for_the_screen(said: &str, tongue: Tongue) -> bool {
     let Some(first) = first_word(said) else {
         return false;
     };
     let first = first.as_str();
-    let words = words(said);
-    let any = |of: &[&str]| words.iter().any(|word| of.contains(&word.as_str()));
+    let wanted = without_what_it_tells(said);
+    let (all, there) = (words(said), words(&wanted));
+    let any = |of: &[&str]| has(&all, of);
     let asks = said.contains('?') || QUESTIONS.contains(&first);
     let has_trouble = || {
-        let said = format!(" {} ", words.join(" "));
+        let said = format!(" {} ", all.join(" "));
         TROUBLES.iter().any(|trouble| said.contains(&format!(" {trouble} ")))
     };
-    let wanted = without_what_it_tells(said);
     imperative(&wanted)
-        || first_word(&wanted).is_some_and(|word| is_order(&word))
+        || begins_with_an_order(said, tongue)
         || said
             .split(['.', ',', ';', ':', '!', '?'])
             .skip(1)
-            .any(goes_on_with_an_order)
+            .any(|part| goes_on_with_an_order(part, tongue))
         || WISHES.contains(&first)
         || first == "que" && any(&WISHED)
-        || words.len() <= BRIEF && !any(&TOLD) && (any(&COMPUTER) || has_trouble())
+        || all.len() <= BRIEF && !any(&TOLD) && (any(&COMPUTER) || has_trouble())
         || any(&ON_SCREEN)
-        || any(&PLACES) && (asks || words.len() <= SHORT)
-        || any(&THINGS) && asks
+        || has(&there, &PLACES) && (asks || all.len() <= SHORT)
+        || has(&there, &THINGS) && asks
 }
 
-/// Without the verbs that are no orders, see [`TELLING`].
+fn has(words: &[String], of: &[&str]) -> bool {
+    words.iter().any(|word| of.contains(&word.as_str()))
+}
+
+/// Somebody is asked to do something with themselves, and "here" is no place on
+/// the screen: "¿te sientas aquí?", "¿os lo lleváis de ahí?".
+fn is_about_themselves(part: &str) -> bool {
+    let words = words(part);
+    let mut words = words
+        .iter()
+        .map(String::as_str)
+        .skip_while(|word| *word != "te" && BEFORE_IT.contains(word));
+    let ending = match words.next() {
+        Some("te") => "s",
+        Some("os") => "is",
+        _ => return false,
+    };
+    let verb = words.find(|word| !["la", "las", "lo", "los"].contains(word));
+    // "OS is slow" is English.
+    verb.is_some_and(|verb| verb.len() > ending.len() && verb.ends_with(ending))
+}
+
+/// "El segundo, por favor", "bigger, please".
+fn says_which(asked: &str) -> bool {
+    let words = words(asked);
+    let is_moment = || MOMENTS.iter().any(|moment| words.join(" ").contains(moment));
+    let is_ordinal = || ORDINALS.iter().any(|(_, names)| has(&words, names));
+    let is_one = || words.last().is_some_and(|last| last == "one" || last == "ones");
+    words.len() <= SHORT && !is_moment() && (has(&words, &WHICH) || has(&words, LAST) || is_ordinal() || is_one())
+}
+
+/// Without the verbs that are no orders, see [`TELLING`], and without what is
+/// said to somebody about themselves.
 fn without_what_it_tells(said: &str) -> String {
+    let to_dardo: String = said
+        .split_inclusive(MARKS)
+        .filter(|part| !is_about_themselves(part))
+        .collect();
     let mut before = String::new();
     let mut rest = Vec::new();
-    for word in said.split_whitespace() {
+    for word in to_dardo.split_whitespace() {
         let low = lower_without_marks(word);
         // The comma counts: "no, abre la otra" is an order.
         let low = low.trim_start_matches(['¿', '¡']);
@@ -173,31 +241,45 @@ fn without_what_it_tells(said: &str) -> String {
     rest.join(" ")
 }
 
-fn is_order(word: &str) -> bool {
-    is_bare_order(word) || is_order_with_pronouns(word)
+/// Whether the Spanish orders are among theirs. French, Italian and Portuguese
+/// share many. In German others look like them: "das", "da".
+fn shares_the_spanish(tongue: Tongue) -> bool {
+    use Language::{French, Italian, Portuguese};
+    tongue
+        .other()
+        .is_none_or(|language| matches!(language, French | Italian | Portuguese))
 }
 
-fn is_bare_order(word: &str) -> bool {
+fn begins_with_an_order(said: &str, tongue: Tongue) -> bool {
+    first_word(&without_what_it_tells(said)).is_some_and(|word| is_order(&word, tongue))
+}
+
+fn is_order(word: &str, tongue: Tongue) -> bool {
+    is_bare_order(word, tongue) || is_order_with_pronouns(word, tongue)
+}
+
+fn is_bare_order(word: &str, tongue: Tongue) -> bool {
     let one = word.strip_suffix('s').unwrap_or(word);
-    ASKED.contains(&word)
-        || [word, one]
-            .iter()
-            .any(|word| ENGLISH.contains(word) || SPANISH.contains(word))
+    let is_in = |orders: &HashSet<&str>| orders.contains(word) || orders.contains(one);
+    is_in(&ENGLISH) || shares_the_spanish(tongue) && (ASKED.contains(&word) || is_in(&SPANISH))
 }
 
 /// One, or two: "mándaselo".
-fn is_order_with_pronouns(word: &str) -> bool {
+fn is_order_with_pronouns(word: &str, tongue: Tongue) -> bool {
     fn stems(word: &str) -> impl Iterator<Item = &str> {
         PRONOUNS.iter().filter_map(|pronoun| word.strip_suffix(pronoun))
     }
-    stems(word).any(|stem| is_bare_order(stem) || stems(stem).any(is_bare_order))
+    let is_order = |stem| is_bare_order(stem, tongue);
+    shares_the_spanish(tongue) && stems(word).any(|stem| is_order(stem) || stems(stem).any(is_order))
 }
 
 /// After a comma: "esto va lento, ciérralo". A Spanish verb alone is no order
 /// there, for "vuelve" is also what a sister does at ten.
-fn goes_on_with_an_order(said: &str) -> bool {
+fn goes_on_with_an_order(said: &str, tongue: Tongue) -> bool {
     first_word(said).is_some_and(|word| {
-        ["haz", "pon"].contains(&word.as_str()) || ENGLISH.contains(word.as_str()) || is_order_with_pronouns(&word)
+        ENGLISH.contains(word.as_str())
+            || shares_the_spanish(tongue) && ["haz", "pon"].contains(&word.as_str())
+            || is_order_with_pronouns(&word, tongue)
     })
 }
 
@@ -365,7 +447,18 @@ mod tests {
         me abres la segunda
         ¿me lo mandas?
         se lo mandas a Ana
-        la siguiente";
+        la siguiente
+        el segundo, por favor
+        el último, por favor
+        la siguiente, porfa
+        otra vez, por favor
+        un poco más grande, por favor
+        bigger, please
+        a bit slower, please
+        the blue one, please
+        tengo prisa, así que por favor manda la foto a Ada
+        I'm late, so please reply to Theo
+        ¿te bajas el documento de Nora?";
 
     const NOT_FOR_IT: &str = "
         qué hora es
@@ -424,19 +517,82 @@ mod tests {
         no lo usa nadie
         nos llama luego
         le da miedo
-        me di cuenta tarde";
+        me di cuenta tarde
+        ¿Te sientas aquí, por favor?
+        Nora, ¿te lo llevas de ahí?
+        ¿Te quitas de ahí, por favor?
+        ¿Os venís aquí, por favor?
+        Siéntate, por favor.
+        Un café con leche, por favor.
+        Un segundo, por favor.
+        Por favor, qué calor.
+        Theo, por favor, que ya voy.
+        Sit down, please.
+        One second, please.
+        Please be quiet for a moment.
+        Would you pass the salt, please?
+        Bring a coat for Theo, please.";
 
     fn lines(text: &str) -> impl Iterator<Item = &str> {
         text.lines().map(str::trim).filter(|line| !line.is_empty())
     }
 
+    fn needs(said: &str) -> bool {
+        needs_screen(said, Tongue::UNKNOWN)
+    }
+
     #[test]
     fn an_order_needs_the_screen_and_talk_does_not() {
-        let missed: Vec<&str> = lines(FOR_THE_SCREEN).filter(|said| !needs_screen(said)).collect();
+        let missed: Vec<&str> = lines(FOR_THE_SCREEN).filter(|said| !needs(said)).collect();
         assert!(missed.is_empty(), "{missed:?}");
-        let sent: Vec<&str> = lines(NOT_FOR_IT).filter(|said| needs_screen(said)).collect();
+        let sent: Vec<&str> = lines(NOT_FOR_IT).filter(|said| needs(said)).collect();
         assert!(sent.is_empty(), "{sent:?}");
-        assert!(!needs_screen("") && !needs_screen("¿...?") && !needs_screen("oye"));
+        assert!(!needs("") && !needs("¿...?") && !needs("oye"));
+    }
+
+    #[test]
+    fn a_word_of_courtesy_changes_nothing() {
+        for line in lines(FOR_THE_SCREEN).chain(lines(NOT_FOR_IT)) {
+            let polite = [
+                format!("Please, {line}"),
+                format!("Por favor, {line}"),
+                format!("{line}, please."),
+                format!("{line}, por favor"),
+            ];
+            let changed: Vec<&String> = polite.iter().filter(|said| needs(said) != needs(line)).collect();
+            assert!(changed.is_empty(), "{changed:?}");
+        }
+    }
+
+    /// "Das" is no "das", and there the gate knows more orders than this list.
+    #[test]
+    fn another_language_has_its_own_orders() {
+        let of = |code: &str| Tongue::chosen(code, &[]);
+        for (code, said) in [
+            ("de", "Öffne bitte den Kalender."),
+            ("de", "Kannst du bitte die Rechnung öffnen?"),
+            ("de", "Ich bin gleich da. Spiel bitte Jazz."),
+            ("ja", "請求書を開いてください。"),
+            ("ko", "계산서를 열어 주세요."),
+            ("fr", "Dis à Nora que j'arrive."),
+            ("it", "Manda la foto a Nora."),
+            ("pt", "Responde à Nora, por favor."),
+        ] {
+            assert!(needs_screen(said, of(code)), "{said}");
+        }
+        for (code, said) in [
+            ("de", "Das ist schön."),
+            ("de", "Da bist du ja."),
+            ("de", "Komm bitte zum Essen."),
+            ("de", "Wie bitte?"),
+            ("fr", "Assieds-toi, s'il te plaît."),
+            ("ja", "座ってください。"),
+            ("ko", "앉아 주세요."),
+        ] {
+            assert!(!needs_screen(said, of(code)), "{said}");
+        }
+        // Spanish may be spoken there.
+        assert!(needs("das la vuelta a la foto"));
     }
 
     #[test]
@@ -451,10 +607,10 @@ mod tests {
             "abres",
             "pones",
         ] {
-            assert!(is_order(word), "{word}");
+            assert!(is_order(word, Tongue::UNKNOWN), "{word}");
         }
         for word in ["me", "selo", "hola", "hermano", "tampoco", "les"] {
-            assert!(!is_order(word), "{word}");
+            assert!(!is_order(word, Tongue::UNKNOWN), "{word}");
         }
     }
 }

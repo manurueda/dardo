@@ -117,7 +117,11 @@ impl dardo_app::Brains for Brains {
             let was_closed = ollama.opens(&pick, &config, &http).await?;
             let end = take(&pick, &config, &http).await;
             // The first time ever its app starts once more by itself, and cuts off whoever asks it something by then.
-            if !was_closed || !matches!(end, Err(Trouble::Odd { .. } | Trouble::Away { .. } | Trouble::BrokeOff { .. })) {
+            let is_cut = matches!(
+                end,
+                Err(Trouble::Odd { .. } | Trouble::Away { .. } | Trouble::BrokeOff { .. })
+            );
+            if !(was_closed && is_cut) {
                 return end;
             }
             ollama.opens(&pick, &config, &http).await?;

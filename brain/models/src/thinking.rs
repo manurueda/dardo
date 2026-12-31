@@ -137,6 +137,22 @@ mod tests {
         }
     }
 
+    /// They set it for each question to that server, and choose in the window for whoever thinks.
+    #[test]
+    fn a_small_job_goes_by_the_settings_of_a_server_of_the_users() {
+        let mut config = Config {
+            reasoning_effort: "low".into(),
+            is_quick: true,
+            ..Config::default()
+        };
+        let vllm = find("vllm").unwrap();
+        for chosen in ["", "high"] {
+            config.efforts.insert("vllm".into(), chosen.into());
+            let first = Value::Object(ways(vllm, &config)[0].fields.clone());
+            assert_eq!(first, json!({"reasoning_effort": "low"}), "{chosen}");
+        }
+    }
+
     /// The rest of its row stays behind that, for whoever refuses it.
     #[test]
     fn what_they_chose_is_asked_in_the_words_of_each() {

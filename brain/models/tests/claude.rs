@@ -166,7 +166,7 @@ fn config(home: &TempDir, service: Option<&Service>) -> Config {
 /// As the app does it at a press in the menus.
 fn choose(config: &mut Config, model: &str, effort: &str) {
     let kept = Kept {
-        model: model.into(),
+        model: Some(model.into()),
         effort: effort.into(),
     };
     config.choose(find("claude-code").unwrap(), &kept);

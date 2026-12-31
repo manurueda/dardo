@@ -429,8 +429,8 @@ very_high = "非常に高い"
 highest = "最高"
 # en: {name} (recommended)
 recommended = "{name}（おすすめ）"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "{model} は利用できないため、{other} が続けます。"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} は利用できないため、別のモデルを選ぶまで {other} が続けます。"
 
 # en: Find another
 find_another = "ほかのAIを検索"
