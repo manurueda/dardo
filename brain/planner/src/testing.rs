@@ -87,6 +87,8 @@ pub struct FakeHands {
     /// Whether the screen changes after a line that acts.
     pub reacts: Cell<bool>,
     pub stays_behind: Cell<bool>,
+    /// What the next line opens is not there when it ends.
+    pub is_late: Cell<bool>,
     /// What the next line is to open is open already.
     pub is_open: Cell<bool>,
     /// What the list says in whose menu the next line picks something.
@@ -230,6 +232,7 @@ impl Hands for FakeHands {
                 },
                 opened: None,
                 stayed_behind: self.stays_behind.take(),
+                is_late: self.is_late.take(),
                 was_open: self.is_open.take(),
                 chosen: self.chosen.take().map(str::to_owned),
             })
@@ -343,6 +346,7 @@ impl World {
                 fails: RefCell::default(),
                 reacts: Cell::new(true),
                 stays_behind: Cell::default(),
+            is_late: Cell::default(),
                 is_open: Cell::default(),
                 chosen: Cell::default(),
                 there: RefCell::default(),

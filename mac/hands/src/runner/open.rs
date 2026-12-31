@@ -119,10 +119,15 @@ impl Runner {
                 return Err(Refusal::new(NotDone::OpenNotFound).since(asked));
             }
             // The next keys are for this one.
-            Shows::NotYet => done.at = self.comes_late(ticket).unwrap_or(done.at),
+            Shows::NotYet => {
+                done.at = self.comes_late(ticket).unwrap_or(done.at);
+                done.stayed_behind = self.is_missing();
+            }
             Shows::AtOnce => {}
         }
-        done.stayed_behind = !is_drive && app.is_none_or(|app| !self.is_front(app));
+        if !is_drive {
+            done.stayed_behind = app.is_none_or(|app| !self.is_front(app));
+        }
         match opening {
             Opening::Place(Place::App(_) | Place::File(_) | Place::Page(_) | Place::Itself(_)) if is_drive => {
                 done.opened = Some(opened.name);

@@ -390,6 +390,7 @@ impl Hands for RunHands {
                 opened: opened(&result)
                     .filter(|_| matches!(cmd.verb, Verb::Open { .. } | Verb::Tab(_)) && self.mode == Mode::Drive),
                 stayed_behind: self.mode == Mode::Background && is_observed(&result, "stayed_behind"),
+                is_late: self.mode == Mode::Drive && is_observed(&result, "stayed_behind"),
                 was_open: is_observed(&result, "was_open"),
                 chosen: chosen(&result),
             })
@@ -991,13 +992,14 @@ mod tests {
 
     #[tokio::test]
     async fn the_app_says_when_what_it_opened_stays_behind() {
-        for (mode, observed, stayed_behind) in [
-            ("background", json!({"stayed_behind": true}), true),
-            ("background", json!(null), false),
-            ("drive", json!({"stayed_behind": true}), false),
+        for (mode, observed, stayed_behind, is_late) in [
+            ("background", json!({"stayed_behind": true}), true, false),
+            ("background", json!(null), false, false),
+            ("drive", json!({"stayed_behind": true}), false, true),
+            ("drive", json!(null), false, false),
         ] {
             let ran = World::new(mode).run(&line("open \"Notes\""), observed).unwrap();
-            assert_eq!(ran.stayed_behind, stayed_behind, "{mode}");
+            assert_eq!((ran.stayed_behind, ran.is_late), (stayed_behind, is_late), "{mode}");
         }
     }
 

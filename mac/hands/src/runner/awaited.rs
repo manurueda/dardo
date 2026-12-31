@@ -78,6 +78,13 @@ impl Runner {
         not_yet
     }
 
+    /// The app that a line opened runs, and is not there. `false`, too: nobody knows.
+    pub(super) fn is_missing(&self) -> bool {
+        let runs = |awaited: &&Awaited| awaited.app.is_some_and(|app| self.is_running(app));
+        let awaited = self.awaited.as_ref().filter(runs);
+        awaited.is_some_and(|awaited| self.goes(awaited) == Goes::Elsewhere)
+    }
+
     /// Before each line: what is for the app in front is for this one.
     pub(super) fn go_to_the_opened(&mut self, order: &Order, scope: &Scope, ticket: &Ticket) -> Result<(), Refusal> {
         let Some(awaited) = &self.awaited else { return Ok(()) };

@@ -76,6 +76,16 @@ async fn a_line_says_that_what_it_opened_stays_behind() {
     assert_eq!(log[1].to_string(), "press return (ok)");
 }
 
+/// The next line is for what is there now.
+#[tokio::test(start_paused = true)]
+async fn a_line_says_that_what_it_opened_has_not_come() {
+    let world = World::new(settings());
+    world.hands.is_late.set(true);
+    let log = on(&world, &["open \"Notes\"", "open \"Notes\""]).await;
+    let late = "open \"Notes\" (ok, but it has not come to the front yet)";
+    assert_eq!(log, [late, "open \"Notes\" (ok)"]);
+}
+
 /// Else it would wait for the page to load, or open it once more.
 #[tokio::test(start_paused = true)]
 async fn a_line_says_that_what_it_opens_was_open_already() {

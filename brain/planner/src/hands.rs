@@ -76,6 +76,8 @@ pub struct Ran {
     /// What an `open` or a `tab` is about did not come to the front, since
     /// Background is on.
     pub stayed_behind: bool,
+    /// The app of an `open` is still not in front. In Background none comes there.
+    pub is_late: bool,
     /// What an `open` was to open was open already, and is in front now.
     pub was_open: bool,
     /// What a list says since the line picked something in its menu.

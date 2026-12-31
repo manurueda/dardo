@@ -46,6 +46,9 @@ const SAY_IF_IT_IS_PAID: &str = "[Dardo note] That pays. As soon as a screenshot
                                  write this line: paid. When it shows that it did not work, write: not paid \"why\", in \
                                  their language. While it shows neither of them, write neither.";
 const NEEDS_TEXT: &str = "it needs text in quotes";
+/// What the app before calls so may do something else there.
+const NOT_YET: &str = "not run: what you opened has not come to the front, and that would be looked for in the app \
+                       before. Here is the screen now.";
 /// The gate, or the app itself, refuses a line with this, and says why behind it: "only_after_the_end: sends".
 const ONLY_AFTER_THE_END: &str = "only_after_the_end";
 
@@ -486,6 +489,8 @@ pub struct Doer<'a> {
     drew: Option<Act>,
     /// Something was done after it, as a click on a bucket.
     took_a_tool: bool,
+    /// The last command on the screen opened an app that is not in front.
+    waits_for_an_app: bool,
     /// From the first command on the screen: nothing else acts between two of
     /// them.
     turn: Option<Turn<'a>>,
@@ -501,6 +506,7 @@ impl<'a> Doer<'a> {
             acted: None,
             drew: None,
             took_a_tool: false,
+            waits_for_an_app: false,
             turn: None,
         }
     }
@@ -726,6 +732,9 @@ impl<'a> Doer<'a> {
         // It may be what the command before this one brings: something else
         // of that name could be there until then, and a menu still moves.
         if instead.is_none() && has_to_look(line) {
+            if self.waits_for_an_app {
+                return self.refused(line, NOT_YET);
+            }
             self.looks().await;
         }
         let turn = self.turn.as_ref().expect("it was taken");
@@ -745,6 +754,7 @@ impl<'a> Doer<'a> {
         if let Some(why) = waits.filter(|_| !(had_finished && self.tools.they_have_finished())) {
             return Outcome::waiting(line, why);
         }
+        self.waits_for_an_app = ended.as_ref().is_ok_and(|ended| ended.how == How::NotYet);
         // The app says when it did something.
         let done = ended.as_ref().ok().and_then(|ended| Some((ended, ended.posted?)));
         self.acted = Some(match done {
@@ -1256,6 +1266,24 @@ mod tests {
             outcomes(&world, &[line, "click @\"Bluetooth\""]).await;
             assert_eq!(start.elapsed().as_millis(), 250, "it does not wait for more to change");
         }
+    }
+
+    /// The mail before it has a "Send", too.
+    #[tokio::test(start_paused = true)]
+    async fn an_app_that_has_not_come_has_no_names() {
+        let world = World::new();
+        world.desk.shows([button("Send", 100, 40)]);
+        let opens = |how| world.desk.ends.borrow_mut().push_back(Ok(how));
+        let late = "open \"Chat\" (ok, but it has not come to the front yet)";
+        opens(How::NotYet);
+        let came = outcomes(&world, &["open \"Chat\"", "click @\"Send\""]).await;
+        let refused = format!("click @\"Send\" ({NOT_YET})");
+        assert_eq!(told(&came), [(true, late), (false, &refused)]);
+        // Pixels are from the screenshot, and what comes then is for that app.
+        opens(How::NotYet);
+        let lines = ["open \"Chat\"", "click 5 5", "click @\"Send\""];
+        let came = outcomes(&world, &lines).await;
+        assert_eq!(told(&came), [(true, late), (true, "click 5 5 (ok)"), (true, "click 120 50 (ok)")]);
     }
 
     #[tokio::test(start_paused = true)]

@@ -147,7 +147,7 @@ fn an_app_has_opened_once_the_keys_go_there() {
         });
         let start = Instant::now();
         let done = world.open("Chat", &drive()).unwrap();
-        assert_eq!(who_gets_the_keys(&world), Some(CHAT), "{why}");
+        assert_eq!((who_gets_the_keys(&world), done.stayed_behind), (Some(CHAT), false), "{why}");
         assert!(
             done.at > start + SHOWS_WITHIN,
             "{why}: an older picture does not show it"
@@ -166,7 +166,8 @@ fn starts_behind(desk: &FakeDesk) {
 fn nothing_is_typed_when_it_does_not_come() {
     let mut world = with_a_terminal();
     let start = Instant::now();
-    assert!(world.open("Chat", &drive()).is_ok());
+    // The brain looks for no name of the next line then.
+    assert!(world.open("Chat", &drive()).unwrap().stayed_behind);
     assert!(start.elapsed() > 5 * SHOWS_WITHIN, "it could still come");
     for key in keys() {
         world.refuses(key, "it did not come");
