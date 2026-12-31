@@ -21,6 +21,7 @@ use super::session::Broken;
 use super::unseen::{advice, lost};
 use super::whats_new::News;
 use super::{App, Errand, some_apps_only, then};
+use crate::host::SERVER;
 use crate::notice::Notice;
 use crate::open;
 use crate::session::{Sees, Told};
@@ -119,7 +120,12 @@ impl App {
             }
             Told::Says(said) => {
                 let text = self.with_what_helps(said.text);
-                self.show.stage.say(&text, now());
+                // The rest is in the words of a model, or about something of theirs.
+                let read = match is_about_who_thinks(&text) {
+                    true => self.as_they_know_it(&text),
+                    false => text.clone(),
+                };
+                self.show.stage.say(&read, now());
                 if said.until_it_acts == Some(true) {
                     self.show.stage.stays_until_it_acts();
                 }
@@ -457,7 +463,11 @@ impl App {
             self.look_at_models();
         }
         if self.rehearses() {
-            self.view.rehearsal = Some(Rehearsal::Failed(notice.full.clone()));
+            let why = match error.code == "error" {
+                true => self.as_they_know_it(&notice.full),
+                false => notice.full.clone(),
+            };
+            self.view.rehearsal = Some(Rehearsal::Failed(why));
         }
         match error.tried {
             Some(tried) => match signed_out {
@@ -477,6 +487,12 @@ impl App {
     /// `is_of_a_model`: in the words of one.
     pub(super) fn show_failure(&mut self, what: String, tried: Vec<String>, ways: Vec<Way>, is_of_a_model: bool) {
         self.evidence().fails(&what, &tried, is_of_a_model);
+        // A model may write of such servers and mean none of theirs.
+        let what = match is_of_a_model {
+            true => what,
+            false => self.as_they_know_it(&what),
+        };
+        self.evidence.is_shown_as(&what);
         self.reads(&what);
         self.show.failed(what, ways);
     }
@@ -560,6 +576,12 @@ impl App {
         }
         self.broken = Some(broken);
     }
+}
+
+/// The brain's own word on a server of theirs that takes its time.
+fn is_about_who_thinks(said: &str) -> bool {
+    let Some(server) = find(SERVER) else { return false };
+    Written::all().any(|language| language.texts().meanwhile.slow(server.name) == said)
 }
 
 /// What the user has said so far. `has_ended`: they say no more. In the middle of a sentence they only look for a word.

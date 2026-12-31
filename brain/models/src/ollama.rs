@@ -9,7 +9,7 @@ use std::rc::Rc;
 use async_stream::try_stream;
 use dardo_http::Http;
 use dardo_http::image::Base64;
-use dardo_kernel::config::{Access, is_loopback_url};
+use dardo_kernel::config::{Access, Env, is_loopback_url};
 use dardo_kernel::model::Space;
 use dardo_kernel::{Config, Frame, Model, ModelError, Role, StreamTiming, Turn};
 use dardo_providers::Provider;
@@ -43,8 +43,22 @@ pub struct Ollama {
 
 /// Any server at this port of this computer is Ollama, whatever they call it.
 pub fn is_at(address: &str) -> bool {
-    let port = Url::parse(address).ok().and_then(|url| url.port());
-    is_loopback_url(address) && port == Some(PORT)
+    is_at_port(address, PORT)
+}
+
+/// Whether the app of Ollama listens there once it is open: at that port, or at the one that they gave all apps. Any other
+/// is that of a container, for which it does nothing.
+pub fn opens_at(address: &str, env: &Env) -> bool {
+    let given = |place: &str| {
+        let host = place.split_once("://").map_or(place, |(_, host)| host);
+        host.split('/').next()?.rsplit_once(':')?.1.parse().ok()
+    };
+    is_at_port(address, env.get("OLLAMA_HOST").and_then(given).unwrap_or(PORT))
+}
+
+fn is_at_port(address: &str, port: u16) -> bool {
+    let there = Url::parse(address).ok().and_then(|url| url.port());
+    is_loopback_url(address) && there == Some(port)
 }
 
 impl Ollama {
@@ -230,7 +244,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::testing::{counted, frame, lines, made, made_anew, reply_to, sent, settings, text_of};
+    use crate::testing::{counted, env, frame, lines, made, made_anew, reply_to, sent, settings, text_of};
 
     fn text(text: &str) -> Value {
         json!({"message": {"role": "assistant", "content": text}, "done": false})
@@ -426,5 +440,21 @@ mod tests {
         ] {
             assert_eq!(is_at(address), expected, "{address}");
         }
+    }
+
+    #[test]
+    fn its_app_listens_at_one_port() {
+        let (usual, other) = ("http://localhost:11434/v1", "http://localhost:11500/v1");
+        for (given, at_usual, at_other) in [
+            ("", true, false),
+            ("0.0.0.0", true, false),
+            ("0.0.0.0:11500", false, true),
+            ("http://127.0.0.1:11500/", false, true),
+        ] {
+            let env = env(&[("OLLAMA_HOST", given)]);
+            let found = (opens_at(usual, &env), opens_at(other, &env));
+            assert_eq!(found, (at_usual, at_other), "{given}");
+        }
+        assert!(!opens_at("https://ada.example:11434/v1", &Env::default()));
     }
 }

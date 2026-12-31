@@ -1,5 +1,6 @@
 //! What went wrong, for who makes the app.
 
+use dardo_providers::find;
 use url::Url;
 
 use super::orders::over;
@@ -319,4 +320,76 @@ async fn to_see_what_it_would_do_opens_no_page() {
     world.after_sessions(before).await;
     assert!(world.line("report").await);
     assert_eq!(reports(&world), []);
+}
+
+const HOST: &str = "studio.example";
+const NO_KEY: &str = "OpenAI-compatible does not accept this key.";
+
+/// A server of their own thinks, which has a name of its own only for them.
+async fn with_their_server(problem: Option<Trouble>) -> World {
+    let mut world = World::new();
+    world.settings.model = None;
+    let agreed = world.settings.agreed.get_or_insert_default();
+    agreed.insert(format!("the OpenAI-compatible server at {HOST}"));
+    world.set(&format!(
+        "provider = 'openai-compatible:one'\nlive_provider = 'openai-compatible:one'\n\
+         [base_urls]\nopenai-compatible = 'https://{HOST}:8443/v1'"
+    ));
+    let theirs = Provider {
+        name: "OpenAI-compatible".into(),
+        ..provider("openai-compatible", problem)
+    };
+    let known = vec![provider("claude-code", None), theirs];
+    world.brains.providers.replace(known);
+    world.start();
+    world
+}
+
+/// They know it by the host that they typed, and whoever reads the report does not have to know where it is.
+#[tokio::test(flavor = "local")]
+async fn a_server_of_theirs_is_on_the_card_by_its_host_and_in_no_report() {
+    let world = with_their_server(None).await;
+    world.until(|view| view.doing.is_some()).await;
+    let error = json!({"code": "error", "message": NO_KEY, "tried": []});
+    world.say("error", error).await;
+    assert_eq!(world.failure().await, format!("{HOST} does not accept this key."));
+    // Its button is about its card, whatever they were told since.
+    world.mac.see(Seen::Held(Hold::NoBounds));
+    settle().await;
+    world.reports_it().await;
+    let [(title, text)] = &reports(&world)[..] else {
+        panic!("one page");
+    };
+    assert_eq!(title, NO_KEY);
+    assert!(!text.contains(HOST), "{text}");
+}
+
+/// They may have asked about such servers, and mean none of theirs.
+#[tokio::test(flavor = "local")]
+async fn what_a_model_says_stays_as_it_is() {
+    let world = with_their_server(None).await;
+    world.until(|view| view.doing.is_some()).await;
+    let told = "There is no page about OpenAI-compatible servers.";
+    let error = json!({"code": "failed", "message": told, "tried": []});
+    world.say("error", error).await;
+    assert_eq!(world.failure().await, told);
+    world.say("say", json!({"text": told})).await;
+    assert_eq!(says(&world).as_deref(), Some(told));
+    let slow = |name: &str| ENGLISH.meanwhile.slow(name);
+    world.say("say", json!({"text": slow("OpenAI-compatible")})).await;
+    assert_eq!(says(&world), Some(slow(HOST)));
+}
+
+/// What the doctor gets to read is often shown to others.
+#[tokio::test(flavor = "local")]
+async fn a_server_of_theirs_is_not_ready_by_its_host() {
+    let gone = find("openai-compatible").unwrap().bad_key();
+    let world = with_their_server(Some(gone)).await;
+    let view = world.until(|view| view.problem.is_some()).await;
+    let notice = view.problem.unwrap().notice;
+    assert_eq!(notice.short, format!("{HOST} is not ready"));
+    assert_eq!(notice.full, format!("{HOST} does not accept this key."));
+    settle().await;
+    let (check, _) = AppCheck::load(&world.env.home()).unwrap();
+    assert!(!format!("{check:?}").contains(HOST), "{check:?}");
 }

@@ -7,6 +7,7 @@ mod crash;
 mod diary;
 mod engine;
 mod mac;
+mod ollama;
 mod providers;
 mod sound;
 #[cfg(test)]

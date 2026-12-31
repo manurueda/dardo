@@ -89,7 +89,7 @@ fn variable_of(vendor: &str) -> String {
 
 /// The address that all requests begin with. What people copy is often that of one
 /// of them.
-pub fn base_of(url: &str) -> &str {
+pub(super) fn base_of(url: &str) -> &str {
     let url = url.trim().trim_end_matches('/');
     let one = ["/chat/completions", "/responses", "/messages", "/models"];
     let base = one.iter().find_map(|end| url.strip_suffix(end));
