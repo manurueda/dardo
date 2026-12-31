@@ -879,6 +879,7 @@ mod tests {
             Ok(vec![Offered {
                 id: "m".into(),
                 sees: None,
+                ..Offered::default()
             }])
         };
         let service = |key: Option<&str>| Is::Service {

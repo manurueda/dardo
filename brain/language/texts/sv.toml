@@ -413,8 +413,31 @@ make_key = "Skapa en"
 address = "Adress till din server"
 # en: No answer. Check the address
 no_answer = "Inget svar. Kontrollera adressen"
-# en: Which model?
-which_model = "Vilken modell?"
+
+# en: Model and effort
+model_and_effort = "Modell och insats"
+# en: Model
+model = "Modell"
+# en: Effort
+effort = "Insats"
+# en: None
+not_at_all = "Ingen"
+# en: Minimal
+minimal = "Minimal"
+# en: Low
+low = "Låg"
+# en: Medium
+medium = "Medel"
+# en: High
+high = "Hög"
+# en: Very high
+very_high = "Mycket hög"
+# en: Highest
+highest = "Högst"
+# en: {name} (recommended)
+recommended = "{name} (rekommenderas)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} är inte tillgänglig för dig, så {other} fortsätter."
 
 # en: Find another
 find_another = "Sök efter en annan"

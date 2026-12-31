@@ -408,8 +408,31 @@ make_key = "创建密钥"
 address = "你的服务器地址"
 # en: No answer. Check the address
 no_answer = "没有回应。请检查地址"
-# en: Which model?
-which_model = "用哪个模型？"
+
+# en: Model and effort
+model_and_effort = "模型和思考强度"
+# en: Model
+model = "模型"
+# en: Effort
+effort = "思考强度"
+# en: None
+not_at_all = "无"
+# en: Minimal
+minimal = "极低"
+# en: Low
+low = "低"
+# en: Medium
+medium = "中"
+# en: High
+high = "高"
+# en: Very high
+very_high = "很高"
+# en: Highest
+highest = "最高"
+# en: {name} (recommended)
+recommended = "{name}（推荐）"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "你无法使用 {model}，因此由 {other} 继续。"
 
 # en: Find another
 find_another = "查找其他 AI"

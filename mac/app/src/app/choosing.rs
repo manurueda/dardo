@@ -1,11 +1,14 @@
 //! Who thinks for the user: they look at everybody who could, and take one. The one
 //! before goes on until somebody else has said a word.
 
-use dardo_kernel::config::{is_loopback_url, split_spec};
+use std::rc::Rc;
+
+use dardo_kernel::Config;
+use dardo_kernel::config::{Refused, is_loopback_url, split_spec};
 use dardo_kernel::egress::is_off;
 use dardo_kernel::recipient::recipients;
-use dardo_providers::{NotOpen, Pick, Provider, Trouble, find};
-use futures_util::stream::once;
+use dardo_providers::{Kept, NotOpen, Pick, Provider, Trouble, Wanted, find, name_of};
+use futures_util::stream::{once, unfold};
 
 use super::session::Broken;
 use super::{App, Errand, then};
@@ -24,6 +27,7 @@ impl App {
         is_known.then(|| Thinks {
             provider,
             model: model.into(),
+            effort: thinker.config.effort_of(provider).map(String::from),
             address: if provider.address() == Some(&address) {
                 String::new()
             } else {
@@ -46,16 +50,107 @@ impl App {
         self.errands.start(Errand::Offers, once(news));
     }
 
-    /// The models of one, with what they typed of it so far.
-    pub(super) fn look_at_models_of(&mut self, pick: Pick) {
+    /// What there is to choose of whoever thinks.
+    pub(super) fn look_at_choices(&mut self) {
         let Some(thinker) = &self.thinker else { return };
-        self.view.models = None;
-        let models = self.ports.brains.models(pick, thinker.config.clone());
+        let choices = self.ports.brains.choices(thinker.config.clone());
         let news = async move {
-            let models = models.await;
-            then(move |app| app.view.models = Some(models))
+            let choices = choices.await;
+            then(move |app| app.view.choices = Some(choices))
         };
-        self.errands.start(Errand::ModelsOfOne, once(news));
+        self.errands.start(Errand::Choices, once(news));
+    }
+
+    /// Once somebody else thinks. The same one has the same ones, and nothing moves on the page.
+    pub(super) fn forget_choices(&mut self) {
+        let before = self.view.thinker.as_ref().map(|now| now.provider.id);
+        let now = self.who_thinks().map(|now| now.provider.id);
+        if before != now {
+            self.errands.cancel(&Errand::Choices);
+            self.view.choices = None;
+        }
+    }
+
+    /// Another model of whoever thinks, or another effort. It holds from the next order on, and what is under way
+    /// ends with the one that it began with.
+    pub(super) fn choose(&mut self, wanted: &Wanted) {
+        let Some(thinker) = &self.thinker else { return };
+        let kept = wanted.kept(self.view.choices.as_deref().unwrap_or_default());
+        let mut config = Config::clone(&thinker.config);
+        config.choose(wanted.provider, &kept);
+        if let Err(why) = self.keeps(wanted.provider, &kept, &config) {
+            return self.notify(&Notice::failed(self.shown().notices.settings_not_saved, &why));
+        }
+        config.tell();
+        self.thinks_with(config);
+        // Whoever hands on what they get hands it to another company with another model.
+        self.took = Some(wanted.provider);
+        self.agree_to_whom_they_took();
+    }
+
+    /// Into their settings file. An older version of the app wrote down whom they chose, and that would count
+    /// before it.
+    fn keeps(&mut self, provider: &Provider, kept: &Kept, config: &Config) -> Result<(), String> {
+        self.ports.brains.keep(provider, kept, config)?;
+        self.mind.leaves_model();
+        self.change(|settings| settings.model = None);
+        Ok(())
+    }
+
+    /// The same brain, with these settings from now on.
+    fn thinks_with(&mut self, config: Config) {
+        if let Some(thinker) = &mut self.thinker {
+            thinker.config = Rc::new(config);
+        }
+    }
+
+    /// The model that they chose may not be theirs, or be gone. Whoever thinks finds that out, and says who goes on.
+    pub(super) fn follow_refused(&mut self) {
+        // It is one for every brain that begins, and its last news may still have to be told.
+        if self.errands.is_under_way(&Errand::Refused) {
+            return;
+        }
+        let Some(thinker) = &self.thinker else { return };
+        let news = unfold(thinker.config.chosen.follow(), async |mut news| {
+            news.changed().await.ok()?;
+            let last = news.borrow_and_update().refused.last().cloned();
+            Some((then(move |app| app.gives_way(last)), news))
+        });
+        self.errands.start(Errand::Refused, news);
+    }
+
+    /// `None`: they have chosen another one, and nobody has refused it.
+    fn gives_way(&mut self, last: Option<Refused>) {
+        let Some((refused, thinker)) = last.zip(self.thinker.as_ref()) else {
+            return;
+        };
+        let Refused {
+            of,
+            model,
+            instead,
+            is_gone,
+        } = refused;
+        let named = self.view.choices.iter().flatten().find(|choice| choice.id == model);
+        let name = named.map_or_else(|| name_of(&model), |choice| choice.name.clone());
+        let told = self.shown().who_thinks.goes_on_with(&name, &instead.name);
+        let mut config = Config::clone(&thinker.config);
+        // Otherwise it would be tried and refused at each start. One that they lack, or only for now, stays in their
+        // settings as they wrote it.
+        let was_chosen = is_gone && config.models.get(&of).is_some_and(|chosen| *chosen == model);
+        if let Some(provider) = find(&of).filter(|_| was_chosen) {
+            let effort = config.efforts.get(&of).cloned().unwrap_or_default();
+            let kept = Kept {
+                model: String::new(),
+                effort,
+            };
+            config.choose(provider, &kept);
+            // Whoever reads that sentence can do nothing about their file.
+            let _ = self.keeps(provider, &kept, &config);
+        }
+        // Who goes on is who thinks, on the page as well.
+        self.thinks_with(config.now());
+        self.mention(&Notice::line(&told));
+        self.look_at_choices();
     }
 
     pub(super) fn take(&mut self, pick: Pick) {

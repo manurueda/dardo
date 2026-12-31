@@ -413,8 +413,31 @@ make_key = "Δημιουργία"
 address = "Διεύθυνση του διακομιστή σας"
 # en: No answer. Check the address
 no_answer = "Καμία απάντηση. Ελέγξτε τη διεύθυνση"
-# en: Which model?
-which_model = "Ποιο μοντέλο;"
+
+# en: Model and effort
+model_and_effort = "Μοντέλο και προσπάθεια"
+# en: Model
+model = "Μοντέλο"
+# en: Effort
+effort = "Προσπάθεια"
+# en: None
+not_at_all = "Καμία"
+# en: Minimal
+minimal = "Ελάχιστη"
+# en: Low
+low = "Χαμηλή"
+# en: Medium
+medium = "Μέτρια"
+# en: High
+high = "Υψηλή"
+# en: Very high
+very_high = "Πολύ υψηλή"
+# en: Highest
+highest = "Μέγιστη"
+# en: {name} (recommended)
+recommended = "{name} (προτείνεται)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "Το {model} δεν είναι διαθέσιμο για εσάς, οπότε συνεχίζει το {other}."
 
 # en: Find another
 find_another = "Αναζήτηση άλλου"

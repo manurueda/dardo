@@ -16,6 +16,7 @@ pub mod knows;
 pub mod limits;
 pub mod menu_box;
 pub mod minds;
+mod model;
 mod mute_keys;
 pub mod news;
 mod order;

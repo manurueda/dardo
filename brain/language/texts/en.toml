@@ -373,8 +373,7 @@ your_server = "Your server"
 others = "Others"
 # In the first window, for as long as nobody thinks.
 choose = "Choose who thinks."
-# On a button in the box under the menu bar, beside "Who thinks": it opens the window with the keys. And in the menu of
-# "Which model?" as long as they have taken none.
+# On a button in the box under the menu bar, beside "Who thinks": it opens the window with the keys.
 choose_one = "Choose"
 
 # What is missing for one of them comes under the keys, one thing at a time. A few words, with a button beside them.
@@ -397,8 +396,29 @@ make_key = "Create one"
 address = "Address of your server"
 # Under the field, when nobody answers there.
 no_answer = "No answer. Check the address"
-# Whoever has several models there takes one from a menu beside this.
-which_model = "Which model?"
+
+# The row under the keys, once somebody thinks: beside it are two small menus, one with the models of that AI
+# and one with how much the model is to think, as "Sonnet 5.6" and "Low". Call it as the apps of ChatGPT,
+# Claude and Gemini do in your language.
+model_and_effort = "Model and effort"
+# The same row where there is no effort to choose. It is also what VoiceOver calls the first menu.
+model = "Model"
+# What VoiceOver calls the second menu, before one of the words below it.
+effort = "Effort"
+# How much the model is to think before it does something, from the least on. Each stands alone in that menu.
+not_at_all = "None"
+minimal = "Minimal"
+low = "Low"
+medium = "Medium"
+high = "High"
+very_high = "Very high"
+highest = "Highest"
+# In the open menus, for the one that did best with Dardo. "name" is a model or one of those words, and what is
+# around it is paler.
+recommended = "{name} (recommended)"
+# On a card, when an AI does not give this user the model that they chose. "other" thinks instead, at once.
+# Both are names of models, such as "Opus 5.6" and "Sonnet 5.6".
+goes_on_with = "{model} is not available to you, so {other} goes on."
 
 # In a field to look for somebody else, and under it when nobody has that name.
 find_another = "Find another"

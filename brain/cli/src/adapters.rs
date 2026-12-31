@@ -10,13 +10,23 @@ use dardo_kernel::config::ConfigError;
 use dardo_kernel::model::System;
 use dardo_kernel::{Config, Conversation, Model, Recognizer, Tokens, split_spec};
 use dardo_models::counted::{Count, Counted};
+use dardo_models::followed::GivesWay;
 use dardo_planner::{AppNotes, Journal};
+use dardo_providers::find;
 use dardo_server::{Call, Judge, LiveParts, Services};
 use futures_util::future::LocalBoxFuture;
 use tokio::sync::watch;
 
 use crate::live;
 use crate::outside::Outside;
+
+/// By the job of each, with whom they were made for.
+#[derive(Default)]
+struct Started {
+    /// The model, and how much it is to think.
+    on: (String, Option<String>),
+    models: HashMap<String, Rc<dyn Model>>,
+}
 
 pub struct Adapters {
     config: Rc<Config>,
@@ -25,7 +35,7 @@ pub struct Adapters {
     speech: Rc<dyn Recognizer>,
     /// The next task finds the process that Claude Code started ahead: one
     /// for each job, because it starts with the instructions of that job.
-    claude_code: RefCell<HashMap<String, Rc<dyn Model>>>,
+    claude_code: RefCell<Started>,
     tokens: Rc<TokensToday>,
     count: Count,
     record: Rc<Record>,
@@ -50,27 +60,42 @@ impl Adapters {
         }
     }
 
-    fn model_for(&self, job: &str, spec: &str) -> Result<Rc<dyn Model>, ConfigError> {
+    fn model_for(&self, job: &str, spec: &str, config: &Config) -> Result<Rc<dyn Model>, ConfigError> {
         let make = || -> Result<Rc<dyn Model>, ConfigError> {
-            let model = self.outside.model(spec, &self.config, &self.http)?;
-            Ok(Rc::new(Counted::new(model, self.count.clone())))
+            let model = self.outside.model(spec, config, &self.http)?;
+            let model = GivesWay::new(model, &self.config, &self.http);
+            Ok(Rc::new(Counted::new(
+                Rc::new(model) as Rc<dyn Model>,
+                self.count.clone(),
+            )))
         };
         if split_spec(spec).0 != "claude-code" {
             return make();
         }
         let mut kept = self.claude_code.borrow_mut();
-        if let Some(model) = kept.get(job) {
+        let now = self.config.now();
+        let effort = find("claude-code").and_then(|claude| now.effort_of(claude));
+        let on = (now.provider.clone(), effort.map(String::from));
+        if kept.on != on {
+            // The user has chosen another model meanwhile, or another effort.
+            *kept = Started {
+                on,
+                ..Started::default()
+            };
+        }
+        if let Some(model) = kept.models.get(job) {
             return Ok(model.clone());
         }
         let model = make()?;
-        kept.insert(job.into(), model.clone());
+        kept.models.insert(job.into(), model.clone());
         Ok(model)
     }
 }
 
 impl Services for Adapters {
     fn model(&self, spec: &str) -> Result<Rc<dyn Model>, String> {
-        self.model_for(spec, spec).map_err(|e| e.to_string())
+        self.model_for(spec, spec, &self.config.now())
+            .map_err(|e| e.to_string())
     }
 
     fn conversation(&self, spec: &str, system: System) -> Option<Box<dyn Conversation>> {
@@ -78,7 +103,11 @@ impl Services for Adapters {
     }
 
     fn decider(&self, spec: &str) -> Judge {
-        let model = |model: &str| self.model_for(spec, model);
+        let quick = Config {
+            is_quick: true,
+            ..self.config.now()
+        };
+        let model = |model: &str| self.model_for(spec, model, &quick);
         let judge = dardo_decide::make(spec, &self.config, &self.http, model).map_err(|e| e.to_string())?;
         Ok(judge.filter(|_| self.config.missing_key(spec).is_none()))
     }
@@ -192,7 +221,7 @@ mod tests {
             adapters.model("claude-code:m").unwrap();
             assert!(adapters.decider("structured:claude-code:m").unwrap().is_some());
         }
-        assert_eq!(adapters.claude_code.borrow().len(), 2);
+        assert_eq!(adapters.claude_code.borrow().models.len(), 2);
     }
 
     /// A Claude Code that reads 3004 tokens with each question. It would cost

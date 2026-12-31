@@ -16,6 +16,7 @@ usage: dardo <command> [options]
   use             who thinks from now on: NAME or NAME:MODEL. Without a name you are asked,
                   also for the address, the model and the key of a server of your own
     --at ADDRESS                where NAME is
+    --effort EFFORT             how much it is to think, such as high: dardo models NAME says
   key             save the key of NAME: you are asked for it, and it is not shown
     --forget                    take it away again
   speech-model    speech-to-text on this computer: list, install MODEL or remove MODEL
@@ -92,6 +93,8 @@ pub struct Use {
     /// `vendor:model`, or a vendor alone. `None`: they are asked for one.
     pub spec: Option<String>,
     pub at: Option<String>,
+    /// How much it is to think, as its maker writes it. `None`: as before.
+    pub effort: Option<String>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -178,16 +181,17 @@ pub fn parse(args: &[String]) -> Result<Command, String> {
             })
         }
         "use" => {
-            let mut given = Given::read(rest, &["at"], &[])?;
-            let at = given.option("at");
-            let spec = match (&given.words()[..], &at) {
-                ([spec], _) => Some(spec.to_string()),
-                ([], None) => None,
+            let mut given = Given::read(rest, &["at", "effort"], &[])?;
+            let (at, effort) = (given.option("at"), given.option("effort"));
+            let spec = match (&given.words()[..], &at, &effort) {
+                ([spec], ..) => Some(spec.to_string()),
+                ([], None, None) => None,
                 _ => return Err(USE_TAKES.into()),
             };
             Command::Use(Use {
                 spec,
                 at,
+                effort,
                 settings: given.settings(),
             })
         }
@@ -316,6 +320,16 @@ mod tests {
                     settings: settings(),
                     spec: Some(spec),
                     at,
+                    effort: None,
+                }),
+            ),
+            (
+                "use claude-code --effort high",
+                Command::Use(Use {
+                    settings: settings(),
+                    spec: Some("claude-code".into()),
+                    at: None,
+                    effort: Some("high".into()),
                 }),
             ),
             (
@@ -327,6 +341,7 @@ mod tests {
                     },
                     spec: None,
                     at: None,
+                    effort: None,
                 }),
             ),
             (
@@ -395,6 +410,7 @@ mod tests {
             ("use openai vllm", USE_TAKES),
             // Of whom would that be?
             ("use --at http://localhost:8000/v1", USE_TAKES),
+            ("use --effort high", USE_TAKES),
             ("use vllm --at", "--at needs a value"),
             ("key", "key takes whose it is, such as openai: see dardo models"),
             (

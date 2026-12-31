@@ -421,8 +421,31 @@ make_key = "יצירת מפתח"
 address = "כתובת השרת שלך"
 # en: No answer. Check the address
 no_answer = "אין תשובה. כדאי לבדוק את הכתובת"
-# en: Which model?
-which_model = "איזה מודל?"
+
+# en: Model and effort
+model_and_effort = "מודל ומאמץ"
+# en: Model
+model = "מודל"
+# en: Effort
+effort = "מאמץ"
+# en: None
+not_at_all = "ללא"
+# en: Minimal
+minimal = "מזערי"
+# en: Low
+low = "נמוך"
+# en: Medium
+medium = "בינוני"
+# en: High
+high = "גבוה"
+# en: Very high
+very_high = "גבוה מאוד"
+# en: Highest
+highest = "מרבי"
+# en: {name} (recommended)
+recommended = "{name} (מומלץ)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "המודל {model} לא זמין לך, ולכן {other} ממשיך."
 
 # en: Find another
 find_another = "חיפוש שירות אחר"

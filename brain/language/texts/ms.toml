@@ -406,8 +406,31 @@ make_key = "Cipta kunci"
 address = "Alamat pelayan anda"
 # en: No answer. Check the address
 no_answer = "Tiada jawapan. Semak alamatnya"
-# en: Which model?
-which_model = "Model yang mana?"
+
+# en: Model and effort
+model_and_effort = "Model dan usaha"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Usaha"
+# en: None
+not_at_all = "Tiada"
+# en: Minimal
+minimal = "Minimum"
+# en: Low
+low = "Rendah"
+# en: Medium
+medium = "Sederhana"
+# en: High
+high = "Tinggi"
+# en: Very high
+very_high = "Sangat tinggi"
+# en: Highest
+highest = "Tertinggi"
+# en: {name} (recommended)
+recommended = "{name} (disyorkan)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} tidak tersedia untuk anda, jadi {other} yang meneruskan."
 
 # en: Find another
 find_another = "Cari yang lain"

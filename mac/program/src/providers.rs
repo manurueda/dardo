@@ -84,6 +84,7 @@ mod tests {
         let offered = |name: &&str| Offered {
             id: name.to_string(),
             sees: None,
+            ..Offered::default()
         };
         Found {
             address: String::new(),

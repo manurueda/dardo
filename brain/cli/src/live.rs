@@ -122,7 +122,11 @@ fn while_they_talk(
     let words = config.words.clone();
     // It sees no picture, so it is the same for every space.
     let system = move |_| words.after(INSTRUCTIONS.into());
-    let model = conversation(spec, Box::new(system), config, http, outside, count)?;
+    let quick = Config {
+        is_quick: true,
+        ..config.clone()
+    };
+    let model = conversation(spec, Box::new(system), &quick, http, outside, count)?;
     Some(Meanwhile {
         list,
         director: director(model, Rc::new(NoNotes), config.remembered.clone()),

@@ -413,8 +413,31 @@ make_key = "ਨਵੀਂ ਬਣਾਓ"
 address = "ਤੁਹਾਡੇ ਸਰਵਰ ਦਾ ਪਤਾ"
 # en: No answer. Check the address
 no_answer = "ਕੋਈ ਜਵਾਬ ਨਹੀਂ। ਪਤਾ ਜਾਂਚੋ"
-# en: Which model?
-which_model = "ਕਿਹੜਾ ਮਾਡਲ?"
+
+# en: Model and effort
+model_and_effort = "ਮਾਡਲ ਅਤੇ ਕੋਸ਼ਿਸ਼"
+# en: Model
+model = "ਮਾਡਲ"
+# en: Effort
+effort = "ਕੋਸ਼ਿਸ਼"
+# en: None
+not_at_all = "ਬਿਲਕੁਲ ਨਹੀਂ"
+# en: Minimal
+minimal = "ਘੱਟੋ-ਘੱਟ"
+# en: Low
+low = "ਘੱਟ"
+# en: Medium
+medium = "ਦਰਮਿਆਨੀ"
+# en: High
+high = "ਵੱਧ"
+# en: Very high
+very_high = "ਬਹੁਤ ਵੱਧ"
+# en: Highest
+highest = "ਸਭ ਤੋਂ ਵੱਧ"
+# en: {name} (recommended)
+recommended = "{name} (ਸਿਫ਼ਾਰਸ਼ੀ)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "{model} ਤੁਹਾਡੇ ਲਈ ਉਪਲਬਧ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ {other} ਅੱਗੇ ਕੰਮ ਕਰਦਾ ਹੈ।"
 
 # en: Find another
 find_another = "ਕੋਈ ਹੋਰ ਲੱਭੋ"

@@ -52,7 +52,7 @@ impl Ollama {
             model: model.into(),
             endpoint: Endpoint::new(http, provider, model, access, "").asked_at(url),
             space: space_of(model),
-            think: thinking(model, config),
+            think: thinking(provider, model, config),
         }
     }
 
@@ -124,11 +124,13 @@ impl Model for Ollama {
     }
 }
 
-/// As the user has it in the settings: most would think for seconds before the first
-/// command.
-fn thinking(model: &str, config: &Config) -> Option<Value> {
-    let effort = config.reasoning_effort.trim();
-    if !config.ollama_thinks(model) || effort == "none" {
+/// As the user chose it, or has it in the settings: most would think for seconds before
+/// the first command.
+fn thinking(provider: &Provider, model: &str, config: &Config) -> Option<Value> {
+    let chosen = config.efforts.get(provider.id).map(|effort| effort.trim());
+    let chosen = chosen.filter(|effort| !effort.is_empty() && !config.is_quick);
+    let effort = chosen.unwrap_or(config.reasoning_effort.trim());
+    if chosen.is_none() && !config.ollama_thinks(model) || effort == "none" {
         return Some(false.into());
     }
     (!effort.is_empty()).then(|| effort.into())
@@ -321,6 +323,7 @@ mod tests {
             ..Config::default()
         };
         let some = || Think::Models(vec!["m".into()]);
+        let ollama = dardo_providers::find("ollama").unwrap();
         for (config, expected) in [
             (Config::default(), Some(json!(false))),
             (with(Think::All(false), "high"), Some(json!(false))),
@@ -328,9 +331,19 @@ mod tests {
             (with(some(), " low "), Some(json!("low"))),
             (with(some(), "none"), Some(json!(false))),
         ] {
-            assert_eq!(thinking("m", &config), expected);
+            assert_eq!(thinking(ollama, "m", &config), expected);
         }
-        assert_eq!(thinking("other", &with(some(), "low")), Some(json!(false)));
+        assert_eq!(thinking(ollama, "other", &with(some(), "low")), Some(json!(false)));
+
+        // What they chose in the window counts before that, and it is for whoever thinks.
+        let mut config = with(some(), "low");
+        for (effort, expected) in [("high", json!("high")), ("none", json!(false))] {
+            config.efforts.insert("ollama".into(), effort.into());
+            assert_eq!(thinking(ollama, "other", &config), Some(expected));
+        }
+        config.efforts.insert("ollama".into(), "high".into());
+        config.is_quick = true;
+        assert_eq!(thinking(ollama, "other", &config), Some(json!(false)));
     }
 
     #[test]

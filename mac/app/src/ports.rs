@@ -14,7 +14,7 @@ use dardo_kernel::connection::Connection;
 use dardo_kernel::{Account, Config};
 use dardo_language::Texts;
 use dardo_protocol::ends::{Sign, Works};
-use dardo_providers::{Offer, Pick, Trouble};
+use dardo_providers::{Choice, Kept, Offer, Pick, Trouble};
 use dardo_system::Desk;
 use dardo_text::Language;
 use dardo_update::Updates;
@@ -77,9 +77,12 @@ pub trait Brains {
     /// Everybody who could think for the user, as each stands with them now.
     fn offers(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Offer>>;
 
-    /// The models of one of them that take pictures, asked with what the user typed so
-    /// far. None: they have no list, so the user writes the name of one.
-    fn models(&self, pick: Pick, config: Rc<Config>) -> LocalBoxFuture<'static, Result<Vec<String>, Trouble>>;
+    /// What there is to choose of whoever thinks with these settings, the one first that does while nothing is
+    /// chosen. None: nobody answers there, or they have no list.
+    fn choices(&self, config: Rc<Config>) -> LocalBoxFuture<'static, Vec<Choice>>;
+    /// Writes into the settings file of the user which model they want of this one, and how much it is to think.
+    /// `config`: with that. An error is why it is not written.
+    fn keep(&self, provider: &dardo_providers::Provider, kept: &Kept, config: &Config) -> Result<(), String>;
 
     /// Has whom they took say a word. Only after that something is kept: the key in the
     /// Keychain, and who it is in the settings file of the user.

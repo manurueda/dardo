@@ -17,7 +17,9 @@ use dardo_protocol::brain::{
     By, End, Limit, Order, OrderBegan, OrderLine, Repeat, RepeatKind, RepeatState, RepeatUntil, Tokens,
 };
 use dardo_protocol::{Label, Mode};
-use dardo_providers::{At, Found, Is, NoAddress, NoList, Offer, Offered, Provider, SignIn, Trouble, Where, all, find};
+use dardo_providers::{
+    At, Choice, Found, Is, NoAddress, NoList, Offer, Offered, Provider, SignIn, Trouble, Where, all, find, name_of,
+};
 use dardo_text::tongue::Tongue;
 use dardo_voice::{Input, Kind as VoiceKind, Voice};
 
@@ -284,10 +286,46 @@ pub fn with_server(id: &str, model: &str, view: View) -> View {
             models: Ok(vec![Offered {
                 id: model.into(),
                 sees: Some(true),
+                ..Offered::default()
             }]),
         });
     }
     View { offers, ..view }
+}
+
+/// What there is to choose of whoever thinks.
+pub fn with_choices(choices: Vec<Choice>, view: View) -> View {
+    View {
+        choices: Some(choices),
+        ..view
+    }
+}
+
+/// A model that asks for the first of these efforts by itself.
+pub fn choice_of(id: &str, efforts: &[&str]) -> Choice {
+    Choice {
+        id: id.into(),
+        name: name_of(id),
+        efforts: efforts.iter().copied().map(String::from).collect(),
+        effort: efforts.first().copied().map(String::from),
+        recommended: false,
+    }
+}
+
+/// As a plan of Claude has them.
+pub fn of_claude() -> Vec<Choice> {
+    let efforts = ["low", "medium", "high", "xhigh", "max"];
+    let one = |(id, name): (&str, &str)| Choice {
+        name: name.into(),
+        recommended: name == "Sonnet 5.6",
+        ..choice_of(id, &efforts)
+    };
+    let ids = [
+        ("claude-sonnet-5-6", "Sonnet 5.6"),
+        ("claude-opus-5-6", "Opus 5.6"),
+        ("claude-haiku-5-5", "Haiku 5.5"),
+    ];
+    ids.map(one).into()
 }
 
 /// Somebody else thinks.
@@ -296,6 +334,7 @@ pub fn with_thinker(id: &str, model: &str, view: View) -> View {
     let thinker = Some(Thinks {
         provider,
         model: model.into(),
+        effort: None,
         address: String::new(),
         is_here: provider.is_their_own(),
         can: true,
@@ -342,7 +381,8 @@ pub fn new() -> View {
         doing: Some(Label::Listening),
         talk: Talk::LiveStarts,
         offers: offers(),
-        ..with_thinker("claude-code", "claude-opus-5-6", View::default())
+        choices: Some(of_claude()),
+        ..with_thinker("claude-code", "claude-sonnet-5-6", View::default())
     }
 }
 

@@ -5,10 +5,12 @@ use std::path::Path;
 
 use dardo_http::Http;
 use dardo_kernel::Config;
-use dardo_kernel::config::{ConfigError, Setting, base_of, has_its_own_talker, split_spec, write_settings};
-use dardo_kernel::egress::gets_words;
+use dardo_kernel::config::{
+    ConfigError, Setting, UNCHOSEN, base_of, has_its_own_talker, is_in, split_spec, word_in, write_settings,
+};
+use dardo_kernel::egress::{gets_words, is_of_the_same, is_the_same_model};
 use dardo_kernel::redact::looks_like_a_key;
-use dardo_providers::{Provider, Trouble, find};
+use dardo_providers::{Kept, Provider, Trouble, find};
 
 use crate::make::{make, that_is_a_key};
 use crate::offers::look;
@@ -25,21 +27,96 @@ impl Chosen {
     /// Into a file of settings, with every other line as it was. They are Dardo from then
     /// on, so they run Live as well, if they can and the user chose nobody for that alone.
     pub fn write(&self, file: &Path) -> Result<(), ConfigError> {
-        let does = |job| Setting {
-            name: job,
-            of: None,
-            value: &self.spec,
-        };
-        let talks = gets_words(&self.spec) && !has_its_own_talker(file);
+        let (talks, talker) = (gets_words(&self.spec) && !has_its_own_talker(file), talker(&self.spec));
+        // For when they come back to whom they leave now, and to this one from another.
+        let left = word_in(file, "provider").filter(|left| !is_of_the_same(left, &self.spec));
+        let both = [left.as_deref(), Some(&*self.spec)];
+        let models = both
+            .into_iter()
+            .flatten()
+            .filter_map(model_in)
+            .filter(|model| says_more(file, model));
         let address = self.address.as_ref().map(|(place, value)| Setting {
             name: "base_urls",
             of: Some(place),
             value,
         });
         // Each new line goes above the ones before it.
-        let live = talks.then(|| does("live_provider"));
-        let settings: Vec<_> = live.into_iter().chain([does("provider")]).chain(address).collect();
+        let live = talks.then(|| does("live_provider", &talker));
+        let thinks = [does("provider", written(&self.spec))];
+        let settings: Vec<_> = models.chain(live).chain(thinks).chain(address).collect();
         write_settings(file, &settings)
+    }
+}
+
+/// The setting that keeps the model of a spec for the AI that has it. `None`: it names none.
+fn model_in(spec: &str) -> Option<Setting<'_>> {
+    let (vendor, model) = split_spec(spec);
+    let of = find(&vendor).filter(|_| !model.is_empty())?;
+    Some(Setting {
+        name: "models",
+        of: Some(of.id),
+        value: named(of, spec).unwrap_or_default(),
+    })
+}
+
+/// Nothing chosen needs no line, unless there is one that says something else.
+fn says_more(file: &Path, setting: &Setting) -> bool {
+    !setting.value.is_empty() || is_in(file, setting)
+}
+
+/// Another model of `provider`, or another effort, into a file of settings. `config`: with that. They think as
+/// before, or somebody else does.
+pub fn keep(kept: &Kept, provider: &Provider, config: &Config, file: &Path) -> Result<(), ConfigError> {
+    let is_theirs = |spec: &str| find(&split_spec(spec).0).is_some_and(|of| of.id == provider.id);
+    let of = |name, value| Setting {
+        name,
+        of: Some(provider.id),
+        value,
+    };
+    let thinks = is_theirs(&config.provider);
+    let talker = talker(&config.live_provider);
+    let live = does("live_provider", &talker);
+    // Claude Code runs Live without such a line, and whoever is there for Live alone stays.
+    let talks = thinks && is_the_same_model(&config.live_provider, &config.provider);
+    let live = (talks && is_in(file, &live)).then_some(live);
+    let thinks = thinks.then(|| does("provider", written(&config.provider)));
+    // The names that an effort had before there was one for each AI.
+    let has_older = ["codex_effort", "reasoning_effort"]
+        .iter()
+        .any(|name| word_in(file, name).is_some());
+    let effort = Some(of("efforts", &kept.effort)).filter(|effort| has_older || says_more(file, effort));
+    let model = Some(of("models", &kept.model)).filter(|model| says_more(file, model));
+    let settings: Vec<_> = effort.into_iter().chain(model).chain(live).chain(thinks).collect();
+    write_settings(file, &settings)
+}
+
+fn does<'a>(job: &'a str, spec: &'a str) -> Setting<'a> {
+    Setting {
+        name: job,
+        of: None,
+        value: spec,
+    }
+}
+
+/// The model of a spec, unless it is the one that they get without choosing any.
+fn named<'a>(of: &Provider, spec: &'a str) -> Option<&'a str> {
+    let model = split_spec(spec).1;
+    (of.start != Some(model)).then_some(model)
+}
+
+/// Who thinks, as the settings say it: without a model where they have chosen none. They get another one then as
+/// soon as another one is recommended.
+fn written(spec: &str) -> &str {
+    let of = find(&split_spec(spec).0).filter(|of| named(of, spec).is_none());
+    of.map_or(spec, |of| of.id)
+}
+
+/// The same for Live. The name of a company with models that hear is one of those there.
+fn talker(spec: &str) -> String {
+    match written(spec) {
+        name if name == spec || gets_words(name) => name.into(),
+        name => format!("{name}:{UNCHOSEN}"),
     }
 }
 
@@ -101,9 +178,12 @@ pub(crate) async fn choose_from(
         let there = config.address_of(provider);
         there.map_err(|why| provider.no_address(why, config.choose_in))?;
     }
-    let model = match model {
-        "" => first_of(provider, config, http).await?,
-        model => model.into(),
+    // The one that they had of it the last time, or the one to start with.
+    let usual = config.model_of(provider);
+    let model = match (model, usual) {
+        ("", Some(usual)) if !provider.is_their_own() => usual.into(),
+        ("", usual) => first_of(provider, usual, config, http).await?,
+        (model, _) => model.into(),
     };
     Ok(Chosen {
         spec: format!("{}:{model}", provider.id),
@@ -118,16 +198,22 @@ pub(crate) fn moves(provider: &Provider, address: &str, config: &mut Config) -> 
     (place, address)
 }
 
-/// The one to start with. Of a server of the user's, one that it has.
-async fn first_of(provider: &'static Provider, config: &Config, http: &Http) -> Result<String, Trouble> {
-    if let Some(start) = provider.start {
-        return Ok(start.into());
-    }
+/// Of a server of the user's, one that it has: the `usual` one, if that is still there.
+async fn first_of(
+    provider: &'static Provider,
+    usual: Option<&str>,
+    config: &Config,
+    http: &Http,
+) -> Result<String, Trouble> {
     let found = look(provider, config, http).await;
     if let Some(trouble) = found.trouble(provider, config.choose_in) {
         return Err(trouble);
     }
-    match &found.that_see(provider)[..] {
+    let see = found.that_see(provider);
+    if let Some(usual) = usual.filter(|usual| see.contains(usual)) {
+        return Ok(usual.into());
+    }
+    match &see[..] {
         [only] if provider.is_their_own() => Ok(only.to_string()),
         [first, ..] if provider.id == "ollama" => Ok(first.to_string()),
         models => Err(Trouble::WhichModel {
@@ -142,6 +228,7 @@ mod tests {
     use std::fs;
 
     use dardo_http::testing::{Answer, StubServer};
+    use dardo_kernel::config::Sources;
     use serde_json::json;
 
     use super::*;
@@ -219,16 +306,22 @@ mod tests {
 
     #[test]
     fn whoever_is_taken_runs_live_as_well() {
-        let both = |spec: &str| format!("provider = \"{spec}\"\nlive_provider = \"{spec}\"\n");
+        let two = |thinks: &str, talks: &str| format!("provider = \"{thinks}\"\nlive_provider = \"{talks}\"\n");
         let (openai, claude) = ("openai:gpt-6-luna", "claude-code:claude-sonnet-5-6");
-        assert_eq!(after("", openai), both(openai));
-        assert_eq!(after(&both(openai), claude), both(claude), "and back");
+        // Alone that name would be the one of OpenAI's that hears.
+        let of_openai = two("openai", "openai:default");
+        assert_eq!(after("", openai), of_openai);
+        let of_claude = two("claude-code", "claude-code");
+        assert_eq!(after(&of_openai, claude), of_claude, "and back");
+        assert_eq!(after(&of_claude, openai), of_openai);
         // The usual one does the rest, so that was nobody for Live alone.
-        let usual = format!("live_provider = '{claude}'\n");
-        assert_eq!(after(&usual, openai), both(openai));
+        for usual in [claude, "claude-code"] {
+            assert_eq!(after(&format!("live_provider = '{usual}'\n"), openai), of_openai);
+        }
         // It answers with clicks, and nobody can talk with it.
         let clicks = "gemini-computer-use:x";
-        assert_eq!(after("", clicks), format!("provider = \"{clicks}\"\n"));
+        let model = "models.gemini-computer-use = \"x\"\n";
+        assert_eq!(after("", clicks), format!("provider = \"{clicks}\"\n{model}"));
         assert_eq!(after("", "fake:demo"), "provider = \"fake:demo\"\n");
     }
 
@@ -239,9 +332,107 @@ mod tests {
             for plans in ["", "provider = \"openai:m\"\n"] {
                 let live = format!("live_provider = \"{live}\"\n");
                 let written = after(&format!("{plans}{live}"), "xai:m");
-                assert_eq!(written, format!("provider = \"xai:m\"\n{live}"));
+                assert!(written.contains("provider = \"xai:m\"\n"), "{written}");
+                assert!(written.ends_with(&live), "{written}");
             }
         }
+    }
+
+    /// Whoever goes to another AI and comes back has the model that they had.
+    #[test]
+    fn the_model_of_each_ai_is_kept_for_when_they_come_back() {
+        let written = after(
+            "provider = 'claude-code:claude-opus-5-6' # by hand\n",
+            "openai:gpt-6.1-terra",
+        );
+        let expected = [
+            "live_provider = \"openai:gpt-6.1-terra\"",
+            "models.openai = \"gpt-6.1-terra\"",
+            "models.claude-code = \"claude-opus-5-6\"",
+            "provider = \"openai:gpt-6.1-terra\" # by hand",
+        ];
+        assert_eq!(written, expected.join("\n") + "\n");
+        let back = after(&written, "claude-code:claude-opus-5-6");
+        assert!(back.contains("models.openai = \"gpt-6.1-terra\""), "{back}");
+        assert!(back.contains("models.claude-code = \"claude-opus-5-6\""), "{back}");
+        // The one to start with is nothing chosen.
+        let start = after(&back, "claude-code:claude-sonnet-5-6");
+        assert!(start.contains("models.claude-code = \"\""), "{start}");
+        assert!(start.contains("provider = \"claude-code\" # by hand"), "{start}");
+    }
+
+    /// What a file says once they have chosen this of an AI that thinks for them or not.
+    fn once_kept(file: &str, of: &str, model: &str, effort: &str) -> String {
+        let folder = tempfile::tempdir().unwrap();
+        let place = folder.path().join("config.toml");
+        fs::write(&place, file).unwrap();
+        let sources = Sources {
+            file: Some(place.clone()),
+            ..Sources::default()
+        };
+        let mut config = Config::load(sources).unwrap();
+        let kept = Kept {
+            model: model.into(),
+            effort: effort.into(),
+        };
+        let provider = find(of).unwrap();
+        config.choose(provider, &kept);
+        keep(&kept, provider, &config, &place).unwrap();
+        fs::read_to_string(&place).unwrap()
+    }
+
+    /// In Live the name of OpenAI alone would be one of its models that hears.
+    #[test]
+    fn whoever_talks_goes_with_who_thinks() {
+        let nobody = "provider = \"openai\"\nlive_provider = \"openai:default\"\n";
+        let terra = once_kept(nobody, "openai", "gpt-6.1-terra", "");
+        assert!(terra.contains("live_provider = \"openai:gpt-6.1-terra\"\n"), "{terra}");
+        let back = once_kept(&terra, "openai", "", "");
+        assert!(back.contains("live_provider = \"openai:default\"\n"), "{back}");
+    }
+
+    #[test]
+    fn a_model_and_an_effort_are_kept_with_the_ai_that_has_them() {
+        let opus = "claude-opus-5-6";
+        let chosen = format!("provider = \"claude-code:{opus}\"\nmodels.claude-code = \"{opus}\"\n");
+        assert_eq!(once_kept("", "claude-code", opus, ""), chosen);
+        let high = once_kept(&chosen, "claude-code", opus, "high");
+        assert_eq!(high, format!("efforts.claude-code = \"high\"\n{chosen}"));
+        // What is recommended is nothing chosen: they get another one as soon as that is recommended.
+        let empty = "efforts.claude-code = \"\"\nprovider = \"claude-code\"\nmodels.claude-code = \"\"\n";
+        assert_eq!(once_kept(&high, "claude-code", "", ""), empty);
+        // Somebody else thinks: that stays.
+        let gemini = once_kept("provider = 'gemini'\n", "claude-code", opus, "");
+        assert_eq!(
+            gemini,
+            format!("models.claude-code = \"{opus}\"\nprovider = 'gemini'\n")
+        );
+    }
+
+    /// So Dardo wrote it before there was a choice of it.
+    #[test]
+    fn an_older_file_goes_on() {
+        // Whoever talks is the one who thinks, and stays so.
+        let (sonnet, opus) = ("claude-code:claude-sonnet-5-6", "claude-code:claude-opus-5-6");
+        let kept = once_kept(
+            &format!("live_provider = '{sonnet}'\n"),
+            "claude-code",
+            "claude-opus-5-6",
+            "",
+        );
+        for line in [format!("provider = \"{opus}\""), format!("live_provider = \"{opus}\"")] {
+            assert!(kept.lines().any(|one| one == line), "{kept}");
+        }
+        // And whoever talks alone does, also one of the AI that thinks.
+        let live = "live_provider = 'claude-code:claude-haiku-5-5'\n";
+        for (of, model) in [("chatgpt", "gpt-6.1-terra"), ("claude-code", "claude-opus-5-6")] {
+            let alone = format!("provider = '{of}'\n{live}");
+            assert!(once_kept(&alone, of, model, "").ends_with(live), "{of}");
+        }
+        // An effort of the older name gives way to what is recommended, too.
+        let kept = once_kept("provider = 'chatgpt'\ncodex_effort = 'high'\n", "chatgpt", "", "");
+        assert!(kept.contains("efforts.chatgpt = \"\"\n"), "{kept}");
+        assert!(kept.contains("codex_effort = 'high'\n"), "{kept}");
     }
 
     #[tokio::test]

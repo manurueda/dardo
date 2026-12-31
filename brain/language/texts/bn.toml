@@ -413,8 +413,31 @@ make_key = "তৈরি করুন"
 address = "আপনার সার্ভারের ঠিকানা"
 # en: No answer. Check the address
 no_answer = "উত্তর নেই। ঠিকানাটি দেখে নিন"
-# en: Which model?
-which_model = "কোন মডেল?"
+
+# en: Model and effort
+model_and_effort = "মডেল ও প্রচেষ্টা"
+# en: Model
+model = "মডেল"
+# en: Effort
+effort = "প্রচেষ্টা"
+# en: None
+not_at_all = "একদম না"
+# en: Minimal
+minimal = "ন্যূনতম"
+# en: Low
+low = "কম"
+# en: Medium
+medium = "মাঝারি"
+# en: High
+high = "বেশি"
+# en: Very high
+very_high = "খুব বেশি"
+# en: Highest
+highest = "সর্বোচ্চ"
+# en: {name} (recommended)
+recommended = "{name} (প্রস্তাবিত)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "আপনি {model} ব্যবহার করতে পারছেন না, তাই {other} কাজ চালিয়ে যাচ্ছে।"
 
 # en: Find another
 find_another = "অন্য কিছু খুঁজুন"

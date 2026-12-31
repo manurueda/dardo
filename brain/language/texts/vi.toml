@@ -406,8 +406,31 @@ make_key = "Tạo khóa"
 address = "Địa chỉ máy chủ của bạn"
 # en: No answer. Check the address
 no_answer = "Không có trả lời. Hãy kiểm tra địa chỉ"
-# en: Which model?
-which_model = "Mô hình nào?"
+
+# en: Model and effort
+model_and_effort = "Mô hình và mức nỗ lực"
+# en: Model
+model = "Mô hình"
+# en: Effort
+effort = "Mức nỗ lực"
+# en: None
+not_at_all = "Không"
+# en: Minimal
+minimal = "Tối thiểu"
+# en: Low
+low = "Thấp"
+# en: Medium
+medium = "Trung bình"
+# en: High
+high = "Cao"
+# en: Very high
+very_high = "Rất cao"
+# en: Highest
+highest = "Cao nhất"
+# en: {name} (recommended)
+recommended = "{name} (nên dùng)"
+# en: {model} is not available to you, so {other} goes on.
+goes_on_with = "Bạn không dùng được {model}, nên {other} làm tiếp."
 
 # en: Find another
 find_another = "Tìm dịch vụ khác"
