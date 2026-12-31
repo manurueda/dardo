@@ -294,7 +294,8 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   next one waits for your yes also when you have started Dardo anew or chosen another AI for it.
 - **Delete all**, at the bottom of the history, deletes the history, all that it remembers, your
   notes about apps, the diary, the record with its pictures, what is recorded of your voice, the list
-  of what was sent to those who make Dardo, and the list of tasks that an older version kept.
+  of what was sent to those who make Dardo, and the list of tasks that an older version kept. It leaves the time of the last
+  payment, or the next one would not wait.
 
 ### Two switches that are off until you turn them on
 
