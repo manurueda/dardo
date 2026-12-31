@@ -102,17 +102,26 @@ pub fn under(
     // something else: the bin on the row of a mail.
     let is_shown = |nth: usize| nth > 0 && !is_a_field(&near[nth].1) && role_of(&near[0].1) != "text";
     let on_it = &near[..taker.unwrap_or(near.len())];
+    let told = |src: &mut dyn Source, nth: usize| {
+        let area = window.place_of(&chain[nth].1).filter(|area| is_in(place, *area))?;
+        tell(src, probe, &chain[nth..], window.owner, Some(area), picture)
+    };
+    // First what the control says itself: a slow app may say no more in time.
+    let control = match taker {
+        Some(nth) => Some(told(src, nth)?),
+        None => None,
+    };
     let named = taker
         .is_none_or(is_shown)
         .then(|| boxed::name_of(src, on_it, window, picture))
         .flatten();
     let nth = taker.or(named.as_ref().map(|named| named.nth))?;
     let (_, info) = &chain[nth];
-    let area = window.place_of(info).filter(|area| is_in(place, *area))?;
-    let node = tell(src, probe, &chain[nth..], window.owner, Some(area), picture)?;
-    let node = match named {
-        Some(named) => goes_by(named, node, taker.is_some()),
-        None => node,
+    let node = match (control, named) {
+        (Some(control), None) => control,
+        (Some(control), Some(named)) => with_what_is_on_it(control, named),
+        (None, Some(named)) => goes_by(named, told(src, nth)?),
+        (None, None) => return None,
     };
     // A field takes text, whatever it is called. Of a button without a name
     // nobody knows what it does.
@@ -123,30 +132,27 @@ pub fn under(
     is_known.then_some(node)
 }
 
-/// The brain hears of a box as a button: it asks before it presses one of this
-/// name. Of a button it hears both names, its own and the one of the picture.
-fn goes_by(Named { name, does, also, .. }: Named, node: AxNode, is_a_control: bool) -> AxNode {
-    let node = match is_a_control {
-        true => AxNode {
-            boxed: node.title.is_none(),
-            ..node
-        },
-        false => AxNode {
-            role: "button".into(),
-            title: Some(name),
-            label: also.or(node.label),
-            boxed: true,
-            ..node
-        },
-    };
-    // It knows a word by itself in more languages than in a sentence.
-    let is_told = [&node.title, &node.label]
-        .into_iter()
-        .flatten()
-        .any(|told| *told == does);
+/// The brain hears of a box as a button: it asks before it presses one of this name.
+fn goes_by(named: Named, node: AxNode) -> AxNode {
+    let [title, label, placeholder] = named.names([node.title, node.label]);
+    AxNode {
+        role: "button".into(),
+        title,
+        label,
+        placeholder,
+        boxed: true,
+        ..node
+    }
+}
+
+/// Of a control it hears both names, its own and the one of the picture.
+fn with_what_is_on_it(control: AxNode, Named { does, .. }: Named) -> AxNode {
+    let told = [&control.title, &control.label];
+    let is_told = told.into_iter().flatten().any(|told| *told == does);
     AxNode {
         placeholder: (!is_told).then_some(does),
-        ..node
+        boxed: control.title.is_none(),
+        ..control
     }
 }
 
@@ -229,6 +235,8 @@ fn page_of(src: &mut dyn Source, notebook: &ObjRef) -> Option<ObjRef> {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
     use crate::atspi::roles::{ROLE_DIALOG, ROLE_HEADING};
     use crate::atspi::target_apps;
@@ -321,6 +329,35 @@ mod tests {
         let ok = click(&mut bus, [170, 210]).unwrap();
         assert_eq!(ok.title.as_deref(), Some("OK"));
         assert_eq!(ok.in_dialog.as_deref(), Some("Delete report? This cannot be undone."));
+    }
+
+    /// First it says what it always did, and then what is on it.
+    #[test]
+    fn an_app_that_says_no_more_in_time_has_said_what_its_dialog_asks() {
+        let mut bus = FakeBus::fixture();
+        bus.put("/ask", ROLE_DIALOG, "Delete report?", [150, 150, 200, 100], &["/ask/ok"]);
+        bus.put("/ask/ok", BUTTON, "OK", [160, 200, 60, 20], &["/ask/tick"]);
+        bus.put("/ask/tick", IMAGE, "", [160, 200, 20, 20], &[]);
+        bus.show("/ask");
+        bus.tires = true;
+        let ok = click(&mut bus, [165, 205]).expect("the button");
+        assert_eq!(ok.in_dialog.as_deref(), Some("Delete report?"));
+    }
+
+    #[test]
+    fn a_slow_app_is_not_asked_for_every_text() {
+        let mut bus = FakeBus::fixture();
+        let texts: Vec<String> = (0..20).map(|nth| format!("/row/{nth}")).collect();
+        for path in &texts {
+            bus.put(path, LABEL, "Ana", [280, 240, 100, 20], &[]);
+        }
+        let inside: Vec<&str> = texts.iter().map(String::as_str).collect();
+        bus.put("/row", SECTION, "", [280, 240, 100, 40], &inside);
+        bus.show("/row");
+        bus.takes = Duration::from_millis(50);
+        assert_eq!(click(&mut bus, [290, 270]), None);
+        let asked = bus.info_reads.iter().filter(|one| one.path.starts_with("/row/")).count();
+        assert!(asked < 20, "{asked}");
     }
 
     /// What it costs may stand behind all that was read.

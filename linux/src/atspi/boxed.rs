@@ -1,5 +1,7 @@
 //! What a page made a button and its browser calls a box, a picture or a text: `<div onclick>Delete</div>`.
 
+use std::time::{Duration, Instant};
+
 use dardo_console::plan::Mapping;
 use dardo_lines::boxes::{self, App, Kind, Named};
 
@@ -10,6 +12,8 @@ use super::{MAX_TEXT, NodeInfo, Source, role_of, some};
 
 /// So many elements in a box are looked at for its texts.
 const IN_A_BOX: usize = 24;
+/// For all of these, however slow the app is: the brain waits for it.
+const TIME: Duration = Duration::from_millis(400);
 
 /// How wide a screen is on which a pixel is a point. Nobody says how dense one is: one of 4K shows all of it at twice
 /// the size.
@@ -55,11 +59,13 @@ impl App for Asked<'_> {
     fn texts(&mut self, nth: usize) -> Vec<String> {
         let mut texts = vec![];
         let mut left = vec![self.near[nth].clone()];
+        let end = Instant::now() + TIME;
         for _ in 0..IN_A_BOX {
-            let Some(part) = left.pop() else { break };
+            let Some(part) = left.pop().filter(|_| Instant::now() < end) else { break };
             let inside = self.src.children(&part.0).unwrap_or_default();
+            let inside = inside.into_iter().take(IN_A_BOX).take_while(|_| Instant::now() < end);
             let known = |one| self.src.info(&one).ok().map(|info| (one, info));
-            let inside: Vec<Said> = inside.into_iter().take(IN_A_BOX).filter_map(known).collect();
+            let inside: Vec<Said> = inside.filter_map(known).collect();
             // Chromium lists the texts in a box, and Firefox says them of the box itself.
             if !inside.iter().any(|(_, info)| role_of(info) == "text") {
                 texts.extend(written(self.src, &part));

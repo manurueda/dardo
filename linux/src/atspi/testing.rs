@@ -1,7 +1,8 @@
 //! A made-up accessibility bus.
 
 use std::collections::HashMap;
-use std::time::Instant;
+use std::thread::sleep;
+use std::time::{Duration, Instant};
 
 use dardo_console::privacy::{ProcessProbe, TargetBinding};
 
@@ -19,6 +20,11 @@ pub struct FakeBus {
     pub keys: Option<ObjRef>,
     /// They say that a click does something.
     pub pressable: Vec<ObjRef>,
+    /// So long it takes to say what an element is.
+    pub takes: Duration,
+    /// Once it is asked whether a click does something, it says nothing more.
+    pub tires: bool,
+    pub is_tired: bool,
     pub text_reads: Vec<ObjRef>,
     pub info_reads: Vec<ObjRef>,
     pub acted: Vec<(String, ObjRef)>,
@@ -240,6 +246,10 @@ impl Source for FakeBus {
     }
     fn info(&mut self, o: &ObjRef) -> Result<NodeInfo, String> {
         self.info_reads.push(o.clone());
+        sleep(self.takes);
+        if self.is_tired {
+            return Err("busy".into());
+        }
         self.nodes.get(o).map(|n| n.0.clone()).ok_or("gone".into())
     }
     fn children(&mut self, o: &ObjRef) -> Result<Vec<ObjRef>, String> {
@@ -274,6 +284,7 @@ impl Source for FakeBus {
         self.nodes.get(o).and_then(|n| n.2.clone())
     }
     fn can_press(&mut self, o: &ObjRef) -> bool {
+        self.is_tired = self.tires;
         self.pressable.contains(o)
     }
 
