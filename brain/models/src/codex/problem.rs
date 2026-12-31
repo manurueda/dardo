@@ -176,6 +176,7 @@ fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
         // Nobody can say which one that is.
         Some(meant) if meant.is_about_the_model() && model.is_empty() => None,
         Some(meant) => Some(meant.trouble(&CHATGPT, model, choose_in)),
+        None if name == "response stream disconnected" && code.is_none() => Some(CHATGPT.ended(true)),
         // The connection broke, and nobody answered it. With a number somebody did.
         None => (kind.is_object() && code.is_none()).then(|| CHATGPT.away("")),
     }
@@ -358,6 +359,11 @@ mod tests {
                 json!({"responseStreamDisconnected": {"httpStatusCode": 503}}),
                 "",
                 Trouble::Busy { of },
+            ),
+            (
+                json!({"responseStreamDisconnected": {"httpStatusCode": null}}),
+                "Reconnecting... 1/5",
+                Trouble::BrokeOff { of },
             ),
             (
                 json!({"httpConnectionFailed": {"httpStatusCode": null}}),
