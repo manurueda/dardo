@@ -8,6 +8,7 @@ use async_stream::try_stream;
 use dardo_http::Http;
 use dardo_kernel::config::{Now, Refused};
 use dardo_kernel::model::{Cause, Space};
+use dardo_kernel::recipient::recipients;
 use dardo_kernel::{Config, Conversation, Frame, Message, Model, ModelError, Role, StreamTiming, Turn, split_spec};
 use dardo_providers::{Choice, Provider, Speaks, Trouble, find};
 use futures_util::StreamExt;
@@ -65,12 +66,18 @@ impl Job {
 }
 
 /// Who thinks from now on, when that is why the model of `spec` said nothing. `None`: it is not, or there
-/// is nobody.
+/// is nobody whom the user agreed to.
 fn gives_way(spec: &str, config: &Config, why: &ModelError) -> Option<Choice> {
     // Codex knows itself which models a plan has.
     find(&split_spec(spec).0).filter(|of| of.speaks != Speaks::Codex)?;
     let refused = refused(spec, config, why)?;
     let instead = refused.instead.clone();
+    // Whoever passes on hands the screen to the maker of the model, and the user agreed to one by name.
+    let other = format!("{}:{}", refused.of, instead.id);
+    let agreed = recipients([spec], config);
+    if !recipients([other.as_str()], config).iter().all(|one| agreed.contains(one)) {
+        return None;
+    }
     config.chosen.gives_way(refused);
     Some(instead)
 }
@@ -549,7 +556,6 @@ mod tests {
     #[tokio::test]
     async fn a_model_that_they_may_have_tomorrow_is_not_gone() {
         let anthropic = ["anthropic", "claude-9", "ANTHROPIC_API_KEY"];
-        let vercel = ["vercel", "ada/m-9", "AI_GATEWAY_API_KEY"];
         let of_gpt_9 = |said: &str| says(&said.replace("ONE", "the model `gpt-9`"));
         for ([of, model, key], status, said) in [
             // They may lack it, or a right.
@@ -574,7 +580,6 @@ mod tests {
             // Another one, and one that somebody else has.
             (OPENAI, 404, says("The model `gpt-9-mini` does not exist")),
             (OPENAI, 404, says("The model `my-gpt-9` does not exist")),
-            (vercel, 404, says("Model ada/m-9 not found")),
         ] {
             let found = after(&format!("{of}:{model}"), key, status, &said).await;
             assert_eq!(found, (start(of), Some(false)), "{status} {said}");
@@ -600,6 +605,25 @@ mod tests {
         let said = says("The model `m` does not exist.");
         let found = after("vllm:m", "VLLM_API_KEY", 404, &said).await;
         assert_eq!(found, ("vllm:m".into(), None));
+    }
+
+    /// They agreed to somebody by name. OpenRouter hands what it gets to whoever made the model.
+    #[tokio::test]
+    async fn nobody_gets_it_whom_they_did_not_agree_to() {
+        for (spec, key, goes_on) in [
+            ("openrouter:google/gemini-9", "OPENROUTER_API_KEY", false),
+            ("openrouter:google/gemma-9:free", "OPENROUTER_API_KEY", false),
+            ("vercel:ada/m-9", "AI_GATEWAY_API_KEY", false),
+            ("openrouter:anthropic/claude-9", "OPENROUTER_API_KEY", true),
+        ] {
+            let (of, model) = split_spec(spec);
+            let found = after(spec, key, 404, &says(&format!("Model {model} not found"))).await;
+            let expected = match goes_on {
+                true => (start(&of), Some(false)),
+                false => (spec.into(), None),
+            };
+            assert_eq!(found, expected, "{spec}");
+        }
     }
 
     /// What is at an address of theirs knows only what it has itself, whatever its name.
