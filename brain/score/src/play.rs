@@ -101,6 +101,11 @@ impl Player {
         player
     }
 
+    /// From now on it is noted, too, when Dardo holds that they have finished, and what it heard.
+    pub fn notes_words(&self) {
+        self.app.notes_words();
+    }
+
     /// The home that this brain knows of. What it keeps is in `.dardo` there, and the logs of its sessions in `runs`.
     pub fn home(&self) -> &Path {
         self.home.path()
@@ -296,6 +301,18 @@ mod tests {
             "{happened}"
         );
         assert_eq!(pressed(), None);
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn only_what_they_say_counts_as_their_words() {
+        let player = Player::new(false).await;
+        player.notes_words();
+        let happened = player.play(&order(&["DONE Nothing is there."])).await;
+        let heard = happened.all.iter().filter_map(|moment| match &moment.what {
+            What::Hears(words) => Some(&**words),
+            _ => None,
+        });
+        assert_eq!(heard.collect::<Vec<_>>(), ["What is there on Friday?"], "{happened}");
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]

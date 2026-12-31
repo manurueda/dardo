@@ -607,7 +607,7 @@ impl Talk {
             self.mind.tells_what_is_left(words);
         }
         Some(Task {
-            look: *goes_on || order.is_some() || needs_screen(words),
+            look: *goes_on || order.is_some() || needs_screen(words, self.mind.tongue),
             order,
             request: Some(request),
             sure: SetOnce::new(),
