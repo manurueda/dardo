@@ -25,11 +25,12 @@ dardo --help
 
 After your yes it listens to the microphone that you have picked in the settings of your
 desktop, for as long as its terminal is open. You just talk, as on the Mac, but it does
-not talk back: you read what it answers. A speech model on your computer writes down what
-you say. The words go to whoever thinks, and your voice goes to nobody, unless your
+not talk back: you read what it answers. A speech model on your computer writes down
+what you say. The words go to whoever thinks, and your voice goes to nobody, unless your
 settings name a service for it. Dardo fetches that model the first time, 481 MB, into
-`~/.dardo/models`, and you can type meanwhile. It hears through PipeWire: where that does
-not run, it says so and you type. Of two that are open, only the first one hears you.
+`~/.dardo/models`, and you can type meanwhile. It stays there until you delete that
+folder. It hears through PipeWire: where that does not run, it says so and you type. Of
+two that are open, only the first one hears you.
 
 On X11 Control twice, with no other key, mutes it, and so does `mute`, typed. Type
 `unmute`, and it hears you again. Control twice never does that, because other programs

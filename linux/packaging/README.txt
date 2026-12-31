@@ -86,5 +86,8 @@ can think for it, ./dardo doctor tells you what to do about that.
 To let another model think, type this where Dardo asks what it should do, and
 press Enter: dardo use
 
+What it fetched stays on your computer when you delete Dardo. It is in this
+folder, and you can delete that, too: ~/.dardo/models
+
 What it can do and what is missing: https://github.com/manurueda/dardo/tree/main/linux
 To tell us what went wrong, click "Issues" at the top of that page.
