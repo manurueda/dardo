@@ -898,12 +898,10 @@ mod tests {
         let late = |seconds, minutes| Some((format!("the Codex turn took longer than {seconds} s"), minutes));
         for (effort, late) in [("", None), ("", late(90, 2)), ("high", late(300, 5))] {
             let stub = Stub::codex(r#"lines 7 c1 '["press cmd+t"]'"#);
-            let mut config = config(&stub);
-            let thinks = Kept {
-                model: String::new(),
-                effort: effort.into(),
+            let config = Config {
+                codex_effort: effort.into(),
+                ..config(&stub)
             };
-            config.choose(&CHATGPT, &thinks);
             let codex = ChatGpt::new("default", &config);
             let (timing, messages) = (StreamTiming::start(), [Message::new(User, "go")]);
             let turn = Turn {
