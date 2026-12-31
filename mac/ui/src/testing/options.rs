@@ -10,9 +10,9 @@ use std::sync::Arc;
 use dardo_app::{Fix, Missing, Problem, Settings, Update, View, Wish};
 use dardo_voice::login_item::State;
 
-use super::{choosing, samples};
+use super::{another_line, choosing, samples};
 use crate::own::{Login, Own, Todo, Trouble};
-use crate::page::{Control, Do, Kind, Page, Phrase, Row};
+use crate::page::{Control, Do, Kind, Lines, Page, Phrase, Row};
 use crate::shown::{Body, LIST, Looked, Pages, Shown, Window};
 
 /// So many presses after a sample. Behind more than that nothing new comes.
@@ -441,6 +441,16 @@ impl There {
             }
             Kind::Play { is_on, turn } => {
                 self.add(name, Is::Play, turn.made, vec![Use::Turn(turn.clone(), !is_on)]);
+            }
+            Kind::Writes {
+                text,
+                lines: Lines::Each,
+                typed,
+                ..
+            } => {
+                for (is, words) in [(Is::Field, WRITES.into()), (Is::Return, another_line(text))] {
+                    self.add(name, is, typed.made, vec![Use::Write(typed.clone(), words)]);
+                }
             }
             Kind::Field { typed, entered, .. } | Kind::Writes { typed, entered, .. } => {
                 let writes = Use::Write(typed.clone(), WRITES.into());

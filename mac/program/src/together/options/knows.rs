@@ -57,7 +57,7 @@ pub(super) const PROOFS: &[Proof] = &[
     (
         &[
             (Is::Field, LIKES, "Whoever thinks is told that"),
-            (Is::Return, LIKES, KEEPS),
+            (Is::Return, LIKES, "It begins another line, and each is kept"),
             (Is::Field, WORDS, "Whoever writes down what they say knows these"),
             (Is::Return, WORDS, KEEPS),
         ],
@@ -162,6 +162,10 @@ async fn how_they_like_things() {
     windows.press(ABOUT_ME).await;
     windows.write(LIKES, "I sign my mails with Best, Ana").await;
     windows.enter(LIKES).await;
+    let (_, words) = windows.at().written().remove(0);
+    assert_eq!(words, "I sign my mails with Best, Ana\n", "another line");
+    windows.write(LIKES, &(words + "I go by train")).await;
+    windows.press(SAVE).await;
     windows.press(BACK).await;
     windows.press(MY_WORDS).await;
     windows.write(WORDS, "Siobhan, Kubernetes").await;
@@ -175,7 +179,9 @@ async fn how_they_like_things() {
     windows.ends(1).await;
     assert_eq!(windows.orders()[0].1, End::Done);
     let told = windows.model.prompt(0);
-    assert!(told.contains("Best, Ana"), "{told}");
+    for one in ["Best, Ana", "I go by train"] {
+        assert!(told.contains(one), "{one}: {told}");
+    }
 }
 
 async fn what_can_be_undone() {
