@@ -20,6 +20,8 @@ use tokio::time::{Instant, sleep};
 
 /// How macOS knows the app.
 const APP: &str = "com.electron.ollama";
+/// Where it goes, by hand or by Homebrew.
+const PLACE: &str = "/Applications/Ollama.app";
 /// What Ollama's own command opens it with: it answers sooner.
 const QUICKLY: [&str; 1] = ["--fast-startup"];
 
@@ -39,11 +41,11 @@ pub struct OnThisMac;
 
 impl App for OnThisMac {
     fn is_here(&self) -> bool {
-        has_app(APP)
+        has_app(APP, PLACE)
     }
 
     fn open(&self) {
-        open_out_of_sight(APP, &QUICKLY);
+        open_out_of_sight(APP, PLACE, &QUICKLY);
     }
 }
 

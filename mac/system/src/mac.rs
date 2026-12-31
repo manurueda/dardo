@@ -1,5 +1,6 @@
 //! The desk of this Mac.
 
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 use std::{process, ptr};
@@ -50,18 +51,25 @@ pub fn browse(address: &str) -> bool {
     address.is_some_and(|address| NSWorkspace::sharedWorkspace().openURL(&address))
 }
 
-/// The app that macOS knows by this id, such as `com.apple.Notes`, open or not.
-fn app_of(id: &str) -> Option<Retained<NSURL>> {
-    NSWorkspace::sharedWorkspace().URLForApplicationWithBundleIdentifier(&NSString::from_str(id))
+/// The app that macOS knows by this id, such as `com.apple.Notes`, open or not. One that was only copied it may not know
+/// yet: that one is at `place`.
+fn app_of(id: &str, place: &str) -> Option<Retained<NSURL>> {
+    let known = NSWorkspace::sharedWorkspace().URLForApplicationWithBundleIdentifier(&NSString::from_str(id));
+    let copied = || {
+        Path::new(place)
+            .is_dir()
+            .then(|| NSURL::fileURLWithPath(&NSString::from_str(place)))
+    };
+    known.or_else(copied)
 }
 
-pub fn has_app(id: &str) -> bool {
-    app_of(id).is_some()
+pub fn has_app(id: &str, place: &str) -> bool {
+    app_of(id, place).is_some()
 }
 
 /// Opens it hidden: whatever they look at stays in front.
-pub fn open_out_of_sight(id: &str, arguments: &[&str]) {
-    let Some(app) = app_of(id) else { return };
+pub fn open_out_of_sight(id: &str, place: &str, arguments: &[&str]) {
+    let Some(app) = app_of(id, place) else { return };
     let how = NSWorkspaceOpenConfiguration::configuration();
     how.setActivates(false);
     how.setHides(true);
@@ -284,6 +292,10 @@ mod tests {
 
     #[test]
     fn an_app_is_known_by_its_id() {
-        assert!(has_app("com.apple.finder") && !has_app("com.example.nobody"));
+        assert!(has_app("com.apple.finder", ""));
+        let notes = "/System/Applications/Notes.app";
+        for (place, is_there) in [(notes, true), ("/Applications/Nobody.app", false)] {
+            assert_eq!(has_app("com.example.nobody", place), is_there, "{place}");
+        }
     }
 }
