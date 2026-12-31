@@ -45,9 +45,10 @@ fn fetched(version: &str) -> PathBuf {
     fs::create_dir_all(folder.join("npm")).unwrap();
     let mut npm = Command::new(npm);
     npm.args(["install", "--global", "--no-audit", "--no-fund", "--loglevel=error"]);
-    npm.arg("--prefix")
-        .arg(folder.join("npm"))
-        .arg(format!("@openai/codex@{version}"));
+    npm.arg("--prefix").arg(folder.join("npm"));
+    // With one cache for all, two of them wrote the same file at once on Windows, and one gave up.
+    npm.arg("--cache").arg(folder.join("cache"));
+    npm.arg(format!("@openai/codex@{version}"));
     assert!(npm.status().expect("npm is there").success(), "{version}");
     folder
 }
