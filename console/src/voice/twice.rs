@@ -31,9 +31,11 @@ impl ControlTwice {
         }
         match event.kind {
             UserEventKind::Control { down } => self.control(down, event.t),
+            // A desktop says again and again that they are down, but its monitor tells it once. So when it comes a
+            // second time, they have pressed them again, and nobody told that they had gone up.
             UserEventKind::Talk { down: true } => {
-                self.first = None;
-                (!std::mem::replace(&mut self.is_held, true)).then_some(Twice::Down)
+                (self.first, self.is_held) = (None, true);
+                Some(Twice::Down)
             }
             UserEventKind::Talk { down: false } => std::mem::take(&mut self.is_held).then_some(Twice::Up),
             // A hand on its way to the keyboard bumps the mouse, and what goes up was
@@ -155,6 +157,6 @@ mod tests {
     fn the_keys_of_the_desktop_mean_the_same_at_once() {
         let (down, up) = (UserEventKind::Talk { down: true }, UserEventKind::Talk { down: false });
         assert_eq!(told(&[down, up]), [Twice::Down, Twice::Up]);
-        assert_eq!(told(&[down, down, up, up]), [Twice::Down, Twice::Up]);
+        assert_eq!(told(&[down, down, up, up]), [Twice::Down, Twice::Down, Twice::Up]);
     }
 }

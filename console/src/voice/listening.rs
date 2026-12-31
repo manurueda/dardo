@@ -337,6 +337,10 @@ impl Listening {
     }
 
     fn press(&mut self, at: f64, is_ours: bool) {
+        // Nobody told that they had gone up. All that they have said since then counts.
+        if self.holds && self.pressed.is_some() {
+            return;
+        }
         if !self.can_hear(is_ours) {
             return;
         }

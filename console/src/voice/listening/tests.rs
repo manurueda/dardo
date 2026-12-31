@@ -788,6 +788,31 @@ fn keys_that_never_go_up_have_an_end_of_their_own() {
     }
 }
 
+/// A desktop can keep to itself that they went up. It would go on hearing whoever wants to mute it.
+#[test]
+fn the_next_press_mutes_it_also_when_nobody_told_the_end_of_the_first() {
+    let mut talks = world(true).hears();
+    talks.does(&shortcut(1.0, 0.1)[..1]);
+    talks.room.sounds(1);
+    talks.wait(10);
+    assert_eq!(talks.news(), [sound(1)]);
+    talks.does(&shortcut(9.0, 0.1));
+    talks.room.is_through();
+    talks.wait(10);
+    assert_eq!((talks.room.is_open(), talks.news()), (false, vec![MUTED, BY_THEM]));
+    // Where they have to hold them, all that they have said since the first counts.
+    let mut holds = world(false);
+    holds.wait(10).news();
+    holds.does(&shortcut(1.0, 1.0)[..1]);
+    holds.room.sounds(1);
+    holds.wait(10);
+    assert_eq!(holds.news(), [News::Holds, sound(1)]);
+    holds.does(&shortcut(9.0, 0.1));
+    holds.room.is_through();
+    holds.wait(10);
+    assert_eq!((holds.room.is_open(), holds.news()), (false, vec![BY_THEM]));
+}
+
 /// Control says again and again that it is down.
 #[test]
 fn whoever_still_holds_them_then_is_not_heard_anew() {
