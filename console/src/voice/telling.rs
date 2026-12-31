@@ -10,6 +10,7 @@ use super::listening::Tells;
 
 /// Whatever is wrong with the voice.
 pub const MEANWHILE: &str = "You can type meanwhile.";
+const AGAIN: &str = "Type unmute to try again.";
 
 /// Where PulseAudio has the devices, as in Ubuntu 22.04, PipeWire runs beside it for the
 /// screen, and has none of them.
@@ -30,6 +31,9 @@ pub fn told(what: &Tells, way: &Way, knows_how: bool, texts: &Texts) -> Option<S
         Tells::Muted => way.muted.into(),
         Tells::HoldThem => way.keys.into(),
         Tells::Shortcut => "Another key or a click came with it, so I did not hear that.".into(),
+        Tells::TooLong => "I listened for two minutes, the most at one time, and stopped. I did nothing with \
+             what I heard. If it was for me, say it in parts."
+            .into(),
         Tells::TakenBy(who) => {
             let says = says.hears_after_the_call(called(who, says));
             format!("{says} To be heard now, type unmute.")
@@ -46,6 +50,9 @@ pub fn told(what: &Tells, way: &Way, knows_how: bool, texts: &Texts) -> Option<S
             format!("I am fetching the speech model ({size} MB). {MEANWHILE}")
         }
         Tells::Model(Model::Failed(why)) => says.speech_model_failed(why),
+        Tells::Model(Model::Stopped(why)) => {
+            format!("{} {AGAIN}", says.speech_model_stopped.full(why))
+        }
         // It may say what to type.
         Tells::Model(Model::Useless(why)) => format!("{} {MEANWHILE}", as_started(why)),
         // They read it when the microphone opens.
@@ -143,6 +150,9 @@ mod tests {
         let begins = "I am fetching the speech model (481 MB). You can type meanwhile.";
         assert_eq!(model(Model::Comes(0.0)), begins);
         assert_eq!(model(Model::Comes(0.258)), "The speech model: 26 %");
+        let stopped = "The speech model did not come: what came was not the model. I stopped trying, \
+                       so that I do not download it again and again. Type unmute to try again.";
+        assert_eq!(model(Model::Stopped("what came was not the model".into())), stopped);
         assert_eq!(
             model(Model::Failed("no connection".into())),
             ENGLISH.notices.speech_model_failed("no connection")

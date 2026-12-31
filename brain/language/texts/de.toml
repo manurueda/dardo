@@ -249,6 +249,10 @@ waits_for_speech_model.short = "Ich warte auf die Spracherkennung"
 waits_for_speech_model.full = "Die Spracherkennung ist unterwegs. Mit ihr schreibt dieser Mac mit, was du sagst."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Die Spracherkennung ist nicht angekommen: {why}. Ich versuche es von selbst noch einmal."
+# en: No speech model
+speech_model_stopped.short = "Spracherkennung fehlt"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Die Spracherkennung ist nicht angekommen: {why}. Ich versuche es nicht mehr, damit sie nicht immer wieder geladen wird."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "Sie braucht {gigabytes} GB freien Platz auf der Festplatte"
 # en: the connection broke

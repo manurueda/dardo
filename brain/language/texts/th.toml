@@ -241,6 +241,10 @@ waits_for_speech_model.short = "กำลังรอโมเดลเสีย
 waits_for_speech_model.full = "กำลังดาวน์โหลดโมเดลเสียงพูด Mac เครื่องนี้ใช้โมเดลนี้เปลี่ยนสิ่งที่คุณพูดเป็นข้อความ"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "ดาวน์โหลดโมเดลเสียงพูดไม่สำเร็จ: {why} Dardo จะลองใหม่เอง"
+# en: No speech model
+speech_model_stopped.short = "ไม่มีโมเดลเสียงพูด"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "ดาวน์โหลดโมเดลเสียงพูดไม่สำเร็จ: {why} Dardo หยุดลองแล้ว เพื่อไม่ให้ดาวน์โหลดซ้ำไปเรื่อยๆ"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ต้องมีพื้นที่ว่างในดิสก์ {gigabytes} GB"
 # en: the connection broke

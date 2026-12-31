@@ -258,6 +258,10 @@ waits_for_speech_model.short = "Čakam na govorni model"
 waits_for_speech_model.full = "Govorni model je na poti. Z njim ta Mac zapiše, kar poveste."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Govorni model ni prispel: {why}. Sam bom poskusil znova."
+# en: No speech model
+speech_model_stopped.short = "Manjka govorni model"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Govorni model ni prispel: {why}. Ne poskušam več, da ga ne bi prenašal znova in znova."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "potrebuje {gigabytes} GB prostega prostora na disku"
 # en: the connection broke

@@ -27,6 +27,7 @@ impl App {
         if is_online && self.view.is_offline {
             self.show_offline(false);
             self.live.works();
+            self.fetch_at_once();
         }
         let is_news = !is_online && !self.view.is_offline;
         self.look_while(is_news, Errand::Offline, SURE, |app| app.show_offline(true));

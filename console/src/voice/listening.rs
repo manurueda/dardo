@@ -42,6 +42,11 @@ const LAST_SOUND: Duration = Duration::from_secs(1);
 /// some sound, too.
 const ZEROS: f64 = 10.0;
 
+/// Nobody says one thing for longer: the brain takes no more of it. And some
+/// desktops do not always say that the keys went up. Whoever types nothing
+/// then would be heard until they press them again.
+const LONGEST: Duration = Duration::from_secs(120);
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum News {
     /// What they do with the mouse and the keyboard. An error: nobody sees that any more.
@@ -87,6 +92,8 @@ pub enum Tells {
     HoldThem,
     /// Something else came with the keys, so nothing of what they said with them counts.
     Shortcut,
+    /// One thing took longer than it can, so nothing of it counts.
+    TooLong,
 }
 
 /// What the session wants of it.
@@ -223,6 +230,7 @@ struct Open {
     _device: Box<dyn Any + Send>,
     heard: UnboundedReceiver<Heard>,
     watch: Watch,
+    since: Instant,
     /// From when what they say reaches it, in seconds since the start.
     hears: Option<f64>,
     wants: Wants,
@@ -305,6 +313,7 @@ impl Listening {
         self.heed_the_model();
         self.heed_the_others(now);
         self.hear(now);
+        self.end_what_is_too_long(now);
         self.follow(now);
         self.greet();
         true
@@ -328,7 +337,7 @@ impl Listening {
     }
 
     fn press(&mut self, at: f64, is_ours: bool) {
-        if !self.can_hear() {
+        if !self.can_hear(is_ours) {
             return;
         }
         let is_on = self.converses && self.is_on && self.yields().is_none();
@@ -387,8 +396,21 @@ impl Listening {
         }
     }
 
-    /// If not, they read how far the model is.
-    fn can_hear(&self) -> bool {
+    /// If not, they read how far the model is. One that did not come is fetched
+    /// now. That can cost them all of it once more, so one that was given up
+    /// waits for what is surely meant for Dardo.
+    fn can_hear(&mut self, is_ours: bool) -> bool {
+        let is_wanted = match self.speech.is {
+            Some(Model::Failed(_)) => true,
+            Some(Model::Stopped(_)) => is_ours,
+            _ => false,
+        };
+        if is_wanted {
+            self.ears.fetch_again();
+            self.speech.is = Some(Model::Comes(0.0));
+            // Why it does not come is news again.
+            (self.speech.quarters, self.speech.why) = (1, None);
+        }
         let is_ready = self.speech.is == Some(Model::Ready);
         if let Some(model) = self.speech.is.clone().filter(|_| !is_ready) {
             self.tell(News::Tells(Tells::Model(model)));
@@ -448,7 +470,7 @@ impl Listening {
     /// They typed that they want to be heard: from now on, or until they type that they
     /// have finished.
     fn hears_them(&mut self) {
-        let can_hear = self.can_hear();
+        let can_hear = self.can_hear(true);
         match self.converses {
             true if self.yields().is_some() => self.others.let_be(),
             true => self.switch(true),
@@ -474,7 +496,7 @@ impl Listening {
                     is_more
                 }
                 Model::Failed(now) => why.replace(now.clone()).as_ref() != Some(now),
-                Model::Ready | Model::Useless(_) => true,
+                Model::Ready | Model::Stopped(_) | Model::Useless(_) => true,
             };
             *is = Some(model.clone());
             if is_news {
@@ -586,6 +608,20 @@ impl Listening {
         }
     }
 
+    /// Of what they say with the keys down, or typed that they want to say.
+    fn end_what_is_too_long(&mut self, now: Instant) {
+        let Microphone::Open(open) = &mut self.microphone else {
+            return;
+        };
+        if !self.holds || open.wants != Wants::One || now < open.since + LONGEST {
+            return;
+        }
+        open.wants = Wants::Nothing;
+        (self.holds, self.pressed, self.keys) = (false, None, ControlTwice::default());
+        self.tell(News::OnlyPressed);
+        self.tell(News::Tells(Tells::TooLong));
+    }
+
     /// Opens and closes the microphone as they want it now.
     fn follow(&mut self, now: Instant) {
         let yields = self.yields().is_some();
@@ -607,6 +643,7 @@ impl Listening {
                     _device: device,
                     heard,
                     watch: Watch::new(now.saturating_duration_since(self.start).as_secs_f64()),
+                    since: now,
                     hears: None,
                     wants,
                 });

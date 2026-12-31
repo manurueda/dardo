@@ -40,7 +40,8 @@ Super+Enter: it mutes Dardo, the same again lets it hear you, and kept down it d
 that long. Dardo cannot tell your voice from another one, so mute it when others talk.
 While another program uses a microphone, as on a call, it hears nothing, tells you which
 one that is, and goes on afterwards. There, too, `unmute` lets it hear you, and so do the
-keys, kept down, for that long.
+keys, kept down, for that long. With the keys down it hears you for two minutes at most:
+then it stops and says so, also when the desktop did not tell it that you let go.
 
 If nothing at all comes from the microphone, Dardo asks whether it is muted. With
 `--provider openai:gpt-6-luna` it knows who thinks and not who talks: then it hears you

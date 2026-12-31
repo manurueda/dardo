@@ -594,6 +594,52 @@ fn why_the_model_does_not_come_they_read_once() {
     assert_eq!(world.news(), [model(Model::Comes(0.3)), model(failed)]);
 }
 
+/// Each time can cost them all of it, so nobody else asks for it.
+#[test]
+fn whoever_wants_to_be_heard_has_the_model_fetched_again() {
+    let model = |model| News::Tells(Tells::Model(model));
+    let why = || "what came was not the model".to_owned();
+    for gone in [Model::Failed(why()), Model::Stopped(why())] {
+        let mut world = with(true, Some(481_000_000));
+        world.room.model(gone.clone());
+        world.wait(10).wait(60_000);
+        assert_eq!(
+            (world.news(), world.room.inside().asked_again),
+            (vec![model(gone.clone())], 0)
+        );
+        for (t, nth, typed) in [(1.0, 1, false), (9.0, 2, true)] {
+            // Twice, before anything came of it.
+            for _ in 0..2 {
+                match typed {
+                    true => world.voice.wishes.send(HEAR).unwrap(),
+                    false => drop(world.does(&shortcut(t, 0.1))),
+                }
+                world.wait(10);
+                let comes = vec![model(Model::Comes(0.0))];
+                assert_eq!((world.news(), world.room.inside().asked_again), (comes, nth));
+            }
+            world.room.model(gone.clone());
+            world.wait(10);
+            assert_eq!(world.news(), [model(gone.clone())], "they read it once more");
+        }
+    }
+}
+
+/// The editors of JetBrains have Control twice, too.
+#[test]
+fn control_twice_costs_nobody_a_model_that_comes_wrong() {
+    let why = || "what came was not the model".to_owned();
+    for (gone, asked) in [(Model::Failed(why()), 1), (Model::Stopped(why()), 0)] {
+        let mut world = with(true, Some(481_000_000));
+        world.room.model(gone.clone());
+        world.wait(10).news();
+        world.does(&twice(1.0, 0.1));
+        assert_eq!(world.room.inside().asked_again, asked, "{gone:?}");
+        let reads = if asked == 0 { gone } else { Model::Comes(0.0) };
+        assert_eq!(world.news(), [News::Tells(Tells::Model(reads))]);
+    }
+}
+
 #[test]
 fn with_a_model_that_cannot_run_the_microphone_never_opens() {
     let mut world = with(true, Some(1));
@@ -704,6 +750,59 @@ fn what_they_type_counts_more_than_the_keys() {
         world.does(&shortcut(20.0, 1.0)[..1]);
         assert_eq!((world.room.is_open(), world.news()), (true, vec![News::Holds]));
     }
+}
+
+/// The same, and they type nothing.
+#[test]
+fn keys_that_never_go_up_have_an_end_of_their_own() {
+    for (converses, typed) in [(true, false), (false, false), (false, true)] {
+        let mut world = world(converses);
+        world.wait(10).wait(10);
+        if converses {
+            world.does(&twice(1.0, 0.1));
+            world.room.is_through();
+        }
+        world.wait(10).news();
+        match typed {
+            true => world.voice.wishes.send(HEAR).unwrap(),
+            false => drop(world.does(&shortcut(3.0, 1.0)[..1])),
+        }
+        world.wait(10);
+        world.room.gives(Heard::Hears);
+        for second in 1..=119 {
+            world.room.sounds(1);
+            world.wait(1000);
+            assert!(world.room.is_open(), "after {second} s they may still talk");
+        }
+        world.news();
+        world.wait(1000);
+        let ends = vec![News::OnlyPressed, News::Tells(Tells::TooLong), FOR_ANOTHER];
+        let case = format!("converses: {converses}, typed: {typed}");
+        assert_eq!((world.room.is_open(), world.news()), (false, ends), "{case}");
+        world.does(&shortcut(200.0, 1.0)[..1]);
+        assert_eq!(
+            (world.room.is_open(), world.news()),
+            (true, vec![News::Holds]),
+            "{case}"
+        );
+    }
+}
+
+/// Control says again and again that it is down.
+#[test]
+fn whoever_still_holds_them_then_is_not_heard_anew() {
+    let mut world = world(false);
+    world.wait(10).wait(10).news();
+    let [first, up, second, end] = twice(1.0, 130.0);
+    world.does(&[first, up, second]);
+    world.room.gives(Heard::Hears);
+    for _ in 1..=121 {
+        world.room.sounds(1);
+        world.wait(1000);
+    }
+    world.news();
+    world.does(&[(DOWN, 122.0), (DOWN, 122.03), end]);
+    assert_eq!((world.room.is_open(), world.news()), (false, vec![]));
 }
 
 #[test]

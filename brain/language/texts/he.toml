@@ -256,6 +256,10 @@ waits_for_speech_model.short = "ההאזנה מחכה למודל הדיבור"
 waits_for_speech_model.full = "מודל הדיבור בהורדה. בעזרתו ה-Mac הזה הופך את הדיבור שלך לטקסט."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "הורדת מודל הדיבור לא הצליחה: {why}. אנסה שוב מעצמי."
+# en: No speech model
+speech_model_stopped.short = "מודל הדיבור חסר"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "הורדת מודל הדיבור לא הצליחה: {why}. הפסקתי לנסות, כדי לא להוריד אותו שוב ושוב."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "נדרשים {gigabytes} ג״ב פנויים בכונן"
 # en: the connection broke

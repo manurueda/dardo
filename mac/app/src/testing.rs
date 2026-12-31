@@ -33,7 +33,9 @@ use tokio::task::{spawn_blocking, yield_now};
 use tokio::time::{sleep, timeout};
 
 use crate::claude::Missing;
-use crate::ports::{Brain, Brains, Diary, Guard, Mac, Provider, Running, Sound, SpeechModel, TellSign, Why};
+use crate::ports::{
+    Brain, Brains, Diary, Guard, Mac, NotFetched, Provider, Running, Sound, SpeechModel, TellSign, Why,
+};
 
 /// The display where the pointer is, and the one next to it.
 pub const LEFT: u32 = 1;
@@ -606,7 +608,7 @@ fn why(says: &str) -> Why {
 
 pub struct FakeDownload {
     tell: Box<dyn Fn(f64)>,
-    end: oneshot::Sender<Result<(), Why>>,
+    end: oneshot::Sender<Result<(), NotFetched>>,
 }
 
 impl FakeDownload {
@@ -615,7 +617,20 @@ impl FakeDownload {
     }
 
     pub fn end(self, how: Result<(), &str>) {
-        assert!(self.end.send(how.map_err(why)).is_ok(), "nobody waits for it");
+        self.ends(how, false);
+    }
+
+    /// It came for nothing too often, and says why.
+    pub fn gives_up(self, says: &str) {
+        self.ends(Err(says), true);
+    }
+
+    fn ends(self, how: Result<(), &str>, is_over: bool) {
+        let how = how.map_err(|says| NotFetched {
+            why: why(says),
+            is_over,
+        });
+        assert!(self.end.send(how).is_ok(), "nobody waits for it");
     }
 
     pub fn is_given_up(&self) -> bool {
@@ -680,7 +695,7 @@ impl Brains for FakeBrains {
         self.speech_models.borrow().clone()
     }
 
-    fn download(&self, _spec: &str, tell: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), Why>> {
+    fn download(&self, _spec: &str, tell: Box<dyn Fn(f64)>) -> LocalBoxFuture<'static, Result<(), NotFetched>> {
         let (end, ended) = oneshot::channel();
         self.download.replace(Some(FakeDownload { tell, end }));
         Box::pin(async move { ended.await.unwrap() })

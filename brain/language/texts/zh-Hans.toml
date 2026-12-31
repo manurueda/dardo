@@ -243,6 +243,10 @@ waits_for_speech_model.short = "正在等语音模型下载完"
 waits_for_speech_model.full = "语音模型正在下载。有了它，这台 Mac 就能把你说的话写成文字。"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "语音模型没有下载成功：{why}。我会自己再试。"
+# en: No speech model
+speech_model_stopped.short = "没有语音模型"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "语音模型没有下载成功：{why}。为了不反复下载，我不再尝试了。"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "磁盘上需要有 {gigabytes} GB 可用空间"
 # en: the connection broke

@@ -248,6 +248,10 @@ waits_for_speech_model.short = "Encara espero el meu model de veu"
 waits_for_speech_model.full = "El model de veu ve de camí. Aquest Mac el fa servir per escriure el que dius."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "El model de veu no ha arribat: {why}. Ho torno a provar tot sol."
+# en: No speech model
+speech_model_stopped.short = "Falta el model de veu"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "El model de veu no ha arribat: {why}. Ja no ho provo més, per no baixar-lo una vegada i una altra."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "necessita {gigabytes} GB d’espai lliure al disc"
 # en: the connection broke

@@ -4,7 +4,7 @@ use std::collections::{BTreeSet, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use dardo_app::{Fix, Missing, Notice, Problem, Settings, Talk, Update, View};
+use dardo_app::{Download, Fix, Missing, Notice, Problem, Settings, Talk, Update, View};
 use dardo_data::Lack;
 use dardo_knows::Wrong;
 use dardo_language::Written;
@@ -175,6 +175,7 @@ pub fn nothing_of_ours_is_cut_off_in_the_box(mtm: MainThreadMarker) {
         (samples::on_a_call(), &own),
         (samples::shut(), &own),
         (samples::loading(), &own),
+        (samples::without_model(), &own),
         (samples::without_internet(), &own),
         (samples::recorded(), &own),
         (samples::broken(), &own),
@@ -246,6 +247,16 @@ fn says_what_is_wrong(language: Written) -> Vec<(View, Own)> {
     });
     let (program, sign_in) = (Some(Missing::Program), Some(Missing::SignIn));
     let nobody = samples::without_claude(program, false);
+    let stopped = says.speech_model_stopped;
+    let stopped = View {
+        live_waits: Some(Notice::new(stopped.short, stopped.full(""))),
+        download: Some(Download {
+            spec: String::new(),
+            share: Err(stopped.full("")),
+            is_over: true,
+        }),
+        ..samples::ready()
+    };
     let plans = [
         ("claude-code", program, false),
         ("claude-code", program, true),
@@ -269,7 +280,7 @@ fn says_what_is_wrong(language: Written) -> Vec<(View, Own)> {
     let views = fails
         .chain(waits)
         .chain(calls)
-        .chain([nobody])
+        .chain([nobody, stopped])
         .chain(plans)
         .chain(lacks)
         .chain(steps);

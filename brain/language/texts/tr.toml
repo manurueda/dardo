@@ -248,6 +248,10 @@ waits_for_speech_model.short = "Dinleme, konuşma modelini bekliyor"
 waits_for_speech_model.full = "Konuşma modeli indiriliyor. Bu Mac, söylediklerinizi bu modelle yazıya döker."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Konuşma modeli indirilemedi: {why}. Kendiliğimden yeniden deneyeceğim."
+# en: No speech model
+speech_model_stopped.short = "Konuşma modeli yok"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Konuşma modeli indirilemedi: {why}. Tekrar tekrar indirmemek için denemeyi bıraktım."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "diskte {gigabytes} GB boş yer gerekiyor"
 # en: the connection broke

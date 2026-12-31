@@ -248,6 +248,10 @@ waits_for_speech_model.short = "ਸੁਣਨ ਲਈ ਸਪੀਚ ਮਾਡਲ �
 waits_for_speech_model.full = "ਸਪੀਚ ਮਾਡਲ ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ। ਉਸਦੀ ਮਦਦ ਨਾਲ ਇਹ Mac ਤੁਹਾਡੀ ਕਹੀ ਗੱਲ ਲਿਖਦਾ ਹੈ।"
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "ਸਪੀਚ ਮਾਡਲ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਇਆ: {why}। ਮੈਂ ਆਪਣੇ ਆਪ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਾਂਗਾ।"
+# en: No speech model
+speech_model_stopped.short = "ਸਪੀਚ ਮਾਡਲ ਨਹੀਂ ਹੈ"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "ਸਪੀਚ ਮਾਡਲ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਇਆ: {why}। ਮੈਂ ਕੋਸ਼ਿਸ਼ ਬੰਦ ਕਰ ਦਿੱਤੀ ਹੈ, ਤਾਂ ਜੋ ਇਹ ਵਾਰ-ਵਾਰ ਡਾਊਨਲੋਡ ਨਾ ਹੋਵੇ।"
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ਡਿਸਕ ’ਤੇ {gigabytes} GB ਖਾਲੀ ਥਾਂ ਚਾਹੀਦੀ ਹੈ"
 # en: the connection broke

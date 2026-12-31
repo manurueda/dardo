@@ -249,6 +249,10 @@ waits_for_speech_model.short = "Ainda não ouço: falta o modelo de voz"
 waits_for_speech_model.full = "O modelo de voz vem a caminho. É com ele que este Mac passa a sua voz a texto."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "O modelo de voz não chegou: {why}. Volto a tentar sozinho."
+# en: No speech model
+speech_model_stopped.short = "Falta o modelo de voz"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "O modelo de voz não chegou: {why}. Deixei de tentar, para não o descarregar vezes sem conta."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "precisa de {gigabytes} GB livres no disco"
 # en: the connection broke

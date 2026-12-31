@@ -253,6 +253,10 @@ waits_for_speech_model.short = "Čekám na model řeči"
 waits_for_speech_model.full = "Model řeči je na cestě. Díky němu tento Mac převádí to, co říkáte, na text."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Model řeči nedorazil: {why}. Zkusím to znovu sám."
+# en: No speech model
+speech_model_stopped.short = "Chybí model řeči"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Model řeči nedorazil: {why}. Už to nezkouším, abych ho nestahoval pořád dokola."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "potřebuje {gigabytes} GB volného místa na disku"
 # en: the connection broke

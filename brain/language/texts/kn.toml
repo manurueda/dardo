@@ -249,6 +249,10 @@ waits_for_speech_model.short = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್‌ಗಾ�
 waits_for_speech_model.full = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಬರುತ್ತಿದೆ. ನೀವು ಹೇಳುವುದನ್ನು ಈ Mac ಅದರಿಂದಲೇ ಟೆಕ್ಸ್ಟ್ ಆಗಿ ಬದಲಾಯಿಸುತ್ತದೆ."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಬರಲಿಲ್ಲ: {why}. ನಾನೇ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತೇನೆ."
+# en: No speech model
+speech_model_stopped.short = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಇಲ್ಲ"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಬರಲಿಲ್ಲ: {why}. ಅದನ್ನು ಮತ್ತೆ ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡದಿರಲು ನಾನು ಪ್ರಯತ್ನ ನಿಲ್ಲಿಸಿದ್ದೇನೆ."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ಅದಕ್ಕೆ ಡಿಸ್ಕ್‌ನಲ್ಲಿ {gigabytes} GB ಖಾಲಿ ಜಾಗ ಬೇಕು"
 # en: the connection broke

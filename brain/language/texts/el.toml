@@ -248,6 +248,10 @@ waits_for_speech_model.short = "Η ακρόαση περιμένει το μον
 waits_for_speech_model.full = "Το μοντέλο ομιλίας κατεβαίνει. Με αυτό, το Mac σας γράφει όσα λέτε."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Το μοντέλο ομιλίας δεν κατέβηκε: {why}. Θα ξαναδοκιμάσω μόνο μου."
+# en: No speech model
+speech_model_stopped.short = "Λείπει το μοντέλο ομιλίας"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Το μοντέλο ομιλίας δεν κατέβηκε: {why}. Σταμάτησα να προσπαθώ, για να μην το κατεβάζω ξανά και ξανά."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "χρειάζεται {gigabytes} GB ελεύθερου χώρου στον δίσκο"
 # en: the connection broke

@@ -36,7 +36,8 @@ muted, keep Control down the second time, and it hears you for that long. It can
 your voice from another one, so mute it when others talk. While another program uses a
 microphone, as on a call, it hears nothing, tells you which one that is, and goes on
 afterwards. There, too, `unmute` lets it hear you, and so does Control, kept down the
-second time, for that long.
+second time, for that long. With Control down it hears you for two minutes at most: then
+it stops and says so.
 
 If there is no microphone, or Windows lets no desktop app use one (Settings > Privacy &
 security > Microphone), Dardo says so and you type. If nothing at all comes from it, Dardo
@@ -141,8 +142,8 @@ front ends the line. While you hold Control, as you do to talk, the line waits, 
 seconds in all. With `--private` every point is checked against the app before it is
 pressed, and nothing is typed unless that app is in front.
 
-Dardo does not see Esc while a window that runs as administrator has the
-focus, such as that of the Task Manager: Windows keeps its keys from other
+Dardo sees neither Esc nor Control twice while a window that runs as administrator
+has the focus, such as that of the Task Manager: Windows keeps its keys from other
 programs. Click another window first. Windows also lets no other program click or
 type there, and does not tell them. So Dardo looks before each line, and says it.
 

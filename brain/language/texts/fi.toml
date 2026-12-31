@@ -248,6 +248,10 @@ waits_for_speech_model.short = "Odotan puheentunnistusmallia"
 waits_for_speech_model.full = "Puheentunnistusmallia ladataan. Sen avulla tämä Mac muuttaa puheesi tekstiksi."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Puheentunnistusmallia ei saatu ladattua: {why}. Yritän itse uudelleen."
+# en: No speech model
+speech_model_stopped.short = "Puheentunnistus puuttuu"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Puheentunnistusmallia ei saatu ladattua: {why}. En yritä enää, jotta sitä ei ladata yhä uudelleen."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "levyllä tarvitaan {gigabytes} Gt vapaata tilaa"
 # en: the connection broke

@@ -116,8 +116,9 @@ What counts, above all:
   have said yes to it. There Control twice only mutes it, because other programs have those
   keys, too: to be heard again you type `unmute`, or keep Control down the second time, for
   that long. On Wayland Control does nothing: Super+Enter mutes it, and lets it hear you
-  again. It can take three seconds until it knows of a call, the words go to whoever
-  thinks, and `--stt off` never opens the microphone.
+  again. With the keys down it hears you for two minutes at most, because a desktop may
+  not say that they went up. It can take three seconds until it knows of a call, the
+  words go to whoever thinks, and `--stt off` never opens the microphone.
 - **Your silence.** What you did not ask for is on the screen for three seconds, or as
   many as you chose in the settings, and then it happens, unless you say anything but a
   yes or thanks. With "At once" in its place it just happens, and so it does once you
