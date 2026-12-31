@@ -419,7 +419,10 @@ async fn it_thinks_with_the_one_that_was_measured_and_has_one_tool() {
             "{version}: {named:?}"
         );
         let first = &choices[0];
-        assert!(first.id.ends_with("-luna"), "{version}: {named:?}");
+        // The first two are older than the Terra that was measured.
+        let is_older = ["0.145.0", "0.154.0"].contains(version);
+        let kind = if is_older { "-luna" } else { "-terra" };
+        assert!(first.id.ends_with(kind), "{version}: {named:?}");
 
         let model = make("chatgpt:default", &config, &Http::new()).unwrap();
         let messages = [Message::new(Role::System, "SYS"), Message::new(Role::User, "go")];

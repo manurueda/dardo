@@ -76,7 +76,7 @@ fn models(now: &Thinks, is: Option<&Choice>, of: &[Choice], says: &Texts) -> Con
 
 fn efforts(now: &Thinks, is: &Choice, says: &Texts) -> Control {
     // Only what somebody has measured.
-    let best = now.provider.recommended().filter(|best| best.model == is.id);
+    let best = now.provider.recommended().find(|best| best.model == is.id);
     let best = best.and_then(|best| best.effort);
     let option = |effort: &String| {
         let is_recommended = best == Some(effort);
@@ -143,6 +143,15 @@ mod tests {
         }
     }
 
+    /// What an open menu puts around the names.
+    fn around(view: &View, name: &str) -> Vec<String> {
+        let page = seen(view);
+        let Kind::Choice { options, .. } = page.control(name) else {
+            panic!("it is no menu");
+        };
+        options.iter().filter_map(|one| one.around.clone()).collect()
+    }
+
     #[test]
     fn one_sees_which_model_thinks_and_how_much_and_chooses_another() {
         let view = ready();
@@ -161,13 +170,6 @@ mod tests {
 
     #[test]
     fn only_what_was_measured_is_recommended_and_only_the_menu_says_so() {
-        let around = |view: &View, name: &str| {
-            let page = seen(view);
-            let Kind::Choice { options, .. } = page.control(name) else {
-                panic!("it is no menu");
-            };
-            options.iter().filter_map(|one| one.around.clone()).collect::<Vec<_>>()
-        };
         let view = ready();
         assert_eq!(around(&view, MODEL), ["Sonnet 5.6 (recommended)"]);
         assert_eq!(around(&view, EFFORT), ["Low (recommended)"]);
@@ -233,16 +235,25 @@ mod tests {
     /// Codex says which one that is, and lists it first.
     #[test]
     fn the_one_that_a_plan_takes_by_itself_is_the_first() {
-        let choices = vec![
-            choice_of("gpt-6-luna", &["low", "high"]),
-            choice_of("gpt-6.1-terra", &["low"]),
-        ];
-        let view = with_choices(choices, with_thinker("chatgpt", "default", ready()));
-        let page = seen(&view);
-        assert_eq!(page.options(MODEL).1, Some("GPT-6 Luna"));
-        let mut own = own();
-        page.choose(EFFORT, "High", &mut own);
-        assert_eq!(wanted(&mut own), ("gpt-6-luna".into(), Some("high".into())));
+        let [terra, luna] = ["gpt-6.1-terra", "gpt-6-luna"].map(|id| choice_of(id, &["low", "high"]));
+        for (choices, name, id, recommended) in [
+            (
+                vec![terra, luna.clone()],
+                "GPT-6.1 Terra",
+                "gpt-6.1-terra",
+                vec!["Low (recommended)"],
+            ),
+            // The free plan. Nobody could tell the efforts of Luna apart.
+            (vec![luna], "GPT-6 Luna", "gpt-6-luna", vec![]),
+        ] {
+            let view = with_choices(choices, with_thinker("chatgpt", "default", ready()));
+            let page = seen(&view);
+            assert_eq!(page.options(MODEL).1, Some(name));
+            assert_eq!(around(&view, EFFORT), recommended);
+            let mut own = own();
+            page.choose(EFFORT, "High", &mut own);
+            assert_eq!(wanted(&mut own), (id.into(), Some("high".into())));
+        }
     }
 
     #[test]

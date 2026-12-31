@@ -56,7 +56,6 @@ impl Config {
         }
         config.go_by_the_named();
         config.keeps_the_named();
-        config.asks_codex();
         config.check()?;
         config.stt_language = language::normalize(&config.stt_language).map_err(ConfigError::new)?;
         // No shell reads what is written in a file.

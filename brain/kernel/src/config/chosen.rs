@@ -13,9 +13,6 @@ use tokio::sync::watch::{Receiver, Sender};
 use super::{Config, split_spec};
 use crate::egress::{gets_words, is_of_the_same};
 
-/// What Dardo asks ChatGPT for by itself.
-const USUAL_OF_CODEX: &str = "low";
-/// Stands in Live's line where nobody has chosen a model and the name alone would say another
 /// thing: `openai` is a model of OpenAI's that hears, and `openai:default` whichever one thinks.
 pub const UNCHOSEN: &str = "default";
 
@@ -162,7 +159,6 @@ impl Config {
         }
         config.provider = now.goes_on(&config.provider);
         config.live_provider = now.goes_on(&config.live_provider);
-        config.asks_codex();
         config
     }
 
@@ -170,7 +166,6 @@ impl Config {
     pub fn choose(&mut self, provider: &Provider, kept: &Kept) {
         self.models.insert(provider.id.into(), kept.model.clone());
         self.efforts.insert(provider.id.into(), kept.effort.clone());
-        self.asks_codex();
         if find(&split_spec(&self.provider).0).is_some_and(|thinks| thinks.id == provider.id) {
             // Whoever is there for Live alone stays.
             let talks = goes_along(&self.live_provider, &self.provider);
@@ -230,7 +225,7 @@ impl Config {
             return None;
         }
         let older = match provider.id {
-            "chatgpt" if self.codex_effort != USUAL_OF_CODEX => &self.codex_effort,
+            "chatgpt" => &self.codex_effort,
             // That one was told to think by another setting.
             "ollama" if !self.ollama_thinks(self.model_of(provider).unwrap_or_default()) => "",
             _ if provider.is_their_own() => &self.reasoning_effort,
@@ -238,14 +233,6 @@ impl Config {
         };
         let effort = self.efforts.get(provider.id).map_or(older, String::as_str).trim();
         (!effort.is_empty()).then_some(effort)
-    }
-
-    /// ChatGPT had a setting of its own for that before the others had one.
-    pub(super) fn asks_codex(&mut self) {
-        if let Some(effort) = self.efforts.get("chatgpt") {
-            let effort = effort.trim();
-            self.codex_effort = if effort.is_empty() { USUAL_OF_CODEX } else { effort }.into();
-        }
     }
 }
 
@@ -321,7 +308,7 @@ mod tests {
         for now in [of_a_brain.now(), of_the_app.clone()] {
             assert_eq!(specs(&now), ["claude-code:claude-opus-5-6"; 2]);
             let efforts = [now.effort_of(claude), now.effort_of(chatgpt)];
-            assert_eq!((efforts, &*now.codex_effort), ([Some("high"), Some("xhigh")], "xhigh"));
+            assert_eq!(efforts, [Some("high"), Some("xhigh")]);
         }
         // What is recommended is nothing chosen.
         of_the_app.choose(claude, &kept("", ""));
@@ -330,7 +317,7 @@ mod tests {
         let now = of_a_brain.now();
         assert_eq!(specs(&now), ["claude-code:claude-sonnet-5-6"; 2]);
         let efforts = [now.effort_of(claude), now.effort_of(chatgpt)];
-        assert_eq!((efforts, &*now.codex_effort), ([None, None], "low"));
+        assert_eq!(efforts, [None, None]);
     }
 
     #[test]
@@ -378,7 +365,6 @@ mod tests {
             older.choose(theirs, &kept("m", ""));
         }
         assert_eq!([chatgpt, vllm, ollama].map(|of| older.effort_of(of)), [None; 3]);
-        assert_eq!(older.now().codex_effort, "low");
     }
 
     #[test]

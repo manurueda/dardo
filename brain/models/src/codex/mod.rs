@@ -24,7 +24,7 @@ use std::rc::Rc;
 use async_stream::try_stream;
 use dardo_kernel::config::{Chosen, Env};
 use dardo_kernel::{Config, LimitsNow, Message, Model, ModelError, StreamTiming, Turn};
-use dardo_providers::{SignIn, Trouble, Where};
+use dardo_providers::{CHATGPT, SignIn, Trouble, Where};
 use dardo_text::text::strip;
 use futures_util::future::LocalBoxFuture;
 use futures_util::stream::LocalBoxStream;
@@ -78,7 +78,7 @@ impl ChatGpt {
         ChatGpt {
             name: format!("chatgpt:{}", if model.is_empty() { "default" } else { model }),
             model: model.into(),
-            effort: config.codex_effort.clone(),
+            effort: config.effort_of(&CHATGPT).unwrap_or_default().into(),
             choose_in: config.choose_in,
             env: config.env.clone(),
             codex_bin: config.codex_bin.clone(),
@@ -275,7 +275,7 @@ mod tests {
     use crate::testing::{Stub, counted, frame, reply_to, stand_still, text_of, until};
     use dardo_kernel::Role::{System, User};
     use dardo_kernel::model::Cause;
-    use dardo_providers::{At, Trouble, find as row};
+    use dardo_providers::{At, Kept, Trouble, find as row};
     use futures_util::future::join;
     use futures_util::{FutureExt, StreamExt};
     use std::time::Duration;
@@ -409,6 +409,24 @@ mod tests {
             assert_eq!(turn["effort"], thinks, "{chosen} {effort}");
         }
         assert_eq!(asked(&stub).iter().filter(|it| *it == "model/list").count(), 1);
+    }
+
+    /// The judge of what is risky has little time, whatever they chose.
+    #[tokio::test(flavor = "local")]
+    async fn a_small_job_beside_it_thinks_little() {
+        let stub = Stub::codex(DONE);
+        let mut config = config(&stub);
+        let high = Kept {
+            model: String::new(),
+            effort: "high".into(),
+        };
+        config.choose(&CHATGPT, &high);
+        for (is_quick, effort) in [(false, "high"), (true, "low")] {
+            config.is_quick = is_quick;
+            text_of(&ChatGpt::new("default", &config), &[]).await;
+            let turn = stub.messages().into_iter().rfind(|m| m["method"] == "turn/start");
+            assert_eq!(turn.unwrap()["params"]["effort"], effort);
+        }
     }
 
     /// OpenAI takes models away, and a plan does not have them all.

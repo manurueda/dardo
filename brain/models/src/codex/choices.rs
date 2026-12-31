@@ -11,8 +11,7 @@ use serde_json::Value;
 
 use super::ChatGpt;
 
-/// The one that Dardo was measured with (docs/models.md), and how much it thought.
-const MEASURED: &str = "gpt-6-luna";
+/// How much one thinks that nobody has measured.
 const EFFORT: &str = "low";
 
 /// These say how Codex works and not how much it thinks: it gives parts of the work to
@@ -39,7 +38,7 @@ pub struct Models {
     theirs: Option<String>,
 }
 
-/// Who thinks in a thread, and how much. Empty: as Codex's own settings say.
+/// Who thinks in a thread, and how much. No model: the one that Codex's own settings say.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Mind {
     pub model: String,
@@ -81,8 +80,8 @@ impl Models {
         left
     }
 
-    /// Who thinks for a user who chose this `model`, empty if they chose none, and wants it
-    /// to think so much.
+    /// Who thinks for a user who chose this `model` and wants it to think so much. Each is
+    /// empty while they have chosen none.
     pub fn mind(&self, model: &str, effort: &str, chosen: &Chosen) -> Mind {
         let is_out = refused(chosen);
         let left = self.left(&is_out);
@@ -93,11 +92,15 @@ impl Models {
         // It says no to an effort that it does not know. What one takes that is in no list
         // nobody knows.
         let choice = left.iter().find(|choice| choice.id == model);
-        let other = choice.filter(|choice| !choice.efforts.iter().any(|one| one == effort));
+        let other = choice.filter(|choice| !choice.takes(effort));
         let other = other.and_then(|choice| choice.effort.as_deref());
+        let effort = match other.unwrap_or(effort) {
+            "" => EFFORT,
+            effort => effort,
+        };
         Mind {
             model: model.to_owned(),
-            effort: other.unwrap_or(effort).to_owned(),
+            effort: effort.to_owned(),
         }
     }
 
@@ -136,7 +139,9 @@ fn choice(model: &Value) -> Choice {
     let efforts = efforts.filter(|one| !NO_EFFORT.contains(one));
     let efforts: Vec<String> = efforts.map(str::to_owned).collect();
     let usual = model["defaultReasoningEffort"].as_str();
-    let effort = [Some(EFFORT), usual].into_iter().flatten();
+    let measured = CHATGPT.recommended().find(|one| one.model == id(model));
+    let measured = measured.and_then(|one| one.effort);
+    let effort = [measured, Some(EFFORT), usual].into_iter().flatten();
     Choice {
         id: id(model).into(),
         name: name(model["displayName"].as_str().unwrap_or(id(model))),
@@ -169,16 +174,24 @@ fn name(written: &str) -> String {
     format!("GPT-{}", words.collect::<Vec<_>>().join(" "))
 }
 
-/// Who thinks while nobody was chosen: the one that was measured, else the newest of its
-/// kind. If there is none of them either, `usual`, which is what Codex itself would take.
+/// Who thinks while nobody was chosen: the first that was measured (docs/models.md), or a
+/// newer one of its kind. If a plan has neither, an older one of the last kind, and else
+/// `usual`, which is what Codex itself would take.
 /// The list changes every few weeks, and no Dardo has to be told.
 fn first<'a>(choices: &'a [Choice], usual: &'a str) -> &'a str {
     let ids = || choices.iter().map(|choice| &*choice.id);
-    let (luna, _) = kind(MEASURED).expect("a test reads it");
-    let of_its_kind = ids().filter(|id| kind(id).is_some_and(|(kind, _)| kind == luna));
-    let newest = of_its_kind.max_by_key(|id| kind(id).map(|(_, number)| number));
-    let first = ids().find(|id| *id == MEASURED).or(newest);
-    let first = first.or_else(|| ids().find(|id| *id == usual));
+    let newest = |measured: &str, is_any_age: bool| {
+        let (name, since) = kind(measured).expect("a test reads it");
+        let alike = ids().filter_map(|id| kind(id).zip(Some(id)));
+        let alike = alike.filter(|((kind, _), _)| *kind == name);
+        let alike = alike.filter(|((_, number), _)| is_any_age || *number >= since);
+        alike.max_by(|a, b| a.0.cmp(&b.0)).map(|(_, id)| id)
+    };
+    let measured = || CHATGPT.recommended().map(|one| one.model);
+    let is_there = |one: &str| ids().find(|id| *id == one);
+    let first = measured().find_map(|one| is_there(one).or_else(|| newest(one, false)));
+    let first = first.or_else(|| newest(measured().last()?, true));
+    let first = first.or_else(|| is_there(usual));
     first.or_else(|| ids().next()).unwrap_or_default()
 }
 
@@ -242,8 +255,8 @@ mod tests {
 
     #[test]
     fn whoever_chose_none_gets_the_one_that_dardo_was_measured_with() {
-        // What a plan had on 31 December 2026 with the Codex of the ChatGPT app, with one
-        // of September, and what it may have in a year.
+        // What a plan had on 31 December 2026 with the Codex of the ChatGPT app, what the
+        // free one has, one with a Codex of September, and what they may have in a year.
         let today = [
             "gpt-6.3-astra",
             "gpt-6.2-sol",
@@ -251,13 +264,16 @@ mod tests {
             "gpt-6-luna",
             "gpt-5.6-luna",
         ];
-        let old = ["gpt-6-astra", "gpt-5.6-luna"];
-        let next_year = ["gpt-7.10-nova", "gpt-7.2-luna", "gpt-7.10-luna", "gpt-7.9-luna"];
+        let old = ["gpt-6-astra", "gpt-5.6-terra", "gpt-5.6-luna"];
+        let next_year = ["gpt-7.10-nova", "gpt-7.2-terra", "gpt-7.10-terra", "gpt-7.9-terra"];
         let without = ["gpt-8-nova", "gpt-8-nova-mini"];
         for (list_of, first) in [
-            (&today[..], MEASURED),
+            (&today[..], "gpt-6.1-terra"),
+            (&["gpt-6-luna"], "gpt-6-luna"),
             (&old, "gpt-5.6-luna"),
-            (&next_year, "gpt-7.10-luna"),
+            (&next_year, "gpt-7.10-terra"),
+            (&["gpt-6-luna", "gpt-6.2-terra"], "gpt-6.2-terra"),
+            (&["gpt-7.2-luna", "gpt-7.10-luna", "gpt-7.9-luna"], "gpt-7.10-luna"),
             (&without, "gpt-8-nova"),
             (&["o9", "gpt-luna", "gpt-new-luna"], "o9"),
             (&[], ""),
@@ -312,21 +328,27 @@ mod tests {
             ("gpt-6-sol", "low", "medium"),
             // It is in no list, and they named it.
             ("gpt-5.3-codex-spark", "ultra", "ultra"),
+            // They chose none.
+            ("", "", "low"),
+            ("gpt-6-sol", "", "medium"),
+            ("gpt-5.3-codex-spark", "", "low"),
         ] {
             let mind = models.mind(model, wanted, &chosen);
             assert_eq!(mind.effort, asked, "{model} {wanted}");
             assert!(model.is_empty() || mind.model == model);
         }
-        let silent = Models::default().mind("", "low", &chosen);
+        let silent = Models::default().mind("", "", &chosen);
         assert_eq!((&*silent.model, &*silent.effort), ("", "low"), "it names none");
     }
 
     #[test]
     fn another_one_thinks_once_one_was_refused() {
         let chosen = Chosen::default();
-        let models = models(&list(&["gpt-6.3-astra", "gpt-6-luna", "gpt-5.6-luna"]));
+        let today = ["gpt-6.3-astra", "gpt-6.1-terra", "gpt-6-luna", "gpt-5.6-luna"];
+        let models = models(&list(&today));
         for (refused, instead) in [
-            ("gpt-5.6-sol", "gpt-6-luna"),
+            ("gpt-5.6-sol", "gpt-6.1-terra"),
+            ("gpt-6.1-terra", "gpt-6-luna"),
             ("gpt-6-luna", "gpt-5.6-luna"),
             ("gpt-5.6-luna", "gpt-6.3-astra"),
         ] {
