@@ -707,8 +707,8 @@ without_asking = "Що робити, не питаючи мене"
 sends = "Надсилати повідомлення"
 # en: Pay
 pays = "Платити"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Лише за те, про що ви просили, і завжди є 3 секунди, щоб сказати «cancel» (скасувати)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Лише за те, про що ви просили, і завжди є {seconds}, щоб сказати «cancel» (скасувати)"
 # en: Type passwords
 signs_in = "Вводити паролі"
 

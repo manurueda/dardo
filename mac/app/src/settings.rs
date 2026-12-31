@@ -202,6 +202,12 @@ impl Settings {
     /// As short and as long as it can be.
     pub const COUNTDOWN: RangeInclusive<u8> = 1..=10;
 
+    /// How many seconds they have to stop money that goes by itself. However short all
+    /// else is, that is no less than three.
+    pub fn countdown_of_money(&self) -> u8 {
+        self.countdown.max(3)
+    }
+
     pub fn before(&self) -> Before {
         match (self.ask_first, self.ultra_fast) {
             (true, _) => Before::Asks,

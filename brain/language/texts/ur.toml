@@ -701,8 +701,8 @@ without_asking = "مجھ سے پوچھے بغیر کیا کرے"
 sends = "پیغام بھیجے"
 # en: Pay
 pays = "ادائیگی کرے"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "صرف وہی جو آپ نے کہا، اور ”cancel“ (منسوخ کریں) بولنے کے لیے ہمیشہ 3 سیکنڈ"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "صرف وہی جو آپ نے کہا، اور ”cancel“ (منسوخ کریں) بولنے کے لیے ہمیشہ {seconds}"
 # en: Type passwords
 signs_in = "پاس ورڈ ٹائپ کرے"
 

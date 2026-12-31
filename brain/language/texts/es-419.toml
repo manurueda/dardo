@@ -283,8 +283,8 @@ stays_behind = "Trabaja detrás de tus ventanas y te avisa al terminar."
 count_down = "Conteo"
 # en: At once
 at_once = "De inmediato"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Solo lo que le pides, siempre con 3 segundos para decir “cancela”"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Solo lo que le pides, siempre con {seconds} para decir “cancela”"
 
 # en: Small pictures of the apps and pages that it opened. They stay on this Mac.
 pictures = "Capturas pequeñas de las apps y páginas que abre. No salen de esta Mac."

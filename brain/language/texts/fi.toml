@@ -698,8 +698,8 @@ without_asking = "Mitä se tekee kysymättä minulta"
 sends = "Lähettää viestejä"
 # en: Pay
 pays = "Maksaa"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Vain sen, mitä pyysit, ja aina on 3 sekuntia aikaa sanoa ”cancel” (kumoaa)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Vain sen, mitä pyysit, ja aina on {seconds} aikaa sanoa ”cancel” (kumoaa)"
 # en: Type passwords
 signs_in = "Kirjoittaa salasanoja"
 

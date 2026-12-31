@@ -687,8 +687,8 @@ without_asking = "Apa yang Dardo buat tanpa bertanya kepada saya"
 sends = "Menghantar mesej"
 # en: Pay
 pays = "Membuat bayaran"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Hanya yang anda minta, sentiasa dengan 3 saat untuk menyebut “cancel” (batal)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Hanya yang anda minta, sentiasa dengan {seconds} untuk menyebut “cancel” (batal)"
 # en: Type passwords
 signs_in = "Menaip kata laluan"
 

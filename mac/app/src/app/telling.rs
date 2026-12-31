@@ -29,9 +29,6 @@ use crate::tongue::{asks, pay_words, send_words, stops, theirs};
 use crate::view::Rehearsal;
 use crate::words;
 
-/// So long they can stop money that goes by itself, at least.
-const STOPS_MONEY: Duration = Duration::from_secs(3);
-
 impl App {
     pub(super) async fn told(&mut self, news: open::News) {
         let news = match news {
@@ -134,8 +131,13 @@ impl App {
                 ..
             } if !self.ports.mac.is_locked() => {
                 let tongue = self.tongue.beside(language.as_deref());
-                let lasts = Duration::from_secs(self.view.settings.countdown.into());
-                let lasts = if is_money { lasts.max(STOPS_MONEY) } else { lasts };
+                let settings = &self.view.settings;
+                let seconds = if is_money {
+                    settings.countdown_of_money()
+                } else {
+                    settings.countdown
+                };
+                let lasts = Duration::from_secs(seconds.into());
                 let how = stops(tongue, self.live.is_on() && self.hears());
                 let stage = &mut self.show.stage;
                 match pays {

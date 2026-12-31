@@ -700,8 +700,8 @@ without_asking = "Che cosa fa senza chiedermelo"
 sends = "Invia messaggi"
 # en: Pay
 pays = "Paga"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Solo quello che hai chiesto, sempre con 3 secondi per dire “annulla”"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Solo quello che hai chiesto, sempre con {seconds} per dire “annulla”"
 # en: Type passwords
 signs_in = "Scrive le password"
 

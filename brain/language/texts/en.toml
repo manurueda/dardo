@@ -608,7 +608,7 @@ seconds.other = "{count} seconds"
 without_asking = "What it does without asking me"
 sends = "Send messages"
 pays = "Pay"
-how_it_pays = "Only what you asked for, always with 3 seconds to say “cancel”"
+how_it_pays = "Only what you asked for, always with {seconds} to say “cancel”"
 signs_in = "Type passwords"
 
 # The page "Privacy".

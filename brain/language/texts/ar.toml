@@ -736,8 +736,8 @@ without_asking = "ما يفعله دون أن يسألني"
 sends = "إرسال الرسائل"
 # en: Pay
 pays = "الدفع"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "فقط ما طلبته، ودائمًا مع 3 ثوانٍ لقول «إلغاء»"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "فقط ما طلبته، ودائمًا مع {seconds} لقول «إلغاء»"
 # en: Type passwords
 signs_in = "كتابة كلمات السر"
 

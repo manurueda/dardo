@@ -698,8 +698,8 @@ without_asking = "Amit rákérdezés nélkül megtesz"
 sends = "Üzenetek küldése"
 # en: Pay
 pays = "Fizetés"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Csak azért, amit Ön kért, és mindig van 3 másodperc, hogy ezt mondja: „cancel” (megszakítás)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Csak azért, amit Ön kért, és mindig van {seconds}, hogy ezt mondja: „cancel” (megszakítás)"
 # en: Type passwords
 signs_in = "Jelszavak beírása"
 

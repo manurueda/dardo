@@ -687,8 +687,8 @@ without_asking = "Những việc Dardo làm mà không hỏi tôi"
 sends = "Gửi tin nhắn"
 # en: Pay
 pays = "Thanh toán"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Chỉ những gì bạn yêu cầu, và luôn có 3 giây để nói “hủy đi”"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Chỉ những gì bạn yêu cầu, và luôn có {seconds} để nói “hủy đi”"
 # en: Type passwords
 signs_in = "Gõ mật khẩu"
 

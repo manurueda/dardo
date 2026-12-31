@@ -698,8 +698,8 @@ without_asking = "Hvad den gør uden at spørge mig"
 sends = "Sende beskeder"
 # en: Pay
 pays = "Betale"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Kun det, du har bedt om, og altid med 3 sekunder til at sige “cancel” (annuller)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Kun det, du har bedt om, og altid med {seconds} til at sige “cancel” (annuller)"
 # en: Type passwords
 signs_in = "Skrive adgangskoder"
 

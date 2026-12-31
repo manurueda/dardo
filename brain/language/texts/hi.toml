@@ -698,8 +698,8 @@ without_asking = "मुझसे पूछे बिना यह क्या 
 sends = "मैसेज भेजना"
 # en: Pay
 pays = "पेमेंट करना"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "सिर्फ़ वही जो आपने कहा हो, और “cancel” बोलकर रोकने के लिए हमेशा 3 सेकंड"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "सिर्फ़ वही जो आपने कहा हो, और “cancel” बोलकर रोकने के लिए हमेशा {seconds}"
 # en: Type passwords
 signs_in = "पासवर्ड टाइप करना"
 

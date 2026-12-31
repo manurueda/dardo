@@ -689,8 +689,8 @@ without_asking = "不用問我就能做的事"
 sends = "傳送訊息"
 # en: Pay
 pays = "付款"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "只付你要它付的，而且一定會留 3 秒讓你說「取消」"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "只付你要它付的，而且一定會留 {seconds}讓你說「取消」"
 # en: Type passwords
 signs_in = "輸入密碼"
 
