@@ -40,8 +40,8 @@ const TRIES: usize = 2;
 /// What the model is told of a shape or of the colors.
 const NOT_ASKED: &str = "not run: they have not asked for a picture";
 const NO_CANVAS: &str = "not drawn: no empty canvas is seen there. Look where it is";
-const NO_LINE: &str = "a dot was tried there, and it did not show: that is no canvas, or no brush is taken. \
-                       Nothing more was drawn. Look whether it did something, and undo only that";
+const NO_LINE: &str = "a dot was tried there, and no small one is seen: that is no canvas, no brush is taken, or it is too \
+                       wide. Nothing more was drawn. Look whether it did something, and undo only that";
 const GIVES_UP: &str = "not run: two pictures began where nothing is drawn. Tell them so, and end";
 const NOT_SEEN: &str = "not run: you have no screenshot to draw in";
 const ONLY_A_PLACE: &str = "a shape needs more than one place";

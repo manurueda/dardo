@@ -487,12 +487,18 @@ fn makes_an_event(program: &Program, stroke: &Stroke) {
     program.square([64, y as usize - 10, 220, 40], [64, 128, 255]);
 }
 
-/// A card or a window that goes with the pointer, a calendar, a page that takes no line at all. A second
+/// As wide as the brush of GIMP is when it comes: a picture of such lines is a blot.
+fn blots(program: &Program, stroke: &Stroke) {
+    let (x, y) = pixel(stroke.from);
+    program.square([x as usize - 12, y as usize - 12, 24, 24], [0; 3]);
+}
+
+/// A card or a window that goes with the pointer, a calendar, a wide brush, a page that takes no line at all. A second
 /// shape is tried too, for a brush that was not taken, and then nothing more is drawn.
 #[tokio::test(start_paused = true)]
 async fn what_takes_no_line_gets_a_touch_and_no_more() {
     let nothing = |_: &Program, _: &Stroke| {};
-    for drags in [moves as fn(&Program, &Stroke), makes_an_event, nothing] {
+    for drags in [moves as fn(&Program, &Stroke), makes_an_event, blots, nothing] {
         let world = World::new();
         let mut program = Program::new();
         program.drags = Some(drags);
