@@ -72,9 +72,13 @@ impl Chosen {
         self.0.subscribe()
     }
 
-    /// Another brain begins, with the settings as they are now. What was refused stays so.
+    /// Another brain begins, with the settings as they are now. What was refused stays so, and nobody hears
+    /// of it twice.
     pub fn begins(&self) {
-        self.0.send_if_modified(|now| now.since.take().is_some());
+        self.0.send_if_modified(|now| {
+            now.since = None;
+            false
+        });
     }
 
     /// `model` was refused, and `instead` thinks from now on.

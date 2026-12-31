@@ -235,6 +235,8 @@ async fn a_refused_model_does_not_come_back_with_the_next_brain() {
         [world.goes_by(), world.page_says()],
         [thinks(SONNET, None), thinks(SONNET, None)]
     );
+    let said = world.scene().bubble.unwrap_or_default();
+    assert!(!said.contains("no está disponible"), "they were told: {said}");
 }
 
 /// Nobody has looked at the settings, so the app has no list yet.
