@@ -78,7 +78,10 @@ fn gives_way(spec: &str, config: &Config, why: &ModelError) -> Option<Choice> {
     // Whoever passes on hands the screen to the maker of the model, and the user agreed to one by name.
     let other = format!("{}:{}", refused.of, instead.id);
     let agreed = recipients([spec], config);
-    if !recipients([other.as_str()], config).iter().all(|one| agreed.contains(one)) {
+    if !recipients([other.as_str()], config)
+        .iter()
+        .all(|one| agreed.contains(one))
+    {
         return None;
     }
     config.chosen.gives_way(refused);

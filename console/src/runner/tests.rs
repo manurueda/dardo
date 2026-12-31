@@ -259,7 +259,15 @@ fn of_a_refused_model_they_read_who_goes_on() {
         home.path(),
         &[("DARDO_GROQ_BASE_URL", &server.url("/v1")), ("GROQ_API_KEY", "k")],
     );
-    let args = ["--yes", "--decider", "local", "--provider", "groq:ada/m-9", "--text", "one"];
+    let args = [
+        "--yes",
+        "--decider",
+        "local",
+        "--provider",
+        "groq:ada/m-9",
+        "--text",
+        "one",
+    ];
     let args = Args::read(&args.map(String::from)).unwrap();
     let mut user = Script::new([]);
     assert_eq!(run(&SYSTEM, args, &env, &mut user), Ok(()), "{:?}", user.told);

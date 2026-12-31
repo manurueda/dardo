@@ -70,12 +70,7 @@ impl Link {
         Ok(Link::over(brain, chosen, waiting, Thread(None)))
     }
 
-    fn over(
-        Connection { heard, told }: Connection,
-        chosen: Receiver<Now>,
-        waiting: Runtime,
-        brain: Thread,
-    ) -> Link {
+    fn over(Connection { heard, told }: Connection, chosen: Receiver<Now>, waiting: Runtime, brain: Thread) -> Link {
         Link {
             wire: Wire::new(told),
             heard,

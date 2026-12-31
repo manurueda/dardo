@@ -293,7 +293,7 @@ mod tests {
         }
     }
 
-    /// As Claude Code 2.1.358 says it.
+    /// As Claude Code 2.1.358 and 2.1.90 say it.
     #[test]
     fn whoever_has_an_old_one_hears_how_to_get_a_new_one() {
         let no_effort = "unknown option '--effort'";
