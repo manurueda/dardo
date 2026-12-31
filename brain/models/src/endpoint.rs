@@ -184,7 +184,7 @@ impl Endpoint {
             Problem::Network | Problem::TimedOut if has_begun => return self.broke_off(e.to_string()),
             Problem::TimedOut => Some(Trouble::Slow {
                 of: self.whose(),
-                minutes: Http::patience(&self.url).as_secs().div_ceil(60),
+                minutes: self.http.patience(&self.url).as_secs().div_ceil(60),
             }),
             Problem::Unreachable => Some(self.provider.away(&self.address)),
             // A page of a website, or a list of something.
@@ -424,6 +424,31 @@ mod tests {
             let (reply, ()) = join(reply_to(&*model, "go", &[], &timing), time_passes).await;
             let e = reply.unwrap_err();
             assert_eq!((e.cause, e.trouble()), (cause, Some(&trouble)));
+        }
+    }
+
+    /// The clients of the makers wait for ten minutes, and what is broken off is paid for all the same.
+    #[cfg(unix)]
+    #[tokio::test(start_paused = true)]
+    async fn a_service_that_is_to_think_much_may_be_silent_for_five_minutes() {
+        for (effort, minutes) in [("", 1), ("medium", 1), ("high", 5), ("xhigh", 5)] {
+            let answer = Answer::ok("").after(Duration::from_secs(60));
+            let (server, clock) = (StubServer::start([answer]), stand_still());
+            // This computer by none of its names, which have five minutes in any case.
+            let address = server.url("/v1").replace("127.0.0.1", "0.0.0.0");
+            let vars = [("OPENAI_API_KEY", "k"), ("DARDO_ALLOW_CLEARTEXT_BASE_URL", "1")];
+            let mut config = settings("openai:m", address, &vars);
+            config.efforts.insert("openai".into(), effort.into());
+            let model = crate::make("openai:m", &config, &Http::new()).unwrap();
+            let (timing, began) = (StreamTiming::start(), tokio::time::Instant::now());
+            let time_passes = async {
+                until("it is asked", || server.requests().len() == 1).await;
+                drop(clock);
+            };
+            let (reply, ()) = join(reply_to(&*model, "go", &[], &timing), time_passes).await;
+            let slow = Trouble::Slow { of: "OpenAI", minutes };
+            assert_eq!(reply.unwrap_err().trouble(), Some(&slow), "{effort}");
+            assert_eq!(began.elapsed().as_secs() / 60, minutes, "{effort}");
         }
     }
 
