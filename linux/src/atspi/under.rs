@@ -134,7 +134,7 @@ pub fn under(
 
 /// The brain hears of a box as a button: it asks before it presses one of this name.
 fn goes_by(named: Named, node: AxNode) -> AxNode {
-    let [title, label, placeholder] = named.names([node.title, node.label]);
+    let [title, label, placeholder] = named.names([node.title, node.label, node.placeholder]);
     AxNode {
         role: "button".into(),
         title,

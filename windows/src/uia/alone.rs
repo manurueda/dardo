@@ -89,7 +89,7 @@ fn boxed(around: &dyn Outwards) -> Option<(Named, UiaElement)> {
 
 /// The brain hears of a box as a button: it asks before it presses one of [this name](boxes::name_of).
 fn goes_by(named: Named, node: AxNode) -> AxNode {
-    let [title, label, placeholder] = named.names([node.title, node.label]);
+    let [title, label, placeholder] = named.names([node.title, node.label, node.placeholder]);
     AxNode {
         role: "button".into(),
         title,
@@ -198,19 +198,15 @@ fn tell(around: &dyn Outwards, nth: usize, start_time: &dyn Fn(u32) -> Option<u6
     }
     node.takes_text = is_open(&kinds[nth]).then_some(true);
     // The brain goes by every name that it is told: the bin on the row of a mail does something else than the row.
-    let is_told = |name: &String| {
-        [&node.title, &node.label]
-            .into_iter()
-            .flatten()
-            .any(|told| told == name)
-    };
-    let inside = name_inside(around, nth).filter(|name| !is_told(name));
-    match node.label {
-        None => node.label = inside,
-        Some(_) => node.placeholder = inside,
-    }
+    let [inside, mut help] = names_inside(around, nth);
+    say(&mut node, inside);
     if node.title.is_none() && node.label.is_none() {
-        node.label = name_around(around, nth);
+        let [group, its_help] = names_around(around, nth);
+        say(&mut node, group);
+        help = help.or(its_help);
+    }
+    if !is_written_in(&kinds[nth]) {
+        say(&mut node, help);
     }
     node.in_dialog = dialog_around(around, nth, start_time)?;
     Some(node)
@@ -230,31 +226,48 @@ fn dialog_around(around: &dyn Outwards, nth: usize, start_time: &dyn Fn(u32) -> 
     Some(None)
 }
 
+/// In a place that is free, unless it is said already.
+fn say(node: &mut AxNode, name: Option<String>) {
+    let is_told = [&node.title, &node.label, &node.placeholder].contains(&&name);
+    let mut places = [&mut node.label, &mut node.placeholder].into_iter();
+    if let Some(place) = places.find(|place| place.is_none() && !is_told) {
+        *place = name;
+    }
+}
+
 /// What the pointer is on says what a row or a button is about. Not of a field:
 /// the text in one is what somebody wrote.
-fn name_inside(around: &dyn Outwards, nth: usize) -> Option<String> {
+fn names_inside(around: &dyn Outwards, nth: usize) -> [Option<String>; 2] {
     if is_written_in(&around.kinds()[nth]) {
-        return None;
+        return [None, None];
     }
-    (0..nth).find_map(|inner| name_of(around, inner))
+    names_among(around, 0..nth)
 }
 
 /// Of the nearest group with one. The title of a window or of a page says
 /// nothing of what is in it.
-fn name_around(around: &dyn Outwards, nth: usize) -> Option<String> {
+fn names_around(around: &dyn Outwards, nth: usize) -> [Option<String>; 2] {
     let kinds = around.kinds();
     let is_title = |outer: usize| {
         let next = kinds.get(outer + 1);
         matches!(role(kinds[outer].control_type), "window" | "document")
             || next.is_none_or(|next| next.class_name == DESKTOP_CLASS)
     };
-    let mut groups = (nth + 1..kinds.len()).take(NAMES).take_while(|outer| !is_title(*outer));
-    groups.find_map(|outer| name_of(around, outer))
+    let groups = (nth + 1..kinds.len()).take(NAMES);
+    names_among(around, groups.take_while(|outer| !is_title(*outer)))
 }
 
-fn name_of(around: &dyn Outwards, nth: usize) -> Option<String> {
-    let named = around.named(nth)?;
-    non_empty(&named.name).or_else(|| non_empty(&named.help_text))
+/// The nearest name, and the nearest title of one without a name, as pictures have it. The name counts first: that title
+/// would hide what the box around the picture is called.
+fn names_among(around: &dyn Outwards, mut some: impl Iterator<Item = usize>) -> [Option<String>; 2] {
+    let mut help = None;
+    let name = some.find_map(|nth| {
+        let named = around.named(nth)?;
+        let name = non_empty(&named.name);
+        help = help.take().or_else(|| non_empty(&named.help_text).filter(|_| name.is_none()));
+        name
+    });
+    [name, help]
 }
 
 #[cfg(test)]
@@ -612,6 +625,24 @@ mod tests {
             (node.title.as_deref(), node.label.as_deref(), node.boxed),
             (Some("Send"), Some("Pay €20 to Ana"), true)
         );
+    }
+
+    #[test]
+    fn the_title_of_a_picture_hides_no_name() {
+        let picture = UiaElement {
+            help_text: "Send".into(),
+            ..some(IMAGE, "")
+        };
+        let says = |around: &[UiaElement]| {
+            let all = [&[picture.clone()], around].concat();
+            let node = App::new(all).clicked().expect("a button");
+            [node.title, node.label, node.placeholder].map(Option::unwrap_or_default)
+        };
+        let group = some(GROUP, "Delete");
+        assert_eq!(says(&[group.clone(), some(BUTTON, "")]), ["", "Delete", "Send"]);
+        assert_eq!(says(&[group.clone(), some(BUTTON, "Report 12")]), ["Report 12", "Delete", "Send"]);
+        assert_eq!(says(&[some(BUTTON, ""), group]), ["", "Delete", "Send"]);
+        assert_eq!(says(&[some(BUTTON, "")]), ["", "Send", ""]);
     }
 
     /// First it says what it always did, and then what more there is.

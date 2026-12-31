@@ -57,18 +57,22 @@ pub struct Named {
 }
 
 impl Named {
-    /// All that it goes by, in the three places that a PC has for a name. `own`: what its app calls it, which stays.
-    pub fn names(self, own: [Option<String>; 2]) -> [Option<String>; 3] {
+    /// All that it goes by, in the three places that a PC has for a name. What its app calls it stays, and what `more`
+    /// there is comes last.
+    pub fn names(self, [title, label, more]: [Option<String>; 3]) -> [Option<String>; 3] {
         let mut names = vec![self.name];
-        for name in own.into_iter().chain([self.also]).flatten() {
+        for name in [title, label, self.also].into_iter().flatten() {
             if !names.contains(&name) {
                 names.push(name);
             }
         }
         // The brain knows a word by itself in more languages than in a sentence.
-        let does = Some(self.does).filter(|does| !names.contains(does));
+        let left = [Some(self.does), more].into_iter().flatten();
+        let mut left = Vec::from_iter(left.filter(|name| !names.contains(name))).into_iter();
         let mut names = names.into_iter();
-        [names.next(), names.next(), names.next().or(does)]
+        let [first, second, third] = [names.next(), names.next(), names.next()];
+        let third = third.or_else(|| left.next());
+        [first, second.or_else(|| left.next()), third]
     }
 }
 
@@ -308,7 +312,7 @@ mod tests {
 
     #[test]
     fn a_pc_has_three_places_for_a_name() {
-        let names = |name: &str, does: &str, also: Option<&str>, own: [Option<&str>; 2]| {
+        let names = |name: &str, does: &str, also: Option<&str>, own: [Option<&str>; 3]| {
             let named = Named {
                 nth: 0,
                 name: name.into(),
@@ -319,17 +323,19 @@ mod tests {
                 .names(own.map(|name| name.map(String::from)))
                 .map(Option::unwrap_or_default)
         };
-        let delete = names("Delete", "Delete", None, [None, Some("Delete")]);
+        let delete = names("Delete", "Delete", None, [None, Some("Delete"), None]);
         assert_eq!(delete, ["Delete", "", ""]);
-        let pay = names("Pay 40 €", "Pay €", None, [None, Some("Pay 40 €")]);
+        let pay = names("Pay 40 €", "Pay €", None, [None, Some("Pay 40 €"), None]);
         assert_eq!(pay, ["Pay 40 €", "", "Pay €"]);
+        let icon = names("Pay 40 €", "Pay €", None, [None, None, Some("Ana")]);
+        assert_eq!(icon, ["Pay 40 €", "Ana", "Pay €"]);
         // What its app calls it stays, whatever else there is to say.
-        let own = [Some("Pay €20 to Ana"), Some("Report 12")];
+        let own = [Some("Pay €20 to Ana"), Some("Report 12"), Some("Ana")];
         assert_eq!(
             names("Send", "Send", Some("Delete"), own),
             ["Send", "Pay €20 to Ana", "Report 12"]
         );
-        let picture = names("Send", "Send", Some("Delete"), [Some("Delete"), None]);
+        let picture = names("Send", "Send", Some("Delete"), [Some("Delete"), None, None]);
         assert_eq!(picture, ["Send", "Delete", ""]);
     }
 
