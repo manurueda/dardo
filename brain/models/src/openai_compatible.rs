@@ -929,11 +929,13 @@ mod tests {
             let words: Vec<_> = sent(&server).iter().map(|asked| asked["reasoning_effort"].clone()).collect();
             assert_eq!(words, [json!("none"), Value::Null], "{said}");
         }
-        // Without that word in it there is nothing left to leave out.
-        let server = StubServer::start([Answer::status(400, "Bad Request"), Answer::status(400, "Bad Request")]);
-        let model = made("openai-compatible:m", server.url("/v1"), &[]);
-        let reply = reply_to(&*model, "go", &[], &StreamTiming::start()).await;
-        assert_eq!((reply.is_err(), sent(&server).len()), (true, 2));
+        // Without that word in it there is nothing left to leave out, and what is plain is not about it.
+        for (said, asked) in [("Bad Request", 2), ("This model does not support image input", 1)] {
+            let server = StubServer::start(vec![Answer::status(400, said); 3]);
+            let model = made("openai-compatible:m", server.url("/v1"), &[]);
+            let reply = reply_to(&*model, "go", &[], &StreamTiming::start()).await;
+            assert_eq!((reply.is_err(), sent(&server).len()), (true, asked), "{said}");
+        }
     }
 
     /// Each task makes its model anew. Another model there is another matter.

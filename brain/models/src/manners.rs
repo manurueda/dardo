@@ -15,6 +15,7 @@ use regex::Regex;
 use serde_json::{Map, Value};
 
 use crate::endpoint::without_server;
+use crate::meant::Meant;
 use crate::prompt::images;
 use crate::thinking::{Way, fields};
 
@@ -224,7 +225,8 @@ impl Manners {
             "unknown variant `none`",
         ];
         let is_named = names(&ABOUT_THINKING) || has(&self.ways.get(takes.way)?.fields);
-        let about_thinking = is_named || self.is_unknown;
+        let is_understood = Meant::of(Some(code), without_server(&said)).is_some();
+        let about_thinking = is_named || self.is_unknown && !is_understood;
         let way = takes.way + 1;
         (about_thinking && way < self.ways.len()).then_some(Takes { way, ..takes })
     }
