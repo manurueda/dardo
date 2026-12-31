@@ -37,6 +37,11 @@ pub trait App {
     fn can_press(&mut self, nth: usize) -> bool;
     /// All that is written in it, but for what is on a control in it.
     fn texts(&mut self, nth: usize) -> Vec<String>;
+    /// Whether the cell of a row goes by its name when that is only what is written in it. Chrome calls it so. On a
+    /// Mac it asks, as it did before; the others tell of the cell as it is, or not at all.
+    fn goes_by_its_cells(&self) -> bool {
+        false
+    }
 }
 
 /// One of them that goes by the name of a button.
@@ -49,6 +54,22 @@ pub struct Named {
     pub does: String,
     /// What it says that is something else: the picture "Send" is in a box "Delete".
     pub also: Option<String>,
+}
+
+impl Named {
+    /// All that it goes by, in the three places that a PC has for a name. `own`: what its app calls it, which stays.
+    pub fn names(self, own: [Option<String>; 2]) -> [Option<String>; 3] {
+        let mut names = vec![self.name];
+        for name in own.into_iter().chain([self.also]).flatten() {
+            if !names.contains(&name) {
+                names.push(name);
+            }
+        }
+        // The brain knows a word by itself in more languages than in a sentence.
+        let does = Some(self.does).filter(|does| !names.contains(does));
+        let mut names = names.into_iter();
+        [names.next(), names.next(), names.next().or(does)]
+    }
 }
 
 /// What is higher holds more than one row, and is no button.
@@ -83,7 +104,8 @@ pub fn name_of(shown: &[Shown], app: &mut dyn App) -> Option<Named> {
     let is_small = low[nth].size.is_some_and(|[wide, _]| wide <= ROW);
     let is_icon = pressed.is_some() && is_small && texts.is_empty();
     // Some browsers call the cell of a table what is written in it.
-    let is_read = |name: &&String| is_a_row && texts.iter().any(|text| text.trim() == name.trim());
+    let is_told = !is_a_row || app.goes_by_its_cells();
+    let is_read = |name: &&String| !is_told && texts.iter().any(|text| text.trim() == name.trim());
     let own = low[..=nth]
         .iter()
         .flat_map(|shown| &shown.names)
@@ -146,6 +168,27 @@ mod tests {
         }
         fn texts(&mut self, nth: usize) -> Vec<String> {
             self.texts[nth].iter().map(ToString::to_string).collect()
+        }
+    }
+
+    /// The same page there.
+    struct Mac(Page);
+
+    impl App for Mac {
+        fn text(&mut self, nth: usize) -> Option<String> {
+            self.0.text(nth)
+        }
+
+        fn can_press(&mut self, nth: usize) -> bool {
+            self.0.can_press(nth)
+        }
+
+        fn texts(&mut self, nth: usize) -> Vec<String> {
+            self.0.texts(nth)
+        }
+
+        fn goes_by_its_cells(&self) -> bool {
+            true
         }
     }
 
@@ -231,6 +274,8 @@ mod tests {
             };
             let row = [shown(Kind::Text, ""), shown(kind, "Delete"), shown(kind, "")];
             assert_eq!(name_of(&row, &mut page), None, "{kind:?}");
+            let asks = name_of(&row, &mut Mac(page));
+            assert_eq!(asks, named(2, "Delete", "Delete"), "{kind:?}");
         }
     }
 
@@ -259,6 +304,28 @@ mod tests {
         for no_button in [Some([200.0, 90.0]), None] {
             assert_eq!(picture("Delete", no_button, Some(0)), None, "{no_button:?}");
         }
+    }
+
+    #[test]
+    fn a_pc_has_three_places_for_a_name() {
+        let names = |name: &str, does: &str, also: Option<&str>, own: [Option<&str>; 2]| {
+            let named = Named {
+                nth: 0,
+                name: name.into(),
+                does: does.into(),
+                also: also.map(String::from),
+            };
+            named.names(own.map(|name| name.map(String::from))).map(Option::unwrap_or_default)
+        };
+        let delete = names("Delete", "Delete", None, [None, Some("Delete")]);
+        assert_eq!(delete, ["Delete", "", ""]);
+        let pay = names("Pay 40 €", "Pay €", None, [None, Some("Pay 40 €")]);
+        assert_eq!(pay, ["Pay 40 €", "", "Pay €"]);
+        // What its app calls it stays, whatever else there is to say.
+        let own = [Some("Pay €20 to Ana"), Some("Report 12")];
+        assert_eq!(names("Send", "Send", Some("Delete"), own), ["Send", "Pay €20 to Ana", "Report 12"]);
+        let picture = names("Send", "Send", Some("Delete"), [Some("Delete"), None]);
+        assert_eq!(picture, ["Send", "Delete", ""]);
     }
 
     /// The picture "Send" in a box "Delete": whoever is asked hears of both.

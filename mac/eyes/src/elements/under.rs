@@ -181,13 +181,19 @@ fn outwards(there: Handle) -> (Vec<Found>, Option<Found>) {
 fn boxed(mut boxes: Vec<Found>) -> Option<Found> {
     let Named { nth, name, does, also } = name_of(&boxes)?;
     let (element, facts) = boxes.swap_remove(nth);
-    let button = Facts {
+    let mut button = Facts {
         role: "AXButton".into(),
         subrole: String::new(),
         title: name,
-        label: also.unwrap_or_else(|| facts.label.clone()),
         ..facts
     };
+    // What its app calls it stays.
+    let places = [&mut button.label, &mut button.help];
+    if let Some(also) = also.filter(|also| places.iter().all(|place| *place != also))
+        && let Some(place) = places.into_iter().find(|place| place.is_empty())
+    {
+        *place = also;
+    }
     Some((element, that_does(button, does)))
 }
 
@@ -248,6 +254,10 @@ impl App for Asked<'_> {
 
     fn can_press(&mut self, nth: usize) -> bool {
         !(self.is_late)() && self.found[nth].0.can("AXPress")
+    }
+
+    fn goes_by_its_cells(&self) -> bool {
+        true
     }
 
     fn texts(&mut self, nth: usize) -> Vec<String> {
@@ -645,6 +655,24 @@ mod tests {
             [found.title.as_deref(), found.label.as_deref()],
             [Some("Send"), Some("Delete")]
         );
+    }
+
+    /// Nothing that its app calls it gets lost by that.
+    #[test]
+    fn a_box_keeps_the_label_that_it_has() {
+        let label = Attribute::Text("Report 12".into());
+        let around = low("AXGroup").titled("Delete").with("AXDescription", label);
+        let found = click(page(&[around.around(&[helped("AXImage", "Send")])])).unwrap();
+        let names = [found.title, found.label, found.help].map(Option::unwrap_or_default);
+        assert_eq!(names, ["Send", "Report 12", "Delete"]);
+    }
+
+    /// Chrome calls the cell of a table what is written in it. It asks, as it always did.
+    #[test]
+    fn a_cell_with_the_name_of_a_button_asks() {
+        let title = low("AXGroup").titled("Delete").around(&[reads("Delete")]);
+        let row = pressable(&[reads("Ana"), reads("The plan for the noon"), title]);
+        assert_eq!(button(row).as_deref(), Some("Delete"));
     }
 
     /// The brain asks more about a thing that nobody knows than about a calm name.
