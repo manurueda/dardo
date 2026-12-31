@@ -225,6 +225,9 @@ impl Default for World {
 /// While they see steps, this is only about those.
 pub const SHOW_THE_STEPS: &str = "show me the list";
 
+/// How long a line takes.
+pub type Lasts = fn(&str) -> Duration;
+
 /// Every line runs, unless a test says otherwise.
 #[derive(Default)]
 pub struct FakeDesk {
@@ -283,7 +286,7 @@ pub struct FakeDesk {
     /// How long a line takes.
     pub takes: Cell<Duration>,
     /// Or as long as this says of it.
-    pub lasts: Cell<Option<fn(&str) -> Duration>>,
+    pub lasts: Cell<Option<Lasts>>,
     /// How long a job takes, unless it is stopped.
     pub jobs_take: Cell<Duration>,
     /// Whoever does it can be told of more.
