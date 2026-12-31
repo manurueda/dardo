@@ -1107,6 +1107,46 @@ async fn what_they_let_go_runs_where_the_same_thing_is_there_still() {
     }
 }
 
+/// Its app gives a button no name, and they read "Go on" on it. That is what they said yes to, and nothing else is
+/// pressed, whether its place looks the same by then or not.
+#[tokio::test(start_paused = true)]
+async fn what_they_read_on_a_button_without_a_name_is_still_there() {
+    let reads = |words: &str| Element {
+        label: words.into(),
+        is_boxed: true,
+        ..element("AXButton", "")
+    };
+    let (sends, pays) = ("send Ana the photo", "buy two tickets for the play");
+    for (words, by_then, looks_the_same, ended) in [
+        (sends, "Go on", false, "(ok)"),
+        (sends, "Delete", false, "(error: stale_target)"),
+        (pays, "Go on", false, "(ok)"),
+        (pays, "Go on", true, "(ok)"),
+        (pays, "Go back", true, "(error: stale_target)"),
+    ] {
+        let mut world = World::new(settings());
+        world.may.sends = false;
+        world.user.asked_for.replace(AskedFor::in_words(words));
+        world.hands.reacts.set(false);
+        world.hands.there.replace(Some(reads("Go on").into()));
+        world.user.thinks.set(Duration::from_secs(3));
+        world.ring.push(screen(2, 0.0, None));
+        let changes = async {
+            sleep(Duration::from_secs(1)).await;
+            if !looks_the_same {
+                world
+                    .ring
+                    .push(screen(3, 1.0, Area::within(400, 300, 40, 40, 1000, 800)));
+            }
+            world.hands.there.replace(Some(reads(by_then).into()));
+        };
+        let (log, ()) = join(on(&world, &["click 420 320"]), changes).await;
+        let what = format!("{words}: {by_then}, {looks_the_same}: {log:?}");
+        assert!(log[0].ends_with(ended), "{what}");
+        assert_eq!(world.user.asked.borrow().len(), 1, "{what}");
+    }
+}
+
 /// It works in an app behind their windows. They look for the window that the question is about, and move it before they
 /// say yes: another button is at that place of the screen by then.
 #[tokio::test(start_paused = true)]

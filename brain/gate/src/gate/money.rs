@@ -98,7 +98,7 @@ impl Gate {
     /// a mail, a note. That pays nothing. A program that reads "buy me the flight" and can pay has to ask them itself. A
     /// button does it, too, in an app where nothing is sold.
     pub(super) fn only_tells(&self, cmd: &Command, checked: &Verdict, held: &Held) -> bool {
-        let on = checked.target.as_deref();
+        let on = checked.known();
         let is_in_a_terminal = self.is_command(on) == Some(true);
         let on = on.filter(|on| !asks_for_money(on));
         let button = on.filter(|_| is_a_press(cmd));
@@ -150,7 +150,7 @@ impl Gate {
     fn for_a_reader(&self, cmd: &Command, checked: &Verdict) -> Option<String> {
         let held = self.down(&BTreeSet::new());
         let is_in_a_terminal = self.is_command(checked.target.as_deref()) == Some(true);
-        let on = checked.target.as_deref().filter(|on| !asks_for_money(on));
+        let on = checked.known().filter(|on| !asks_for_money(on));
         let button = on.filter(|on| is_a_press(cmd) && sends_words(on));
         let sent = button.and_then(|on| self.keyboard.message(&on.app));
         let runs = || self.keyboard.run_by(cmd, &held, checked.kept);
@@ -166,7 +166,7 @@ impl Gate {
     /// that it orders, sends or signs it, and its window shows nothing of money. In one that nobody can read there may be a
     /// price.
     async fn is_where_nothing_costs(&self, cmd: &Command, checked: &Verdict) -> bool {
-        let (asked, on) = (self.user.asked_for(), checked.target.as_deref());
+        let (asked, on) = (self.user.asked_for(), checked.known());
         let only_spoke = asked.may_cost() && !asked.orders_to_pay() && !asked.is_after_a_payment();
         let costs = checked.action == Action::Confirm && asked.costs(checked.does.as_ref(), on);
         let says_so = |on: &Element| {

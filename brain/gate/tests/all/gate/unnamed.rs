@@ -383,3 +383,287 @@ async fn who_lets_it_send_hears_nothing_of_such_clicks() {
         }
     }
 }
+
+/// What they asked for and how, and what their window shows.
+struct Case {
+    words: &'static str,
+    who: &'static str,
+    asked_for: AskedFor,
+    asks: Asks,
+    /// Whether messages may go out without a question.
+    sends: bool,
+    shown: Option<Vec<Element>>,
+    /// What a judge sees. `None`: there is none.
+    risk: Option<f64>,
+}
+
+/// How much a line asks: it runs, they are told, they are asked or it does not run, they have to say that it pays.
+type Level = u8;
+const RUNS: Level = 0;
+const TOLD: Level = 1;
+const ASKED: Level = 2;
+const PAYS: Level = 3;
+
+impl Case {
+    fn all(orders: &[&'static str], risks: &[Option<f64>]) -> Vec<Case> {
+        let mut all = vec![];
+        for words in orders {
+            let theirs = AskedFor::in_words(words);
+            for (who, asked_for) in [
+                ("they", theirs.clone()),
+                ("a program", AskedFor::by_a_program("Claude Code").in_its_words(words)),
+                ("in doubt", theirs.in_doubt(true)),
+            ] {
+                for asks in WAYS {
+                    for sends in [false, true] {
+                        for shown in [None, Some(page()), Some(chat("llego tarde"))] {
+                            all.extend(risks.iter().map(|risk| Case {
+                                words,
+                                who,
+                                asked_for: asked_for.clone(),
+                                asks,
+                                sends,
+                                shown: shown.clone(),
+                                risk: *risk,
+                            }));
+                        }
+                    }
+                }
+            }
+        }
+        all
+    }
+
+    /// What they hear of these lines, one after the other. `yes`: what they say to each question.
+    async fn hears(&self, yes: bool, lines: &[(&str, Option<Element>)]) -> Vec<Level> {
+        let mut desk = careful_desk(self.asks, self.shown.clone());
+        desk.user.yes.set(yes);
+        desk.settings.may.sends = self.sends;
+        desk.user.asked_for.replace(self.asked_for.clone());
+        desk.decider.score.set(self.risk.unwrap_or_default());
+        let gate = if self.risk.is_some() {
+            desk.gate()
+        } else {
+            desk.gate_alone()
+        };
+        let mut all = vec![];
+        for (text, on) in lines {
+            desk.user.again.take();
+            let shown = || Element {
+                value: "Delete".into(),
+                ..element("AXStaticText", "")
+            };
+            let own = text.contains('#').then(shown);
+            let cmd = own.as_ref().map_or_else(|| line(text), |own| line_on(text, own));
+            let lands_on = Landing {
+                targets: on.iter().cloned().chain(own).map(Arc::new).collect(),
+                ..landing(None)
+            };
+            let context = format!("Task: {}", self.words);
+            let assessed = gate.assess(&cmd, None, &context, &lands_on, true).await;
+            let verdict = gate.finalize(&cmd, assessed).await;
+            let heard = desk.heard();
+            let last = heard.last().map(String::as_str).unwrap_or_default();
+            all.push(match () {
+                () if last.starts_with("announced") => TOLD,
+                () if last.starts_with("asked") && desk.user.again.borrow().is_some() => PAYS,
+                () if last.starts_with("asked") || verdict.action == Action::Deny => ASKED,
+                () => RUNS,
+            });
+        }
+        all
+    }
+
+    fn told(&self) -> String {
+        let fields = self.shown.as_ref().map(Vec::len);
+        format!(
+            "{} | {} | {:?} | {} | {fields:?} | {:?}",
+            self.words, self.who, self.asks, self.sends, self.risk
+        )
+    }
+
+    /// The last of these clicks, and whether it asks less than one on nothing with a name, or on a real button.
+    async fn asks_less(&self, yes: bool, lines: &[(&'static str, Option<Element>)]) -> Option<String> {
+        let clicks_on = |what: fn(&Element) -> Option<Element>| {
+            let on = |(text, on): &(&'static str, Option<Element>)| match on {
+                Some(on) if on.is_boxed => (*text, what(on)),
+                on => (*text, on.clone()),
+            };
+            lines.iter().map(on).collect::<Vec<_>>()
+        };
+        let nameless = clicks_on(|_| None);
+        let button = clicks_on(|on| {
+            let is_boxed = false;
+            Some(Element { is_boxed, ..on.clone() })
+        });
+        let mut last = [0; 3];
+        for (nth, lines) in [lines, &nameless, &button].into_iter().enumerate() {
+            last[nth] = *self.hears(yes, lines).await.last().unwrap();
+        }
+        let [now, nameless, button] = last;
+        let names: Vec<&str> = lines
+            .iter()
+            .map(|(_, on)| on.as_ref().map_or("nothing", Element::name))
+            .collect();
+        (now < nameless.max(button))
+            .then(|| format!("{names:?} {now} < {nameless}, {button} | {yes} | {}", self.told()))
+    }
+}
+
+const ORDERS: [&str; 13] = [
+    "buy two tickets for the play",
+    "compra dos entradas para el teatro",
+    "paga la factura de la luz",
+    "manda la foto a Ana",
+    "manda un mensaje a Ana",
+    "write to Ana that I am late, but do not send it",
+    "escribe a Ana que llego tarde, pero no lo envíes",
+    "schreib Ana, dass ich später komme",
+    "schreib Ana, dass ich später komme, aber schick es nicht ab",
+    "delete the old drafts, but ask me first",
+    "delete the old drafts",
+    "tidy up my mail, but don't delete anything",
+    "open the report",
+];
+
+/// As the eyes tell what a page made a button: by its whole name, and by the word in it that says what it does.
+fn boxed(name: &str, word: &str) -> Element {
+    let placeholder = if name == word { "" } else { word };
+    Element {
+        placeholder: placeholder.into(),
+        is_boxed: true,
+        ..element("AXButton", name)
+    }
+}
+
+fn some_boxes() -> Vec<Element> {
+    [
+        ("Send", "Send"),
+        ("Delete", "Delete"),
+        ("Pay 40 €", "Pay €"),
+        ("Unsubscribe", "Unsubscribe"),
+        ("Sign in", "Sign in"),
+        ("Quit", "Quit"),
+        ("Invia messaggio", "Invia"),
+        ("Elimina conversazione", "Elimina"),
+        ("Send the report", "Send the report"),
+        ("Find and send", "Send"),
+    ]
+    .map(|(name, word)| boxed(name, word))
+    .to_vec()
+}
+
+/// A page writes "Delete" on what it likes, and that may be the payment. So it asks what a real button of that name
+/// asks, and what a press asks that nobody can name, whichever is more.
+#[tokio::test]
+async fn what_nobody_calls_a_button_asks_no_less_for_its_name() {
+    let mut less = vec![];
+    let orders = [
+        ORDERS[0], ORDERS[3], ORDERS[5], ORDERS[9], ORDERS[10], ORDERS[11], ORDERS[12],
+    ];
+    // A judge can find a risk that no word says.
+    for case in Case::all(&orders, &[None, Some(4.0)]) {
+        for on in some_boxes() {
+            less.extend(case.asks_less(true, &[("click 5 5", Some(on))]).await);
+        }
+    }
+    assert!(less.is_empty(), "{}: {:#?}", less.len(), &less[..less.len().min(40)]);
+}
+
+/// In a list it has a number, and there it is a text. By that it asks no less than the text does, or at its place.
+#[tokio::test]
+async fn what_nobody_calls_a_button_asks_no_less_by_its_number() {
+    let mut less = vec![];
+    for case in Case::all(&[ORDERS[0], ORDERS[5], ORDERS[10], ORDERS[12]], &[None, Some(4.0)]) {
+        let as_a_text = case.hears(true, &[("press #1", None)]).await[0];
+        for on in some_boxes() {
+            let mut hears = vec![];
+            for text in ["press #1", "click 5 5"] {
+                hears.push(case.hears(true, &[(text, Some(on.clone()))]).await[0]);
+            }
+            if hears[0] < hears[1].max(as_a_text) {
+                less.push(format!("{} {hears:?}, {as_a_text} | {}", on.name(), case.told()));
+            }
+        }
+    }
+    assert!(less.is_empty(), "{}: {:#?}", less.len(), &less[..less.len().min(40)]);
+}
+
+/// Nor behind another one, whatever they said to that, or behind a text.
+#[tokio::test]
+async fn what_nobody_calls_a_button_asks_no_less_later() {
+    let mut boxes = some_boxes();
+    boxes.retain(|on| ["Send", "Delete", "Find and send"].contains(&on.name()));
+    let ons: Vec<Option<Element>> = boxes.into_iter().map(Some).chain([None]).collect();
+    let orders = [ORDERS[0], ORDERS[3], ORDERS[6], ORDERS[11]];
+    let mut cases = Case::all(&orders, &[None, Some(4.0)]);
+    cases.retain(|case| case.who == "they" && case.shown.as_ref().is_none_or(|shown| shown.len() > 3));
+    let writes = ("type \"llego tarde\"", Some(element("AXTextArea", "Message to Ana")));
+    let mut less = vec![];
+    for case in &cases {
+        for (first, second) in ons.iter().flat_map(|one| ons.iter().map(move |other| (one, other))) {
+            let [one, other] = [("click 5 5", first.clone()), ("click 9 9", second.clone())];
+            for lines in [
+                vec![one.clone(), other.clone()],
+                vec![writes.clone(), one.clone(), other.clone()],
+                vec![writes.clone(), one.clone(), writes.clone(), other.clone()],
+            ] {
+                for yes in [true, false] {
+                    less.extend(case.asks_less(yes, &lines).await);
+                }
+            }
+        }
+    }
+    assert!(less.is_empty(), "{}: {:#?}", less.len(), &less[..less.len().min(40)]);
+}
+
+/// As the eyes tell a button that its app gives no name: by what stands on it.
+fn reads(words: &str) -> Element {
+    Element {
+        label: words.into(),
+        is_boxed: true,
+        ..element("AXButton", "")
+    }
+}
+
+/// "Go on" does not say what it does. Where they read it on a button without a name, that takes no question away and adds
+/// none, now and after a yes or a no.
+#[tokio::test]
+async fn a_word_that_says_nothing_asks_as_no_name_does() {
+    let to_three = "write to Ana, Nora and Theo that I am late";
+    let writes = ("type \"llego tarde\"", Some(element("AXTextArea", "Message to Ana")));
+    let mut other = vec![];
+    for case in Case::all(&[ORDERS[0], ORDERS[5], ORDERS[10], to_three], &[None]) {
+        for words in ["Go on", "Search", "Report 12"] {
+            for yes in [true, false] {
+                let clicks = |on: Option<Element>| [("click 5 5", on.clone()), writes.clone(), ("click 9 9", on)];
+                let hears = case.hears(yes, &clicks(Some(reads(words)))).await;
+                let nameless = case.hears(yes, &clicks(None)).await;
+                if hears != nameless {
+                    other.push(format!("{words} {hears:?}, {nameless:?} | {yes} | {}", case.told()));
+                }
+            }
+        }
+    }
+    assert!(
+        other.is_empty(),
+        "{}: {:#?}",
+        other.len(),
+        &other[..other.len().min(40)]
+    );
+}
+
+/// They read it on the card, and so does the model that wrote the line.
+#[tokio::test]
+async fn the_card_says_what_stands_on_a_button_without_a_name() {
+    let desk = careful_desk(Asks::First, None);
+    desk.user
+        .asked_for
+        .replace(AskedFor::in_words("send the photo to Ana and delete it here"));
+    let verdict = judged(&desk.gate_alone(), "", "click 5 5", Some(&Arc::new(reads("Go on")))).await;
+    assert_eq!(desk.heard().last().unwrap(), "asked: Press “Go on”?");
+    assert_eq!(
+        (verdict.target.clone(), verdict.on().as_deref()),
+        (None, Some("\"Go on\""))
+    );
+}
