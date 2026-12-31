@@ -2,6 +2,7 @@
 //! the user's screen.
 
 pub mod choosing;
+pub mod options;
 mod picture;
 pub mod samples;
 

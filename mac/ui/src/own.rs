@@ -81,12 +81,14 @@ pub struct Own {
 }
 
 /// Whether the app opens when the user logs in.
+#[derive(Clone)]
 pub struct Login {
     pub state: login_item::State,
     pub trouble: Option<Trouble>,
 }
 
 /// It is not as they wanted.
+#[derive(Clone)]
 pub struct Trouble {
     pub wanted: bool,
     /// What macOS says of it.
