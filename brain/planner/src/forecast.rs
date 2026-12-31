@@ -14,7 +14,8 @@ use std::sync::Arc;
 
 use dardo_gate::keys::{Held, is_delete_key, is_focus_key};
 use dardo_gate::{
-    Landing, Takes, copies, gets_to_nobody, hides, is_search, keeps_return, leaves_field_at, takes, takes_text,
+    Landing, Takes, copies, gets_to_nobody, hides, is_search, keeps_return, leaves_field_at, says_more, takes,
+    takes_text,
 };
 use dardo_kernel::Platform;
 use dardo_lines::keys::{Key, has_line_break, is_modifier};
@@ -52,12 +53,21 @@ fn or_else(first: Option<Found>, second: Found) -> Found {
     found.boxed_local().shared()
 }
 
-/// What a page made a button is only a text, a picture or a row in the list of a window. Whether it is one its app says,
-/// and then both count, that one first. `shown`: as the list has it.
+/// What a page made a button is only a text, a picture or a row in the list of a window, and so is what is in a link.
+/// Whether there is one that says more its app knows, and then both count, that one first. `shown`: as the list has it.
 fn with_a_box(shown: Arc<Element>, there: Asked) -> Vec<Found> {
-    let boxed = only(&there.shared(), |on| on.is_boxed);
+    let listed = shown.clone();
+    let boxed = async move {
+        let there = there.await?;
+        let is_one = there.is_boxed || says_more(&there, &listed);
+        let boxed = || Element {
+            is_boxed: true,
+            ..(*there).clone()
+        };
+        is_one.then(|| Arc::new(boxed()))
+    };
     let shown = known(shown);
-    vec![or_else(Some(boxed), shown.clone()), shown]
+    vec![or_else(Some(boxed.boxed_local().shared()), shown.clone()), shown]
 }
 
 /// The list says of it only what can be read there.
@@ -607,9 +617,10 @@ mod tests {
                 value: "Delete".into(),
                 ..element(role, "")
             };
+            let name = if is_boxed == Some(true) { "Delete" } else { "Report 12" };
             let there = is_boxed.map(|is_boxed| Element {
                 is_boxed,
-                ..element("AXButton", "Delete")
+                ..element("AXButton", name)
             });
             let (list, asked) = (listed([shown]), RefCell::new(vec![]));
             let ask = |place| {
@@ -637,6 +648,43 @@ mod tests {
             assert_eq!(lands(role, press, Some(true)), (String::new(), vec![]), "{role}");
         }
         assert_eq!(lands("AXStaticText", "focus #1", Some(true)).1, []);
+    }
+
+    /// A list has the text and the picture that are in a link by themselves, and the link can say more.
+    #[test]
+    fn what_a_link_says_counts_for_what_is_in_it() {
+        let lands = |shown: Element, link: Element| {
+            let shown = Element {
+                area: Area {
+                    x: 0,
+                    y: 50,
+                    w: 40,
+                    h: 20,
+                },
+                ..shown
+            };
+            let list = listed([shown]);
+            let ask = |_| ready(Some(Arc::new(link.clone()))).boxed_local();
+            let planned = forecast().plan(&line_in("click 10 55", &list), Some(&list), &Report::default(), ask);
+            let on = landing(&planned).targets;
+            on.iter().map(|on| (on.role.clone(), on.is_boxed)).collect::<Vec<_>>()
+        };
+        let text = |words: &str| Element {
+            value: words.into(),
+            ancestor: words.into(),
+            ..element("AXStaticText", "")
+        };
+        let link = |name: &str, help: &str| Element {
+            help: help.into(),
+            ..element("AXLink", name)
+        };
+        let both = |role: &str| vec![("AXLink".to_owned(), true), (role.to_owned(), false)];
+        assert_eq!(lands(text("x"), link("x", "Delete")), both("AXStaticText"));
+        assert_eq!(lands(element("AXImage", "bin"), link("Delete", "")), both("AXImage"));
+        for (words, help) in [("Delete", ""), ("Delete", "Delete"), ("Report 12", "Open it")] {
+            let only = [("AXStaticText".to_owned(), false)];
+            assert_eq!(lands(text(words), link(words, help)), only, "{words}, {help}");
+        }
     }
 
     /// A message keeps the keys when its Return sends it. What was looked for is there then, and has them.

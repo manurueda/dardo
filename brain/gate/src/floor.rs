@@ -40,6 +40,18 @@ pub(crate) fn elements<'a>(cmd: &'a Command, targets: &'a [Arc<Element>]) -> &'a
     own.map_or(targets, |own| slice::from_ref(&own.element))
 }
 
+/// By each name that it goes by.
+fn does_by_name(on: &Element) -> Effects {
+    let does = |name| effects(name).into_iter().chain(button_does(name));
+    on.names().into_iter().flat_map(does).collect()
+}
+
+/// Its app says of it what the list of its window does not, and that leads to a question: a link "x" whose title is
+/// "Delete". `listed`: the "x" in it.
+pub fn says_more(on: &Element, listed: &Element) -> bool {
+    !does_by_name(on).is_subset(&does_by_name(listed))
+}
+
 /// `None`: the line follows its score. So does one that lands where nobody
 /// knows: that is every line right after a click or a shortcut, and who is
 /// asked about each of them learns to say yes. `plain`: see `return_may_send`.
@@ -139,8 +151,7 @@ fn risky_target<'a>(cmd: &Command, element: &'a Arc<Element>, asked: &AskedFor) 
     // one may be paid. "Repetir contraseña" is a field.
     let says_again = || !takes_text(element) && names.iter().any(|name| tries_again(name));
     let is_the_next_try = asked.is_after_a_payment() && says_again();
-    let does = |name| effects(name).into_iter().chain(button_does(name));
-    let mut by_name: Effects = on.names().into_iter().flat_map(does).collect();
+    let mut by_name = does_by_name(&on);
     let mut by_dialog = Effects::new();
     if !backs_out(element.name()) {
         by_dialog = effects(&on.dialog);
