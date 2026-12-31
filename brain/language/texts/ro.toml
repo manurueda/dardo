@@ -2180,6 +2180,8 @@ bad_settings = "{name} nu pornește: configurările lui de pe acest computer con
 not_in_plan = "Abonamentul dvs. {name} nu ajunge pentru Dardo. Alegeți acolo unul mai mare sau alt model."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} s-a închis fără să spună nimic. Încercați din nou."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} de pe acest computer este prea vechi pentru Dardo. Scrieți {command} într-un terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} răspunde, dar Dardo nu v-a putut salva alegerea. {why}"
 

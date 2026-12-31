@@ -2061,6 +2061,8 @@ bad_settings = "{name} tidak bisa dibuka: ada kesalahan di pengaturannya di komp
 not_in_plan = "Paket {name} Anda terlalu kecil untuk Dardo. Pilih paket yang lebih besar di sana, atau model lain."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} berhenti sebelum menjawab apa pun. Coba lagi."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Versi {name} di komputer ini terlalu lama untuk Dardo. Ketik {command} di terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} menjawab, tetapi Dardo tidak bisa menyimpan pengaturan ini. {why}"
 

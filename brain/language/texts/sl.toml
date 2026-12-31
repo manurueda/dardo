@@ -2239,6 +2239,8 @@ bad_settings = "Program {name} se ne zažene: v njegovih nastavitvah na tem rač
 not_in_plan = "Vaš paket {name} ne zadošča za Dardo. Tam izberite večji paket ali drug model."
 # en: {name} closed before it said anything. Try again.
 closed = "Program {name} se je končal, preden je karkoli odgovoril. Poskusite znova."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Program {name} je na tem računalniku prestar za Dardo. Vtipkajte {command} v terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} odgovarja, vendar Dardo ni mogel shraniti vaše izbire. {why}"
 

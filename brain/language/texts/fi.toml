@@ -2121,6 +2121,8 @@ bad_settings = "{name} ei käynnisty: sen asetuksissa tällä tietokoneella on v
 not_in_plan = "{name}-tilauksesi ei riitä Dardolle. Valitse siellä suurempi tilaus tai valitse toinen malli."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} sulkeutui sanomatta mitään. Yritä uudelleen."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Tämän tietokoneen {name} on liian vanha Dardolle. Kirjoita {command} päätteeseen."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} vastaa, mutta Dardo ei voinut tallentaa asetusta. {why}"
 

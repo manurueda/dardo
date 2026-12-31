@@ -2122,6 +2122,8 @@ bad_settings = "{name} ଆରମ୍ଭ ହେଉନାହିଁ: ଏହି କ�
 not_in_plan = "ଆପଣଙ୍କ {name} ପ୍ଲାନ୍ Dardo ପାଇଁ ଯଥେଷ୍ଟ ନୁହେଁ। ସେଠାରେ ବଡ଼ ପ୍ଲାନ୍ ନିଅନ୍ତୁ, କିମ୍ବା ଅନ୍ୟ ମଡେଲ୍ ବାଛନ୍ତୁ।"
 # en: {name} closed before it said anything. Try again.
 closed = "{name} କିଛି କହିବା ପୂର୍ବରୁ ବନ୍ଦ ହୋଇଗଲା। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "ଏହି କମ୍ପ୍ୟୁଟରରେ ଥିବା {name} Dardo ପାଇଁ ବହୁତ ପୁରୁଣା। ଟର୍ମିନାଲରେ {command} ଟାଇପ୍ କରନ୍ତୁ।"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} ଠାରୁ ଉତ୍ତର ଆସୁଛି, କିନ୍ତୁ Dardo ଏହି ସେଟିଂ ସେଭ୍ କରିପାରିଲା ନାହିଁ। {why}"
 

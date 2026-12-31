@@ -2121,6 +2121,8 @@ bad_settings = "{name} start niet: in de instellingen ervan op deze computer zit
 not_in_plan = "Je {name}-abonnement is te klein voor Dardo. Kies daar een groter abonnement, of een ander model."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} stopte zonder iets te zeggen. Probeer het opnieuw."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} op deze computer is te oud voor Dardo. Typ {command} in de terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} antwoordt, maar Dardo kon de instelling niet bewaren. {why}"
 

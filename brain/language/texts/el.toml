@@ -2159,6 +2159,8 @@ bad_settings = "Το {name} δεν ξεκινά: οι ρυθμίσεις του 
 not_in_plan = "Η συνδρομή σας στο {name} δεν αρκεί για το Dardo. Επιλέξτε εκεί μια μεγαλύτερη ή άλλο μοντέλο."
 # en: {name} closed before it said anything. Try again.
 closed = "Το {name} έκλεισε πριν πει οτιδήποτε. Δοκιμάστε ξανά."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Το {name} σε αυτόν τον υπολογιστή είναι πολύ παλιό για το Dardo. Πληκτρολογήστε {command} σε ένα τερματικό."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "Το {name} απαντά, αλλά το Dardo δεν μπόρεσε να αποθηκεύσει την επιλογή σας. {why}"
 

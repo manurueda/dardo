@@ -2121,6 +2121,8 @@ bad_settings = "{name} మొదలవడం లేదు: ఈ కంప్య�
 not_in_plan = "మీ {name} ప్లాన్ Dardoకు సరిపోదు. అక్కడ పెద్ద ప్లాన్‌ను, లేదా మరో AI మోడల్‌ను ఎంచుకోండి."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} ఏమీ చెప్పకుండానే ముగిసింది. మళ్లీ ప్రయత్నించండి."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "ఈ కంప్యూటర్‌లోని {name} Dardoకు చాలా పాతది. టెర్మినల్‌లో {command} అని టైప్ చేయండి."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} జవాబు ఇస్తోంది, కానీ Dardo ఈ సెట్టింగ్‌ను సేవ్ చేయలేకపోయింది. {why}"
 

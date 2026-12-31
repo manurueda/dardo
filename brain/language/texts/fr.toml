@@ -2121,6 +2121,8 @@ bad_settings = "{name} ne démarre pas : ses réglages sur cet ordinateur cont
 not_in_plan = "Votre abonnement {name} ne suffit pas pour Dardo. Prenez-y un abonnement supérieur, ou choisissez un autre modèle."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} s’est arrêté sans rien dire. Réessayez."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Sur cet ordinateur, {name} est trop ancien pour Dardo. Tapez {command} dans un terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} répond, mais Dardo n’a pas pu enregistrer votre choix. {why}"
 

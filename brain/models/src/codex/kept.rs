@@ -229,7 +229,7 @@ mod tests {
     }
 
     /// Its model has tools that nobody gave it. They are named to it, and if it goes for them
-    /// all the same the user reads what helps: a new ChatGPT, and no other words.
+    /// all the same the user reads what helps: a new one, and no other words.
     #[tokio::test(flavor = "local")]
     async fn an_old_codex_is_what_has_to_change() {
         let too_old = |why: &ModelError| matches!(why.trouble(), Some(Trouble::TooOld { .. }));

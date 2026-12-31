@@ -2121,6 +2121,8 @@ bad_settings = "{name} തുറക്കുന്നില്ല: ഈ കമ്
 not_in_plan = "നിങ്ങളുടെ {name} പ്ലാൻ Dardo-യ്ക്ക് മതിയാകില്ല. അവിടെ വലിയ പ്ലാൻ എടുക്കൂ, അല്ലെങ്കിൽ മറ്റൊരു AI മോഡൽ തിരഞ്ഞെടുക്കൂ."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} ഒന്നും പറയാതെ അവസാനിച്ചു. വീണ്ടും ശ്രമിക്കൂ."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "ഈ കമ്പ്യൂട്ടറിലെ {name} Dardo-യ്ക്ക് വളരെ പഴയതാണ്. ടെർമിനലിൽ {command} എന്ന് ടൈപ്പ് ചെയ്യൂ."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} മറുപടി തരുന്നുണ്ട്, പക്ഷേ ഈ സെറ്റിംഗ് സേവ് ചെയ്യാൻ Dardo-യ്ക്കായില്ല. {why}"
 

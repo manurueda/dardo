@@ -2180,6 +2180,8 @@ bad_settings = "Програма {name} не запускається: у її �
 not_in_plan = "Вашої підписки {name} не вистачає для Dardo. Виберіть там більшу підписку або іншу модель."
 # en: {name} closed before it said anything. Try again.
 closed = "Програма {name} завершила роботу, нічого не відповівши. Спробуйте ще раз."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Програма {name} на цьому компʼютері застара для Dardo. Введіть {command} у терміналі."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} відповідає, але Dardo не вдалося зберегти ваш вибір. {why}"
 

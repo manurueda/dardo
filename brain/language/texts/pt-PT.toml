@@ -2160,6 +2160,8 @@ bad_settings = "O {name} não abre: há um erro nas definições dele neste comp
 not_in_plan = "O seu plano do {name} é demasiado pequeno para o Dardo. Escolha lá um maior ou outro modelo."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} fechou-se sem dizer nada. Tente outra vez."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "O {name} neste computador é demasiado antigo para o Dardo. Escreva {command} num terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} responde, mas o Dardo não conseguiu guardar a sua escolha. {why}"
 

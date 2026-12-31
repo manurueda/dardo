@@ -2357,6 +2357,8 @@ bad_settings = "لا يبدأ تشغيل {name}: في إعداداته على ه
 not_in_plan = "اشتراكك في {name} أصغر مما يحتاج إليه Dardo. اختر هناك اشتراكًا أكبر، أو اختر نموذجًا آخر."
 # en: {name} closed before it said anything. Try again.
 closed = "توقّف {name} قبل أن يقول شيئًا. أعد المحاولة."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "إصدار {name} على هذا الكمبيوتر قديم جدًا بالنسبة إلى Dardo. اكتب {command} في الوحدة الطرفية."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "يصل الرد من {name}، لكن تعذّر على Dardo حفظ هذا الإعداد. {why}"
 

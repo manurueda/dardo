@@ -2060,6 +2060,8 @@ bad_settings = "{name} không mở được: phần cài đặt của chương t
 not_in_plan = "Gói {name} của bạn quá nhỏ đối với Dardo. Hãy chọn gói lớn hơn ở đó, hoặc chọn mô hình khác."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} đã đóng mà chưa trả lời gì. Hãy thử lại."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} trên máy tính này quá cũ đối với Dardo. Hãy gõ {command} trong terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} có trả lời, nhưng Dardo không lưu được cài đặt này. {why}"
 

@@ -2180,6 +2180,8 @@ bad_settings = "Program {name} ne pokreće se: u njegovim je postavkama na ovom 
 not_in_plan = "Vaš {name} plan nije dovoljan za Dardo. Ondje odaberite veći plan ili odaberite drugi model."
 # en: {name} closed before it said anything. Try again.
 closed = "Program {name} završio je prije nego što je išta odgovorio. Pokušajte ponovno."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Program {name} na ovom je računalu prestar za Dardo. Upišite {command} u terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} odgovara, ali Dardo nije mogao spremiti vaš odabir. {why}"
 

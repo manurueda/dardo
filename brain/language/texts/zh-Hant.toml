@@ -2062,6 +2062,8 @@ bad_settings = "{name} 啟動不了：它在這台電腦上的設定有錯誤。
 not_in_plan = "你的 {name} 方案不夠 Dardo 用。請在那裡換成更大的方案，或是換一個模型。"
 # en: {name} closed before it said anything. Try again.
 closed = "{name} 什麼都沒說就結束了。請再試一次。"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "這台電腦上的 {name} 對 Dardo 來說太舊了。請在終端機裡輸入{command}。"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} 能正常回答，但 Dardo 無法把這項設定儲存下來。{why}"
 

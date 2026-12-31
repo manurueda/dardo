@@ -1668,6 +1668,8 @@ too_old = "{name} on this computer is too old for Dardo. Get the new one here: {
 bad_settings = "{name} does not start: its settings on this computer have a mistake. Take another model."
 not_in_plan = "Your {name} plan is too small for Dardo. Take a larger one there, or another model."
 closed = "{name} closed before it said anything. Try again."
+# Too old as well, where no app brings the new one: "name" is "Codex", "command" is "codex update".
+too_old_update = "{name} on this computer is too old for Dardo. Type {command} in a terminal."
 not_kept = "{name} answers, but Dardo could not save your choice. {why}"
 
 # This one is no reason why not: whoever is about to take one of them reads it before. They pay for each word that is read.

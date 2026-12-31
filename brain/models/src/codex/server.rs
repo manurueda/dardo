@@ -4,7 +4,7 @@
 
 use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::{HashMap, VecDeque};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Stdio;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -23,7 +23,7 @@ use tokio::time::timeout;
 
 use super::SIGN_IN_HINT;
 use super::choices::Models;
-use super::launch::Launch;
+use super::launch::{Launch, too_old};
 use super::problem::{HAS_TOOLS, last_words, late, more_in, not_ready, not_started, odd, problem, stopped};
 use crate::program::Program;
 
@@ -46,7 +46,7 @@ thread_local! {
 }
 
 pub struct Server {
-    program: PathBuf,
+    program: Program,
     launch: Launch,
     /// The process, with whoever writes to it and whoever reads it. `None`: it was told to end.
     running: Option<(Child, [Job<()>; 2])>,
@@ -96,7 +96,7 @@ impl Server {
     }
 
     fn is_running(&self, codex: &Program, launch: &Launch) -> bool {
-        !self.has_stopped() && self.program == codex.path() && self.launch == *launch
+        !self.has_stopped() && self.program.path() == codex.path() && self.launch == *launch
     }
 
     pub fn models(&self) -> &Models {
@@ -106,6 +106,11 @@ impl Server {
     /// Whether its models have tools that Dardo did not give them.
     pub fn is_old(&self) -> bool {
         self.launch.is_old()
+    }
+
+    /// `why` is for the diary.
+    pub fn too_old(&self, why: &str) -> ModelError {
+        too_old(why, &self.program, &self.launch.version)
     }
 
     pub fn has_stopped(&self) -> bool {
@@ -128,7 +133,7 @@ impl Server {
         // The input ends with the last who may write to it, and whoever reads does not count.
         let reader = read(stdout, stderr, inbox.clone(), input.downgrade());
         Ok(Server {
-            program: codex.path().to_owned(),
+            program: codex.clone(),
             launch: launch.clone(),
             running: Some((child, [Job::spawn(write(stdin, lines)), Job::spawn(reader)])),
             input,

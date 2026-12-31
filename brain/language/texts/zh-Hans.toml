@@ -2062,6 +2062,8 @@ bad_settings = "{name} 启动不了：它在这台电脑上的设置有错误。
 not_in_plan = "你的 {name} 订阅不够 Dardo 用。请在那里换一个更大的订阅，或者换一个模型。"
 # en: {name} closed before it said anything. Try again.
 closed = "{name} 什么都没说就退出了。请再试一次。"
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "这台电脑上的 {name} 对 Dardo 来说太旧了。请在终端里输入{command}。"
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} 能正常回答，但 Dardo 没能把这项设置保存下来。{why}"
 

@@ -2060,6 +2060,8 @@ bad_settings = "{name} tidak dapat dibuka: ada kesilapan dalam setingnya pada ko
 not_in_plan = "Pelan {name} anda terlalu kecil untuk Dardo. Pilih pelan yang lebih besar di sana, atau model lain."
 # en: {name} closed before it said anything. Try again.
 closed = "{name} berhenti sebelum menjawab apa-apa. Cuba lagi."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Versi {name} pada komputer ini terlalu lama untuk Dardo. Taip {command} dalam terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} menjawab, tetapi Dardo tidak dapat menyimpan seting ini. {why}"
 
