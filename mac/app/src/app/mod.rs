@@ -101,6 +101,7 @@ use offering::Line;
 use patience::Patience;
 use session::Broken;
 use signing_in::SignedOut;
+use telling::Announced;
 use unseen::Awaited;
 use usage::Asking;
 use waits::Waits;
@@ -159,8 +160,8 @@ struct App {
     /// Of the last card about money: what comes of that stands on it, whatever they talk in by
     /// then.
     payment_tongue: Tongue,
-    /// Of the last card that goes by itself, and whether money goes out by it.
-    announced: (Tongue, bool),
+    /// The last thing that went by itself, or is about to.
+    announced: Option<Announced>,
     wants: Wants,
     /// Why nothing goes on until the user wants something again.
     broken: Option<Broken>,
@@ -420,7 +421,7 @@ impl App {
             news: welcomed.then(|| News::after(known)).flatten(),
             tongue,
             payment_tongue: tongue,
-            announced: (tongue, false),
+            announced: None,
             ports,
             wishes,
             seen,

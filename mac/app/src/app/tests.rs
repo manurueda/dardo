@@ -3668,6 +3668,25 @@ async fn nothing_goes_by_itself_behind_a_locked_screen() {
     assert_eq!(answers(&world), [("q1".into(), false)]);
 }
 
+/// They ask for something and lock it, before it has gone.
+#[tokio::test(flavor = "local")]
+async fn what_counts_down_is_a_question_once_the_screen_is_locked() {
+    let payment = json!({"confirm_id": "q1", "summary": "Pay $5", "countdown_s": 60.0, "by_itself": true, "pays": true, "payment": {}});
+    let press = json!({"confirm_id": "q1", "summary": "Press Send", "countdown_s": 60.0, "by_itself": true});
+    for (about, asks) in [(payment, "Pay $5?"), (press, "Press Send?")] {
+        let world = World::ready().await;
+        world.say("confirm.request", about).await;
+        after(1.0).await;
+        world.mac.locked.set(true);
+        after(20.0).await;
+        assert_eq!((answers(&world), world.scene().asks.as_deref()), (vec![], Some(asks)));
+        assert_eq!(world.view().status(), Status::Asking);
+        world.mac.locked.set(false);
+        world.touch(Touch::Yes).await;
+        assert_eq!(answers(&world), [("q1".into(), true)]);
+    }
+}
+
 /// The count of the app is only for what goes by itself.
 #[tokio::test(flavor = "local")]
 async fn there_is_time_to_think_about_a_question() {

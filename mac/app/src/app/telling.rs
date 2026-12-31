@@ -9,7 +9,7 @@ use dardo_instant::is_unfinished;
 use dardo_language::Written;
 use dardo_lines::{Fault, Verb};
 use dardo_protocol::brain::{By, LiveTranscript, Paid, Speaker, numbered};
-use dardo_protocol::{ErrorEvent, Label, TaskUpdated};
+use dardo_protocol::{ErrorEvent, Label, Payment, TaskUpdated};
 use dardo_providers::find;
 use dardo_stage::{Stage, Stops, Touch, Waits, Way};
 use dardo_text::tongue::Tongue;
@@ -28,6 +28,19 @@ use crate::show::{self, now};
 use crate::tongue::{asks, pay_words, send_words, stops, theirs};
 use crate::view::Rehearsal;
 use crate::words;
+
+/// What goes by itself in a moment, as the brain said it.
+pub(super) struct Announced {
+    /// `about` is told in it.
+    tongue: Tongue,
+    about: String,
+    /// It goes out by that.
+    is_money: bool,
+    pays: Option<Payment>,
+    since: Instant,
+    /// So long the brain waits for an answer.
+    within: Option<Duration>,
+}
 
 impl App {
     pub(super) async fn told(&mut self, news: open::News) {
@@ -128,11 +141,20 @@ impl App {
                 by_itself: true,
                 is_money,
                 pays,
+                within,
                 ..
             } if !self.ports.mac.is_locked() => {
                 let tongue = self.tongue.beside(language.as_deref());
-                self.announced = (tongue, is_money);
-                let (how, lasts) = self.how_to_stop_it();
+                let announced = Announced {
+                    tongue,
+                    about: about.clone(),
+                    is_money,
+                    pays: pays.clone(),
+                    since: Instant::now(),
+                    within,
+                };
+                let (how, lasts) = self.how_to_stop_it(&announced);
+                self.announced = Some(announced);
                 let stage = &mut self.show.stage;
                 match pays {
                     Some(payment) => {
@@ -328,6 +350,8 @@ impl App {
         };
         match touch {
             Touch::Stop => self.stop(),
+            // Nobody presses anything there: its time was over.
+            Touch::Yes if self.ports.mac.is_locked() => self.asks_instead(),
             Touch::Yes | Touch::No => self.answers(touch == Touch::Yes),
             Touch::Copy(text) => self.ports.mac.copy(&text),
             Touch::Report(says) => {
@@ -394,23 +418,44 @@ impl App {
         goes_by_itself && self.view.settings.ultra_fast && !self.ports.mac.is_locked()
     }
 
-    /// What goes by itself, by the settings of now: how they stop it, and for how long.
-    fn how_to_stop_it(&self) -> (Stops, Duration) {
-        let (tongue, is_money) = self.announced;
+    /// By the settings of now, and for how long.
+    fn how_to_stop_it(&self, announced: &Announced) -> (Stops, Duration) {
         let settings = &self.view.settings;
-        let seconds = if is_money {
+        let seconds = if announced.is_money {
             settings.countdown_of_money()
         } else {
             settings.countdown
         };
         let is_heard = settings.live && self.live.is_on() && self.hears();
-        (stops(tongue, is_heard), Duration::from_secs(seconds.into()))
+        let how = stops(announced.tongue, is_heard);
+        (how, Duration::from_secs(seconds.into()))
     }
 
     /// They changed one of the two while it counts down.
     pub(super) fn announces_again(&mut self) {
-        let (how, lasts) = self.how_to_stop_it();
-        self.show.stage.begins_again(how, lasts, now());
+        if let Some(announced) = &self.announced {
+            let (how, lasts) = self.how_to_stop_it(announced);
+            self.show.stage.begins_again(how, lasts, now());
+        }
+    }
+
+    /// They locked the screen while it counted down. Nobody can see it there and stop it, so
+    /// it is a question from then on.
+    fn asks_instead(&mut self) {
+        let Some(announced) = self.announced.take() else {
+            return self.answers(false);
+        };
+        let tongue = announced.tongue;
+        let about = tongue.texts().asks.asked(&announced.about);
+        let gone = announced.since.elapsed();
+        let within = announced.within.map(|within| within.saturating_sub(gone));
+        self.is_at(Label::Asking, false);
+        self.reads(&about);
+        let stage = &mut self.show.stage;
+        match announced.pays {
+            Some(payment) => stage.ask_to_pay(payment, about, pay_words(tongue), now()),
+            None => stage.ask(asks(tongue, about), within, now()),
+        }
     }
 
     /// To what waits for them. Nobody has to hear the rest of the question.
