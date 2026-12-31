@@ -446,8 +446,8 @@ very_high = "Zelo visok"
 highest = "Najvišji"
 # en: {name} (recommended)
 recommended = "{name} (priporočeno)"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "Model {model} vam ni na voljo, zato nadaljuje {other}."
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "Model {model} vam ni na voljo, zato nadaljuje {other}, dokler ne izberete drugega modela."
 
 # en: Find another
 find_another = "Poišči drugega"

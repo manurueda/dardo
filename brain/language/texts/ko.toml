@@ -429,8 +429,8 @@ very_high = "매우 높음"
 highest = "최고"
 # en: {name} (recommended)
 recommended = "{name}(권장)"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "{model}은(는) 사용할 수 없어서 {other}이(가) 이어서 해요."
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model}은(는) 사용할 수 없어서, 다른 모델을 고를 때까지 {other}이(가) 이어서 해요."
 
 # en: Find another
 find_another = "다른 AI 찾기"

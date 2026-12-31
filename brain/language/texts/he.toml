@@ -444,8 +444,8 @@ very_high = "גבוה מאוד"
 highest = "מרבי"
 # en: {name} (recommended)
 recommended = "{name} (מומלץ)"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "המודל {model} לא זמין לך, ולכן {other} ממשיך."
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "המודל {model} לא זמין לך, ולכן {other} ממשיך עד שבוחרים מודל אחר."
 
 # en: Find another
 find_another = "חיפוש שירות אחר"

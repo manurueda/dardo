@@ -458,8 +458,8 @@ very_high = "مرتفع جدًا"
 highest = "الأقصى"
 # en: {name} (recommended)
 recommended = "{name} (موصى به)"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "النموذج {model} غير متاح لك، لذلك يتابع {other}."
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "النموذج {model} غير متاح لك، لذلك يتابع {other} إلى أن تختار نموذجًا آخر."
 
 # en: Find another
 find_another = "البحث عن خدمة أخرى"

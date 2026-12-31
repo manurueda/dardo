@@ -287,7 +287,8 @@ async fn both_have_the_name_that_their_list_has() {
     config.chosen.refuse("claude-code", OPUS, &sonnet);
     settle().await;
     let said = world.scene().bubble.unwrap_or_default();
-    assert_eq!(said, "Opus 5.6 is not available to you, so Sonnet 5.6 goes on.");
+    let told = "Opus 5.6 is not available to you, so Sonnet 5.6 goes on until you choose another.";
+    assert_eq!(said, told);
 }
 
 /// They come back to an AI, and the model that they had there is refused.

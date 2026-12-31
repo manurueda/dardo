@@ -416,9 +416,9 @@ highest = "Highest"
 # In the open menus, for the one that did best with Dardo. "name" is a model or one of those words, and what is
 # around it is paler.
 recommended = "{name} (recommended)"
-# On a card, when an AI does not give this user the model that they chose. "other" thinks instead, at once.
-# Both are names of models, such as "Opus 5.6" and "Sonnet 5.6".
-goes_on_with = "{model} is not available to you, so {other} goes on."
+# On a card, when an AI does not give this user the model that they chose. "other" thinks instead, at once, and
+# may cost more, so they read how long that holds. Both are names of models, such as "Opus 5.6" and "Sonnet 5.6".
+goes_on_with = "{model} is not available to you, so {other} goes on until you choose another."
 
 # In a field to look for somebody else, and under it when nobody has that name.
 find_another = "Find another"

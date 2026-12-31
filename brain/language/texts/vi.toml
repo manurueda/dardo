@@ -429,8 +429,8 @@ very_high = "Rất cao"
 highest = "Cao nhất"
 # en: {name} (recommended)
 recommended = "{name} (nên dùng)"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "Bạn không dùng được {model}, nên {other} làm tiếp."
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "Bạn không dùng được {model}, nên {other} làm tiếp cho đến khi bạn chọn mô hình khác."
 
 # en: Find another
 find_another = "Tìm dịch vụ khác"

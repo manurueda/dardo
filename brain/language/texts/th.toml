@@ -429,8 +429,8 @@ very_high = "สูงมาก"
 highest = "สูงสุด"
 # en: {name} (recommended)
 recommended = "{name} (แนะนำ)"
-# en: {model} is not available to you, so {other} goes on.
-goes_on_with = "คุณใช้ {model} ไม่ได้ {other} จึงทำต่อ"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "คุณใช้ {model} ไม่ได้ {other} จึงทำต่อจนกว่าคุณจะเลือกโมเดลอื่น"
 
 # en: Find another
 find_another = "ค้นหาบริการอื่น"
