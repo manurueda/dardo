@@ -10,6 +10,7 @@ use dardo_system::{App, Process};
 
 use super::Runner;
 use super::apps::presses_in_front;
+use super::open::SHOWS_WITHIN;
 use super::send::{FORWARD, is_so_within};
 use crate::brake::Ticket;
 use crate::echo::app_of;
@@ -25,6 +26,8 @@ pub(super) struct Awaited {
     /// `None`: it ended at once. What it opened in turn can still come.
     pub app: Option<Process>,
     pub asked: Instant,
+    /// Its tab comes a moment after the browser.
+    pub is_link: bool,
     /// Once the user has stopped the lines, the next ones go where they are.
     pub ticket: Ticket,
     pub before: Before,
@@ -76,6 +79,9 @@ impl Runner {
             return Ok(());
         }
         if is_so_within(FORWARD, ticket, || self.has_come(awaited)) {
+            // Some browsers never tell which tab is the new one.
+            let left = SHOWS_WITHIN.saturating_sub(awaited.asked.elapsed());
+            is_so_within(left, ticket, || !awaited.is_link || self.came_up.is_known());
             self.awaited = None;
             return Ok(());
         }

@@ -2,7 +2,7 @@
 //! nobody else: often a terminal is there still, with an agent in it that takes a text
 //! for an order.
 
-use super::again::drive;
+use super::again::{BROWSER, NEWS, PLAN, browsing, drive};
 use super::*;
 
 const TERMINAL: i32 = 700;
@@ -281,6 +281,27 @@ fn what_is_there_gets_its_keys_at_once() {
         world.goes_at_once(Order::Open("Chat".into()), &drive(), "it was in front");
         world.goes_at_once(Order::Act(key), &drive(), "it was in front");
     }
+}
+
+/// The browser is in front already, with another page that may have the caret.
+#[test]
+fn the_page_before_gets_nothing_that_is_typed_after_a_link() {
+    let ways = [(0, NEWS), (30, NEWS), (0, PLAN)];
+    each(&ways, |(slow, link)| {
+        for key in keys() {
+            let (mut world, web) = browsing();
+            world.desk.bring_forward(BROWSER);
+            web.inside().slow = slow;
+            assert!(world.open(link, &drive()).is_ok());
+            let on = Arc::new(OnceLock::new());
+            let (told, browser) = (on.clone(), web.clone());
+            world.sent.after(1, move || {
+                let _ = told.set(browser.shows());
+            });
+            world.goes_at_once(Order::Act(key), &drive(), link);
+            assert_eq!(on.get().map(String::as_str), Some(link));
+        }
+    });
 }
 
 /// It lives in the menu bar, or shows a panel that nobody can tell from others. What is typed

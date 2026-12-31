@@ -92,6 +92,7 @@ impl Runner {
                 name: opened.name.clone(),
                 app,
                 asked,
+                is_link: matches!(opening, Opening::Link { .. }),
                 ticket: ticket.clone(),
                 before,
             });
