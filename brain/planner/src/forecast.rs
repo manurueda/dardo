@@ -71,7 +71,7 @@ fn with_a_box(shown: Arc<Element>, there: Asked) -> Vec<Found> {
 
 /// The list says of it only what can be read there.
 fn only_shows(listed: &Element) -> bool {
-    ["AXStaticText", "AXImage", "AXCell", "AXRow"].contains(&listed.role.as_str())
+    ["AXStaticText", "AXImage", "AXCell", "AXRow", "AXGroup"].contains(&listed.role.as_str())
 }
 
 /// What has the `keys`, if that hides what is in it. `by`: and only if this is a command that copies.
@@ -632,7 +632,7 @@ mod tests {
         };
         let (click, press) = ("click 10 55", "press #1");
         let middle = |text| if text == click { (10, 55) } else { (20, 60) };
-        for role in ["AXStaticText", "AXImage", "AXCell", "AXRow"] {
+        for role in ["AXStaticText", "AXImage", "AXCell", "AXRow", "AXGroup"] {
             for text in [click, press] {
                 let asked = vec![Where::Under(middle(text))];
                 let both = format!("AXButton{role}");
