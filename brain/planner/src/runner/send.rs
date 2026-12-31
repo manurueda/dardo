@@ -320,7 +320,7 @@ impl Runner {
         // What has neither a place nor goes to the keys is not to be found here.
         let is_found_here = !places.is_empty() || !cmd.keys().is_empty() || cmd.typed().is_some();
         let is_ours_to_look = verdict.pays && is_found_here && hands.can_tell(places);
-        let Some(then) = verdict.target.as_ref().filter(|_| is_ours_to_look) else {
+        let Some(then) = verdict.shown().filter(|_| is_ours_to_look) else {
             return Ok(None);
         };
         let latest = clock.now() + TELLS_WITHIN;
@@ -616,7 +616,7 @@ impl Runner {
             return false;
         };
         let there = self.parts.hands.under(at, frame).await;
-        there.zip(verdict.target.as_ref()).is_some_and(|(now, then)| {
+        there.zip(verdict.shown()).is_some_and(|(now, then)| {
             now.is_as_it_was(then) || verdict.pays && is_still(then, &now) && costs_the_same(then, &now)
         })
     }
