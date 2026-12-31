@@ -92,16 +92,16 @@ impl Offer {
             (Is::Service { key, .. }, _) => key.is_none().then(|| provider.no_key(choose_in)),
             (Is::Server(found), _) => found.trouble(provider, choose_in),
         }
+    }
 
-        /// Its program is on this computer and does not run. `Some(true)`: it is an app.
-        pub fn closed(&self) -> Option<bool> {
-            match &self.is {
-                Is::Server(Found {
-                    models: Err(NoList::Closed { is_app }),
-                    ..
-                }) => Some(*is_app),
-                _ => None,
-            }
+    /// Its program is on this computer and does not run. `Some(true)`: it is an app.
+    pub fn closed(&self) -> Option<bool> {
+        match &self.is {
+            Is::Server(Found {
+                models: Err(NoList::Closed { is_app }),
+                ..
+            }) => Some(*is_app),
+            _ => None,
         }
     }
 }
