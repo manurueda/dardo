@@ -259,7 +259,11 @@ fn under(view: &View, own: &Own, choosing: &Choosing) -> Vec<Row> {
         Trouble::NoAddress { .. } | Trouble::BadAddress { .. } => on.address(pick, Some(&trouble), all),
         // Whatever it is called, it may be somewhere else.
         Trouble::Away { .. } if choosing.seat == Seat::Server => on.address(pick, Some(&trouble), all),
-        Trouble::WhichModel { models, .. } => {
+        // A page of the web, or another program: it answers, and has no models to take one of.
+        Trouble::WhichModel { models, .. } if models.is_empty() && choosing.seat == Seat::Server => {
+            on.address(pick, Some(&trouble), all)
+        }
+        Trouble::WhichModel { models, .. } if !models.is_empty() => {
             let first = (String::new(), says.choose_one.to_owned());
             let models = models.iter().map(|model| (model.clone(), model.clone()));
             let menu = choice(
@@ -732,6 +736,21 @@ mod tests {
         assert!(they.does().is_empty(), "that is none");
         they.page().choose("Which model?", "two", &mut they.own);
         assert_eq!(they.does(), ["takes openai-compatible two http://ada.example:8081/v1"]);
+        // What answers there may be no such server at all.
+        let mut they = They::see(ready());
+        they.press("Your server")
+            .page()
+            .write(field, "https://ada.example", &mut they.own);
+        they.does();
+        they.hears(
+            1,
+            Some(Err(Trouble::WhichModel {
+                of: "x",
+                models: vec![],
+            })),
+        );
+        assert_eq!(they.words(), "No answer. Check the address");
+        assert!(they.page().has(field), "to write another one");
         // The one that thinks is away, and they see at once which one that is.
         let mut they = They::see(with_thinker("vllm", "one", ready()));
         let now = they.view.thinker.as_mut().unwrap();
