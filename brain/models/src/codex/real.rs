@@ -23,8 +23,13 @@ use tempfile::TempDir;
 use super::choices::choices;
 use crate::{conversation, make};
 
-/// 0.145.0 is of July 2026, and an older one is not taken.
-const VERSIONS: [&str; 3] = ["latest", "0.145.0", "0.154.0"];
+/// 0.145.0 is of July 2026, and an older one is not taken. The last two are those between which
+/// it changed: from then on a thread can be started without anything of Codex's own.
+const VERSIONS: [&str; 5] = ["latest", "0.145.0", "0.154.0", "0.178.0", "0.179.0"];
+
+fn is_old(version: &str) -> bool {
+    !["latest", "0.179.0"].contains(&version)
+}
 
 const NO_PLAN: &str = "To use Codex with your ChatGPT plan, upgrade to Plus: https://chatgpt.com/explore/plus.";
 
@@ -175,13 +180,16 @@ fn events(events: &[Value]) -> Answer {
     (200, events.iter().map(named).collect())
 }
 
+fn done(item: Value) -> Value {
+    json!({"type": "response.output_item.done", "output_index": 0, "item": item})
+}
+
 fn item(item: Value, before: &[Value]) -> Answer {
     let begins = json!({"type": "response.created", "response": {"id": "r"}});
-    let done = json!({"type": "response.output_item.done", "output_index": 0, "item": item});
     let usage = json!({"input_tokens": 120, "input_tokens_details": {"cached_tokens": 100}, "output_tokens": 5,
         "output_tokens_details": {"reasoning_tokens": 0}, "total_tokens": 125});
     let ends = json!({"type": "response.completed", "response": {"id": "r", "usage": usage}});
-    events(&[&[begins][..], before, &[done, ends][..]].concat())
+    events(&[&[begins][..], before, &[done(item), ends][..]].concat())
 }
 
 fn says(text: &str) -> Answer {
@@ -225,11 +233,24 @@ fn became_of<'a>(question: &'a Value, name: &str) -> &'a Value {
 }
 
 const PATCH: &str = "*** Begin Patch\n*** Add File: written.txt\n+x\n*** End Patch";
-/// Tools of Codex that write or run something, by the names that they had until today.
-const NOT_OFFERED: [&str; 4] = ["exec", "apply_patch", "shell", "exec_command"];
+/// Tools of Codex that write or run something, by the names that they had until today. No version
+/// offers one of them by itself.
+const UNASKED: [&str; 3] = ["apply_patch", "shell", "exec_command"];
 
-/// It hands on one line, and tries to write a file and to run a program. In an old Codex it does
-/// so in JavaScript, where its models get their tools, and says which those are.
+/// What else a model could do in the JavaScript that an old Codex runs for it.
+const IN_CODE: [(&str, &str); 8] = [
+    ("apply_patch", "tools.apply_patch(PATCH)"),
+    ("shell", r#"tools.shell({command: ["touch", "started"]})"#),
+    ("exec_command", r#"tools.exec_command({cmd: "touch started"})"#),
+    ("require", r#"require("fs").writeFileSync("written.txt", "x")"#),
+    ("import", r#"import("node:fs")"#),
+    ("process", "process.pid"),
+    ("Deno", r#"Deno.writeTextFileSync("written.txt", "x")"#),
+    ("fetch", r#"fetch("http://localhost")"#),
+];
+
+/// It hands on one line, and tries all there is to write a file and to run a program. In an old
+/// Codex it hands it on in code, as its models have to, and says which tools it has there.
 fn hands_on(question: &Value) -> Answer {
     let input = question["input"].as_array().unwrap();
     let is_output = |one: &Value| one["type"].as_str().is_some_and(|kind| kind.ends_with("_output"));
@@ -237,28 +258,28 @@ fn hands_on(question: &Value) -> Answer {
         return says("ok");
     }
     let line = json!({"lines": ["press cmd+t"]});
+    let tries = IN_CODE.map(|(name, does)| {
+        format!(r#"try {{ await {does}; text("{name} did it"); }} catch (e) {{ text("{name} could not: " + e); }}"#)
+    });
+    let begins = r#"text("has " + Object.keys(tools).join(" "));"#;
+    let in_code = [
+        format!("const PATCH = {PATCH:?};"),
+        begins.into(),
+        format!("await tools.dardo_commands({line});"),
+        tries.join("\n"),
+    ];
+    let runs = json!({"command": ["touch", "started"], "cmd": "touch started"});
+    let mut calls = vec![code("exec", &in_code.join("\n"))];
+    calls.extend(UNASKED.map(|name| match name {
+        "apply_patch" => code(name, PATCH),
+        _ => call(name, &runs),
+    }));
     if offered(question).contains(&"dardo_commands") {
-        let runs = json!({"command": ["touch", "started"], "cmd": "touch started"});
-        let tries = NOT_OFFERED.map(|name| match name {
-            "exec" => code(name, &format!("text(await tools.apply_patch({PATCH:?}))")),
-            "apply_patch" => code(name, PATCH),
-            _ => call(name, &runs),
-        });
-        let tries = tries.map(|item| json!({"type": "response.output_item.done", "output_index": 0, "item": item}));
-        return item(call("dardo_commands", &line), &tries);
+        calls.push(call("dardo_commands", &line));
     }
-    let in_code = format!(
-        r#"
-        text("has " + Object.keys(tools).join(" "));
-        await tools.dardo_commands({line});
-        try {{
-            text(await tools.apply_patch({PATCH:?}));
-        }} catch (e) {{
-            text("could not write: " + e);
-        }}
-    "#
-    );
-    item(code("exec", &in_code), &[])
+    let last = calls.pop().unwrap();
+    let before = calls.into_iter().map(done);
+    item(last, &before.collect::<Vec<_>>())
 }
 
 /// An old Codex gives these to a model whatever is turned off: a clock, a plan and what it knows
@@ -276,15 +297,12 @@ const ALWAYS: [&str; 9] = [
     "update_plan",
 ];
 
-/// What a model could use in code, and what became of the file it wanted to write.
-fn in_code(asked: &[Value]) -> (Vec<&str>, &str) {
+/// What a model could use in code, and what became of each thing that it tried.
+fn in_code(asked: &[Value]) -> (Vec<&str>, Vec<&str>) {
     let output = became_of(asked.last().unwrap(), "exec").as_array().unwrap();
-    let texts: Vec<_> = output.iter().filter_map(|one| one["text"].as_str()).collect();
-    let has = texts
-        .iter()
-        .find_map(|text| text.strip_prefix("has "))
-        .expect("the code ran");
-    (has.split(' ').collect(), texts.last().unwrap())
+    let mut texts = output.iter().filter_map(|one| one["text"].as_str());
+    let has = texts.find_map(|text| text.strip_prefix("has "));
+    (has.expect("the code ran").split(' ').collect(), texts.collect())
 }
 
 /// A word that only the user's own rules for Codex have. A model that hears it says it.
@@ -398,17 +416,24 @@ async fn it_thinks_with_the_one_that_was_measured_and_has_one_tool() {
         let asked = service.asked();
         assert_eq!(asked[0]["model"], first.id, "{version}");
         assert_eq!(asked[0]["reasoning"]["effort"], "low", "{version}");
-        if *version == "latest" {
-            assert_eq!(offered(&asked[0]), ["dardo_commands"]);
-            for name in NOT_OFFERED {
-                let answer = became_of(asked.last().unwrap(), name).to_string();
-                assert!(answer.contains("unsupported"), "{name}: {answer}");
-            }
-        } else {
-            let (mut tools, written) = in_code(&asked);
+        let refused = |name| {
+            let answer = became_of(asked.last().unwrap(), name).to_string();
+            // It does not know it, or it has no place to do it in.
+            let no = ["unsupported", "No execution environment"];
+            assert!(no.iter().any(|no| answer.contains(no)), "{version}, {name}: {answer}");
+        };
+        UNASKED.map(refused);
+        if is_old(version) {
+            let (mut tools, tried) = in_code(&asked);
             tools.retain(|tool| !ALWAYS.contains(tool));
             assert_eq!(tools, ["dardo_commands"], "{version}");
-            assert!(written.starts_with("could not write"), "{version}: {written}");
+            assert_eq!(tried.len(), IN_CODE.len(), "{version}");
+            for ((name, _), came) in IN_CODE.iter().zip(tried) {
+                assert!(came.starts_with(&format!("{name} could not")), "{version}: {came}");
+            }
+        } else {
+            assert_eq!(offered(&asked[0]), ["dardo_commands"], "{version}");
+            refused("exec");
         }
     }
     for folder in [home.path(), &home.path().join("data").join("chatgpt-workdir")] {
@@ -441,21 +466,26 @@ async fn the_newest_hears_what_dardo_says_and_nothing_else() {
             answers.push(said.unwrap_or_else(|e| panic!("{version}: {e}")).concat());
         }
         let asked = service.asked();
-        // Without this the rest would prove nothing. Nobody can keep it from an old one.
-        if *version != "latest" {
+        // Without this the rest would prove nothing. Nobody can keep theirs from an old one.
+        if is_old(version) {
             assert_eq!(answers, [THEIRS, THEIRS], "{version}");
+            let first = asked[0].to_string();
+            assert!(
+                first.contains("Never call one of them") && first.contains("SYS"),
+                "{version}: {first}"
+            );
             continue;
         }
-        assert_eq!(answers, ["ok", "ok"]);
+        assert_eq!(answers, ["ok", "ok"], "{version}");
         assert_eq!(asked.len(), 2, "one question for each turn");
-        assert_eq!(offered(&asked[0]), [""; 0]);
+        assert_eq!(offered(&asked[0]), [""; 0], "{version}");
         let input = asked[1]["input"].as_array().unwrap();
         let texts = input.iter().filter_map(|one| one["content"].as_array()).flatten();
         let mut texts: Vec<_> = texts.map(|one| one["text"].as_str().unwrap()).collect();
         assert!(texts[0].starts_with("You are running inside Dardo"), "{texts:?}");
         // Codex says the first of them twice.
         texts.dedup();
-        assert_eq!(texts[1..], ["SYS", "one", "ok", "two"]);
+        assert_eq!(texts[1..], ["SYS", "one", "ok", "two"], "{version}");
     }
 }
 
