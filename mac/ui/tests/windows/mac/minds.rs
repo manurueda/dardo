@@ -11,7 +11,7 @@ use objc2::rc::Retained;
 use objc2_app_kit::{
     NSAccessibility, NSButton, NSPopUpButton, NSTextAlignment, NSTextField, NSTextView, NSView, NSWorkspace,
 };
-use objc2_foundation::{NSNumber, NSSize, NSString};
+use objc2_foundation::{NSNumber, NSRange, NSSize, NSString};
 
 use super::look;
 use super::pages::{LEFT, RETURN, RIGHT, has_the_keyboard, open, press};
@@ -145,22 +145,24 @@ pub fn whoever_reads_from_the_right_can_write_at_once_too(mtm: MainThreadMarker)
     let writes = |stage: &Stage| {
         let editor = has_the_keyboard::<NSTextView>(stage)?;
         let is_at_the_right = editor.alignment() == NSTextAlignment::Right;
-        Some((is_at_the_right, editor.string().to_string()))
+        let is_whole = editor.selectedRange() == NSRange::new(0, editor.string().length());
+        Some((is_at_the_right, is_whole, editor.string().to_string()))
     };
     for code in ["ar", "he", "en"] {
         let stage = open(samples::ready(), mtm);
         stage.app.hear(within(code));
         stage.press("Gemini");
-        assert_eq!(writes(&stage), Some((code != "en", String::new())), "{code}");
+        assert_eq!(writes(&stage), Some((code != "en", true, String::new())), "{code}");
     }
-    // They choose another language with half of it written.
+    // They choose another language with half of it written: as in any new field, the next letter
+    // takes the place of all that stands there.
     let stage = open(samples::ready(), mtm);
     stage.press("Your server");
     let editor = has_the_keyboard::<NSTextView>(&stage).expect("they can write");
     editor.setAccessibilitySelectedText(Some(&NSString::from_str("lo")));
     for code in ["ar", "en"] {
         stage.app.hear(within(code));
-        assert_eq!(writes(&stage), Some((code != "en", "lo".into())), "{code}");
+        assert_eq!(writes(&stage), Some((code != "en", true, "lo".into())), "{code}");
     }
 }
 

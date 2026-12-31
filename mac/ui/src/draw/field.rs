@@ -165,8 +165,8 @@ pub fn begin(field: &NSTextField) {
     if let Some(hint) = field.placeholderAttributedString() {
         field.setPlaceholderAttributedString(Some(&at_its_side(&hint, field)));
     }
-    if is_written {
-        goes_on(field);
+    if is_written && let Some(window) = field.window() {
+        window.makeFirstResponder(Some(field));
     }
 }
 
