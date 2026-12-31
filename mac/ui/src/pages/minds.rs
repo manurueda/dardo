@@ -774,12 +774,16 @@ mod tests {
     fn a_server_of_theirs_has_the_name_of_its_host() {
         let (field, there) = ("Address of your server", "http://studio.example:8080/v1");
         let server = find("openai-compatible").unwrap();
-        let mut they = They::see(ready());
-        they.press("Your server").page().write(field, there, &mut they.own);
-        they.does();
-        they.hears(1, Some(Err(server.no_key(Where::Settings("dardo")))));
+        let hears = |trouble: Trouble| {
+            let mut they = They::see(ready());
+            they.press("Your server").page().write(field, there, &mut they.own);
+            they.does();
+            they.hears(1, Some(Err(trouble)));
+            they
+        };
+        let they = hears(server.no_key(Where::Settings("dardo")));
         assert!(they.page().has("Paste your studio.example key"), "{}", they.words());
-        they.hears(1, Some(Err(Trouble::NoMoney { of: server.name })));
+        let they = hears(Trouble::NoMoney { of: server.name });
         let told = Trouble::NoMoney { of: "studio.example" }.told(ENGLISH);
         assert!(they.words().contains(&told), "{}", they.words());
     }
