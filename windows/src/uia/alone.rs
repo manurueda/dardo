@@ -38,23 +38,31 @@ pub trait Outwards {
 pub fn clicked(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Option<AxNode> {
     let kinds = around.kinds();
     let nth = password(kinds).or_else(|| takes_a_click(kinds));
-    let is_control = nth.is_some_and(|nth| kinds[nth].is_password || !is_a_box(&kinds[nth]));
-    let boxed = (!is_control).then(|| boxed(around, start_time)).flatten();
-    if boxed.is_some() {
-        return boxed;
+    // First what is said of what says itself that it takes one: a slow app may say no more in time.
+    let is_named = |node: &AxNode| node.title.is_some() || node.label.is_some();
+    let told = nth.and_then(|nth| {
+        let node = tell(around, nth, start_time)?;
+        (is_named(&node) || is_written_in(&kinds[nth])).then_some(node)
+    });
+    if nth.is_some_and(|nth| kinds[nth].is_password || !is_a_box(&kinds[nth])) {
+        return told;
     }
-    let node = tell(around, nth?, start_time)?;
-    let names: Vec<&String> = [&node.title, &node.label].into_iter().flatten().collect();
-    let is_known = !names.is_empty() || is_written_in(&kinds[nth?]);
-    // The title of a mail can be "Delete", and that is not what a click there does.
-    let is_misleading = !is_control && names.iter().any(|name| boxes::says_what_it_does(name));
-    (is_known && !is_misleading).then_some(node)
+    let Some((named, of)) = boxed(around) else {
+        return told;
+    };
+    let node = match told {
+        Some(node) => node,
+        None => AxNode {
+            in_dialog: dialog_around(around, 0, start_time)?,
+            ..to_ax(&of, start_time)
+        },
+    };
+    Some(goes_by(named, node))
 }
 
 /// What a page made a button and its browser calls a box, a picture or a text:
-/// `<div onclick>Delete</div>`. The brain hears of it as a button: it asks
-/// before it presses one of [this name](boxes::name_of).
-fn boxed(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Option<AxNode> {
+/// `<div onclick>Delete</div>`.
+fn boxed(around: &dyn Outwards) -> Option<(Named, UiaElement)> {
     let mut found = around.boxes(TAKES);
     let boxes = found.iter().take_while(|one| is_a_box(one)).count();
     found.truncate(boxes);
@@ -74,19 +82,22 @@ fn boxed(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Opti
         },
     };
     let shown: Vec<Shown> = found.iter().map(shown).collect();
-    let mut app = Asked { around, found: &found };
-    let Named { nth, name, does, also } = boxes::name_of(&shown, &mut app)?;
-    let node = to_ax(&found[nth], start_time);
-    Some(AxNode {
+    let named = boxes::name_of(&shown, &mut Asked { around, found: &found })?;
+    let of = found.swap_remove(named.nth);
+    Some((named, of))
+}
+
+/// The brain hears of a box as a button: it asks before it presses one of [this name](boxes::name_of).
+fn goes_by(named: Named, node: AxNode) -> AxNode {
+    let [title, label, placeholder] = named.names([node.title, node.label]);
+    AxNode {
         role: "button".into(),
-        label: also.or(node.label.filter(|label| *label != name)),
-        // It knows a word by itself in more languages than in a sentence.
-        placeholder: (does != name).then_some(does),
-        title: Some(name),
-        in_dialog: dialog_around(around, 0, start_time)?,
+        title,
+        label,
+        placeholder,
         boxed: true,
         ..node
-    })
+    }
 }
 
 /// Its app does not say what a click on it does.
@@ -248,7 +259,7 @@ fn name_of(around: &dyn Outwards, nth: usize) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use std::cell::RefCell;
+    use std::cell::{Cell, RefCell};
 
     use super::super::control::*;
     use super::super::{DIALOG_CLASS, Patterns};
@@ -301,6 +312,9 @@ mod tests {
         named: RefCell<Vec<usize>>,
         /// It does not say what is in anything.
         hangs: bool,
+        /// Once it is asked about boxes, it says nothing more.
+        tires: bool,
+        is_tired: Cell<bool>,
     }
 
     impl App {
@@ -327,6 +341,8 @@ mod tests {
                 all,
                 named: RefCell::default(),
                 hangs: false,
+                tires: false,
+                is_tired: Cell::default(),
             }
         }
 
@@ -345,15 +361,16 @@ mod tests {
         }
         fn named(&self, nth: usize) -> Option<UiaElement> {
             self.named.borrow_mut().push(nth);
-            Some(UiaElement {
+            (!self.is_tired.get()).then(|| UiaElement {
                 children: vec![],
                 ..self.all[nth].clone()
             })
         }
         fn whole(&self, nth: usize) -> Option<UiaElement> {
-            (!self.hangs).then(|| self.all[nth].clone())
+            (!self.hangs && !self.is_tired.get()).then(|| self.all[nth].clone())
         }
         fn boxes(&self, most: usize) -> Vec<UiaElement> {
+            self.is_tired.set(self.tires);
             let boxes = self.all.iter().take(most).cloned();
             self.named.borrow_mut().extend(0..boxes.len());
             boxes.map(|of| UiaElement { children: vec![], ..of }).collect()
@@ -504,13 +521,20 @@ mod tests {
             "Text=Delete the old files before noon. 184x15 < Group 300x20 < Group 124x92",
             "Text=Delete 40x15 < Group 300x20 [ the old files.] < Group 124x92",
             "Heading=Delete 124x20 < Group 124x92",
+        ] {
+            assert_eq!(recorded(nothing).clicked(), None, "{nothing}");
+        }
+        // The title of a mail looks just as the first line of "Delete / Removes it for everyone". What says that a click
+        // does something is told as it is, and "Delete" asks.
+        for title in [
             "Heading=Delete 124x20 < Group 124x92 < Group+ 1024x300",
-            // The title of a mail.
             "Text=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group 124x92",
             "Text=Delete 38x15 < Group 320x24 [Ana / The plan for the noon] < Group 124x92 < Group+ 1024x300",
             "Text=Delete 38x15 < Group=Delete 40x17 < Group+ 191x17 [Ana / The plan for the noon] < Group 191x17",
         ] {
-            assert_eq!(recorded(nothing).clicked(), None, "{nothing}");
+            let node = recorded(title).clicked().expect(title);
+            assert!(!node.boxed, "{title}");
+            assert_eq!(is(Some(node)), told("group", "Delete"), "{title}");
         }
         // The bin on the row of a mail, which is a link.
         let bin = "Image 20x20 < Group+?Delete 20x20 < Link+=Report 12 81x20 < Group 124x92";
@@ -539,12 +563,18 @@ mod tests {
         for nothing in [
             "Text=Delete 39x15 < Text 300x20 [ the old files.] < Group 124x92",
             "Heading=Delete 124x20 < Group 124x92",
-            "Heading+=Delete 124x20 < Group+ 124x92 < Group+ 1024x300",
-            "Text+=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group 124x92",
-            "Text+=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group+ 124x92 < Group+ 1024x300",
-            "Cell+=Delete 40x18 < Cell+ 190x18 [Ana / The plan for the noon] < Group 190x18",
         ] {
             assert_eq!(recorded(nothing).clicked(), None, "{nothing}");
+        }
+        for (title, role) in [
+            ("Heading+=Delete 124x20 < Group+ 124x92 < Group+ 1024x300", "text"),
+            ("Text+=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group 124x92", "text"),
+            ("Text+=Delete 38x15 < Group+ 320x24 [Ana / The plan for the noon] < Group+ 124x92 < Group+ 1024x300", "text"),
+            ("Cell+=Delete 40x18 < Cell+ 190x18 [Ana / The plan for the noon] < Group 190x18", "cell"),
+        ] {
+            let node = recorded(title).clicked().expect(title);
+            assert!(!node.boxed, "{title}");
+            assert_eq!(is(Some(node)), told(role, "Delete"), "{title}");
         }
         assert_eq!(
             is(recorded("Item=Ana 124x16 < Group 124x32 [Theo]").clicked()),
@@ -562,6 +592,29 @@ mod tests {
             [node.title.as_deref(), node.label.as_deref()],
             [Some("Send"), Some("Delete")]
         );
+    }
+
+    /// What its app calls it stays, beside what is written there.
+    #[test]
+    fn a_box_keeps_its_own_name() {
+        let pays = pressable(some(GROUP, "Pay €20 to Ana"));
+        let node = App::new([some(TEXT, "Send"), pays]).clicked().unwrap();
+        assert_eq!(
+            (node.title.as_deref(), node.label.as_deref(), node.boxed),
+            (Some("Send"), Some("Pay €20 to Ana"), true)
+        );
+    }
+
+    /// First it says what it always did, and then what more there is.
+    #[test]
+    fn an_app_that_says_no_more_in_time_has_said_what_its_dialog_asks() {
+        let row = pressable(some(LIST_ITEM, "Report 12"));
+        for inside in [some(TEXT, "Delete"), some(IMAGE, "Delete"), some(TEXT, "Ana")] {
+            let mut app = App::new([inside, row.clone(), dialog("Delete Report 12?", "It is gone then.")]);
+            app.tires = true;
+            let node = app.clicked().expect("the row");
+            assert!(node.in_dialog.is_some_and(|asks| asks.contains("Delete Report 12?")));
+        }
     }
 
     #[test]

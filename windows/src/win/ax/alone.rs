@@ -32,6 +32,8 @@ use crate::win::probe;
 const DEPTH: usize = 100;
 /// Elements of a dialog that are read for what it asks. With the last one its text says that there is more.
 const PARTS: usize = DIALOG_NODES + 1;
+/// For what more there is to say of a box, however slow its app is: the brain waits for it.
+const MORE: Duration = Duration::from_millis(300);
 
 #[derive(Clone, Copy)]
 pub(super) enum Question {
@@ -149,8 +151,14 @@ impl Eyes {
         let itself = unsafe { of.BuildUpdatedCache(&self.boxed) }.ok();
         // SAFETY: the same.
         let around = |of: &IUIAutomationElement| unsafe { self.raw.GetParentElementBuildCache(of, &self.boxed) }.ok();
-        let boxes = successors(itself, |of| around(of).filter(|_| Instant::now() < self.end));
+        let end = self.soon();
+        let boxes = successors(itself, |of| around(of).filter(|_| Instant::now() < end));
         boxes.take(most).collect()
+    }
+
+    /// When nobody waits any longer for [more](MORE).
+    fn soon(&self) -> Instant {
+        self.end.min(Instant::now() + MORE)
     }
 
     /// With its names, and with what is in it until `left` is used up. `asks`: `whole` or `in_box`.
@@ -158,6 +166,7 @@ impl Eyes {
         &self,
         of: &IUIAutomationElement,
         asks: &IUIAutomationCacheRequest,
+        end: Instant,
         left: &mut usize,
     ) -> Option<UiaElement> {
         // SAFETY: an element from this thread's client.
@@ -167,7 +176,7 @@ impl Eyes {
             if *left == 0 {
                 break;
             }
-            if Instant::now() >= self.end {
+            if Instant::now() >= end {
                 return None;
             }
             *left -= 1;
@@ -178,7 +187,7 @@ impl Eyes {
             let is_all = itself.is_password || is_text;
             whole.children.push(match is_all {
                 true => itself,
-                false => self.whole(&part, asks, left)?,
+                false => self.whole(&part, asks, end, left)?,
             });
         }
         Some(whole)
@@ -225,7 +234,8 @@ impl Outwards for Around<'_> {
 
     fn whole(&self, nth: usize) -> Option<UiaElement> {
         let mut left = PARTS;
-        self.eyes.whole(self.all.get(nth)?, &self.eyes.whole, &mut left)
+        self.eyes
+            .whole(self.all.get(nth)?, &self.eyes.whole, self.eyes.end, &mut left)
     }
 
     fn boxes(&self, most: usize) -> Vec<UiaElement> {
@@ -235,7 +245,6 @@ impl Outwards for Around<'_> {
 
     fn in_box(&self, nth: usize) -> Option<UiaElement> {
         let mut left = PARTS;
-        self.eyes
-            .whole(self.boxes.get()?.get(nth)?, &self.eyes.in_box, &mut left)
+        self.eyes.whole(self.boxes.get()?.get(nth)?, &self.eyes.in_box, self.eyes.soon(), &mut left)
     }
 }
