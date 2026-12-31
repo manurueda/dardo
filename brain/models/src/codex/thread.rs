@@ -24,8 +24,14 @@ use crate::endpoint::count;
 pub const TOOL: &str = "dardo_commands";
 pub const MAX_LINES: usize = 24;
 const MAX_LINE: usize = 2000;
-/// How long a turn may take.
-const LIMIT: Duration = Duration::from_secs(90);
+/// How long a turn may take, thought and all, of one that is to think so much.
+fn limit(effort: &str) -> Duration {
+    Duration::from_secs(match effort {
+        "none" | "minimal" | "low" | "medium" => 90,
+        _ => 300,
+    })
+}
+
 /// How long one that is interrupted may take to end. A new thread takes no longer to
 /// begin.
 pub const INTERRUPT_LIMIT: Duration = Duration::from_secs(2);
@@ -168,7 +174,7 @@ impl Thread {
     pub async fn ask(&mut self, input: Vec<Input<'_>>) -> Result<(), ModelError> {
         (self.state, self.turns) = (State::Asked, self.turns + 1);
         (self.turn, self.item) = (String::new(), None);
-        self.deadline = Instant::now() + LIMIT;
+        self.deadline = Instant::now() + limit(&self.mind.effort);
         let asks = Ask {
             thread_id: &self.id,
             input,
@@ -194,9 +200,10 @@ impl Thread {
     /// What comes next in its turn. After an error it takes no other one. `choose_in`:
     /// where the user can take another model.
     pub async fn next(&mut self, choose_in: Where, timing: &StreamTiming) -> Result<Said, ModelError> {
+        let limit = limit(&self.mind.effort);
         let is_late = |_| {
-            let why = format!("the Codex turn took longer than {} s", LIMIT.as_secs());
-            Err(late(&why, LIMIT))
+            let why = format!("the Codex turn took longer than {} s", limit.as_secs());
+            Err(late(&why, limit))
         };
         let said = timeout_at(self.deadline, self.said(choose_in, timing)).await;
         let e = match said.unwrap_or_else(is_late) {
