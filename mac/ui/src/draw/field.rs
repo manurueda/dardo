@@ -160,14 +160,12 @@ pub fn make(
 pub fn begin(field: &NSTextField) {
     // Else AppKit ends the writing with it, leaves the side as it was, and says nothing: the light
     // stays around the field, and nobody can write in it.
-    let written = field.currentEditor().map(|_| field.stringValue());
-    field.abortEditing();
+    let is_written = field.abortEditing();
     field.setAlignment(side(field));
     if let Some(hint) = field.placeholderAttributedString() {
         field.setPlaceholderAttributedString(Some(&at_its_side(&hint, field)));
     }
-    if let Some(written) = written {
-        field.setStringValue(&written);
+    if is_written {
         goes_on(field);
     }
 }

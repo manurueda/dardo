@@ -157,10 +157,10 @@ pub fn whoever_reads_from_the_right_can_write_at_once_too(mtm: MainThreadMarker)
     let stage = open(samples::ready(), mtm);
     stage.press("Your server");
     let editor = has_the_keyboard::<NSTextView>(&stage).expect("they can write");
-    editor.setAccessibilitySelectedText(Some(&NSString::from_str("localhost")));
+    editor.setAccessibilitySelectedText(Some(&NSString::from_str("lo")));
     for code in ["ar", "en"] {
         stage.app.hear(within(code));
-        assert_eq!(writes(&stage), Some((code != "en", "localhost".into())), "{code}");
+        assert_eq!(writes(&stage), Some((code != "en", "lo".into())), "{code}");
     }
 }
 
