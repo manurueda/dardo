@@ -1869,6 +1869,8 @@ read_the_report = "內容是公開的。先看一遍，再按 Create。"
 send_to_dardo = "傳送給 Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "已傳送，謝謝。"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "這裡沒辦法上色，所以我只留下線條。"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2393,6 +2395,13 @@ press_a_button.says = "按一下儲存"
 press_a_button.first = "有這個按鈕的地方"
 # en: works for any button or menu, by its name
 press_a_button.does = "任何按鈕或選單都可以，說出名稱就好"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "幫我畫一隻長頸鹿"
+# en: with a paint program open
+draw_a_picture.first = "開著繪圖軟體時"
+# en: draws it there with the pointer
+draw_a_picture.does = "用指標畫在裡面"
 
 [learn.messages]
 # en: Messages

@@ -1867,6 +1867,8 @@ read_the_report = "누구나 볼 수 있는 글이에요. 읽어 본 다음 “C
 send_to_dardo = "Dardo에 보내기"
 # en: Sent. Thanks.
 sent_to_dardo = "보냈어요. 고마워요."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "여기서는 색을 채울 수 없어서 선으로만 둘게요."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2391,6 +2393,13 @@ press_a_button.says = "저장 눌러 줘"
 press_a_button.first = "저장 버튼이 있을 때"
 # en: works for any button or menu, by its name
 press_a_button.does = "버튼이든 메뉴든 이름을 말하면 눌러요"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "기린 그려 줘"
+# en: with a paint program open
+draw_a_picture.first = "그림 앱이 열려 있을 때"
+# en: draws it there with the pointer
+draw_a_picture.does = "거기에 포인터로 그려요"
 
 [learn.messages]
 # en: Messages

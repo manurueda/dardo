@@ -10,17 +10,25 @@ use x11rb::protocol::xinput::{self, ConnectionExt as _};
 
 use super::{X11, e, is_of_xtest};
 use crate::keysyms;
-use crate::monitor::{Signal, Touched, from_raw};
+use crate::monitor::{Codes, Signal, Touched, from_raw};
 
 /// Start the XInput2 raw-event monitor on its own connection and thread.
 /// `drives`: what comes through XTest is Dardo's own.
 pub fn start_monitor(tx: Sender<Signal>, touched: Touched, drives: bool) -> Result<(), String> {
     let x = X11::connect()?;
     let devices = x.devices()?;
-    let keyboards = devices.iter().filter_map(|device| x.keyboard(device).ok());
-    let strokes = keyboards.flat_map(|keyboard| keyboard.strokes(keysyms::ESCAPE));
-    let escape: Vec<u32> = strokes.map(|stroke| stroke.key.into()).collect();
-    if escape.is_empty() {
+    let keyboards: Vec<_> = devices.iter().filter_map(|device| x.keyboard(device).ok()).collect();
+    let codes = |symbols: &[u32]| {
+        let strokes = keyboards
+            .iter()
+            .flat_map(|keyboard| symbols.iter().flat_map(|symbol| keyboard.strokes(*symbol)));
+        strokes.map(|stroke| stroke.key.into()).collect()
+    };
+    let codes = Codes {
+        escape: codes(&[keysyms::ESCAPE]),
+        control: codes(&keysyms::CONTROL),
+    };
+    if codes.escape.is_empty() {
         return Err("no keyboard here has the key Esc".into());
     }
     let xtest = devices.iter().filter(|device| drives && is_of_xtest(device));
@@ -58,7 +66,7 @@ pub fn start_monitor(tx: Sender<Signal>, touched: Touched, drives: bool) -> Resu
                     }
                     _ => None,
                 };
-                let user = raw.and_then(|(kind, detail, source)| from_raw(kind, detail, source, &escape, &own, t));
+                let user = raw.and_then(|(kind, detail, source)| from_raw(kind, detail, source, &codes, &own, t));
                 if let Some(user) = user {
                     touched.note(&user);
                     if tx.send(Signal::User(user)).is_err() {

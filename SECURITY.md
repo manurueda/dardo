@@ -71,14 +71,15 @@ What counts, above all:
   thing: after "send it to Ana", a step that sends something else runs too. With
   Live on, whoever the microphone hears can ask for something, but not while you
   are on a call on this Mac.
-- **Who reads what you ask an AI.** With **Send messages** off, your own words go to an AI in
-  your browser without a question [when nobody else reads that chat](docs/REFERENCE.md#what-you-ask-an-ai).
-  Dardo tells that from the address, and from what stands around the field, never from what
-  the page says of itself. A chat of yours in a shared project of Claude has the address of any
-  other and goes out as they do: its makers say that nobody else in the project reads it. Dardo
-  does not know who else uses your account, nor what your company can read of a plan that it
-  pays for, and an extension of your browser can change any page. Once one of these pages looks
-  different, it asks again until somebody has looked at it.
+- **Who reads what you ask an AI.** With **Send messages** off, your own words go to an AI in your
+  browser without a question [when nobody else reads that chat](docs/REFERENCE.md#what-you-ask-an-ai).
+  Dardo tells that from the address, and from what stands around the field, never from what the page
+  says of itself. A chat of yours in a shared project of Claude has the address of any other and goes
+  out as they do: its makers say that nobody else in the project reads it. So does one with Claude or
+  Gemini that you shared by a link: their makers say that whoever has the link does not read later
+  words, with Claude until you update it. Dardo does not know who else uses your account, nor what your
+  company can read of a plan that it pays for, and an extension of your browser can change any page.
+  Once one of these pages looks different, it asks again until somebody has looked at it.
 - **Buttons without a name.** Many have none, and nobody can say what a press on one
   does. With **Send messages** off, Dardo looks first whether something is there that
   could go out: a text that it wrote, a message that you have begun or, once you asked
@@ -111,6 +112,12 @@ What counts, above all:
   not count. It knows nothing of a call on a phone beside your Mac: mute it for that.
   Where others talk beside you, choose "Hold ⌃ to talk" under "Voice" in the settings:
   the microphone is closed until you do. Whoever talks at that moment is heard with you.
+  On Windows and Linux the microphone is open for as long as Dardo's terminal is, once you
+  have said yes to it. There Control twice only mutes it, because other programs have those
+  keys, too: to be heard again you type `unmute`, or keep Control down the second time, for
+  that long. On Wayland Control does nothing: Super+Enter mutes it, and lets it hear you
+  again. It can take three seconds until it knows of a call, the words go to whoever
+  thinks, and `--stt off` never opens the microphone.
 - **Your silence.** What you did not ask for is on the screen for three seconds, or as
   many as you chose in the settings, and then it happens, unless you say anything but a
   yes or thanks. With "At once" in its place it just happens, and so it does once you

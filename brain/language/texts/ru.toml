@@ -1967,6 +1967,8 @@ read_the_report = "Отчет будет виден всем. Прочитайт
 send_to_dardo = "Отправить авторам Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Отправлено. Спасибо."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Залить это цветом здесь не получится, поэтому оставляю только линии."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2461,6 +2463,11 @@ other_window.first = "когда у приложения два окна"
 
 # en: where there is one
 press_a_button.first = "там, где есть такая кнопка"
+
+# en: with a paint program open
+draw_a_picture.first = "когда открыта программа для рисования"
+# en: draws it there with the pointer
+draw_a_picture.does = "рисует там жирафа указателем"
 
 [learn.messages]
 # en: Messages

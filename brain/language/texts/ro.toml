@@ -1967,6 +1967,8 @@ read_the_report = "Este public. Citiți-l, apoi apăsați Create."
 send_to_dardo = "Trimiteți către Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Trimis. Mulțumim."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Nu îl pot umple cu culoare aici, așa că îl las în linii."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2461,6 +2463,11 @@ other_window.first = "când o aplicație are două ferestre"
 
 # en: where there is one
 press_a_button.first = "unde există un buton"
+
+# en: with a paint program open
+draw_a_picture.first = "cu un program de desen deschis"
+# en: draws it there with the pointer
+draw_a_picture.does = "desenează acolo o girafă cu cursorul"
 
 [learn.messages]
 # en: Messages

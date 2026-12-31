@@ -1867,6 +1867,8 @@ read_the_report = "Nội dung này công khai. Hãy đọc, rồi bấm Create."
 send_to_dardo = "Gửi cho Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Đã gửi. Cảm ơn bạn."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Ở đây tôi không tô màu được, nên tôi để nguyên các nét vẽ."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2391,6 +2393,13 @@ press_a_button.says = "Bấm Lưu"
 press_a_button.first = "ở nơi có nút đó"
 # en: works for any button or menu, by its name
 press_a_button.does = "nút hay menu nào cũng được, chỉ cần nói tên"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Vẽ cho tôi một con hươu cao cổ"
+# en: with a paint program open
+draw_a_picture.first = "khi đang mở một ứng dụng vẽ"
+# en: draws it there with the pointer
+draw_a_picture.does = "vẽ ngay ở đó bằng con trỏ"
 
 [learn.messages]
 # en: Messages

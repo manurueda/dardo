@@ -1918,6 +1918,8 @@ read_the_report = "এটি সবাই দেখতে পাবে। আগ
 send_to_dardo = "Dardo-কে পাঠান"
 # en: Sent. Thanks.
 sent_to_dardo = "পাঠানো হয়েছে। ধন্যবাদ।"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "এখানে এতে রং ভরতে পারছি না, তাই শুধু রেখাতেই রেখে দিচ্ছি।"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2400,6 +2402,11 @@ other_window.first = "অ্যাপের দুটি উইন্ডো খ�
 
 # en: where there is one
 press_a_button.first = "যেখানে বাটনটি আছে"
+
+# en: with a paint program open
+draw_a_picture.first = "ছবি আঁকার অ্যাপ খোলা থাকলে"
+# en: draws it there with the pointer
+draw_a_picture.does = "সেখানে পয়েন্টার দিয়ে একটি জিরাফ আঁকে"
 
 [learn.messages]
 # en: Messages

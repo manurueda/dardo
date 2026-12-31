@@ -1918,6 +1918,8 @@ read_the_report = "Rapor herkese açık. Okuyun, sonra Create düğmesine basın
 send_to_dardo = "Dardo’ya gönder"
 # en: Sent. Thanks.
 sent_to_dardo = "Gönderildi. Teşekkürler."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Burada içini renkle dolduramıyorum, o yüzden çizgi olarak bırakıyorum."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2400,6 +2402,11 @@ other_window.first = "uygulamanın iki penceresi varken"
 
 # en: where there is one
 press_a_button.first = "böyle bir düğme varsa"
+
+# en: with a paint program open
+draw_a_picture.first = "bir çizim uygulaması açıkken"
+# en: draws it there with the pointer
+draw_a_picture.does = "oraya imleçle bir zürafa çizer"
 
 [learn.messages]
 # en: Messages

@@ -1919,6 +1919,8 @@ read_the_report = "ಇದನ್ನು ಎಲ್ಲರೂ ನೋಡಬಹುದ�
 send_to_dardo = "Dardo ಗೆ ಕಳುಹಿಸಿ"
 # en: Sent. Thanks.
 sent_to_dardo = "ಕಳುಹಿಸಲಾಗಿದೆ. ಧನ್ಯವಾದಗಳು."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ಇಲ್ಲಿ ಇದಕ್ಕೆ ಬಣ್ಣ ತುಂಬಲು ಆಗುತ್ತಿಲ್ಲ, ಆದ್ದರಿಂದ ಗೆರೆಗಳಲ್ಲೇ ಬಿಡುತ್ತೇನೆ."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2401,6 +2403,11 @@ other_window.first = "ಒಂದು ಆ್ಯಪ್‌ಗೆ ಎರಡು ವಿ�
 
 # en: where there is one
 press_a_button.first = "ಆ ಬಟನ್ ಇರುವಲ್ಲಿ"
+
+# en: with a paint program open
+draw_a_picture.first = "ಚಿತ್ರ ಬರೆಯುವ ಆ್ಯಪ್ ತೆರೆದಿರುವಾಗ"
+# en: draws it there with the pointer
+draw_a_picture.does = "ಅಲ್ಲಿ ಪಾಯಿಂಟರ್‌ನಿಂದ ಜಿರಾಫೆ ಬರೆಯುತ್ತದೆ"
 
 [learn.messages]
 # en: Messages

@@ -1,9 +1,13 @@
 //! What holds for all that they ask for, as the model is told it: what they want remembered, what goes on by itself for
 //! them, whether they want to be asked anything, and where it works.
 
+use std::mem::replace;
+
+use dardo_kernel::model::Space;
 use dardo_text::text::prefix;
 
 use crate::desk::Works;
+use crate::picture::note;
 
 /// All that they had wanted remembered is gone.
 const NOTHING: &str = "Nothing is left of what the user had told you to remember: go by none of it any more.";
@@ -39,6 +43,10 @@ pub struct Kept {
     goes_on: Option<String>,
     no_questions: bool,
     works: Works,
+    /// How to draw a picture.
+    pictures: bool,
+    /// Where the canvas may be.
+    areas: Option<String>,
 }
 
 impl Kept {
@@ -72,6 +80,8 @@ impl Kept {
             goes_on,
             no_questions,
             works,
+            pictures: self.pictures,
+            areas: self.areas.take(),
         };
         let news = Some(news).filter(|news| !news.is_empty());
         [note, goes, asks, turns, place, news]
@@ -79,6 +89,19 @@ impl Kept {
             .flatten()
             .collect::<Vec<_>>()
             .join("\n\n")
+    }
+
+    /// How to draw a picture, when they ask for one now and the model has not read it. Told after [`Kept::before`].
+    pub fn picture(&mut self, is_asked_for: bool, space: Space) -> Option<String> {
+        let is_new = is_asked_for && !replace(&mut self.pictures, is_asked_for);
+        is_new.then(|| note(space))
+    }
+
+    /// Where the canvas may be, unless the model has read just that.
+    pub fn areas(&mut self, now: Option<String>) -> Option<String> {
+        let is_new = now.is_some() && now != self.areas;
+        self.areas = now.or(self.areas.take());
+        is_new.then(|| self.areas.clone()).flatten()
     }
 }
 
@@ -108,6 +131,19 @@ mod tests {
         assert_eq!(told(Some("r_1")), "[Dardo note] This goes on by itself: r_1");
         assert_eq!(told(Some("r_1")), "");
         assert_eq!(told(None), format!("[Dardo note] {NOTHING_GOES_ON}"));
+    }
+
+    #[test]
+    fn it_reads_how_to_draw_a_picture_once_and_only_when_one_is_asked_for() {
+        let mut kept = Kept::default();
+        let mut told = |is_asked_for, remembers_nothing| {
+            let news = kept.before("news".into(), None, None, false, Works::InFront, remembers_nothing);
+            assert_eq!(news, "news");
+            kept.picture(is_asked_for, Space::Pixels).is_some()
+        };
+        assert!(!told(false, true), "nobody pays for it who wants none");
+        assert!(told(true, false) && !told(true, false) && !told(false, false));
+        assert!(!told(false, true) && told(true, false), "another model has not read it");
     }
 
     #[test]

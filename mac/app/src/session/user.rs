@@ -114,6 +114,10 @@ impl Session {
 
     /// They want it so from now on, see [`Plan::can_become`].
     pub fn change(&self, plan: &Plan) {
+        // The brain works with their mouse only once it has heard that it may.
+        if self.worker.drive.replace(plan.drive) != plan.drive {
+            self.tell_state();
+        }
         self.update(SessionUpdate {
             confirmations: Some(plan.ask_first),
             ultra_fast: Some(plan.ultra_fast),

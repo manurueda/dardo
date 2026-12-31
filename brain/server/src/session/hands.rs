@@ -326,7 +326,11 @@ impl Hands for RunHands {
         if pays {
             self.asked.presses_to_pay(line.on);
         }
-        let for_good = self.asked.does(&line.for_good);
+        // A dry run only says it.
+        let for_good = match self.mode.posts_nothing() {
+            true => Effects::new(),
+            false => self.asked.does(&line.for_good),
+        };
         let on = line.on;
         let one_yes = self.asked.one_yes();
         one_yes.iter().for_each(|one_yes| one_yes.runs());

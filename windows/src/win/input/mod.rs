@@ -4,7 +4,7 @@
 mod background;
 mod drive;
 
-use dardo_console::backend::Input;
+use dardo_console::backend::{GoesOn, Input};
 use dardo_console::plan::PlannedEvent;
 use dardo_console::privacy::TargetBinding;
 use dardo_protocol::Mode;
@@ -24,9 +24,19 @@ fn owned_by(h: HWND, target: TargetBinding) -> bool {
 
 impl Input for WinInput {
     fn post(&mut self, events: &[PlannedEvent], mode: Mode, target: Option<TargetBinding>) -> Result<(), String> {
+        self.post_while(events, mode, target, &mut || Ok(()))
+    }
+
+    fn post_while(
+        &mut self,
+        events: &[PlannedEvent],
+        mode: Mode,
+        target: Option<TargetBinding>,
+        goes_on: GoesOn<'_>,
+    ) -> Result<(), String> {
         match mode {
             Mode::Background => background::send(events, target.ok_or("no_target_app")?),
-            Mode::Drive => self.0.post(events, mode, target),
+            Mode::Drive => self.0.post_while(events, mode, target, goes_on),
             Mode::DryRun | Mode::Guide => Err("bad_command: nothing is posted in this mode".into()),
         }
     }

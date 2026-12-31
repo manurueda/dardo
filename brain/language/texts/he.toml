@@ -1970,6 +1970,8 @@ read_the_report = "הדיווח גלוי לכולם. יש לקרוא אותו, �
 send_to_dardo = "שליחה אל Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "נשלח. תודה."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "אני לא יכול למלא את זה כאן בצבע, אז זה נשאר בקווים."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2464,6 +2466,11 @@ other_window.first = "כשליישום יש שני חלונות"
 
 # en: where there is one
 press_a_button.first = "איפה שיש כפתור כזה"
+
+# en: with a paint program open
+draw_a_picture.first = "כשתוכנת ציור פתוחה"
+# en: draws it there with the pointer
+draw_a_picture.does = "מצייר שם ג׳ירפה עם המצביע"
 
 [learn.messages]
 # en: Messages

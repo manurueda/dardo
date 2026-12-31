@@ -20,7 +20,7 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 | have it listen only while you hold the keys | Choose **Hold ⌃ to talk**, under **Voice** in the settings, or **Around people** when the first window asks where you use it. The microphone is closed until you hold Control, also on a call and after a restart, and what you said counts as soon as you let go. With another key, a click or the wheel it is a shortcut, as always, and nothing you said counts |
 | stop whatever it does | Esc twice, or say “stop” |
 | hear what it answers | Turn on **Speak out loud**, under **Voice**, and choose the voice and how fast it speaks. It uses the voices of your Mac, and reads the answer and what it asks you, but no password, card or code. It is silent while you have muted it, on a call, behind a locked screen, while VoiceOver is on, which says all of it itself, and as soon as you speak. When your headphones go off, it does not say the rest to the whole room. A “yes” counts once the question is over |
-| go on with your own mouse and keyboard meanwhile | Turn on **Let me use my Mac while it works**, under **General** in the settings, or say “work behind my windows”. The icon in the menu bar has a small window then. When something is done there, a notice says so, and **See it** brings it to the front. A few apps ignore clicks while they are behind, and many ignore a drag |
+| go on with your own mouse and keyboard meanwhile | Turn on **Let me use my Mac while it works**, under **General** in the settings, or say “work behind my windows”. The icon in the menu bar has a small window then. When something is done there, a notice says so, and **See it** brings it to the front. A few apps ignore clicks while they are behind, and many ignore a drag. The window that it works in can come up over the others of the same app |
 | be asked before it sends, deletes or closes | Choose **Ask me** in place of **Count down**, under **Before it acts**, or say “ask me first” |
 | have more than three seconds to cancel | **Seconds to cancel**, at the same place, goes from 1 to 10 |
 | have no countdown and no questions | Choose **At once** there. Then there is no time to say no, except to money, and only [a few things](#whatever-you-choose) still ask |
@@ -121,6 +121,13 @@ them did. If one is yours, [tell us](https://github.com/manurueda/dardo/issues) 
   through my tabs, three seconds each” shows you one after another.
 - **Trying something out.** **Show what it would do**, in the history, goes through a request again
   and touches nothing.
+- **A picture.** “Draw me a giraffe”, with a paint program in front of you. Dardo takes the brush of that
+  program, draws one line after another as a hand does, and then its bucket, which gives each shape the
+  nearest color of the palette. Where it finds no bucket or no colors, as on many whiteboards, it draws
+  the lines alone and tells you. It draws only when you ask for a picture, and only on a canvas. The first
+  line is a short one: if that does not show, there is no canvas, and nothing else is drawn. Take your
+  mouse, press a key or say “stop”, and it stops in the middle of a line. It draws on a Mac only, and not
+  while it works behind your windows.
 - **Names.** “Learn Supabase” teaches it a word, and **My words** has them all: your products,
   people, places. It hears them better then. If it got one wrong, say so, and that one is gone.
   It knows the names of your apps and of your open tabs and windows by itself. **My words** is under
@@ -421,8 +428,10 @@ so, and in every other case Dardo asks first:
 - You said it, in English or in Spanish, for that AI or for the chat in front of you. Out of it Dardo may make
   “What is the weather?”, and nothing that you did not say.
 - The address is one that only you read: a new chat with ChatGPT or Grok, or any chat with Claude or Gemini. A
-  project, a group, a shared chat and a GPT or a Gem that somebody made ask, and so does a chat with ChatGPT
-  or Grok that goes on, because its address does not say who else reads it.
+  project, a group, a GPT or a Gem that somebody made and the page behind a shared link ask, and so does a chat
+  with ChatGPT or Grok that goes on, because its address does not say who else reads it. A chat of yours with
+  Claude or Gemini that you have shared by a link looks like any other, so there it does not ask: who has the link
+  reads what stood there when you shared it, and with Claude also what came later once you update the link.
 - In the box is what Dardo wrote and nothing else: no text that was there before, no file, nobody called into
   the chat, and no button that Dardo does not know. It knows them by their names in English, and those of
   ChatGPT and Gemini in Spanish too. It knows too little yet of the page of Copilot, and of that of Grok once
@@ -468,8 +477,9 @@ It can tell all that on a Mac, in a browser. In the apps of these AIs, and on Wi
   chose: there `git push`, and `make deploy` after “don’t deploy it”. All else goes as before, `git commit`
   too. That is over with your yes, which is for this command alone, or once you want it after all: “ok, push
   it”. What pushes, commits, publishes, deploys, merges, applies, installs or takes something down Dardo
-  knows in fourteen languages, and any other command by its own word, in English and in Spanish. It does not
-  know that an alias, a script with another name or a button does the same.
+  knows in fourteen languages, and any other command by its own word, in English and in Spanish. A button that
+  says the same waits as well, such as “Push origin”. What an alias or a script with another name does, it does
+  not know.
 - “Yes to all” and “don’t ask me again” end the questions about what it is doing now, whichever way you
   chose. Money, and what is always asked about, wait all the same. With your next request it is as
   before.
@@ -550,10 +560,10 @@ Qwen can be your `live_provider` for `dardo serve`, and then your voice goes the
 
 ## Windows and Linux
 
-There is a first preview for both: Dardo in a terminal, where you type what you want and it does it with
-your mouse and keyboard. It has the same brain, and no voice yet. Tests try each change in real windows of
-both systems, but **nobody has told us yet how it does on a desktop of their own**. [How to try it](preview.md)
-takes a page.
+There is a first preview for both: Dardo in a terminal, where you say or type what you want and it does it
+with your mouse and keyboard. It has the same brain and the same speech model, and it answers in writing. Tests
+try each change in real windows of both systems, but **nobody has told us yet how it does on a desktop of
+their own, or with a microphone of their own**. [How to try it](preview.md) takes a page.
 
 The guides for [Windows](../windows/README.md) and [Linux](../linux/README.md) say what works there and
 what does not. A shortcut that you tell it holds until the program ends. One that is to stay goes into

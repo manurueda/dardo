@@ -2,6 +2,8 @@
 //! thread of its own: a device takes its time to open, and the thread that the
 //! Mac calls with the sound only leaves it in a ring.
 
+#[cfg(not(target_os = "macos"))]
+mod elsewhere;
 #[cfg(target_os = "macos")]
 mod this_mac;
 
@@ -16,6 +18,8 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use crate::chunks::{CHUNK, Chunks, Samples, level};
 use crate::ear::{Ear, Goes};
 use crate::link::Link;
+#[cfg(not(target_os = "macos"))]
+use crate::middle::Middle;
 use crate::mouth::Mouth;
 use crate::ring::Ring;
 
@@ -164,6 +168,8 @@ fn listen<I: Inputs>(
             input,
             bell,
             told: tell,
+            #[cfg(not(target_os = "macos"))]
+            middle: Middle::default(),
             chunks: Chunks::default(),
             ear: Ear::new(mouth.clone()),
             mouth,
@@ -191,6 +197,8 @@ struct Listener<I> {
     input: Option<String>,
     bell: Bell,
     told: UnboundedSender<Heard>,
+    #[cfg(not(target_os = "macos"))]
+    middle: Middle,
     chunks: Chunks,
     ear: Ear,
     mouth: Arc<Mouth>,
@@ -269,13 +277,16 @@ impl<I: Inputs> Listener<I> {
         loop {
             let sound = match ring.read(&mut sound) {
                 0 => break,
-                count => &sound[..count],
+                count => &mut sound[..count],
             };
             self.link.hears(sound);
             if self.link.is_up() {
                 self.hears();
             }
             if !self.is_cut_off(sound, device) {
+                // A Mac gives it around zero.
+                #[cfg(not(target_os = "macos"))]
+                self.middle.leaves(sound, rate);
                 self.chunks.feed(sound, rate);
             }
         }
@@ -523,18 +534,42 @@ mod tests {
         );
     }
 
+    /// The microphones of some laptops do. That of a Mac gives its sound around zero, and
+    /// it goes on as it came.
+    #[test]
+    fn what_stands_beside_zero_is_a_sound_only_on_a_mac() {
+        let (fake, events) = Fake::new(Ok(("laptop", 24_000)));
+        let (microphone, mut heard) = listen(fake, None, PATIENCE);
+        let test = opened(&events);
+        test.ring.write([0.35; 24_000]);
+        test.bell.ring();
+        drop(microphone);
+        let mut last = None;
+        while let Some(heard) = heard.blocking_recv() {
+            if let Heard::Sound { level, .. } = heard {
+                last = Some(level);
+            }
+        }
+        assert_eq!(
+            last.map(|level| level > 0.0),
+            Some(cfg!(target_os = "macos")),
+            "{last:?}"
+        );
+    }
+
     #[test]
     fn it_gives_what_it_hears_and_its_last_words() {
         let (fake, events) = Fake::new(Ok(("desk", 48_000)));
         let (microphone, mut heard) = listen(fake, None, PATIENCE);
         let test = opened(&events);
-        test.ring.write([0.5; 4_800]);
+        test.ring.write((0..4_800).map(|at| 0.5 * (at as f32 / 8.0).sin()));
         test.bell.ring();
         assert!(says_it_is("desk", &mut heard));
         let Some(Heard::Sound { samples, level }) = heard.blocking_recv() else {
             panic!("no sound");
         };
-        assert_eq!((samples.len(), samples[500]), (960, 16_384));
+        assert_eq!(samples.len(), 960);
+        assert!(samples[500..].iter().any(|sample| (16_000..16_500).contains(sample)));
         assert!((0.8..0.9).contains(&level));
         // Nobody says that these came.
         test.ring.write([0.5; 100]);

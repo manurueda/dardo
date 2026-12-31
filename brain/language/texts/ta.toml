@@ -1918,6 +1918,8 @@ read_the_report = "இதை எல்லோரும் பார்க்க �
 send_to_dardo = "Dardo-வுக்கு அனுப்பு"
 # en: Sent. Thanks.
 sent_to_dardo = "அனுப்பப்பட்டது. நன்றி."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "இங்கே இதில் வண்ணம் நிரப்ப முடியவில்லை, அதனால் கோடுகளாகவே விடுகிறேன்."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2400,6 +2402,11 @@ other_window.first = "இரண்டு விண்டோக்கள் இ�
 
 # en: where there is one
 press_a_button.first = "அந்த பட்டன் உள்ள இடத்தில்"
+
+# en: with a paint program open
+draw_a_picture.first = "வரையும் ஆப் திறந்திருந்தால்"
+# en: draws it there with the pointer
+draw_a_picture.does = "அங்கே கர்சரால் ஒட்டகச்சிவிங்கியை வரையும்"
 
 [learn.messages]
 # en: Messages

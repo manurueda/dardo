@@ -131,6 +131,12 @@ impl Terms {
         self.ultra_fast.get()
     }
 
+    /// Whether the pointer draws along a path as a hand does. Nobody has tried that anywhere but on a Mac, and whoever
+    /// works behind their windows leaves the pointer to them.
+    pub fn moves_a_pen(&self) -> bool {
+        self.platform == Platform::Macos && self.mode() == Mode::Drive
+    }
+
     /// The app can do this: `draw`, `ax.query`...
     pub fn can(&self, what: &str) -> bool {
         self.capabilities.contains(what)
@@ -214,6 +220,20 @@ mod tests {
         terms.consent(false);
         assert!(terms.switch(Mode::Drive).is_err());
         assert!(terms.switch(Mode::DryRun).is_ok());
+    }
+
+    #[test]
+    fn a_pen_moves_with_the_pointer_on_a_mac() {
+        for (platform, mode, moves) in [
+            ("macos", "drive", true),
+            ("macos", "background", false),
+            ("macos", "dry-run", false),
+            ("windows", "drive", false),
+            ("linux", "drive", false),
+        ] {
+            let asked = json!({"platform": platform, "mode": mode, "drive_consent": true});
+            assert_eq!(terms(asked).moves_a_pen(), moves, "{platform} {mode}");
+        }
     }
 
     #[test]

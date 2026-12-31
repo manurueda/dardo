@@ -1918,6 +1918,8 @@ read_the_report = "यह सबको दिखेगा। पहले पढ
 send_to_dardo = "Dardo को भेजें"
 # en: Sent. Thanks.
 sent_to_dardo = "भेज दिया। शुक्रिया।"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "यहाँ इसमें रंग नहीं भरा जा सकता, इसलिए यह रेखाओं में ही रहेगा।"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2400,6 +2402,11 @@ other_window.first = "जब ऐप की दो विंडो खुली �
 
 # en: where there is one
 press_a_button.first = "जहाँ वह बटन हो"
+
+# en: with a paint program open
+draw_a_picture.first = "जब ड्रॉइंग का कोई ऐप खुला हो"
+# en: draws it there with the pointer
+draw_a_picture.does = "वहाँ पॉइंटर से जिराफ़ बनाता है"
 
 [learn.messages]
 # en: Messages

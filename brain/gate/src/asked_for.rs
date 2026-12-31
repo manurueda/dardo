@@ -705,6 +705,11 @@ impl AskedFor {
         self.wants.donts.against(line)
     }
 
+    /// What the button or the command of a menu with this name does though they said not to.
+    pub(crate) fn said_not_to_press(&self, name: &str) -> Option<Unwanted> {
+        self.wants.donts.against_pressing(name)
+    }
+
     /// They said yes to a command with these [words](Unwanted::words): what they had said against it is over.
     pub fn lets_run(&mut self, words: &[String]) {
         self.wants.donts.let_go(words);

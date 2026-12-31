@@ -1867,6 +1867,8 @@ read_the_report = "ใครๆ ก็เห็นได้ อ่านก่�
 send_to_dardo = "ส่งถึง Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "ส่งแล้ว ขอบคุณ"
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ตรงนี้เติมสีไม่ได้ เลยขอทิ้งไว้เป็นลายเส้น"
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2337,6 +2339,11 @@ other_window.first = "เมื่อแอปหนึ่งมีสองห�
 
 # en: where there is one
 press_a_button.first = "เมื่อมีปุ่มนี้บนหน้าจอ"
+
+# en: with a paint program open
+draw_a_picture.first = "เมื่อเปิดแอปวาดรูปอยู่"
+# en: draws it there with the pointer
+draw_a_picture.does = "วาดยีราฟลงไปด้วยตัวชี้"
 
 [learn.messages]
 # en: Messages

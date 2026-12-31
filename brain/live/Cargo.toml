@@ -17,6 +17,7 @@ dardo-kernel.workspace = true
 dardo-language.workspace = true
 dardo-lines.workspace = true
 dardo-list.workspace = true
+dardo-painting.workspace = true
 dardo-picture.workspace = true
 dardo-planner.workspace = true
 dardo-protocol.workspace = true

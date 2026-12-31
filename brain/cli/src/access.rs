@@ -35,7 +35,7 @@ fn no_other() -> String {
     }
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Access {
     /// What was found.
     pub state: String,
@@ -113,6 +113,7 @@ pub async fn access_to(spec: &str, config: &Config, http: &Http) -> Access {
         http,
         accounts: &accounts,
         app: None,
+        in_a_terminal: false,
     };
     computer.model(spec).await
 }
@@ -125,6 +126,8 @@ pub struct Computer<'a> {
     pub accounts: &'a Report,
     /// It fetches its speech model by itself: a second one would come beside it.
     pub app: Option<&'a App>,
+    /// Dardo runs in a terminal here, and fetches its speech model when it starts.
+    pub in_a_terminal: bool,
 }
 
 impl Computer<'_> {
@@ -182,12 +185,19 @@ impl Computer<'_> {
         }
         let (vendor, model) = split_spec(spec);
         let store = Store::new(&config.env);
-        match (&vendor[..], find(&format!("{vendor}:{model}"))) {
+        let on_this_computer = find(&format!("{vendor}:{model}"));
+        if on_this_computer.is_ok()
+            && let Err(why) = dardo_speech::can_run()
+        {
+            return Access::stopped("cannot run", format!("cannot run. {why}"));
+        }
+        match (&vendor[..], on_this_computer) {
             ("off", _) => Access::ready("typing works and no recording goes anywhere"),
             ("whisper-local", _) => self.whisper_server(model).await,
             (_, Ok(model)) if store.has(model) => Access::ready("downloaded"),
             (_, Ok(model)) if store.is_coming(model) => Access::coming("on its way"),
             (_, Ok(_)) if self.has_app() => Access::coming("not here yet: Dardo.app fetches it by itself"),
+            (_, Ok(_)) if self.in_a_terminal => Access::coming("comes when Dardo starts"),
             (_, Ok(model)) => {
                 let how = format!("{HOW_TO_GET_ONE} {}", model.spec);
                 Access::stopped("not downloaded", format!("is not downloaded. {how}."))
@@ -214,10 +224,12 @@ impl Computer<'_> {
             ));
         } else if gets_words && access.problem.is_none() && store.ready(&[], "").is_none() {
             let needs = format!("needs a speech model on this computer. {HOW_TO_GET_ONE}.");
-            access = match MODELS.iter().any(|model| store.is_coming(model)) {
-                true => Access::coming("its speech model is on its way"),
-                false if self.has_app() => Access::coming("its speech model is not here yet"),
-                false => Access::stopped("no speech model is on this computer", needs),
+            let is_coming = MODELS.iter().any(|model| store.is_coming(model));
+            access = match dardo_speech::can_run() {
+                Ok(()) if is_coming => Access::coming("its speech model is on its way"),
+                Ok(()) if self.has_app() => Access::coming("its speech model is not here yet"),
+                Ok(()) if self.in_a_terminal => Access::coming("its speech model comes when Dardo starts"),
+                _ => Access::stopped("no speech model is on this computer", needs),
             };
         }
         // Without one of their own they get the one that plans, which is a
@@ -470,6 +482,7 @@ mod tests {
             http: &http,
             accounts: &accounts,
             app: None,
+            in_a_terminal: false,
         };
         look(computer).await
     }
@@ -861,23 +874,27 @@ mod tests {
         let mut config = config(&[("DARDO_MODELS_DIR", models.path().to_str().unwrap())]);
         (config.stt, config.live_provider) = ("cohere:transcribe-2-nano".into(), "claude-code:".into());
         config.named.insert("live_provider".into());
-        let both = async || {
+        let both = async |in_a_terminal| {
             let (http, accounts) = (Http::new(), accounts(false, true));
             let computer = Computer {
                 config: &config,
                 http: &http,
                 accounts: &accounts,
                 app: None,
+                in_a_terminal,
             };
             [computer.speech().await, computer.live().await]
         };
         let on_its_way = ["on its way", "its speech model is on its way"].map(Access::coming);
-        assert_eq!(both().await, on_its_way);
+        assert_eq!([both(false).await, both(true).await], [on_its_way.clone(), on_its_way]);
         // Whoever fetched it ended before the model was here.
         drop(lock);
-        for access in both().await {
+        for access in both(false).await {
             assert!(access.problem.is_some() && !access.is_coming, "{access:?}");
         }
+        // In a terminal Dardo fetches it itself.
+        let comes = ["comes when Dardo starts", "its speech model comes when Dardo starts"];
+        assert_eq!(both(true).await, comes.map(Access::coming));
     }
 
     /// It fetches one as soon as they have clicked Allow, and an agent that is told to do it begins a second download

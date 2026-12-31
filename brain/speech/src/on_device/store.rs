@@ -13,6 +13,8 @@ use dardo_kernel::job::off_thread;
 use dardo_kernel::private::reason;
 use dardo_language::Texts;
 use sha2::{Digest, Sha256};
+#[cfg(windows)]
+use windows::{Win32::Storage::FileSystem::GetDiskFreeSpaceExW, core::HSTRING};
 
 use super::catalog::{MODELS, ModelFile, SpeechModel, find};
 
@@ -344,9 +346,12 @@ fn room(folder: &Path) -> Option<u64> {
     Some(disk.f_bavail.saturating_mul(disk.f_frsize))
 }
 
-#[cfg(not(unix))]
-fn room(_: &Path) -> Option<u64> {
-    None
+#[cfg(windows)]
+fn room(folder: &Path) -> Option<u64> {
+    let mut free = 0;
+    // SAFETY: both the path and the number live until it returns.
+    unsafe { GetDiskFreeSpaceExW(&HSTRING::from(folder), Some(&mut free), None, None) }.ok()?;
+    Some(free)
 }
 
 fn has_size(path: &Path, bytes: u64) -> bool {
@@ -688,7 +693,6 @@ mod tests {
         }
     }
 
-    #[cfg(unix)]
     #[tokio::test]
     async fn a_full_disk_gets_its_room_back() {
         static HUGE: SpeechModel = SpeechModel {

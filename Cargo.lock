@@ -392,7 +392,7 @@ checksum = "157a8ba7b480713b56f4c09fd13fc3e0a22a5dfab8097ba61cbc5feef950788a"
 dependencies = [
  "glob",
  "libc",
- "libloading",
+ "libloading 0.8.9",
 ]
 
 [[package]]
@@ -485,7 +485,7 @@ dependencies = [
 
 [[package]]
 name = "dardo"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "dardo-data",
  "dardo-decide",
@@ -554,10 +554,13 @@ dependencies = [
  "dardo-http",
  "dardo-instant",
  "dardo-kernel",
+ "dardo-language",
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
+ "dardo-speech",
  "dardo-text",
+ "dardo-voice",
  "libc",
  "serde",
  "serde_json",
@@ -780,13 +783,14 @@ dependencies = [
 
 [[package]]
 name = "dardo-linux"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "dardo",
  "dardo-console",
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
+ "dardo-voice",
  "futures-util",
  "pipewire",
  "rustix",
@@ -821,6 +825,7 @@ dependencies = [
  "dardo-language",
  "dardo-lines",
  "dardo-list",
+ "dardo-painting",
  "dardo-picture",
  "dardo-planner",
  "dardo-protocol",
@@ -836,7 +841,7 @@ dependencies = [
 
 [[package]]
 name = "dardo-mac"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "block2",
  "dardo",
@@ -898,6 +903,15 @@ version = "0.0.0"
 dependencies = [
  "serde_json",
  "toml",
+]
+
+[[package]]
+name = "dardo-painting"
+version = "0.0.0"
+dependencies = [
+ "dardo-lines",
+ "dardo-picture",
+ "dardo-text",
 ]
 
 [[package]]
@@ -1072,6 +1086,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "url",
+ "windows",
 ]
 
 [[package]]
@@ -1243,19 +1258,22 @@ dependencies = [
  "objc2-foundation",
  "objc2-service-management",
  "objc2-speech",
+ "pipewire",
  "realfft",
  "tempfile",
  "tokio",
+ "windows",
 ]
 
 [[package]]
 name = "dardo-windows"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "dardo-console",
  "dardo-lines",
  "dardo-picture",
  "dardo-protocol",
+ "dardo-speech",
  "tempfile",
  "windows",
 ]
@@ -1970,6 +1988,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "libloading"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a1832accd5a4ca2795ace4d05d15c4039be15b62d3b950eff99746a990e3cc10"
+dependencies = [
+ "cfg-if",
+ "windows-link 0.2.1",
+]
+
+[[package]]
 name = "libspa"
 version = "0.9.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2533,6 +2561,7 @@ version = "2.0.0-rc.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "37c87aa7a90b7ff3e0fe36cccd475df8d67f15f07f4d6c370c4b38464232813c"
 dependencies = [
+ "libloading 0.9.1",
  "ndarray",
  "ort-sys",
  "smallvec",

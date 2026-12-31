@@ -1918,6 +1918,8 @@ read_the_report = "ഇത് എല്ലാവർക്കും കാണാ�
 send_to_dardo = "Dardo-യ്ക്ക് അയയ്ക്കുക"
 # en: Sent. Thanks.
 sent_to_dardo = "അയച്ചു. നന്ദി."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ഇവിടെ ഇതിൽ നിറം നിറയ്ക്കാനാകുന്നില്ല, അതിനാൽ വരകളായി തന്നെ വിടുന്നു."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2400,6 +2402,11 @@ other_window.first = "ഒരു ആപ്പിന് രണ്ട് വിൻ�
 
 # en: where there is one
 press_a_button.first = "ആ ബട്ടൺ ഉള്ളിടത്ത്"
+
+# en: with a paint program open
+draw_a_picture.first = "ചിത്രം വരയ്ക്കുന്ന ആപ്പ് തുറന്നിട്ടുണ്ടെങ്കിൽ"
+# en: draws it there with the pointer
+draw_a_picture.does = "അവിടെ പോയിന്റർ കൊണ്ട് ജിറാഫിനെ വരയ്ക്കും"
 
 [learn.messages]
 # en: Messages
