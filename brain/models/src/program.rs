@@ -19,6 +19,7 @@ use std::process::{Output, Stdio};
 use std::time::Duration;
 
 use dardo_kernel::config::{Env, is_same_name};
+use dardo_providers::SignIn;
 use tokio::process::Command;
 use tokio::time::timeout;
 
@@ -185,6 +186,14 @@ impl Program {
     /// An app has it inside and brings the next one: whoever has only that knows no command of it.
     pub fn is_from_an_app(&self) -> bool {
         self.is_from_an_app
+    }
+
+    /// What there is to say when nobody is signed in to it.
+    pub fn signed_out(&self) -> SignIn {
+        match self.is_from_an_app {
+            true => SignIn::NoInItsApp,
+            false => SignIn::No,
+        }
     }
 
     /// Runs in the home folder, so it reads no project's settings, and stops

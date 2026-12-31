@@ -1940,6 +1940,8 @@ only_a_script = "โมเดลนี้แค่เล่นตามสคร
 no_program = "ไม่พบ {name} ในคอมพิวเตอร์เครื่องนี้ ดาวน์โหลดได้ที่นี่: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "ยังไม่มีใครลงชื่อเข้า {name} ให้พิมพ์ {command} ในเทอร์มินัล แล้วลงชื่อเข้า"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "ยังไม่มีใครลงชื่อเข้า {name} ให้เปิดแอป {name} แล้วลงชื่อเข้า"
 
 # en: {name} needs a key.
 no_key = "{name} ต้องใช้คีย์ API"

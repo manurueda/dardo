@@ -1569,6 +1569,8 @@ only_a_script = "This model only replays a script, and does so in a dry run. Nam
 no_program = "Dardo does not find {name} on this computer. Get it here: {page}"
 # "command" is what one types there, here and below: "claude auth login".
 no_sign_in = "Nobody is signed in to {name}. Type {command} in a terminal and sign in."
+# The same for whoever has it from its app, and nothing of it in a terminal: "ChatGPT".
+no_sign_in_app = "Nobody is signed in to {name}. Open the {name} app and sign in."
 
 # A key is what a service gives to who pays there, so that a program can use it. Two such sentences are what one does then.
 no_key = "{name} needs a key."

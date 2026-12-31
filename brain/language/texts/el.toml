@@ -2029,6 +2029,8 @@ only_a_script = "Αυτό το μοντέλο αναπαράγει μόνο έν
 no_program = "Το Dardo δεν βρίσκει το {name} σε αυτόν τον υπολογιστή. Κατεβάστε το εδώ: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Κανείς δεν έχει συνδεθεί στο {name}. Πληκτρολογήστε {command} σε ένα τερματικό και συνδεθείτε."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Κανείς δεν έχει συνδεθεί στο {name}. Ανοίξτε την εφαρμογή {name} και συνδεθείτε."
 
 # en: {name} needs a key.
 no_key = "Η υπηρεσία {name} χρειάζεται ένα κλειδί API."

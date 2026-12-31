@@ -1992,6 +1992,8 @@ only_a_script = "ଏହି ମଡେଲ୍ କେବଳ ଗୋଟିଏ ସ୍�
 no_program = "Dardo କୁ ଏହି କମ୍ପ୍ୟୁଟରରେ {name} ମିଳୁନାହିଁ। ଏହାକୁ ଏଠାରୁ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "କେହି {name} ରେ ସାଇନ୍ ଇନ୍ କରିନାହାନ୍ତି। ଟର୍ମିନାଲରେ {command} ଟାଇପ୍ କରନ୍ତୁ ଏବଂ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "କେହି {name} ରେ ସାଇନ୍ ଇନ୍ କରିନାହାନ୍ତି। {name} ଆପ୍ ଖୋଲନ୍ତୁ ଏବଂ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ।"
 
 # en: {name} needs a key.
 no_key = "{name} ପାଇଁ API key ଦରକାର।"

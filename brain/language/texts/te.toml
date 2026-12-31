@@ -1991,6 +1991,8 @@ only_a_script = "ఈ మోడల్ ఒక స్క్రిప్ట్‌న
 no_program = "ఈ కంప్యూటర్‌లో {name} కనిపించలేదు. దాన్ని ఇక్కడ పొందండి: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name}లో ఎవరూ సైన్ ఇన్ చేయలేదు. టెర్మినల్‌లో {command} అని టైప్ చేసి, సైన్ ఇన్ చేయండి."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name}లో ఎవరూ సైన్ ఇన్ చేయలేదు. {name} యాప్‌ను తెరిచి, సైన్ ఇన్ చేయండి."
 
 # en: {name} needs a key.
 no_key = "{name} వాడటానికి API కీ కావాలి."

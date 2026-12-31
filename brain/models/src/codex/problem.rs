@@ -437,6 +437,11 @@ mod tests {
                 "Nadie ha iniciado sesión en ChatGPT. Escribe «codex login» en un terminal e inicia sesión.".into(),
             ),
             (
+                not_ready("x", SignIn::NoInItsApp),
+                "Nobody is signed in to ChatGPT. Open the ChatGPT app and sign in.".into(),
+                "Nadie ha iniciado sesión en ChatGPT. Abre la aplicación de ChatGPT e inicia sesión.".into(),
+            ),
+            (
                 stopped("", NO_TOML, false),
                 "ChatGPT does not start: its settings on this computer have a mistake. Take another model.".into(),
                 "ChatGPT no arranca: sus ajustes en este ordenador tienen un error. Elige otro modelo.".into(),

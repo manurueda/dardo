@@ -2043,6 +2043,8 @@ only_a_script = "המודל הזה רק חוזר על טקסט מוכן, וגם 
 no_program = "התוכנה {name} לא נמצאה במחשב הזה. אפשר להוריד אותה מכאן: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "אף אחד לא מחובר ל-{name}. יש להקליד {command} במסוף ולהתחבר."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "אף אחד לא מחובר ל-{name}. יש לפתוח את אפליקציית {name} ולהתחבר."
 
 # en: {name} needs a key.
 no_key = "ל-{name} דרוש מפתח API."

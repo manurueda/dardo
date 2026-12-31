@@ -2187,6 +2187,8 @@ only_a_script = "هذا النموذج يعيد نصًا جاهزًا فقط، �
 no_program = "لا يعثر Dardo على {name} في هذا الكمبيوتر. احصل عليه من هنا: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "لم يسجّل أحد الدخول إلى {name}. اكتب {command} في الوحدة الطرفية وسجّل الدخول."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "لم يسجّل أحد الدخول إلى {name}. افتح تطبيق {name} وسجّل الدخول."
 
 # en: {name} needs a key.
 no_key = "تحتاج خدمة {name} إلى مفتاح API."

@@ -1991,6 +1991,8 @@ only_a_script = "Tämä malli vain toistaa käsikirjoitusta, ja senkin vain koea
 no_program = "Dardo ei löydä ohjelmaa {name} tältä tietokoneelta. Saat sen täältä: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Ohjelmaan {name} ei ole kirjauduttu sisään. Kirjoita {command} päätteeseen ja kirjaudu sisään."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Ohjelmaan {name} ei ole kirjauduttu sisään. Avaa {name}-sovellus ja kirjaudu sisään."
 
 # en: {name} needs a key.
 no_key = "{name} vaatii API-avaimen."

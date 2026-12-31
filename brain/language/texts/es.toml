@@ -2035,6 +2035,8 @@ only_a_script = "Este modelo solo repite un guion, y lo hace en un ensayo. Pon u
 no_program = "Dardo no encuentra {name} en este ordenador. Consíguelo aquí: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nadie ha iniciado sesión en {name}. Escribe {command} en un terminal e inicia sesión."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nadie ha iniciado sesión en {name}. Abre la aplicación de {name} e inicia sesión."
 
 # en: {name} needs a key.
 no_key = "{name} necesita una clave."

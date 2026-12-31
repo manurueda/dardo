@@ -1942,6 +1942,8 @@ only_a_script = "這個模型只會照腳本重播，而且只在試跑時才這
 no_program = "在這台電腦上沒有找到 {name}。請從這裡取得：{page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "還沒有登入 {name}。請在終端機裡輸入{command}並登入。"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "還沒有登入 {name}。請開啟 {name} App 並登入。"
 
 # en: {name} needs a key.
 no_key = "使用 {name} 需要 API 金鑰。"

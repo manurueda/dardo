@@ -1940,6 +1940,8 @@ only_a_script = "Model ini hanya mengulang skrip, dan hanya semasa percubaan. Te
 no_program = "Dardo tidak menemukan {name} pada komputer ini. Dapatkannya di sini: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Belum ada yang log masuk ke {name}. Taip {command} dalam terminal, kemudian log masuk."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Belum ada yang log masuk ke {name}. Buka aplikasi {name}, kemudian log masuk."
 
 # en: {name} needs a key.
 no_key = "{name} memerlukan kunci API."

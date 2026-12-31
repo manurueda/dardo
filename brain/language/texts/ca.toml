@@ -2029,6 +2029,8 @@ only_a_script = "Aquest model només repeteix un script, i només en simulació.
 no_program = "El Dardo no troba {name} en aquest ordinador. Aconsegueix-lo aquí: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Ningú no ha iniciat sessió a {name}. Escriu {command} en un terminal i inicia sessió."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Ningú no ha iniciat sessió a {name}. Obre l’app de {name} i inicia sessió."
 
 # en: {name} needs a key.
 no_key = "{name} demana una clau."

@@ -1991,6 +1991,8 @@ only_a_script = "यह मॉडल बस एक स्क्रिप्ट �
 no_program = "Dardo को इस कंप्यूटर पर {name} नहीं मिला। इसे यहाँ से इंस्टॉल करें: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "किसी ने {name} में साइन इन नहीं किया है। टर्मिनल में {command} टाइप करें और साइन इन करें।"
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "किसी ने {name} में साइन इन नहीं किया है। {name} ऐप खोलें और साइन इन करें।"
 
 # en: {name} needs a key.
 no_key = "{name} के लिए API key चाहिए।"

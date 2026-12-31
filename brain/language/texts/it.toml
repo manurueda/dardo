@@ -2031,6 +2031,8 @@ only_a_script = "Questo modello ripete solo uno script, e soltanto in simulazion
 no_program = "Dardo non trova {name} su questo computer. Scaricalo qui: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nessuno ha fatto l’accesso a {name}. Scrivi {command} in un terminale e accedi."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nessuno ha fatto l’accesso a {name}. Apri l’app di {name} e accedi."
 
 # en: {name} needs a key.
 no_key = "{name} richiede una chiave."

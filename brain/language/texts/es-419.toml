@@ -640,6 +640,8 @@ another_agent = "Otro agente de Dardo está actuando en esta computadora. Detenl
 no_program = "Dardo no encuentra {name} en esta computadora. Consíguelo aquí: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nadie inició sesión en {name}. Escribe {command} en una terminal e inicia sesión."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nadie inició sesión en {name}. Abre la app de {name} e inicia sesión."
 
 # en: Give it one in the settings, under {page}.
 give_key = "Dásela en la configuración, en {page}."

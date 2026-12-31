@@ -217,7 +217,8 @@ mod tests {
                 }
                 At::Program(Program { name, page, sign_in }) => {
                     assert_eq!(provider.key, None, "{}", provider.id);
-                    assert!(!name.is_empty() && !sign_in.is_empty() && page.starts_with("https://"));
+                    let has_a_command = sign_in.is_some_and(|command| !command.is_empty());
+                    assert!(!name.is_empty() && has_a_command && page.starts_with("https://"));
                     continue;
                 }
             };

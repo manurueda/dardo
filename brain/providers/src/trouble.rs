@@ -247,7 +247,7 @@ impl Trouble {
     /// that button. `None`: it is not that nobody is signed in.
     pub fn signs_in(&self, texts: &Texts) -> Option<(&'static str, String)> {
         let Trouble::NoSignIn(program) = self else { return None };
-        let plan = all().find(|one| one.at == At::Program(*program))?;
+        let plan = all().find(|one| matches!(one.at, At::Program(its) if its.name == program.name))?;
         Some((plan.id, texts.unready.sign_in_there(plan.name, plan.thinker())))
     }
 
@@ -256,7 +256,10 @@ impl Trouble {
         let quoted = |words: &str| texts.writing.quoted(words);
         match self {
             Trouble::NoProgram(Program { name, page, .. }) => says.no_program(name, page),
-            Trouble::NoSignIn(Program { name, sign_in, .. }) => says.no_sign_in(&quoted(sign_in), name),
+            Trouble::NoSignIn(Program { name, sign_in, .. }) => match sign_in {
+                Some(command) => says.no_sign_in(&quoted(command), name),
+                None => says.no_sign_in_app(name),
+            },
             Trouble::TooOld { of, newer } => match newer {
                 Newer::Page(page) => says.too_old(of, page),
                 Newer::Command(command) => says.too_old_update(&quoted(command), of),
@@ -431,7 +434,11 @@ impl Provider {
             At::Program(_) if has_begun => Trouble::BrokeOff { of },
             // Whoever has the app has no command for it.
             At::Program(_) if self.speaks == Speaks::Codex => Trouble::Closed { of },
-            At::Program(Program { name: of, sign_in, .. }) => Trouble::Ended {
+            At::Program(Program {
+                name: of,
+                sign_in: Some(sign_in),
+                ..
+            }) => Trouble::Ended {
                 of,
                 command: sign_in.split(' ').next().unwrap_or(sign_in),
             },
@@ -612,6 +619,11 @@ mod tests {
         ] {
             assert_eq!(of(id).bad_key().signs_in(spanish), Some((id, says.into())));
         }
+        let At::Program(codex) = of("chatgpt").at else {
+            panic!("it is a plan")
+        };
+        let in_the_app = Trouble::NoSignIn(codex.in_its_app()).signs_in(spanish);
+        assert_eq!(in_the_app, of("chatgpt").bad_key().signs_in(spanish));
         assert_eq!(of("openai").bad_key().signs_in(spanish), None, "that one wants a key");
     }
 
@@ -634,6 +646,10 @@ mod tests {
             (
                 Trouble::NoSignIn(plan("chatgpt")),
                 "Nobody is signed in to ChatGPT. Type “codex login” in a terminal and sign in.",
+            ),
+            (
+                Trouble::NoSignIn(plan("chatgpt").in_its_app()),
+                "Nobody is signed in to ChatGPT. Open the ChatGPT app and sign in.",
             ),
             (
                 Trouble::TooOld {

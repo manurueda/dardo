@@ -69,8 +69,15 @@ pub struct Program {
     pub name: &'static str,
     /// Where one gets it.
     pub page: &'static str,
-    /// What signs the user in to their plan, in a terminal.
-    pub sign_in: &'static str,
+    /// What signs the user in to their plan, in a terminal. `None`: they do that in its app.
+    pub sign_in: Option<&'static str>,
+}
+
+impl Program {
+    /// As whoever has only its app has it: no terminal of theirs knows its command.
+    pub fn in_its_app(self) -> Program {
+        Program { sign_in: None, ..self }
+    }
 }
 
 /// A key, as the settings and people name it.

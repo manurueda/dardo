@@ -1991,6 +1991,8 @@ only_a_script = "Dit model speelt alleen een script af, en alleen bij het proefd
 no_program = "Dardo vindt {name} niet op deze computer. Hier kun je het programma downloaden: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Er is niemand ingelogd bij {name}. Typ {command} in de terminal en log in."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Er is niemand ingelogd bij {name}. Open de {name}-app en log in."
 
 # en: {name} needs a key.
 no_key = "Voor {name} heb je een API-sleutel nodig."

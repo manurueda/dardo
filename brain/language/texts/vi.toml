@@ -1940,6 +1940,8 @@ only_a_script = "Mô hình này chỉ chạy lại một kịch bản, và chỉ
 no_program = "Không tìm thấy {name} trên máy tính này. Hãy tải về ở đây: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Chưa có ai đăng nhập vào {name}. Hãy gõ {command} trong terminal rồi đăng nhập."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Chưa có ai đăng nhập vào {name}. Hãy mở ứng dụng {name} rồi đăng nhập."
 
 # en: {name} needs a key.
 no_key = "{name} cần có khóa API."

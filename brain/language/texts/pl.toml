@@ -2040,6 +2040,8 @@ only_a_script = "Ten model tylko odtwarza scenariusz, i to na próbę. Podaj pr
 no_program = "Dardo nie może znaleźć na tym komputerze programu {name}. Pobierz go tutaj: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nikt nie jest zalogowany w programie {name}. Wpisz {command} w terminalu i zaloguj się."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nikt nie jest zalogowany w programie {name}. Otwórz aplikację {name} i zaloguj się."
 
 # en: {name} needs a key.
 no_key = "{name} wymaga klucza API."

@@ -1991,6 +1991,8 @@ only_a_script = "இந்த மாடல் ஒரு ஸ்கிரிப்
 no_program = "இந்தக் கம்ப்யூட்டரில் {name} கிடைக்கவில்லை. அதை இங்கே பெறுங்கள்: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name}-இல் யாரும் உள்நுழையவில்லை. டெர்மினலில் {command} என்று டைப் செய்து, உள்நுழையுங்கள்."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name}-இல் யாரும் உள்நுழையவில்லை. {name} செயலியைத் திறந்து, உள்நுழையுங்கள்."
 
 # en: {name} needs a key.
 no_key = "{name} பயன்படுத்த API கீ தேவை."

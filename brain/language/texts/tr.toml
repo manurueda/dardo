@@ -1991,6 +1991,8 @@ only_a_script = "Bu model yalnızca hazır metni yineler, onu da deneme çalış
 no_program = "Dardo bu bilgisayarda {name} programını bulamıyor. Buradan indirin: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name} programına kimse giriş yapmamış. Terminale {command} yazın ve giriş yapın."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name} programına kimse giriş yapmamış. {name} uygulamasını açın ve giriş yapın."
 
 # en: {name} needs a key.
 no_key = "{name} için bir API anahtarı gerekiyor."

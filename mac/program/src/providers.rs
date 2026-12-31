@@ -25,7 +25,7 @@ pub fn all(facts: &Facts) -> Vec<Provider> {
         missing: match plan.sign_in {
             // The other one has no installer that is for everybody.
             SignIn::NotInstalled if vendor == "claude-code" => Some(Missing::Program),
-            SignIn::No => Some(Missing::SignIn),
+            SignIn::No | SignIn::NoInItsApp => Some(Missing::SignIn),
             // Whoever gave no clear answer may be signed in.
             _ => None,
         },
@@ -170,6 +170,7 @@ mod tests {
         for (sign_in, of_claude, of_chatgpt) in [
             (SignIn::NotInstalled, Some(Missing::Program), None),
             (SignIn::No, Some(Missing::SignIn), Some(Missing::SignIn)),
+            (SignIn::NoInItsApp, Some(Missing::SignIn), Some(Missing::SignIn)),
             (SignIn::NoAnswer, None, None),
             (SignIn::Unknown, None, None),
             (SignIn::Yes, None, None),

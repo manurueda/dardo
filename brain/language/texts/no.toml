@@ -1992,6 +1992,8 @@ only_a_script = "Denne modellen spiller bare av et skript, og bare i en prøvekj
 no_program = "Dardo finner ikke {name} på denne datamaskinen. Last ned programmet her: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Ingen er logget på {name}. Skriv {command} i terminalen, og logg på."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Ingen er logget på {name}. Åpne {name}-appen, og logg på."
 
 # en: {name} needs a key.
 no_key = "{name} krever en API-nøkkel."

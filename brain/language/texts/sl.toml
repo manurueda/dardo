@@ -2089,6 +2089,8 @@ only_a_script = "Ta model samo predvaja scenarij, in to le za preizkus. Kot prov
 no_program = "Dardo na tem računalniku ne najde programa {name}. Prenesite ga tukaj: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nihče ni vpisan v program {name}. Vtipkajte {command} v terminal in se vpišite."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nihče ni vpisan v program {name}. Odprite aplikacijo {name} in se vpišite."
 
 # en: {name} needs a key.
 no_key = "{name} zahteva ključ API."

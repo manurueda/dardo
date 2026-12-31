@@ -1991,6 +1991,8 @@ only_a_script = "Ce modèle ne fait que rejouer un script, et seulement en simul
 no_program = "Dardo ne trouve pas {name} sur cet ordinateur. Pour l’installer, c’est ici : {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Personne n’est connecté à {name}. Tapez {command} dans un terminal et connectez-vous."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Personne n’est connecté à {name}. Ouvrez l’application {name} et connectez-vous."
 
 # en: {name} needs a key.
 no_key = "{name} demande une clé."

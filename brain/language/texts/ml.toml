@@ -1991,6 +1991,8 @@ only_a_script = "ഈ മോഡൽ ഒരു സ്ക്രിപ്റ്റ്
 no_program = "ഈ കമ്പ്യൂട്ടറിൽ {name} കാണുന്നില്ല. അത് ഇവിടെ നിന്ന് ഡൗൺലോഡ് ചെയ്യൂ: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name} ഉപയോഗിക്കാൻ ആരും സൈൻ ഇൻ ചെയ്തിട്ടില്ല. ടെർമിനലിൽ {command} എന്ന് ടൈപ്പ് ചെയ്ത് സൈൻ ഇൻ ചെയ്യൂ."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name} ഉപയോഗിക്കാൻ ആരും സൈൻ ഇൻ ചെയ്തിട്ടില്ല. {name} ആപ്പ് തുറന്ന് സൈൻ ഇൻ ചെയ്യൂ."
 
 # en: {name} needs a key.
 no_key = "{name} ഉപയോഗിക്കാൻ API കീ വേണം."

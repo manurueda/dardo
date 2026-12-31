@@ -2040,6 +2040,8 @@ only_a_script = "Modelul acesta doar repetă un script, și numai în simulare. 
 no_program = "Dardo nu găsește {name} pe acest computer. Îl puteți descărca de aici: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nu s-a conectat nimeni la {name}. Scrieți {command} într-un terminal și conectați-vă."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nu s-a conectat nimeni la {name}. Deschideți aplicația {name} și conectați-vă."
 
 # en: {name} needs a key.
 no_key = "{name} necesită o cheie."

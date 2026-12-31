@@ -2040,6 +2040,8 @@ only_a_script = "Эта модель лишь повторяет сценари�
 no_program = "Dardo не находит на этом компьютере программу {name}. Скачайте ее здесь: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Никто не вошел в программу {name}. Введите {command} в терминале и войдите."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Никто не вошел в программу {name}. Откройте приложение {name} и войдите."
 
 # en: {name} needs a key.
 no_key = "Для {name} нужен ключ API."

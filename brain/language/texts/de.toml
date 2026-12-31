@@ -1992,6 +1992,8 @@ only_a_script = "Dieses Modell spielt nur ein Skript ab, und das nur im Probelau
 no_program = "Dardo findet {name} nicht auf diesem Computer. Das Programm gibt es hier: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Niemand ist bei {name} angemeldet. Tippe {command} im Terminal ein und melde dich an."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Niemand ist bei {name} angemeldet. Öffne die {name}-App und melde dich an."
 
 # en: {name} needs a key.
 no_key = "Für {name} brauchst du einen API-Schlüssel."

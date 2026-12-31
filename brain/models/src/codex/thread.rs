@@ -16,7 +16,7 @@ use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::time::{Instant, timeout, timeout_at};
 
 use super::choices::Mind;
-use super::problem::{Asked, late, odd, problem};
+use super::problem::{Asked, late, odd};
 use super::server::{Server, refusal};
 use crate::endpoint::count;
 
@@ -254,7 +254,8 @@ impl Thread {
                 None
             }
             "error" => {
-                let e = problem("Codex error", &params["error"], self.asked(choose_in));
+                let asked = self.asked(choose_in);
+                let e = self.server.problem("Codex error", &params["error"], asked);
                 if params["willRetry"] != true {
                     return Err(e);
                 }
@@ -264,11 +265,8 @@ impl Thread {
             "turn/completed" => {
                 self.state = State::Idle;
                 if params["turn"]["status"] == "failed" {
-                    return Err(problem(
-                        "Codex turn failed",
-                        &params["turn"]["error"],
-                        self.asked(choose_in),
-                    ));
+                    let (error, asked) = (&params["turn"]["error"], self.asked(choose_in));
+                    return Err(self.server.problem("Codex turn failed", error, asked));
                 }
                 Some(Said::End)
             }

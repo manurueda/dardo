@@ -437,7 +437,7 @@ fn signed_out(name: &'static str) -> Trouble {
     Trouble::NoSignIn(Program {
         name,
         page: "https://example.org",
-        sign_in: "claude auth login",
+        sign_in: Some("claude auth login"),
     })
 }
 

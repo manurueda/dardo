@@ -2030,6 +2030,8 @@ only_a_script = "Este modelo só repete um roteiro, e faz isso em um ensaio. Ind
 no_program = "O Dardo não encontra o programa {name} neste computador. Baixe aqui: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Ninguém iniciou sessão no programa {name}. Digite {command} em um terminal e inicie a sessão."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Ninguém iniciou sessão no programa {name}. Abra o app do {name} e inicie a sessão."
 
 # en: {name} needs a key.
 no_key = "{name} precisa de uma chave."

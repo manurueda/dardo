@@ -2040,6 +2040,8 @@ only_a_script = "Tento model jen přehrává scénář, a to jen na zkoušku. Z
 no_program = "Dardo nemůže na tomto počítači najít program {name}. Stáhněte si ho tady: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "V programu {name} není nikdo přihlášený. Napište {command} v terminálu a přihlaste se."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "V programu {name} není nikdo přihlášený. Otevřete aplikaci {name} a přihlaste se."
 
 # en: {name} needs a key.
 no_key = "{name} vyžaduje klíč API."
