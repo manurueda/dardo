@@ -148,7 +148,7 @@ fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
         Some((name, of)) => (name.as_str(), of["httpStatusCode"].as_u64()),
         None => (kind.as_str().unwrap_or_default(), None),
     };
-    let code = code.and_then(|code| u16::try_from(code).ok());
+    let code = code.and_then(|code| u16::try_from(code).ok()).or_else(|| number(said));
     let name = in_words(name);
     let meant = if says(said, MONEY) {
         Some(Meant::Money)
@@ -159,12 +159,20 @@ fn trouble(kind: &Value, said: &str, asked: Asked) -> Option<Trouble> {
     };
     let (model, choose_in) = asked.unwrap_or_default();
     match meant {
+        // OpenAI has one address for all its models, so none of them is missing there.
+        Some(Meant::Address) => Some(Trouble::Busy { of }),
         // Nobody can say which one that is.
         Some(meant) if meant.is_about_the_model() && model.is_empty() => None,
         Some(meant) => Some(meant.trouble(&CHATGPT, model, choose_in)),
         // The connection broke, and nobody answered it. With a number somebody did.
         None => (kind.is_object() && code.is_none()).then(|| CHATGPT.away("")),
     }
+}
+
+/// An older Codex gives the number of the answer only in its words.
+fn number(said: &str) -> Option<u16> {
+    let (_, after) = said.split_once("unexpected status ")?;
+    after.get(..3)?.parse().ok()
 }
 
 fn unknown(said: &str) -> Trouble {
@@ -302,6 +310,7 @@ mod tests {
         };
         let no_more = Trouble::NoMore { of, wait: None };
         let detail = json!({"detail": NOT_SUPPORTED}).to_string();
+        let not_found = "unexpected status 404 Not Found: Unknown error, url: https://chatgpt.com/x";
         for (kind, said, expected) in [
             (json!("usageLimitExceeded"), "Try again at 3 PM.", no_more.clone()),
             (json!(null), "You've hit your usage limit.", no_more),
@@ -315,6 +324,13 @@ mod tests {
             (json!("badRequest"), NOT_SUPPORTED, no_model.clone()),
             // As the service of OpenAI writes it.
             (json!("other"), &detail, no_model.clone()),
+            // That one says it of each model, for as long as something is wrong at OpenAI.
+            (
+                json!({"httpConnectionFailed": {"httpStatusCode": 404}}),
+                not_found,
+                Trouble::Busy { of },
+            ),
+            (json!("other"), not_found, Trouble::Busy { of }),
             (json!(null), "The model gpt-x does not exist", no_model),
             (
                 json!({"responseStreamDisconnected": {"httpStatusCode": 503}}),
