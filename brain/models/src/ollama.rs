@@ -3,6 +3,7 @@
 //! left out without a word. What Dardo tells a model is longer than that.
 
 use std::cell::Cell;
+use std::mem;
 use std::rc::Rc;
 
 use async_stream::try_stream;
@@ -36,8 +37,8 @@ pub struct Ollama {
     space: Space,
     /// `None`: as the model does by itself.
     think: Option<Value>,
-    /// It has said so. What the user chose is for every model that they have there.
-    cannot_think: Cell<bool>,
+    /// What it is told in place of that, which it refused: the user chose for every model that they have there.
+    instead: Cell<Option<bool>>,
 }
 
 /// Any server at this port of this computer is Ollama, whatever they call it.
@@ -56,15 +57,13 @@ impl Ollama {
             endpoint: Endpoint::new(http, provider, model, access, "").asked_at(url),
             space: space_of(model),
             think: thinking(provider, model, config),
-            cannot_think: Cell::new(false),
+            instead: Cell::new(None),
         }
     }
 
     fn body<'a>(&'a self, messages: Vec<Said<'a>>, max_tokens: u32) -> Body<'a> {
-        let think = match self.cannot_think.get() {
-            true => Some(false.into()),
-            false => self.think.clone(),
-        };
+        let instead = self.instead.get().map(Value::Bool);
+        let think = instead.or_else(|| self.think.clone());
         let thinks = think != Some(Value::Bool(false));
         Body {
             model: &self.model,
@@ -79,23 +78,29 @@ impl Ollama {
         }
     }
 
-    /// Whether that is what is wrong. It is not asked to think again.
-    fn cannot_think(&self, why: &ModelError) -> bool {
-        why.to_string().contains("does not support thinking") && !self.cannot_think.replace(true)
+    /// Whether what it was told of thinking is what is wrong, and it can be told something else.
+    fn is_told_less(&self, why: &ModelError) -> bool {
+        let said = why.to_string();
+        let less = if said.contains("does not support thinking") {
+            false
+        } else if said.contains("think value") {
+            // Before its version 0.18 only very few of its models took a word for how much.
+            true
+        } else {
+            return false;
+        };
+        self.instead.replace(Some(less)) != Some(less)
     }
 
     fn ask<'a>(&'a self, turn: Turn<'a>) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         try_stream! {
-            let mut is_asked_again = false;
-            for await piece in self.once(turn) {
-                match piece {
-                    Err(why) if self.cannot_think(&why) => is_asked_again = true,
-                    piece => yield piece?,
-                }
-            }
-            if is_asked_again {
+            let mut is_asked = true;
+            while mem::take(&mut is_asked) {
                 for await piece in self.once(turn) {
-                    yield piece?;
+                    match piece {
+                        Err(why) if self.is_told_less(&why) => is_asked = true,
+                        piece => yield piece?,
+                    }
                 }
             }
         }
@@ -145,10 +150,11 @@ impl Model for Ollama {
         Box::pin(async move {
             // With as much room as the requests: otherwise it would read it again for them.
             let reads = async || self.endpoint.answer(&self.body(vec![], 0)).await.map(drop);
-            match reads().await {
-                Err(why) if self.cannot_think(&why) => reads().await,
-                read => read,
+            let mut read = reads().await;
+            while read.as_ref().is_err_and(|why| self.is_told_less(why)) {
+                read = reads().await;
             }
+            read
         })
     }
 
@@ -350,12 +356,19 @@ mod tests {
 
     /// They had another one think, and that one is gone.
     #[tokio::test]
-    async fn a_model_that_cannot_think_is_asked_without() {
-        let refused = || Answer::status(400, r#"{"error": "\"llava\" does not support thinking"}"#);
+    async fn a_model_that_cannot_think_so_is_asked_for_less() {
+        let refused = |why: &&str| Answer::status(400, json!({ "error": why }).to_string());
         let ok = || lines(&[text("ok"), done()]);
-        for is_read_first in [false, true] {
+        let cannot = r#""llava" does not support thinking"#;
+        let has_no_word = r#"think value "high" is not supported for this model"#;
+        let ways = [
+            (vec![cannot], false),
+            (vec![has_no_word], true),
+            (vec![has_no_word, cannot], false),
+        ];
+        for ((why, thinks), is_read_first) in ways.iter().flat_map(|way| [(way, false), (way, true)]) {
             let read = is_read_first.then(|| Answer::ok("{}"));
-            let server = StubServer::start([refused()].into_iter().chain(read).chain([ok(), ok()]));
+            let server = StubServer::start(why.iter().map(refused).chain(read).chain([ok(), ok()]));
             let mut config = settings("ollama:llava", server.url("/v1"), &[]);
             config.efforts.insert("ollama".into(), "high".into());
             let model = crate::make("ollama:llava", &config, &Http::new()).unwrap();
@@ -367,7 +380,8 @@ mod tests {
             }
             let asked: Vec<_> = sent(&server).iter().map(|body| body["think"].clone()).collect();
             assert_eq!(asked[0], json!("high"));
-            assert!(asked[1..].iter().all(|think| *think == json!(false)), "{asked:?}");
+            let since = &asked[why.len()..];
+            assert!(since.iter().all(|think| *think == json!(thinks)), "{asked:?}");
         }
     }
 
