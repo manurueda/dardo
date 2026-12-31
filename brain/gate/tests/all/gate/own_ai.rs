@@ -634,6 +634,14 @@ async fn a_click_counts_on_the_button_of_that_chat() {
     *button = place(300);
     assert!(click(place(300), there.clone()).await);
     assert!(!click(place(700), there.clone()).await);
+    let boxed = AxElement {
+        boxed: Some(true),
+        ..place(300)
+    };
+    assert!(
+        !click(boxed, there.clone()).await,
+        "only the page says that it is a button"
+    );
     let elsewhere = AxPage {
         address: "https://chatgpt.com/gg/6790a1b2c3d4".into(),
         ..there
