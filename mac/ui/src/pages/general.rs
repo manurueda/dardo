@@ -118,6 +118,7 @@ mod tests {
     use super::*;
     use crate::testing::samples::{ready, used_up};
 
+    const MODEL: &str = "Model and effort";
     const BEHIND: &str = "Let me use my Mac while it works";
     const HOW: &str = "It works behind your windows and tells you when it is done.";
     const SIZE: &str = "Text size of answers";
@@ -142,7 +143,7 @@ mod tests {
     fn there_is_only_this() {
         assert_eq!(
             shown(&Own::default()).words(),
-            [BEHIND, SIZE, LANGUAGE, LOGIN, ARROW, LIST, LIMITS]
+            [MODEL, BEHIND, SIZE, LANGUAGE, LOGIN, ARROW, LIST, LIMITS]
         );
     }
 

@@ -709,7 +709,7 @@ mod tests {
         they.page().write(field, "http://ada.example:8081/v1", &mut they.own);
         assert_eq!((they.words(), they.does()), (String::new(), vec![]));
         they.page().enter(field, &mut they.own);
-        assert_eq!(they.does(), ["takes openai-compatible http://ada.example:8081/v1"]);
+        assert_eq!(they.does(), ["takes openai-compatible  http://ada.example:8081/v1"]);
         // The one that thinks is away, and they see at once which one that is.
         let mut they = They::see(with_thinker("vllm", "one", ready()));
         let now = they.view.thinker.as_mut().unwrap();

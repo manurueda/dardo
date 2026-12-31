@@ -244,22 +244,17 @@ mod tests {
         Wanted::new(words, Origin::User)
     }
 
-    /// Also when nobody asks it anything: the next order does not wait for its start.
-    #[tokio::test(start_paused = true)]
+    /// Also when nobody asks it anything: the next order does not wait for its start. The session does that itself
+    /// for as long as it goes on.
+    #[tokio::test(flavor = "local", start_paused = true)]
     async fn another_one_is_ready_as_soon_as_they_choose_it() {
         let (world, kept) = world("drive", [""; 0]);
-        let chooses = async {
+        sleep(Duration::from_millis(1)).await;
+        assert_eq!(kept.readied.get(), 1);
+        for times in 2..5 {
+            world.place.config.tell();
             sleep(Duration::from_millis(1)).await;
-            assert_eq!(kept.readied.get(), 1);
-            for times in 2..5 {
-                world.place.config.tell();
-                sleep(Duration::from_millis(1)).await;
-                assert_eq!(kept.readied.get(), times);
-            }
-        };
-        tokio::select! {
-            _ = world.session.planning.stays_ready() => {}
-            () = chooses => {}
+            assert_eq!(kept.readied.get(), times);
         }
         assert_eq!(
             world.services.told.borrow().len(),
