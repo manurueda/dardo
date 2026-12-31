@@ -29,7 +29,7 @@ use crate::providers::{self, Facts};
 
 /// The brain of the app listens on no port. The user's other programs find it
 /// by this one.
-const NO_PORT: u16 = 0;
+pub const NO_PORT: u16 = 0;
 
 pub struct Brains {
     env: Env,

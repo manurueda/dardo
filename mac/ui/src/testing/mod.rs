@@ -51,7 +51,7 @@ pub mod page {
 pub mod host {
     pub use crate::clock::Clock;
     pub use crate::host::*;
-    pub use crate::own::Login;
+    pub use crate::own::{Login, Trouble};
     pub use crate::place::Display;
     pub use crate::shortcuts::Key;
     pub use crate::this_mac::ThisMac;

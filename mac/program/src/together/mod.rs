@@ -8,6 +8,7 @@ mod drawn;
 mod held;
 mod interrupted;
 mod marked;
+mod options;
 mod spoken;
 mod theirs;
 mod typed;
@@ -21,7 +22,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use dardo_app::testing::{FakeMac, FakeSound, LEFT};
+use dardo_app::testing::{FakeMac, FakeSound, LEFT, ends};
 use dardo_app::{Brains, Places, Ports, Settings, View, Wish, first_view};
 use dardo_eyes::{Seen, Shot, Sight};
 use dardo_hands::{Input, To};
@@ -34,6 +35,8 @@ use dardo_stage::{Choices, Scene, Stage, Touch};
 use dardo_system::testing::FakeElement;
 use dardo_system::{Attribute, Desk as _, Mapping, Point, Rect};
 use dardo_update::testing::FakeUpdates;
+use dardo_usage::Letterbox;
+use dardo_usage::testing::Kept;
 use tempfile::TempDir;
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
 use tokio::sync::watch;
@@ -60,15 +63,64 @@ struct App {
     scene: watch::Receiver<Scene>,
     /// There is a tick where the model points in these tests.
     is_ticked: Rc<Cell<bool>>,
-    _runs: Job<()>,
+    runs: Job<()>,
     /// What the screen shows.
     film: RefCell<Job<()>>,
     home: TempDir,
+    env: Env,
+    letters: Option<Kept>,
+}
+
+/// What is theirs, and stays when Dardo ends.
+struct Theirs {
+    home: TempDir,
+    env: Env,
+    /// Where those who make it are told something. `None`: from here nobody can.
+    letters: Option<Kept>,
+}
+
+impl From<(TempDir, Env)> for Theirs {
+    fn from((home, env): (TempDir, Env)) -> Theirs {
+        let letters = None;
+        Theirs { home, env, letters }
+    }
 }
 
 impl App {
     /// It is ready, and an editor with this button is in front.
-    async fn start(settings: Settings, button: &str, brains: Rc<dyn Brains>, (home, env): (TempDir, Env)) -> App {
+    async fn start(settings: Settings, button: &str, brains: Rc<dyn Brains>, theirs: impl Into<Theirs>) -> App {
+        let app = App::begin(Some(settings), button, brains, theirs.into());
+        app.until(|view| view.asks).await;
+        app.wishes.send(Wish::Agree(true)).unwrap();
+        app.until(|view| view.doing.is_some()).await;
+        app
+    }
+
+    /// The same with what one before it has left in its files: they have agreed. Or it says what stops it.
+    async fn again(button: &str, brains: Rc<dyn Brains>, theirs: Theirs) -> App {
+        let app = App::begin(None, button, brains, theirs);
+        app.until(|view| view.doing.is_some() || view.problem.is_some()).await;
+        app
+    }
+
+    /// They quit it, and this is what it leaves.
+    async fn quits(self) -> Theirs {
+        let App {
+            wishes,
+            runs,
+            home,
+            env,
+            letters,
+            ..
+        } = self;
+        drop(wishes);
+        ends(runs).await;
+        Theirs { home, env, letters }
+    }
+
+    /// `settings`: `None`, those of its file.
+    fn begin(settings: Option<Settings>, button: &str, brains: Rc<dyn Brains>, theirs: Theirs) -> App {
+        let Theirs { home, env, letters } = theirs;
         let mac = Rc::new(FakeMac::with_two_displays());
         mac.desk.open_app(EDITOR, "Editor", "org.example.editor");
         mac.desk.open_window(1, EDITOR, SCREEN);
@@ -80,17 +132,17 @@ impl App {
             sound: sound.clone(),
             updates: updates.clone(),
             diary: Rc::new(Diary::new(diary(&home))),
-            letterbox: None,
+            letterbox: letters.clone().map(|kept| Rc::new(kept) as Rc<dyn Letterbox>),
             places: Places {
                 app: PathBuf::from("/Applications/Dardo.app"),
                 folder: home.path().join("app"),
             },
-            env,
+            env: env.clone(),
         };
-        let first = View {
-            settings: Arc::new(settings),
-            ..first_view("1.2.3", &ports.places)
-        };
+        let mut first = first_view("1.2.3", &ports.places);
+        if let Some(settings) = settings {
+            first.settings = Arc::new(settings);
+        }
         let (wishes, wished) = unbounded_channel();
         let (touches, touched) = unbounded_channel();
         let (seen, view) = watch::channel(first);
@@ -98,7 +150,7 @@ impl App {
         let runs = Job::spawn(dardo_app::run(ports, wished, seen, stage, touched));
         let is_ticked = Rc::<Cell<bool>>::default();
         let screen = Job::spawn(film(mac.clone(), is_ticked.clone()));
-        let app = App {
+        App {
             mac,
             sound,
             updates,
@@ -107,14 +159,12 @@ impl App {
             view,
             scene,
             is_ticked,
-            _runs: runs,
+            runs,
             film: screen.into(),
             home,
-        };
-        app.until(|view| view.asks).await;
-        app.wishes.send(Wish::Agree(true)).unwrap();
-        app.until(|view| view.doing.is_some()).await;
-        app
+            env,
+            letters,
+        }
     }
 
     /// However long that takes on a busy Mac. Cargo names a test that waits for

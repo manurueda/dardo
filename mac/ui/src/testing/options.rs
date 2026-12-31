@@ -13,17 +13,20 @@ use dardo_voice::login_item::State;
 use super::{choosing, samples};
 use crate::own::{Login, Own, Todo, Trouble};
 use crate::page::{Control, Do, Kind, Page, Phrase, Row};
-use crate::shown::{Body, Looked, Pages, Shown, Window};
+use crate::shown::{Body, LIST, Looked, Pages, Shown, Window};
 
 /// So many presses after a sample. Behind more than that nothing new comes.
 const DEEP: usize = 4;
 /// What they write in each field.
 const WRITES: &str = "Ana";
+/// The page of what is there whatever they look at.
+pub const BESIDE: &str = "Every page";
 
 /// Something on a page that somebody can use.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Found {
-    /// As the list of the pages has it: "General".
+    /// As the list of the pages has it: "General". What stands beside each of
+    /// them, as that list itself, is on [`BESIDE`].
     pub page: &'static str,
     /// What VoiceOver calls it.
     pub name: String,
@@ -56,6 +59,8 @@ pub enum Is {
 pub struct One {
     pub found: Found,
     pub uses: Vec<Use>,
+    /// The words of each, where they choose one of several.
+    pub options: Vec<String>,
 }
 
 #[derive(Clone)]
@@ -100,6 +105,41 @@ impl At {
             Pages::Looked(looked) => there.looked(&looked),
         }
         there.all
+    }
+
+    /// What stands over it. The box has nothing there.
+    pub fn title(&self) -> &'static str {
+        match self.shown.content(&self.view, &self.own).pages {
+            Pages::Looked(looked) => looked.title,
+            Pages::Box(_) | Pages::Repeats(_) | Pages::FirstSteps(_) => "",
+        }
+    }
+
+    /// The name of each field, and what is written in it.
+    pub fn written(&self) -> Vec<(String, String)> {
+        let rows = self.rows().0.into_iter();
+        let fields = rows.flat_map(|row| row.controls).filter_map(|one| match one.kind {
+            Kind::Field { text, .. } | Kind::Writes { text, .. } => Some((one.name, text)),
+            _ => None,
+        });
+        fields.collect()
+    }
+
+    /// The rows of the page, for whoever reads them. The names of tiles are in
+    /// none of them.
+    pub fn rows(&self) -> Page {
+        let looked = match self.shown.content(&self.view, &self.own).pages {
+            Pages::Box(page) | Pages::Repeats(page) | Pages::FirstSteps(page) => return page,
+            Pages::Looked(looked) => *looked,
+        };
+        let body = match looked.body {
+            Body::Page(page) => page.0,
+            Body::Plate(plate) => plate.page.0,
+            Body::Tiles(tiles) => tiles.open.map_or_else(Vec::new, |(_, page)| page.0),
+            Body::Cards(cards) => cards.open.map_or_else(Vec::new, |(_, page)| page.0),
+            Body::Long { rows, under, .. } => [rows.0, under.0].concat(),
+        };
+        Page([looked.head.0, body, looked.foot.0].concat())
     }
 
     /// After that, as far as the windows can tell without the app.
@@ -148,16 +188,19 @@ pub fn each(mut look: impl FnMut(&At, &[One])) {
         }
         look(&at, &there);
         if deep < DEEP {
-            let uses = there.iter().flat_map(|one| &one.uses);
+            // Every sample begins on each of the pages.
+            let others = there.iter().filter(|one| one.found.is != Is::Page);
+            let uses = others.flat_map(|one| &one.uses);
             next.extend(uses.map(|does| (deep + 1, at.after(does))));
         }
     }
 }
 
-/// Each sample, where they come from the menu bar and from the first window.
+/// Each sample on each page.
 fn begins() -> Vec<At> {
-    let windows = [Window::General, Window::FirstSteps].map(Shown::Window);
-    let shown = [&[Shown::Box, Shown::Repeats], &windows[..]].concat();
+    let listed = LIST.iter().flat_map(|(_, pages)| pages.iter().copied());
+    let windows = listed.chain([Window::FirstSteps]).map(Shown::Window);
+    let shown: Vec<Shown> = [Shown::Box, Shown::Repeats].into_iter().chain(windows).collect();
     let of = |(view, own): (View, Own)| {
         let at = |shown| At {
             shown,
@@ -172,6 +215,9 @@ fn begins() -> Vec<At> {
 fn states() -> Vec<(View, Own)> {
     let (program, sign_in) = (Some(Missing::Program), Some(Missing::SignIn));
     let cards = [["Marta", "", "", "My partner"], ["Invoices", "bills", "~/Invoices", ""]];
+    let mut until = samples::with_cards(&[["Marta", "", "", "At the shop"]], 0);
+    let known = Arc::make_mut(&mut until.known);
+    known.book.cards[0].until = "2999-02-28".parse().ok();
     let fixed = |fix| View {
         problem: samples::broken().problem.map(|problem| Problem { fix, ..problem }),
         ..samples::ready()
@@ -197,6 +243,7 @@ fn states() -> Vec<(View, Own)> {
         samples::with_words(&["Nora"]),
         samples::with_shortcuts(&[("mail", "open Gmail")]),
         samples::with_cards(&cards, 1),
+        until,
         samples::with_usage(false),
         samples::told(),
         samples::recorded(),
@@ -309,17 +356,19 @@ impl There {
             is,
             made: format!("{file}:{}", made.line()),
         };
-        self.all.push(One { found, uses });
+        let options = vec![];
+        self.all.push(One { found, uses, options });
     }
 
     fn press(&mut self, name: &str, is: Is, press: &Do<()>) {
         self.add(name, is, press.made, vec![Use::Press(press.clone())]);
     }
 
-    /// One of so many.
-    fn choose(&mut self, name: &str, choose: &Do<usize>, many: usize) {
-        let uses = (0..many).map(|place| Use::Choose(choose.clone(), place));
+    fn choose<'a>(&mut self, name: &str, choose: &Do<usize>, options: impl Iterator<Item = &'a String>) {
+        let options: Vec<String> = options.cloned().collect();
+        let uses = (0..options.len()).map(|place| Use::Choose(choose.clone(), place));
         self.add(name, Is::Choice, choose.made, uses.collect());
+        self.all.last_mut().expect("it was added").options = options;
     }
 
     /// Each has a name of its own.
@@ -330,13 +379,14 @@ impl There {
     }
 
     fn looked(&mut self, looked: &Looked) {
+        self.page = BESIDE;
         let entries: Vec<_> = looked.list.1.iter().flat_map(|group| &group.pages).collect();
-        let chosen = entries.iter().find(|entry| entry.is_chosen);
-        self.page = chosen.map_or("", |entry| entry.name);
-        for entry in entries {
+        for entry in &entries {
             self.press(entry.name, Is::Page, &entry.open);
         }
         self.page(&looked.foot);
+        let chosen = entries.iter().find(|entry| entry.is_chosen);
+        self.page = chosen.map_or("", |entry| entry.name);
         self.page(&looked.head);
         if let Some(back) = &looked.back {
             self.control(back);
@@ -397,10 +447,12 @@ impl There {
                 self.add(name, Is::Field, typed.made, vec![writes]);
                 self.press(name, Is::Return, entered);
             }
-            Kind::Choice { options, choose, .. } => self.choose(name, choose, options.len()),
-            Kind::Ways { ways, choose, .. } => self.choose(name, choose, ways.len()),
-            Kind::Listens { ways, choose, .. } => self.choose(name, choose, ways.len()),
-            Kind::Places { places, press } => self.choose(name, press, places.len()),
+            Kind::Choice { options, choose, .. } => {
+                self.choose(name, choose, options.iter().map(|option| &option.words));
+            }
+            Kind::Ways { ways, choose, .. } => self.choose(name, choose, ways.iter().map(|(_, words)| words)),
+            Kind::Listens { ways, choose, .. } => self.choose(name, choose, ways.iter().map(|way| &way.heard)),
+            Kind::Places { places, press } => self.choose(name, press, places.iter().map(|place| &place.name)),
             Kind::Minds { minds, press, .. } => {
                 let names = minds.iter().map(|mind| &*mind.name);
                 self.tiles(names, Is::Button, press);
@@ -517,19 +569,5 @@ mod tests {
     fn each_control_has_a_name_for_whoever_hears_it() {
         let nameless: Vec<_> = all().into_iter().filter(|one| one.name.trim().is_empty()).collect();
         assert!(nameless.is_empty(), "{nameless:#?}");
-    }
-}
-
-#[cfg(test)]
-mod told {
-    #[test]
-    fn options_all_of_them() {
-        let began = std::time::Instant::now();
-        let mut states = 0;
-        super::each(|_, _| states += 1);
-        eprintln!("LIST {states} pages in {:?}", began.elapsed());
-        for one in super::all() {
-            eprintln!("LIST {} | {:?} | {} | {}", one.page, one.is, one.name, one.made);
-        }
     }
 }

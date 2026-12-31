@@ -32,7 +32,7 @@ async fn over_a_chat(settings: Settings, replies: impl IntoIterator<Item = Reply
 
 /// The same with these names on them. First the button of the editor, and then the one of the chat. `theirs`: where the
 /// editor lies, with their pointer on it. On the other display it covers nothing.
-async fn with_buttons(
+pub(super) async fn with_buttons(
     names: [&str; 2],
     theirs: Rect,
     settings: Settings,

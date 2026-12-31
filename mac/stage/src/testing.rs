@@ -115,6 +115,8 @@ pub fn contrast(this: u32, that: u32) -> f64 {
 /// What somebody who looks at the screen can tell, for tests.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Read {
+    /// Other programs that look at the screen do not see it.
+    pub is_kept_from_others: bool,
     /// The user does not want the companion all the time, and nothing calls it.
     pub is_hidden: bool,
     /// The app reads its answers and questions aloud, and VoiceOver has them only once it does not.
@@ -195,6 +197,7 @@ impl Scene {
     pub fn read(&self, now: Instant) -> Read {
         let is_hidden = !self.choices.companion && !self.is_called(now);
         Read {
+            is_kept_from_others: !self.choices.in_screenshots,
             is_hidden,
             is_read_aloud: self.choices.speaks,
             pill: match &self.question {
