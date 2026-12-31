@@ -28,6 +28,7 @@ use crate::hands::{Hands, Line, LineId, Ran, Report};
 use crate::hold::FrameHold;
 use crate::journal::Journal;
 use crate::reaction::Posted;
+use crate::rows::Rows;
 use crate::runner::{Parts, Runner};
 use crate::settings::Settings;
 use crate::tasks::Tasks;
@@ -326,6 +327,7 @@ pub struct World {
     pub elements: Rc<ElementStore>,
     pub tasks: Rc<Tasks>,
     pub journal: Rc<dyn Journal>,
+    pub rows: Rc<Rows>,
     pub clock: SessionClock,
     pub online: Online,
 }
@@ -373,6 +375,7 @@ impl World {
             elements: Rc::default(),
             tasks: Rc::default(),
             journal: Rc::new(()),
+            rows: Rc::default(),
             clock,
             online: Online::default(),
         }
@@ -403,6 +406,7 @@ impl World {
                 tasks: self.tasks.clone(),
                 journal: self.journal.clone(),
                 forecast: Rc::new(RefCell::new(Forecast::new(self.settings.platform))),
+                rows: self.rows.clone(),
                 clock: self.clock,
             },
         ))

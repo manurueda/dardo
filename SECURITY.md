@@ -89,6 +89,13 @@ What counts, above all:
   did not speak of sending. An app that lists its buttons and not its box for a message
   looks as if nothing were there. With **Send messages** on it asks about none of them,
   unless you said not to send what it wrote.
+- **The same button in every row.** Before Dardo deletes, sends or pays, it compares what
+  stands beside the button with what the AI saw there. When a list has moved since, it
+  presses nothing, and the AI looks again. It compares pictures: it cannot tell rows that
+  look the same, nor see a list that moves in the last moment before the press, less than
+  half a second. When the button is in a toolbar, it does not see that you chose another
+  row meanwhile. With a voice service, which sees the screen all the time, it compares
+  nothing.
 - **Words that it missed.** Dardo can hear that you said something and not know what, or
   hear a "no" and not know to what. What you had asked for goes on then, and it asks
   before the next thing that sends, deletes, pays, closes or saves, and before it

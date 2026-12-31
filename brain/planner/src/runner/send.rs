@@ -25,6 +25,7 @@ use crate::forecast::{Planned, may_take_none, takes_no_text, text_of, types_a_te
 use crate::hands::{Copied, Hands, Line, LineId, Ran};
 use crate::reaction::Before;
 use crate::refusal::{self, Refusal, lets_go};
+use crate::rows::ANOTHER_ROW;
 use crate::sight;
 use crate::unread::why_unread;
 
@@ -195,6 +196,8 @@ impl Runner {
                 continue;
             }
             let before = Before::now(ring);
+            let for_good = verdict.for_good();
+            self.parts.rows.acts(cmd, ring.newest(), !for_good.is_empty());
             preview.sent.set(true);
             let line = Line {
                 id: preview.id,
@@ -205,7 +208,7 @@ impl Runner {
                 sends: verdict.sends,
                 is_a_message: verdict.is_a_message(),
                 pays: verdict.pays,
-                for_good: verdict.for_good(),
+                for_good,
                 own: verdict.own,
                 on: verdict.target.as_deref(),
             };
@@ -361,7 +364,11 @@ impl Runner {
             false => vec![],
         };
         let checked = checked.clone();
-        gate.finalize(cmd, Verdict { lands_on, ..checked }).await
+        let turn = gate.finalize(cmd, Verdict { lands_on, ..checked });
+        self.parts
+            .rows
+            .while_asked(&self.parts.ring, self.parts.clock.now(), turn)
+            .await
     }
 
     /// A line that they said yes to stays here until then. When they change what they want, or stop, whoever wrote it drops
@@ -511,12 +518,17 @@ impl Runner {
         // new picture and means that place, and nobody had to be asked about it.
         let is_second = cmd.point().is_some() && self.looked_different.take() && !verdict.let_go;
         let changed = looks_different && !is_second && !self.is_there_still(cmd, frame, verdict).await;
+        // The same button stands in every row of a list.
+        let is_another = !verdict.for_good().is_empty() && self.parts.rows.went_on(cmd, ring.newest()).await;
         let copied = match cmd.verb {
             Verb::Copy(area) => Some(sight::copy(area, frame).await),
             _ => None,
         };
         if self.halt.is_set() {
             Err(Miss::Stopped)
+        } else if is_another {
+            self.looked_different.set(changed);
+            Err(Miss::Outdated(NotDone::StaleTarget.saying(ANOTHER_ROW)))
         } else if changed {
             self.looked_different.set(true);
             Err(Miss::Outdated(NotDone::StaleTarget.as_str().into()))

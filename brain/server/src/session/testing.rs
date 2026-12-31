@@ -385,7 +385,7 @@ impl App {
         self.next_frame(&self.place.screen.ring.newest().unwrap().jpeg);
     }
 
-    fn next_frame(&self, jpeg: &[u8]) {
+    pub fn next_frame(&self, jpeg: &[u8]) {
         let n = self.frames.get() + 1;
         self.frames.set(n);
         self.place.screen.show(f64::from(n), n, jpeg).unwrap();
