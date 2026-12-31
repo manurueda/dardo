@@ -52,6 +52,7 @@ impl OpenAiCompatible {
         access: Access<'_>,
     ) -> OpenAiCompatible {
         let endpoint = Endpoint::new(http, provider, model, access, "/chat/completions");
+        let manners = manners.at(endpoint.place());
         OpenAiCompatible {
             model: model.into(),
             endpoint: match chat.header {
@@ -933,6 +934,20 @@ mod tests {
         let model = made("openai-compatible:m", server.url("/v1"), &[]);
         let reply = reply_to(&*model, "go", &[], &StreamTiming::start()).await;
         assert_eq!((reply.is_err(), sent(&server).len()), (true, 2));
+    }
+
+    /// Each task makes its model anew. Another model there is another matter.
+    #[tokio::test]
+    async fn what_a_server_refused_is_not_sent_again_by_the_next_task() {
+        let refused = || Answer::status(400, "Unrecognized request argument supplied: reasoning_effort");
+        let answers = || events(&[text("wait 1")]);
+        let server = StubServer::start([refused(), answers(), answers(), refused(), answers()]);
+        for model in ["ours", "ours", "theirs"] {
+            let model = made(&format!("openai-compatible:{model}"), server.url("/v1"), &[]);
+            assert_eq!(text_of(&*model, &[]).await, "wait 1");
+        }
+        let had_the_word: Vec<_> = sent(&server).iter().map(|asked| asked.get("reasoning_effort").is_some()).collect();
+        assert_eq!(had_the_word, [true, false, false, true, false]);
     }
 
     #[test]

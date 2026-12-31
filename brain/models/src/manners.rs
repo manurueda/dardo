@@ -2,7 +2,8 @@
 //! the user's nobody knows. What it refuses is asked another way or left out, and
 //! from then on.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use async_stream::try_stream;
@@ -26,6 +27,12 @@ pub const ROOM: u32 = 2048;
 const LONGEST: &str = "max_tokens";
 const LONGEST_NOW: &str = "max_completion_tokens";
 
+thread_local! {
+    /// Of servers that nobody knows, by address and model: the way in which each answered since this program started. A task
+    /// makes its model anew, and would ask in vain once more, picture and all.
+    static ANSWERED: RefCell<HashMap<(String, String), usize>> = RefCell::default();
+}
+
 pub struct Manners {
     /// To ask for little thinking. None: nothing is said of it.
     ways: Vec<Way>,
@@ -34,6 +41,8 @@ pub struct Manners {
     /// Asks it to keep what it read. Nothing: nobody has to.
     keeps: Map<String, Value>,
     takes: Cell<Takes>,
+    /// The address and the model of one that nobody knows.
+    place: Option<(String, String)>,
 }
 
 /// What it takes, as far as anybody knows.
@@ -89,6 +98,24 @@ impl Manners {
             is_unknown: provider.id == "openai-compatible",
             keeps,
             takes: takes.into(),
+            place: None,
+        }
+    }
+
+    /// Whoever is there is asked as they answered before.
+    pub fn at(mut self, place: (String, String)) -> Manners {
+        self.place = Some(place).filter(|_| self.is_unknown);
+        let known = |place| ANSWERED.with_borrow(|known| known.get(place).copied());
+        // What the settings say by now may be the only way.
+        if let Some(way) = self.place.as_ref().and_then(known).filter(|way| *way < self.ways.len()) {
+            self.takes.get_mut().way = way;
+        }
+        self
+    }
+
+    fn answers(&self, takes: Takes) {
+        if let Some(place) = &self.place {
+            ANSWERED.with_borrow_mut(|known| known.insert(place.clone(), takes.way));
         }
     }
 
@@ -118,6 +145,9 @@ impl Manners {
                             }
                         }
                         Ok(text) => {
+                            if !has_text {
+                                self.answers(takes);
+                            }
                             has_text = true;
                             yield text;
                         }
