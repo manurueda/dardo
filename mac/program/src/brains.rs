@@ -473,7 +473,7 @@ mod tests {
         let list = || Answer::ok(json!({"models": [model]}).to_string());
         let word = json!({"message": {"content": "yellow"}, "done": true, "done_reason": "stop"});
         let word = Answer::ok(format!("{word}\n")).header("content-type", "application/x-ndjson");
-        let cut = word.clone().breaks_off();
+        let cut = word.clone().hangs_up();
         let answers = [nobody(), list(), list(), cut, nobody(), list(), list(), word];
         let theirs = theirs(true, answers);
         assert_eq!(theirs.press().await, (Ok(()), 1));
