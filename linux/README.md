@@ -113,6 +113,10 @@ as it starts, and leaves it on: another program may need it by then, such as a
 screen reader. `gsettings set org.gnome.desktop.interface toolkit-accessibility
 false` turns it off.
 
+Chrome and Edge say what is on a page only once a screen reader asks them, so
+Dardo asks as one before it clicks on a page. From then on until you close that
+browser, its heavy pages show later and take more memory.
+
 In the background it uses the elements that accessibility lists, and nothing
 else: it presses them and writes into them. No key, no click on a place and no
 scrolling reaches the app, so what is not in the list it leaves to you.

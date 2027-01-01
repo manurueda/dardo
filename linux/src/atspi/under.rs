@@ -105,7 +105,8 @@ pub fn under(
     };
     let near = &chain[..chain.len().min(TAKES)];
     let taker = near.iter().position(|(_, info)| takes_a_click(info));
-    if taker.is_none() && is_in(place, window.inside) && is_before_its_page(src, apps, &chain) {
+    let is_waking = chain.len() > 1 && src.is_waking(&there);
+    if taker.is_none() && is_in(place, window.inside) && is_before_its_page(src, apps, &chain, is_waking) {
         return Err(NoAnswer);
     }
     // All of it is asked, or it is never got ready.
@@ -146,8 +147,8 @@ pub fn under(
 }
 
 /// The browser that shows a page there has not told of it, as in the first moment of each page: a "Pay 40 €" on one was
-/// pressed as a place with nothing in it.
-fn is_before_its_page(src: &mut dyn Source, apps: &[ObjRef], chain: &[(ObjRef, NodeInfo)]) -> bool {
+/// pressed as a place with nothing in it. A Chrome sleeps until somebody asks it as a screen reader does.
+fn is_before_its_page(src: &mut dyn Source, apps: &[ObjRef], chain: &[(ObjRef, NodeInfo)], is_waking: bool) -> bool {
     let Some((first, info)) = chain.first() else {
         return false;
     };
@@ -168,7 +169,10 @@ fn is_before_its_page(src: &mut dyn Source, apps: &[ObjRef], chain: &[(ObjRef, N
         return info.extents.is_some_and(|[.., w, h]| w <= 0 || h <= 0);
     }
     // Its window, and nothing in it there.
-    is_firefox && chain.len() == 1
+    if chain.len() == 1 {
+        return is_firefox || src.wake(app);
+    }
+    is_waking && !chain.iter().any(|(_, info)| is_document(info.role))
 }
 
 /// Firefox gets ready what it says of its pages once somebody asks it. The first time a "Pay 40 €" had no name yet, or the
@@ -396,6 +400,26 @@ mod tests {
             bus.put("/frame", ROLE_INTERNAL_FRAME, "Payment", all, inside);
             bus.show("/frame");
             assert_eq!(said(&mut bus), what, "{inside:?}");
+        }
+    }
+
+    /// A Chrome that nobody has asked as a screen reader does tells of its window alone.
+    #[test]
+    fn a_chrome_that_sleeps_is_woken() {
+        let said = |bus: &mut FakeBus| says(bus, [400, 350]).1;
+        let mut bus = FakeBus::fixture();
+        bus.toolkit = "Chromium";
+        assert_eq!(said(&mut bus), Err(NoAnswer));
+        assert_eq!(bus.woken, [obj(":1.5", "/org/a11y/atspi/accessible/root")]);
+        // Some never wake, and can be used as before.
+        bus.sleeps_on = true;
+        assert_eq!(said(&mut bus), Ok(None));
+        // It may tell of what is around the page before it does of that.
+        bus.put("/view", ROLE_PANEL, "", WINDOW.inside, &[]);
+        bus.show("/view");
+        for (is_waking, what) in [(true, Err(NoAnswer)), (false, Ok(None))] {
+            bus.is_waking = is_waking;
+            assert_eq!(said(&mut bus), what, "{is_waking}");
         }
     }
 

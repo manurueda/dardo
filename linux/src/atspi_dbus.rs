@@ -34,6 +34,11 @@ const COORD_SCREEN: u32 = 0;
 const COORD_WINDOW: u32 = 1;
 /// Asked about a page for the first time, Firefox has said all of it after this long, also of a heavy one.
 const READY: Duration = Duration::from_millis(500);
+/// A Chrome that was woken tells of its page after a tenth of a second. So long it may still come, and who sleeps on for
+/// so long never wakes.
+const WAKES: Duration = Duration::from_secs(1);
+const SLEEPS: Duration = Duration::from_secs(3);
+
 fn e<E: std::fmt::Display>(err: E) -> String {
     format!("at-spi: {err}")
 }
@@ -65,6 +70,14 @@ pub struct DbusSource {
     is_cut: Arc<AtomicBool>,
     /// Since when a program is asked about its pages, by its name on the bus.
     asked: Arc<Mutex<HashMap<String, Instant>>>,
+    /// The programs that were woken, by their names on the bus.
+    woken: Arc<Mutex<HashMap<String, Woken>>>,
+}
+
+/// Since when a program knows that somebody reads the screen, and whether it has told of more than its window by then.
+struct Woken {
+    since: Instant,
+    has_told: bool,
 }
 
 impl DbusSource {
@@ -107,6 +120,7 @@ impl DbusSource {
             end: None,
             is_cut: Arc::default(),
             asked: Arc::default(),
+            woken: Arc::default(),
         })
     }
 
@@ -312,6 +326,26 @@ impl Source for DbusSource {
         // How many there are may also count some that nobody can have.
         let first = self.call(&o.bus, &o.path, ACCESSIBLE, "GetChildAtIndex", &(0i32,));
         first.is_ok_and(|first| element(first).is_none())
+    }
+
+    /// Orca asks this of everything, and hardly anybody else does: Chrome takes it for the sign of a screen reader.
+    fn wake(&mut self, app: &ObjRef) -> bool {
+        let _: Result<HashMap<String, String>, _> = self.call(&app.bus, ROOT, ACCESSIBLE, "GetAttributes", &());
+        let Ok(mut woken) = self.woken.lock() else { return false };
+        // It sleeps again when nobody has asked it for a while.
+        let still = woken.get(&app.bus).filter(|one| !one.has_told);
+        let since = still.map_or_else(Instant::now, |one| one.since);
+        let has_told = false;
+        woken.insert(app.bus.clone(), Woken { since, has_told });
+        since.elapsed() < SLEEPS
+    }
+
+    fn is_waking(&mut self, o: &ObjRef) -> bool {
+        let Ok(mut woken) = self.woken.lock() else { return false };
+        woken.get_mut(&o.bus).is_some_and(|one| {
+            one.has_told = true;
+            one.since.elapsed() < WAKES
+        })
     }
 
     fn text(&mut self, o: &ObjRef, max: i32) -> Option<String> {

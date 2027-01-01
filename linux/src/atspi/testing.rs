@@ -25,9 +25,12 @@ pub struct FakeBus {
     /// Once it is asked whether a click does something, it says nothing more.
     pub tires: bool,
     pub is_tired: bool,
-    /// Who draws every window.
+    /// Who draws every window, and the applications that were told of a reader.
     pub toolkit: &'static str,
     pub is_new: bool,
+    pub woken: Vec<ObjRef>,
+    pub is_waking: bool,
+    pub sleeps_on: bool,
     pub text_reads: Vec<ObjRef>,
     pub info_reads: Vec<ObjRef>,
     pub acted: Vec<(String, ObjRef)>,
@@ -300,6 +303,14 @@ impl Source for FakeBus {
         self.nodes[o].1.is_empty()
     }
 
+    fn wake(&mut self, app: &ObjRef) -> bool {
+        self.woken.push(app.clone());
+        !self.sleeps_on
+    }
+
+    fn is_waking(&mut self, _: &ObjRef) -> bool {
+        self.is_waking
+    }
     fn text(&mut self, o: &ObjRef, _max: i32) -> Option<String> {
         self.text_reads.push(o.clone());
         self.nodes.get(o).and_then(|n| n.2.clone())

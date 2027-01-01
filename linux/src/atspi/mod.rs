@@ -87,6 +87,12 @@ pub trait Source {
     fn is_new(&mut self, obj: &ObjRef) -> bool;
     /// Nothing at all is in this element.
     fn is_empty(&mut self, obj: &ObjRef) -> bool;
+    /// Lets a Chrome that sleeps know that somebody reads the screen. `false`: it was told so a while ago, and never
+    /// wakes.
+    fn wake(&mut self, app: &ObjRef) -> bool;
+    /// The program of this element tells of more than its window. `true`: it was woken a moment ago, and may show more
+    /// than it has told of.
+    fn is_waking(&mut self, obj: &ObjRef) -> bool;
     /// Text interface contents, at most `max` characters.
     fn text(&mut self, obj: &ObjRef, max: i32) -> Option<String>;
     /// Application name (the root accessible's Name), for `--private`.
