@@ -2,9 +2,11 @@
 //! and what is typed next is for that one and for nobody else: often a terminal is there
 //! still, with an agent in it that takes a text for an order.
 
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use dardo_lines::keys::{Key, unside};
+use dardo_lines::links::file_in;
 use dardo_protocol::{Mode, NotDone};
 use dardo_system::{App, Process, Window};
 
@@ -15,10 +17,15 @@ use super::send::{FORWARD, is_so_within};
 use crate::brake::Ticket;
 use crate::echo::app_of;
 use crate::order::{Action, Order, Refusal, Scope};
+use crate::places::is_same;
 use crate::plan::To;
+use crate::tabs::shown_by;
+use crate::web::address_in;
 
 /// So long after a line asked for it, as on Windows and on Linux.
 const COMES_WITHIN: Duration = Duration::from_secs(10);
+/// For a browser to say which page it shows.
+const TELLS_WITHIN: Duration = Duration::from_millis(200);
 const FINDER: &str = "com.apple.finder";
 /// Between an app that has ended and the next one in front, macOS can name this one.
 const LOGIN_WINDOW: &str = "com.apple.loginwindow";
@@ -29,11 +36,20 @@ pub(super) struct Awaited {
     /// `None`: it ended at once. What it opened in turn can still come.
     pub app: Option<Process>,
     pub asked: Instant,
-    /// Its tab comes a moment after the browser.
-    pub is_link: bool,
+    pub brings: Brings,
     /// Once the user has stopped the lines, the next ones go where they are.
     pub ticket: Ticket,
     pub before: Before,
+}
+
+/// What is there a moment after its app. Until then the keys go to what it showed before.
+pub(super) enum Brings {
+    /// It is the app itself, or a page of its settings.
+    Nothing,
+    Tab,
+    File(PathBuf),
+    /// The same in a browser: its window is there, and empty, before the page is.
+    Page(PathBuf),
 }
 
 /// How it was before the line.
@@ -42,6 +58,8 @@ pub(super) struct Before {
     there: [Option<i32>; 2],
     /// Whose window was the first.
     first: Option<i32>,
+    /// The numbers of all ordinary windows.
+    windows: Vec<u32>,
     ran: Vec<i32>,
 }
 
@@ -59,14 +77,16 @@ impl Runner {
     /// the one before is the app of the first window.
     pub(super) fn before_it_opens(&self, running: &[App]) -> Before {
         let front = self.desk.front().map(|app| app.pid);
-        let mut windows = self.desk.windows().into_iter();
-        let first = windows.find(Window::is_ordinary).map(|window| window.pid);
+        let windows = self.desk.windows().into_iter();
+        let windows: Vec<Window> = windows.filter(Window::is_ordinary).collect();
+        let first = windows.first().map(|window| window.pid);
         Before {
             there: [
                 front.filter(|app| self.desk.runs(*app)).or(first),
                 app_of(&*self.desk, To::System),
             ],
             first,
+            windows: windows.iter().map(|window| window.id).collect(),
             ran: running.iter().map(|app| app.pid).collect(),
         }
     }
@@ -114,9 +134,14 @@ impl Runner {
             goes == Goes::There
         });
         if is_there {
-            // Some browsers never tell which tab is the new one.
-            let left = SHOWS_WITHIN.saturating_sub(awaited.asked.elapsed());
-            is_so_within(left, ticket, || !awaited.is_link || self.came_up.is_known());
+            // Some never tell which tab is the new one, or which file they show.
+            let has_started = |app: Process| !awaited.before.ran.contains(&app.pid);
+            let within = match awaited.brings {
+                Brings::Page(_) if awaited.app.is_some_and(has_started) => COMES_WITHIN,
+                _ => SHOWS_WITHIN,
+            };
+            let left = within.saturating_sub(awaited.asked.elapsed());
+            is_so_within(left, ticket, || self.has_brought(awaited));
             self.awaited = None;
             return Ok(());
         }
@@ -129,6 +154,40 @@ impl Runner {
         };
         self.let_go();
         Err(Refusal::saying(NotDone::OpenTimeout, why).unless_stopped(ticket))
+    }
+
+    fn has_brought(
+        &self,
+        Awaited {
+            app, brings, before, ..
+        }: &Awaited,
+    ) -> bool {
+        match (brings, app) {
+            (Brings::Tab, _) => self.came_up.is_known(),
+            (Brings::File(path), Some(app)) => {
+                self.has_new_window(app.pid, &before.windows) || self.shows_file(app.pid, path)
+            }
+            (Brings::Page(path), Some(app)) => self.shows_file(app.pid, path),
+            _ => true,
+        }
+    }
+
+    /// Its front one was not there before.
+    fn has_new_window(&self, app: i32, before: &[u32]) -> bool {
+        let windows = self.desk.windows();
+        let mut its = windows
+            .iter()
+            .filter(|window| window.pid == app && window.is_ordinary());
+        its.next().is_some_and(|window| !before.contains(&window.id))
+    }
+
+    /// The window with the keys says so: a browser of its page, most others of their document.
+    fn shows_file(&self, app: i32, path: &Path) -> bool {
+        let shown = || {
+            let window = shown_by(&self.desk.glance(app))?;
+            file_in(&address_in(&window, Instant::now() + TELLS_WITHIN)?)
+        };
+        shown().is_some_and(|shown| is_same(Path::new(&shown), path))
     }
 
     fn goes(&self, Awaited { app, before, .. }: &Awaited) -> Goes {

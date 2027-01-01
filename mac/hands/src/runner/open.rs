@@ -12,7 +12,7 @@ use dardo_protocol::{Mode, NotDone};
 use dardo_system::{Process, Window};
 
 use super::Runner;
-use super::awaited::Awaited;
+use super::awaited::{Awaited, Brings};
 use super::send::LOOK;
 use crate::address::is_page;
 use crate::brake::Ticket;
@@ -92,7 +92,12 @@ impl Runner {
                 name: opened.name.clone(),
                 app,
                 asked,
-                is_link: matches!(opening, Opening::Link { .. }),
+                brings: match opening {
+                    Opening::Link { .. } => Brings::Tab,
+                    Opening::Place(Place::File(path)) if self.is_browser(opened.pid) => Brings::Page(path.clone()),
+                    Opening::Place(Place::File(path)) => Brings::File(path.clone()),
+                    Opening::Place(_) => Brings::Nothing,
+                },
                 ticket: ticket.clone(),
                 before,
             });

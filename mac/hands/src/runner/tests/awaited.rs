@@ -495,6 +495,119 @@ fn the_page_before_gets_nothing_that_is_typed_after_a_link() {
     });
 }
 
+/// The window of Chat with the keys, which says that it has this file.
+fn has_file(desk: &FakeDesk, path: &str) {
+    let window = FakeElement::new("AXWindow").of(CHAT);
+    let window = window.with("AXDocument", Attribute::Text(format!("file://{path}")));
+    let app = FakeElement::new("AXApplication").of(CHAT);
+    desk.describe(CHAT, app.with("AXFocusedWindow", Attribute::Element(window)));
+}
+
+/// Chat shows another file, and is in front or comes there. This happens a moment later.
+fn opened_over_another(is_in_front: bool, happens: Happens) -> World {
+    let mut world = with_a_terminal();
+    world.desk.open_window(CHATS, CHAT, WINDOW);
+    world.desk.bring_forward(if is_in_front { CHAT } else { TERMINAL });
+    has_file(&world.desk, "/Users/me/notes/old.pdf");
+    world.opens_late(|desk| desk.bring_forward(CHAT), SHOWS_WITHIN / 4, happens);
+    world
+}
+
+impl World {
+    /// A file, with something that happens at once and something that happens later.
+    fn opens_late(&mut self, at_once: Happens, after: Duration, happens: Happens) {
+        self.mac.knows(PDF, pdf());
+        let desk = self.desk.clone();
+        self.mac.then(move || {
+            at_once(&desk);
+            let desk = desk.clone();
+            thread::spawn(move || {
+                thread::sleep(after);
+                happens(&desk);
+            });
+        });
+        assert!(self.open(PDF, &drive()).is_ok());
+    }
+
+    /// The next keys go out once this is so.
+    fn gets_keys_once(&mut self, is_so: fn(&FakeDesk) -> bool, key: Action, why: &str) {
+        let was_so = Arc::new(OnceLock::new());
+        let (told, desk) = (was_so.clone(), self.desk.clone());
+        self.sent.after(1, move || {
+            let _ = told.set(is_so(&desk));
+        });
+        assert!(self.act(key, &drive()).is_ok(), "{why}");
+        assert_eq!(was_so.get(), Some(&true), "{why}");
+    }
+}
+
+fn says_it_has_the_plan(desk: &FakeDesk) -> bool {
+    let window = desk.elements(CHAT).element("AXFocusedWindow");
+    let document = window.and_then(|window| window.text("AXDocument"));
+    document.is_some_and(|document| document.ends_with("plan.pdf"))
+}
+
+/// It opens late, and the other one is there with its caret meanwhile.
+#[test]
+fn the_file_before_gets_nothing_that_is_typed_after_another() {
+    let same_window: Happens = |desk| has_file(desk, "/Users/me/notes/plan.pdf");
+    let other_window: Happens = |desk| desk.open_window(12, CHAT, WINDOW);
+    let has_come = |desk: &FakeDesk| says_it_has_the_plan(desk) || desk.windows().iter().any(|window| window.id == 12);
+    let ways = [
+        ("in the same window", true, same_window),
+        ("in one of its own", true, other_window),
+        ("its app was behind", false, other_window),
+    ];
+    each(&ways, |(why, is_in_front, happens)| {
+        for key in keys() {
+            let mut world = opened_over_another(is_in_front, happens);
+            world.gets_keys_once(has_come, key, why);
+        }
+    });
+}
+
+/// Safari shows a new window or tab a moment before the page is in it, and what is typed there is
+/// lost. When it has to start as well that takes longer than a second.
+#[test]
+fn a_browser_shows_the_file_before_anything_is_typed() {
+    let no_window: Happens = |desk| desk.close_window(CHATS);
+    let not_there: Happens = |desk| desk.quit(CHAT);
+    let ways = [
+        ("it has no window", no_window, SHOWS_WITHIN / 4),
+        ("it has to start", not_there, SHOWS_WITHIN + SHOWS_WITHIN / 4),
+    ];
+    each(&ways, |(why, before, after)| {
+        let mut world = with_a_terminal();
+        world.mac.browses_with("/Applications/Chat.app");
+        before(&world.desk);
+        let empty: Happens = |desk| {
+            if desk.apps().iter().all(|app| app.pid != CHAT) {
+                desk.open_app(CHAT, "Chat", "org.example.chat");
+            }
+            comes(desk);
+        };
+        world.opens_late(empty, after, |desk| has_file(desk, "/Users/me/notes/plan.pdf"));
+        world.gets_keys_once(says_it_has_the_plan, text("hi"), why);
+    });
+}
+
+/// Nobody loses a key where nobody says which file is there, and nobody waits for what is.
+#[test]
+fn a_file_that_nobody_tells_of_is_waited_for_a_second() {
+    let nothing: Happens = |_| {};
+    let mut world = opened_over_another(true, nothing);
+    let start = Instant::now();
+    assert!(world.act(text("hi"), &drive()).is_ok());
+    assert!(start.elapsed() < 2 * SHOWS_WITHIN);
+    assert_eq!(world.sent.sent(), [(Input::Text("hi".into()), To::System)]);
+
+    let mut world = opened_over_another(true, nothing);
+    has_file(&world.desk, "/Users/me/notes/plan.pdf");
+    let start = Instant::now();
+    assert!(world.act(text("hi"), &drive()).is_ok());
+    assert!(start.elapsed() < SHOWS_WITHIN / 2, "it is there already");
+}
+
 /// It lives in the menu bar, or shows a panel that nobody can tell from others. What is typed
 /// can be for the app in front.
 #[test]
