@@ -1370,7 +1370,10 @@ async fn a_place_that_is_empty_for_a_moment_after_a_silence_is_not_taken_for_emp
             sleep(Duration::from_millis(silent)).await;
             world.hands.there.replace(None);
             sleep(Duration::from_millis(empty)).await;
-            world.hands.there.replace(Some(Arc::new(element("AXButton", "Pay 40 €"))));
+            world
+                .hands
+                .there
+                .replace(Some(Arc::new(element("AXButton", "Pay 40 €"))));
         };
         join(on(&world, &["click 10 10"]), tells).await;
         assert_eq!(*world.user.asked.borrow(), asked, "{silent} ms and {empty} ms");

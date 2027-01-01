@@ -72,7 +72,7 @@ pub fn newest<P: Page>(page: &mut P, shown: [i32; 4], place: [i32; 2], said: &P:
                 false => page.at(place).ok_or(NoAnswer),
             };
         }
-        if !is_looking && let Some(side) = turns.next() {
+        if let Some(side) = turns.next().filter(|_| !is_looking) {
             page.at(*side);
         }
     }

@@ -288,7 +288,11 @@ impl Page for Asked<'_> {
 
     fn at(&mut self, [x, y]: [i32; 2]) -> Option<IUIAutomationElement> {
         // SAFETY: a call on the client of this thread.
-        let found = unsafe { self.eyes.uia.ElementFromPointBuildCache(POINT { x, y }, &self.eyes.kind) };
+        let found = unsafe {
+            self.eyes
+                .uia
+                .ElementFromPointBuildCache(POINT { x, y }, &self.eyes.kind)
+        };
         there(found).ok()?
     }
 
