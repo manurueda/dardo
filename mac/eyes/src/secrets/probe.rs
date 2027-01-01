@@ -1,7 +1,7 @@
 //! Questions to somebody who may hang, asked from somebody who must not.
 
 use std::sync::mpsc::{Receiver, Sender, channel};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use dardo_system::tidy_after;
 
@@ -35,16 +35,9 @@ impl<Q: Send + 'static, A: Send + 'static> Probe<Q, A> {
         }
     }
 
-    /// The answer, and how long it took.
-    pub fn time(&mut self, question: Q, patience: Duration) -> (Option<A>, Duration) {
-        let asked = Instant::now();
-        let answer = self.ask(question, patience);
-        (answer, asked.elapsed())
-    }
-
     /// `None`: no answer in that time. While that one is still to come, no
     /// other question waits at all.
-    fn ask(&mut self, question: Q, patience: Duration) -> Option<A> {
+    pub fn ask(&mut self, question: Q, patience: Duration) -> Option<A> {
         if self.is_stuck {
             // It is about a moment that has passed.
             self.answers.try_recv().ok()?;
@@ -80,13 +73,5 @@ mod tests {
         has_returned.recv().unwrap();
         let answer = std::iter::repeat_with(|| probe.ask(4, LONG)).flatten().next();
         assert_eq!(answer, Some(8), "never the late answer to an old question");
-    }
-
-    #[test]
-    fn it_says_how_long_an_answer_took() {
-        const WORK: Duration = Duration::from_millis(30);
-        let mut probe = Probe::new(|()| std::thread::sleep(WORK));
-        let (answer, took) = probe.time((), LONG);
-        assert!(answer.is_some() && took >= WORK, "{took:?}");
     }
 }

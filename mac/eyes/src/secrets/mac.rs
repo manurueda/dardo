@@ -14,7 +14,7 @@ use super::focus::{self, Focus, Keys, Scope};
 use super::probe::Probe;
 use super::shown::{SHOWN, as_it_was};
 use super::trees::{self, Trees};
-use super::{Errand, Found, Look, Looker, behind, busy, front, page, scan};
+use super::{Errand, Found, Look, Looker, behind, busy, check, front, page, scan};
 use crate::budget::{Budget, after};
 use crate::hold::Hold;
 
@@ -78,7 +78,7 @@ impl Accessibility {
 }
 
 impl Looker for Accessibility {
-    fn look(&mut self, scope: Scope) -> Look {
+    fn look(&mut self, scope: Scope, since: Instant) -> Look {
         if !self.is_allowed(Instant::now()) {
             return Look {
                 focus: Focus::Unsure(Hold::NoAccess),
@@ -86,16 +86,20 @@ impl Looker for Accessibility {
                 took: Duration::ZERO,
             };
         }
-        let (answer, took) = self.keys.time(scope, WAIT);
+        let answer = self.keys.ask(scope, WAIT);
         let late = || busy::late(scope, &SHOWN, self.desk.types_in_secret());
         let (focus, open) = answer.unwrap_or_else(late);
-        Look { focus, open, took }
+        Look {
+            focus,
+            open,
+            took: since.elapsed(),
+        }
     }
 
     fn send(&mut self, errand: Errand) {
         let priority = match errand {
             // No picture leaves before its answer, and the user waits for one.
-            Errand::Check(_) => DispatchQoS::UserInitiated,
+            Errand::Check(..) => DispatchQoS::UserInitiated,
             Errand::Scan { .. } => DispatchQoS::Utility,
         };
         let (desk, found) = (self.desk.clone(), self.found.clone());
@@ -134,11 +138,10 @@ fn run(errand: Errand, desk: &dyn Desk, found: &dyn Fn(Found)) {
                 found(behind::look(&quick(app), desk, &SHOWN, |app| look(app).0));
             }
         }
-        Errand::Check(page) => {
-            let mut passwords = vec![];
-            let checked = page::check(&page, Budget::new(page::ELEMENTS, &after(LOOK)), &mut passwords);
-            SHOWN.has_dots(&page, passwords);
-            found(Found::InPage(page, checked));
+        Errand::Check(page, tells) => {
+            let (checked, news) = check(&page, Budget::new(page::ELEMENTS, &after(LOOK)));
+            let _ = tells.send((checked, Instant::now()));
+            news.into_iter().for_each(found);
         }
     }
 }
@@ -199,7 +202,8 @@ mod tests {
         let (tell, told) = channel();
         let found = move |_| tell.send(is_hurried()).unwrap();
         let mut looker = Accessibility::new(Arc::new(FakeDesk::new()), None, found);
-        looker.send(Errand::Check(FakeElement::new(WEB_AREA)));
+        let (tells, _checked) = channel();
+        looker.send(Errand::Check(FakeElement::new(WEB_AREA), tells));
         assert!(told.recv_timeout(Duration::from_secs(20)).unwrap());
     }
 

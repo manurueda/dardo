@@ -16,7 +16,7 @@ use crate::camera::{Camera, Live, Pixels, Refused};
 use crate::pace::Pace;
 use crate::pixels::{Plane, Planes};
 use crate::plan::View;
-use crate::secrets::played::{Errands, Played, run};
+use crate::secrets::played::{Finds, Played};
 use crate::seen::{Seen, Sight};
 use crate::watcher::{Event, Watcher};
 
@@ -28,14 +28,13 @@ const GREY: u8 = 128;
 
 pub struct Screen {
     watcher: Watcher<Easel, Played>,
-    desk: Arc<dyn Desk>,
-    errands: Errands,
+    finds: Finds,
     on: Rc<On>,
 }
 
 /// What the camera is told, for whoever draws.
 struct On {
-    now: Cell<Instant>,
+    now: Rc<Cell<Instant>>,
     shows: Cell<Option<Mapping>>,
 }
 
@@ -57,20 +56,20 @@ impl Screen {
             is_gone: Arc::new(AtomicBool::new(false)),
         };
         let on = Rc::new(On {
-            now: Cell::new(now),
+            now: Rc::new(Cell::new(now)),
             shows: Cell::default(),
         });
         let looker = Played {
             desk: desk.clone(),
-            errands: Errands::default(),
+            finds: Finds::default(),
+            now: on.now.clone(),
         };
-        let errands = looker.errands.clone();
+        let finds = looker.finds.clone();
         let aim = Aim::new(sight, longest, desk.clone(), OwnWindows::default(), Easel(on.clone()));
         let pace = Pace::new(PICTURES, Box::new(|| None));
         let screen = Screen {
-            watcher: Watcher::new(aim, pace, looker, desk.clone(), audience, QUALITY, now),
-            desk,
-            errands,
+            watcher: Watcher::new(aim, pace, looker, desk, audience, QUALITY, now),
+            finds,
             on,
         };
         (screen, seen)
@@ -81,7 +80,7 @@ impl Screen {
         self.on.now.set(now);
         // How it ends is told to whoever sees the pictures.
         let _ = self.watcher.wake(now);
-        self.runs_errands(now);
+        self.tells_finds(now);
         let Some(mapping) = self.on.shows.get() else { return };
         let picture = Event::Picture {
             pixels: Drawn::new(mapping, light),
@@ -89,12 +88,11 @@ impl Screen {
             is_new: true,
         };
         let _ = self.watcher.take(picture, now);
-        self.runs_errands(now);
+        self.tells_finds(now);
     }
 
-    fn runs_errands(&mut self, now: Instant) {
-        let errands = self.errands.take();
-        for found in errands.into_iter().flat_map(|errand| run(errand, &*self.desk)) {
+    fn tells_finds(&mut self, now: Instant) {
+        for found in self.finds.take() {
             let _ = self.watcher.take(Event::Found(found, now), now);
         }
     }

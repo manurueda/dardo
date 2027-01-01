@@ -1,27 +1,29 @@
 //! For tests of the whole program: every app answers at once, and from the desk of the test.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use dardo_system::{Answer, Desk, Facts, Handle, Window};
 
 use super::focus::{self, Keys, Scope};
 use super::shown::{SHOWN, as_it_was};
-use super::{Errand, Found, Look, Looker, behind, busy, page, scan};
+use super::{Errand, Found, Look, Looker, behind, busy, check, page, scan};
 use crate::budget::Budget;
 
-/// What somebody is to look for, and nobody has yet.
-pub(crate) type Errands = Rc<RefCell<Vec<Errand>>>;
+/// What came of the errands, and the watcher has not heard of yet.
+pub(crate) type Finds = Rc<RefCell<Vec<Found>>>;
 
 pub(crate) struct Played {
     pub desk: Arc<dyn Desk>,
-    pub errands: Errands,
+    pub finds: Finds,
+    /// The time in the test.
+    pub now: Rc<Cell<Instant>>,
 }
 
 impl Looker for Played {
-    fn look(&mut self, scope: Scope) -> Look {
+    fn look(&mut self, scope: Scope, _: Instant) -> Look {
         let keys = PlayedKeys(self.desk.clone(), |_, _| true);
         let (focus, open) = busy::with_open(focus::find(scope, &keys), scope, &keys, &SHOWN);
         Look {
@@ -32,11 +34,12 @@ impl Looker for Played {
     }
 
     fn send(&mut self, errand: Errand) {
-        self.errands.borrow_mut().push(errand);
+        let found = run(errand, &*self.desk, self.now.get());
+        self.finds.borrow_mut().extend(found);
     }
 }
 
-pub(crate) fn run(errand: Errand, desk: &dyn Desk) -> Vec<Found> {
+fn run(errand: Errand, desk: &dyn Desk, now: Instant) -> Vec<Found> {
     let budget = |elements| Budget::new(elements, &|| false);
     match errand {
         Errand::Scan { front, behind } => {
@@ -50,11 +53,10 @@ pub(crate) fn run(errand: Errand, desk: &dyn Desk) -> Vec<Found> {
                 .map(|app| behind::look(&desk.elements(app), desk, &SHOWN, |app| look(app).0));
             front.into_iter().chain(behind).collect()
         }
-        Errand::Check(page) => {
-            let mut passwords = vec![];
-            let found = page::check(&page, budget(page::ELEMENTS), &mut passwords);
-            SHOWN.has_dots(&page, passwords);
-            vec![Found::InPage(page, found)]
+        Errand::Check(page, tells) => {
+            let (checked, news) = check(&page, budget(page::ELEMENTS));
+            let _ = tells.send((checked, now));
+            news.into_iter().collect()
         }
     }
 }

@@ -162,6 +162,13 @@ impl Stage {
         self.take(seconds, Event::Snapshot { pixels, asked }).unwrap();
     }
 
+    /// The check of that page was done `at`, and the watcher hears of it now.
+    fn checked(&mut self, seconds: f64, page: &Handle, found: Page, at: f64) {
+        let at = self.at(at);
+        self.watcher.looker.checked(page, found, at);
+        self.take(seconds, Event::Found(Found::InPage, at)).unwrap();
+    }
+
     /// The only window of the app is there now.
     fn place(&mut self, area: Rect) {
         self.desk.close_window(1);
@@ -720,19 +727,16 @@ fn a_page_that_turns_out_harmless_is_shown_at_once() {
     let mut stage = Stage::screen();
     stage.focus(Focus::Page(page.clone()));
     stage.change(0.1, WHITE);
-    let start = stage.start;
-    let found = |page: &Handle, found| Event::Found(Found::InPage(page.clone(), found), start);
-    let clean = || Page::Known(vec![]);
-    stage.take(0.2, found(&page, Page::Unknown)).unwrap();
     assert_eq!(stage.next(), 1.1, "a new picture would be held too");
-    stage.take(0.3, found(&page, clean())).unwrap();
+    let clean = || Page::Known(vec![]);
+    stage.checked(0.3, &page, clean(), 0.3);
     assert_eq!(stage.next(), 0.3);
     stage.look(0.3).unwrap();
-    stage.take(0.32, found(&page, clean())).unwrap();
+    stage.checked(0.32, &page, clean(), 0.32);
     assert_eq!(stage.next(), 5.3, "one at a time");
     stage.answer(0.35, Some(white()));
     assert_eq!(stage.shots().len(), 1);
-    stage.take(0.4, found(&page, clean())).unwrap();
+    stage.checked(0.4, &page, clean(), 0.4);
     assert_eq!(stage.next(), 1.35, "nothing is held any more");
 }
 
@@ -748,8 +752,7 @@ fn a_page_to_sign_in_is_shown_with_its_password_black() {
     let looked = |stage: &Stage, seconds| Event::Found(found_in_front(APP, &[]), stage.at(seconds));
     stage.take(0.15, looked(&stage, 0.15)).unwrap();
     let passwords = Page::Known(vec![Rect::new(-220.0, 45.0, 20.0, 12.0)]);
-    let checked = Event::Found(Found::InPage(page, passwords), stage.at(0.2));
-    stage.take(0.2, checked).unwrap();
+    stage.checked(0.2, &page, passwords, 0.2);
     stage.look(0.2).unwrap();
     assert!(
         stage.camera().asked.is_empty(),
@@ -770,8 +773,7 @@ fn a_page_is_harmless_for_a_while_after_it_was_checked() {
     let mut stage = Stage::screen();
     stage.focus(Focus::Page(page.clone()));
     stage.change(0.05, WHITE);
-    let checked = Event::Found(Found::InPage(page, Page::Known(vec![])), stage.at(0.1));
-    stage.take(0.9, checked).unwrap();
+    stage.checked(0.9, &page, Page::Known(vec![]), 0.1);
     stage.change(1.0, WHITE);
     assert_eq!(stage.shots().len(), 1);
     stage.change(1.2, 0);
