@@ -197,7 +197,9 @@ impl Runner {
     /// `sends`: the order is there to send what is written.
     fn begin(&mut self, order: &Order, scope: &Scope, sends: bool, ticket: &Ticket) -> Result<Done, Refusal> {
         let keeping = self.keeping.take();
-        self.lets_it_end(order, scope, ticket);
+        if let Some(done) = self.lets_it_end(order, scope, ticket)? {
+            return Ok(done);
+        }
         // What a line may change is looked at next, and that is in the app that opens.
         self.go_to_the_opened(order, scope, ticket)?;
         let acts = acts(scope.mode) && ticket.holds();

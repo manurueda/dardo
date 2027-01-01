@@ -119,7 +119,7 @@ fn one_that_takes_long_to_end_is_waited_for() {
 /// Nobody loses a key, and nobody waits a second time.
 #[test]
 fn one_that_stays_gets_its_keys() {
-    for (keys, next) in [("w", "n"), ("q", "n")] {
+    for (keys, next) in [("w", "n"), ("q", "n"), ("w", "q"), ("w", "w"), ("q", "q")] {
         let why = format!("{keys}, {next}");
         let mut world = with_a_terminal();
         world.desk.close_window(1);
@@ -134,6 +134,39 @@ fn one_that_stays_gets_its_keys() {
             let start = Instant::now();
             assert!(world.act(text("hi"), &drive).is_ok());
             assert!(start.elapsed() < SHOWS_WITHIN, "{why}: it waited already");
+        }
+    }
+}
+
+/// Another app would lose a window, or end: a terminal with all that runs in it.
+#[test]
+fn what_has_ended_with_its_window_has_nothing_left_to_close() {
+    type Ends = fn(&FakeDesk);
+    let window_first: Ends = |desk| {
+        desk.close_window(1);
+        thread::sleep(2 * SOON);
+        ends(desk);
+    };
+    // The app has none any more, and everybody sees it still.
+    let window_last: Ends = |desk| {
+        desk.describe(NOTES, FakeElement::new("AXApplication").of(NOTES));
+        thread::sleep(2 * SOON);
+        ends(desk);
+    };
+    for (ends, why) in [(window_first, "first"), (window_last, "last")] {
+        for (keys, done) in [("q", Ok(())), ("w", Err("target_changed"))] {
+            let why = format!("its window goes {why}, {keys}");
+            let mut world = with_a_terminal();
+            has_the_keys(&world.desk, "Plan");
+            world.later(EVENTS, SOON, ends);
+            let drive = everywhere(Mode::Drive);
+            assert!(world.act(press("w"), &drive).is_ok(), "{why}");
+            world.sent.sent();
+            assert_eq!(world.act(press(keys), &drive).map(drop), done, "{why}");
+            assert_eq!(world.sent.sent(), [], "{why}");
+            // Whoever means the one behind says so again.
+            assert!(world.act(press("t"), &drive).is_ok());
+            assert_eq!(world.sent.sent().len(), EVENTS, "{why}");
         }
     }
 }

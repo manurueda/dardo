@@ -5,15 +5,16 @@
 use std::time::{Duration, Instant};
 
 use dardo_lines::keys::{Closes, closes};
+use dardo_protocol::NotDone;
 use dardo_system::{Process, Unanswered};
 
 use super::Runner;
 use super::apps::presses_in_front;
 use super::awaited::{goes_elsewhere, is_for_the_front};
-use super::send::LOOK;
+use super::send::{LOOK, is_so_within};
 use crate::brake::Ticket;
 use crate::echo::app_of;
-use crate::order::{Action, Order, Scope};
+use crate::order::{Action, Done, Order, Refusal, Scope};
 use crate::plan::To;
 use crate::tabs::shown_by;
 
@@ -24,6 +25,9 @@ const ENDS_WITH_IT_WITHIN: Duration = Duration::from_millis(300);
 /// The same for one that has no window any more and answers nobody: whatever is typed there is
 /// lost. Measured with Chrome: eleven seconds.
 const HANGS_WITHIN: Duration = Duration::from_secs(15);
+
+const HAS_ENDED: &str = "the app has ended with its last window, and these keys were not pressed in \
+                         the one behind it. If they are for that one, write them again";
 
 /// An app that is about to end, as far as anybody knows.
 pub(super) struct Ending {
@@ -64,21 +68,47 @@ impl Runner {
     }
 
     /// Before each line: what is for the app in front is for the next one while this one ends.
-    pub(super) fn lets_it_end(&mut self, order: &Order, scope: &Scope, ticket: &Ticket) {
+    /// `Some`: the line was to quit it, and it has ended by itself.
+    pub(super) fn lets_it_end(
+        &mut self,
+        order: &Order,
+        scope: &Scope,
+        ticket: &Ticket,
+    ) -> Result<Option<Done>, Refusal> {
         if goes_elsewhere(order) {
             self.ending = None;
         }
         if !is_for_the_front(order, scope) {
-            return;
+            return Ok(None);
         }
         let Some(ending) = self.ending.take() else {
-            return;
+            return Ok(None);
         };
-        // Its menu may be what the line names.
-        if ending.what == Closes::Window && !presses_in_front(order, scope) {
-            return;
+        let closes = match order {
+            Order::Act(Action::Press(keys)) => closes(keys),
+            _ => None,
+        };
+        match (ending.what, closes) {
+            (Closes::Window, Some(closes)) => {
+                let left = ENDS_WITH_IT_WITHIN.saturating_sub(ending.since.elapsed());
+                let runs = || self.is_running(ending.app);
+                is_so_within(left, ticket, || !runs() || !self.shows_none(ending.app));
+                match closes {
+                    _ if runs() => {}
+                    Closes::App => return Ok(Some(Done::since(Instant::now()))),
+                    Closes::Window => {
+                        self.let_go();
+                        return Err(Refusal::saying(NotDone::TargetChanged, HAS_ENDED));
+                    }
+                }
+            }
+            // Its menu may be what the line names.
+            (Closes::Window, None) if !presses_in_front(order, scope) => {}
+            // Some quit only when they are told twice.
+            (Closes::App, Some(Closes::App)) => {}
+            _ => while !self.is_settled(&ending) && ticket.rest(LOOK) {},
         }
-        while !self.is_settled(&ending) && ticket.rest(LOOK) {}
+        Ok(None)
     }
 
     /// The next one is there, or it stays.
