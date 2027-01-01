@@ -600,7 +600,10 @@ mod tests {
         assert!(is_silent(in_a_page(frame(&[page_to_come()]))));
         assert!(!is_silent(in_a_page(frame(&[page(&[])]))));
         assert!(!is_silent(in_a_page(called("AXEmptyGroup", frame(&[])))), "a box");
-        assert!(!is_silent(in_a_page(frame(&[]).taking(&["AXFocused"]))), "one that can have the keys");
+        assert!(
+            !is_silent(in_a_page(frame(&[]).taking(&["AXFocused"]))),
+            "one that can have the keys"
+        );
         assert!(!is_silent(frame(&[])), "no page is around it");
         let of_another = some("AXGroup", 300.0).around(&[]);
         assert!(!is_silent(in_a_page(of_another)), "no frame of Firefox");

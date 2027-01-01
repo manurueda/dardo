@@ -11,7 +11,7 @@ use base64::prelude::BASE64_STANDARD;
 use dardo_gate::rules::{DANGEROUS, TOO_MUCH};
 use dardo_gate::{Action, Ask, AskedFor, Came, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
-use dardo_kernel::{Frame, FrameRing, SessionClock};
+use dardo_kernel::{Frame, FrameRing, Platform, SessionClock};
 use dardo_lines::{Area, Command, Element, Hold, Page, Point, Verb, clean, sent};
 use dardo_planner::{
     Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, Unseen, may_bring_another_page, moves_focus,
@@ -248,7 +248,7 @@ impl Hands for RunHands {
     }
 
     fn keys_once_told(&self) -> LocalBoxFuture<'static, Option<Arc<Element>>> {
-        // The app for the Mac does not tell one from the other.
+        // Of the keys the app for the Mac does not tell one from the other.
         if !self.terms.can("ax.focus") || self.terms.platform == Platform::Macos {
             return self.keys();
         }
@@ -954,7 +954,10 @@ mod tests {
         let mut world = World::on("windows");
         assert!(world.keys_told(&[&silent]).await.0.is_none());
         let (found, waited) = world.keys_told(&[&silent, &silent, &pay]).await;
-        assert!(found.is_some_and(|on| on.title == "Pay 40 €"), "pressed after {waited} ms");
+        assert!(
+            found.is_some_and(|on| on.title == "Pay 40 €"),
+            "pressed after {waited} ms"
+        );
     }
 
     /// Each Return took so long in an app that never tells.
