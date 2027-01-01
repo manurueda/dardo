@@ -34,6 +34,7 @@ pub const ROLE_ALERT: u32 = 2;
 pub const ROLE_DIALOG: u32 = 16;
 pub const ROLE_FILE_CHOOSER: u32 = 19;
 pub const ROLE_FRAME: u32 = 23;
+pub const ROLE_INTERNAL_FRAME: u32 = 28;
 pub const ROLE_MENU: u32 = 33;
 pub const ROLE_PAGE_TAB: u32 = 37;
 pub const ROLE_PAGE_TAB_LIST: u32 = 38;
@@ -64,7 +65,11 @@ pub fn is_dialog(role: u32, name: &str) -> bool {
 /// says nothing of one button in it.
 pub fn is_page(role: u32) -> bool {
     let is_window = matches!(role, ROLE_FRAME | ROLE_WINDOW | ROLE_APPLICATION);
-    is_window || is_dialog(role, "") || matches!(role, 82 | 92..=96)
+    is_window || is_dialog(role, "") || is_document(role)
+}
+
+pub fn is_document(role: u32) -> bool {
+    matches!(role, 82 | 92..=96)
 }
 
 /// When a list, a table, a tree or a folder of icons has the keys, it is what is

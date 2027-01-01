@@ -5,6 +5,7 @@
 //! Only the end-to-end test runs this, against at-spi2-core and a GTK app.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -31,9 +32,16 @@ const NOTHING: &str = "/org/a11y/atspi/null";
 /// ATSPI_COORD_TYPE_SCREEN and ATSPI_COORD_TYPE_WINDOW.
 const COORD_SCREEN: u32 = 0;
 const COORD_WINDOW: u32 = 1;
-
 fn e<E: std::fmt::Display>(err: E) -> String {
     format!("at-spi: {err}")
+}
+
+/// Nobody answered. An app that knows no such call says so.
+fn is_silence(err: &zbus::Error) -> bool {
+    match err {
+        zbus::Error::MethodError(name, ..) => name.as_str() == "org.freedesktop.DBus.Error.NoReply",
+        _ => true,
+    }
 }
 
 fn element((bus, path): (String, OwnedObjectPath)) -> Option<ObjRef> {
@@ -51,6 +59,8 @@ pub struct DbusSource {
     keys: Arc<Mutex<Option<ObjRef>>>,
     /// Until when somebody waits for an answer.
     end: Option<Instant>,
+    /// One of them did not come.
+    is_cut: Arc<AtomicBool>,
 }
 
 impl DbusSource {
@@ -91,6 +101,7 @@ impl DbusSource {
             pids: Arc::default(),
             keys: Arc::default(),
             end: None,
+            is_cut: Arc::default(),
         })
     }
 
@@ -135,10 +146,14 @@ impl DbusSource {
         R: DeserializeOwned + Type,
     {
         if self.end.is_some_and(|end| Instant::now() >= end) {
+            self.is_cut.store(true, Ordering::Relaxed);
             return Err(e("nobody waits for it any more"));
         }
         let bus = self.conn.inner();
         let reply = bus.call_method(Some(dest), path, Some(iface), method, body).await;
+        if reply.as_ref().is_err_and(is_silence) {
+            self.is_cut.store(true, Ordering::Relaxed);
+        }
         reply.map_err(e)?.body().deserialize::<R>().map_err(e)
     }
 
@@ -271,6 +286,22 @@ impl Source for DbusSource {
 
     fn until(&mut self, end: Instant) {
         self.end = Some(end);
+        self.is_cut = Arc::default();
+    }
+
+    fn is_cut(&self) -> bool {
+        self.is_cut.load(Ordering::Relaxed)
+    }
+
+    fn toolkit(&mut self, app: &ObjRef) -> String {
+        self.prop(&app.bus, ROOT, APPLICATION, "ToolkitName")
+            .unwrap_or_default()
+    }
+
+    fn is_empty(&mut self, o: &ObjRef) -> bool {
+        // How many there are may also count some that nobody can have.
+        let first = self.call(&o.bus, &o.path, ACCESSIBLE, "GetChildAtIndex", &(0i32,));
+        first.is_ok_and(|first| element(first).is_none())
     }
 
     fn text(&mut self, o: &ObjRef, max: i32) -> Option<String> {

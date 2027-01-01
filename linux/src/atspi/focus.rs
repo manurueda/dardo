@@ -22,7 +22,7 @@ pub fn focus(
     if !has_state(&src.info(&keys).ok()?.states, state::FOCUSED) {
         return None;
     }
-    let chain = outwards(src, &keys)?;
+    let chain = outwards(src, &keys).ok()??;
     let ((_, info), (window, said)) = (chain.first()?, chain.last()?);
     let pid = src.pid(&window.bus)?;
     let owner = TargetBinding {

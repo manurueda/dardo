@@ -3,6 +3,7 @@
 
 use std::collections::HashMap;
 
+use dardo_console::backend::NoAnswer;
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, DIALOG_NODES, ProcessProbe, TargetBinding, dialog_text};
 
@@ -20,26 +21,26 @@ const PARTS: usize = DIALOG_NODES + 2;
 pub type Said = (ObjRef, NodeInfo);
 
 /// The element and what it is in, out to its window. `None`: it does not get
-/// there, and who knows what is around it then. What is part of a password
-/// field counts as that field.
-pub fn outwards(src: &mut dyn Source, from: &ObjRef) -> Option<Vec<Said>> {
+/// there in so many steps. An error: one of them does not answer, and who knows
+/// what is around it then. What is part of a password field counts as that field.
+pub fn outwards(src: &mut dyn Source, from: &ObjRef) -> Result<Option<Vec<Said>>, NoAnswer> {
     let mut chain: Vec<Said> = vec![];
     let mut next = Some(from.clone());
     while let Some(here) = next {
         if chain.len() == PARENTS || chain.iter().any(|(there, _)| *there == here) {
-            return None;
+            return Ok(None);
         }
-        let info = src.info(&here).ok()?;
+        let info = src.info(&here).map_err(|_| NoAnswer)?;
         if info.role == ROLE_APPLICATION {
             break;
         }
-        next = src.parent(&here).ok()?;
+        next = src.parent(&here).map_err(|_| NoAnswer)?;
         chain.push((here, info));
     }
     let field = chain
         .iter()
         .rposition(|(_, info)| is_secure(info.role, &info.role_name));
-    Some(chain.split_off(field.unwrap_or(0)))
+    Ok(Some(chain.split_off(field.unwrap_or(0))))
 }
 
 /// The first of a chain as the brain is told of it.

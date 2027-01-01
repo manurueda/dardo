@@ -1,12 +1,13 @@
 //! What a click at a place would press.
 
+use dardo_console::backend::NoAnswer;
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, ProcessProbe, TargetBinding};
 use dardo_lines::boxes::Named;
 
 use super::around::{outwards, tell};
 use super::boxed;
-use super::roles::{ROLE_PAGE_TAB_LIST, ROLE_PANEL, has_state, state};
+use super::roles::{ROLE_INTERNAL_FRAME, ROLE_PAGE_TAB_LIST, ROLE_PANEL, has_state, is_document, state};
 use super::{MAX_DEPTH, NodeInfo, ObjRef, Source, role_of};
 
 /// How far out from what is at a place the one that takes a click there is: an
@@ -83,8 +84,8 @@ fn is_in([x, y]: [i32; 2], area: [i32; 4]) -> bool {
 /// The control or the field that takes a click at a place of a window, without
 /// what is written in it. What only [goes by the name](boxed::name_of) of a
 /// button is one, too. `apps`: the connections of the program whose window it
-/// is. `None`: there is none, or nobody can say which one it is. `first` hears
-/// what is known before more is asked.
+/// is. `None`: there is none, or nobody can say which one it is. An error: the app
+/// has not said it. `first` hears what is known before more is asked.
 pub fn under(
     src: &mut dyn Source,
     probe: &dyn ProcessProbe,
@@ -93,24 +94,36 @@ pub fn under(
     place: [i32; 2],
     picture: &Mapping,
     first: &dyn Fn(&AxNode),
-) -> Option<AxNode> {
-    let (top, told) = window_of(src, apps, window)?;
+) -> Result<Option<AxNode>, NoAnswer> {
+    let Some((top, told)) = window_of(src, apps, window) else {
+        return Ok(None);
+    };
     let from = on_top(src, apps, window, place).unwrap_or(top);
     let there = innermost(src, from, &window.said(place, &told));
-    let chain = outwards(src, &there)?;
+    let Some(chain) = outwards(src, &there)? else {
+        return Ok(None);
+    };
     let near = &chain[..chain.len().min(TAKES)];
     let taker = near.iter().position(|(_, info)| takes_a_click(info));
+    if taker.is_none() && is_in(place, window.inside) && is_before_its_page(src, apps, &chain) {
+        return Err(NoAnswer);
+    }
     // What is written on a button is its name. A picture on one can do
     // something else: the bin on the row of a mail.
     let is_shown = |nth: usize| nth > 0 && !is_a_field(&near[nth].1) && role_of(&near[0].1) != "text";
     let on_it = &near[..taker.unwrap_or(near.len())];
     let told = |src: &mut dyn Source, nth: usize| {
-        let area = window.place_of(&chain[nth].1).filter(|area| is_in(place, *area))?;
-        tell(src, probe, &chain[nth..], window.owner, Some(area), picture)
+        let area = window.place_of(&chain[nth].1).filter(|area| is_in(place, *area));
+        let Some(area) = area else { return Ok(None) };
+        let node = tell(src, probe, &chain[nth..], window.owner, Some(area), picture);
+        node.map(Some).ok_or(NoAnswer)
     };
     // First what the control says itself: a slow app may say no more in time.
     let control = match taker {
-        Some(nth) => Some(told(src, nth)?),
+        Some(nth) => match told(src, nth)? {
+            None => return Ok(None),
+            control => control,
+        },
         None => None,
     };
     if let Some(control) = control.as_ref().filter(|control| is_known(control)) {
@@ -121,15 +134,37 @@ pub fn under(
         .then(|| boxed::name_of(src, on_it, window, picture))
         .flatten();
     let node = match (control, named) {
-        (Some(control), None) => control,
-        (Some(control), Some(named)) => with_what_is_on_it(control, named),
-        (None, Some(named)) => {
-            let of = told(src, named.nth)?;
-            goes_by(named, of)
-        }
-        (None, None) => return None,
+        (control, None) => control,
+        (Some(control), Some(named)) => Some(with_what_is_on_it(control, named)),
+        (None, Some(named)) => told(src, named.nth)?.map(|of| goes_by(named, of)),
     };
-    Some(node).filter(is_known)
+    Ok(node.filter(is_known))
+}
+
+/// The browser that shows a page there has not told of it, as in the first moment of each page: a "Pay 40 €" on one was
+/// pressed as a place with nothing in it.
+fn is_before_its_page(src: &mut dyn Source, apps: &[ObjRef], chain: &[(ObjRef, NodeInfo)]) -> bool {
+    let Some((first, info)) = chain.first() else {
+        return false;
+    };
+    let Some(app) = apps.iter().find(|app| app.bus == first.bus) else {
+        return false;
+    };
+    let toolkit = src.toolkit(app);
+    let is_firefox = toolkit == "Gecko";
+    if !is_firefox && toolkit != "Chromium" {
+        return false;
+    }
+    // The frame of another site, where a shop has the card paid.
+    if info.role == ROLE_INTERNAL_FRAME {
+        return src.is_empty(first);
+    }
+    // Chrome does not say where. Some pages are empty for good: a blank one, a game of boxes without a word.
+    if is_document(info.role) {
+        return info.extents.is_some_and(|[.., w, h]| w <= 0 || h <= 0);
+    }
+    // Its window, and nothing in it there.
+    is_firefox && chain.len() == 1
 }
 
 /// A field takes text, whatever it is called. Of a button without a name
@@ -203,7 +238,7 @@ fn on_top(src: &mut dyn Source, apps: &[ObjRef], window: &Shown, place: [i32; 2]
     if !apps.iter().any(|app| app.bus == keys.bus) {
         return None;
     }
-    let chain = outwards(src, &keys)?;
+    let chain = outwards(src, &keys).ok()??;
     chain.windows(2).find_map(|pair| {
         let [(panel, info), (around, wider)] = pair else {
             return None;
@@ -269,6 +304,11 @@ mod tests {
 
     /// And what is known of it before more is asked.
     fn clicks(bus: &mut FakeBus, place: [i32; 2]) -> (Vec<AxNode>, Option<AxNode>) {
+        let (first, found) = says(bus, place);
+        (first, found.ok().flatten())
+    }
+
+    fn says(bus: &mut FakeBus, place: [i32; 2]) -> (Vec<AxNode>, Result<Option<AxNode>, NoAnswer>) {
         let picture = Mapping {
             region: [0.0, 0.0, 800.0, 600.0],
             frame: [400, 300],
@@ -312,6 +352,46 @@ mod tests {
         for beside in [[190, 180], [120, 200], [400, 350]] {
             assert_eq!(click(&mut bus, beside), None);
         }
+    }
+
+    /// What each says, as measured, of the place of a "Pay 40 €" that is on the screen.
+    #[test]
+    fn a_browser_that_has_not_told_of_its_page_has_given_no_answer() {
+        let all = WINDOW.inside;
+        let said = |bus: &mut FakeBus| says(bus, [400, 350]).1;
+        let mut bus = FakeBus::fixture();
+        // Any other app says so little at any time.
+        assert_eq!(said(&mut bus), Ok(None));
+        // Firefox tells of its buttons before it does of the page.
+        bus.toolkit = "Gecko";
+        assert_eq!(said(&mut bus), Err(NoAnswer));
+        assert_eq!(says(&mut bus, [120, 180]).1, Ok(Some(go())));
+        assert_eq!(
+            says(&mut bus, [300, 90]).1,
+            Ok(None),
+            "the title, which is no part of it"
+        );
+        // Chrome says that a page is there, and not where. Once it is told it may still hold nothing.
+        bus.toolkit = "Chromium";
+        for (area, what) in [([0; 4], Err(NoAnswer)), (all, Ok(None))] {
+            bus.put("/page", 95, "Tickets", area, &[]);
+            bus.show("/page");
+            assert_eq!(said(&mut bus), what, "{area:?}");
+        }
+        // The frame of another site, where the card is paid.
+        for (inside, what) in [(&[][..], Err(NoAnswer)), (&["/page"], Ok(None))] {
+            bus.put("/frame", ROLE_INTERNAL_FRAME, "Payment", all, inside);
+            bus.show("/frame");
+            assert_eq!(said(&mut bus), what, "{inside:?}");
+        }
+    }
+
+    /// It was there a moment ago: another page is coming.
+    #[test]
+    fn what_goes_while_it_is_asked_has_given_no_answer() {
+        let mut bus = FakeBus::fixture();
+        bus.parents.insert(obj(":1.5", "/go"), obj(":1.5", "/gone"));
+        assert_eq!(says(&mut bus, [120, 180]).1, Err(NoAnswer));
     }
 
     #[test]

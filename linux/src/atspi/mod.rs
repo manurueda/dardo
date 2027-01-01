@@ -79,6 +79,12 @@ pub trait Source {
     fn last_focused(&mut self) -> Option<ObjRef>;
     /// Nobody waits for an answer any longer than until then.
     fn until(&mut self, end: Instant);
+    /// One of these got no answer since then, or none in time: more may be there than anybody was told.
+    fn is_cut(&self) -> bool;
+    /// Who draws the windows of this application: "Chromium" for Chrome, Edge and each app that is one inside.
+    fn toolkit(&mut self, app: &ObjRef) -> String;
+    /// Nothing at all is in this element.
+    fn is_empty(&mut self, obj: &ObjRef) -> bool;
     /// Text interface contents, at most `max` characters.
     fn text(&mut self, obj: &ObjRef, max: i32) -> Option<String>;
     /// Application name (the root accessible's Name), for `--private`.

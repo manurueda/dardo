@@ -25,6 +25,8 @@ pub struct FakeBus {
     /// Once it is asked whether a click does something, it says nothing more.
     pub tires: bool,
     pub is_tired: bool,
+    /// Who draws every window.
+    pub toolkit: &'static str,
     pub text_reads: Vec<ObjRef>,
     pub info_reads: Vec<ObjRef>,
     pub acted: Vec<(String, ObjRef)>,
@@ -259,7 +261,7 @@ impl Source for FakeBus {
         let around = self.nodes.iter().find(|(_, node)| node.1.contains(o));
         Ok(self.parents.get(o).or(around.map(|(around, _)| around)).cloned())
     }
-    /// As GTK 3 does: the first one that is there, and of a tab its page.
+    /// As GTK 3 does: the first one that is there, and of a tab its page. And as Chrome: a page that has no place yet.
     fn at(&mut self, o: &ObjRef, [x, y]: [i32; 2], in_window: bool) -> Option<ObjRef> {
         let (info, inside, _) = self.nodes.get(o)?;
         let is_there = |child: &&ObjRef| {
@@ -268,7 +270,8 @@ impl Source for FakeBus {
                 false => info.extents,
             });
             let area = told.flatten();
-            area.is_some_and(|[left, top, w, h]| (left..left + w).contains(&x) && (top..top + h).contains(&y))
+            area == Some([0; 4])
+                || area.is_some_and(|[left, top, w, h]| (left..left + w).contains(&x) && (top..top + h).contains(&y))
         };
         match info.role {
             ROLE_PAGE_TAB => inside.first().cloned(),
@@ -279,6 +282,19 @@ impl Source for FakeBus {
         self.keys.clone()
     }
     fn until(&mut self, _: Instant) {}
+
+    fn is_cut(&self) -> bool {
+        self.is_tired
+    }
+
+    fn toolkit(&mut self, _: &ObjRef) -> String {
+        self.toolkit.into()
+    }
+
+    fn is_empty(&mut self, o: &ObjRef) -> bool {
+        self.nodes[o].1.is_empty()
+    }
+
     fn text(&mut self, o: &ObjRef, _max: i32) -> Option<String> {
         self.text_reads.push(o.clone());
         self.nodes.get(o).and_then(|n| n.2.clone())
