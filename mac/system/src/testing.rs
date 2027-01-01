@@ -456,6 +456,7 @@ struct On {
     visits: HashMap<i32, u32>,
     elements: HashMap<i32, Handle>,
     patience: Duration,
+    getting_ready: bool,
     looks: usize,
     then: Option<Happens>,
 }
@@ -486,6 +487,7 @@ impl Default for FakeDesk {
                 elements: HashMap::new(),
                 // A machine that runs a thousand tests can stand still for seconds.
                 patience: Duration::MAX,
+                getting_ready: false,
                 looks: 0,
                 then: None,
             }),
@@ -580,6 +582,11 @@ impl FakeDesk {
     /// An app that takes longer has given no answer. By default each has time.
     pub fn wait_for(&self, patience: Duration) {
         self.on().patience = patience;
+    }
+
+    /// Nobody asked its apps about a page before.
+    pub fn get_ready(&self, is_getting_ready: bool) {
+        self.on().getting_ready = is_getting_ready;
     }
 
     /// What the system says of who gets the keys. By default it does not.
@@ -764,5 +771,9 @@ impl Desk for FakeDesk {
 
     fn patience(&self) -> Duration {
         self.on().patience
+    }
+
+    fn is_getting_ready(&self, _pid: i32) -> bool {
+        self.on().getting_ready
     }
 }

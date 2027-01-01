@@ -1,8 +1,9 @@
 //! The desk of this Mac.
 
+use std::collections::BTreeMap;
 use std::path::Path;
-use std::sync::Arc;
-use std::time::Duration;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
 use std::{process, ptr};
 
 use objc2::rc::Retained;
@@ -30,6 +31,10 @@ use crate::visits::visits;
 /// How long an app that is only one of many may take to answer about one of
 /// its elements.
 const GLANCE: Duration = Duration::from_millis(200);
+
+/// Asked about a page for the first time, Firefox has the names on it after this
+/// long, also of one with 10,000 rows. In front it took 0.1 s.
+const READY: Duration = Duration::from_secs(2);
 
 pub struct Mac;
 
@@ -219,6 +224,12 @@ impl Desk for Mac {
 
     fn elements(&self, pid: i32) -> Handle {
         root_of(pid, self.patience())
+    }
+
+    fn is_getting_ready(&self, pid: i32) -> bool {
+        static ASKED: Mutex<BTreeMap<i32, Instant>> = Mutex::new(BTreeMap::new());
+        let mut asked = ASKED.lock().unwrap_or_else(PoisonError::into_inner);
+        asked.entry(pid).or_insert_with(Instant::now).elapsed() < READY
     }
 
     fn glance(&self, pid: i32) -> Handle {

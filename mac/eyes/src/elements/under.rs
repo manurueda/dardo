@@ -45,6 +45,9 @@ const OF_CHROME: &str = "ChromeAXNodeId";
 /// And its preview, and the apps that it makes of a page.
 const SAFARI: &str = "com.apple.Safari";
 
+/// All that Mozilla makes of it.
+const FIREFOX: &str = "org.mozilla.";
+
 /// An element, and what it says of itself.
 type Found = (Handle, Facts);
 
@@ -86,16 +89,45 @@ fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bo
     };
     let found = match tell(there.clone())? {
         None => there
-            .and_then(|there| in_its_page(&there, place))
+            .as_ref()
+            .and_then(|there| in_its_page(there, place))
             .map_or(Ok(None), |part| tell(Some(part)))?,
         found => found,
     };
+    let is_to_be_named = || {
+        !found.as_ref().is_some_and(says_what_it_is) && there.is_some_and(|there| is_getting_ready(desk, app, &there))
+    };
     // It left a question without an answer, and half of it is none: an "OK" may
     // be that of "Delete 3 files?".
-    match asked.elapsed() >= desk.patience() {
+    match asked.elapsed() >= desk.patience() || is_to_be_named() {
         true => Err(Unanswered::NoReply),
         false => Ok(found),
     }
+}
+
+/// It has a name, or hides what is in it.
+fn says_what_it_is(found: &AxElement) -> bool {
+    let said = [
+        &found.title,
+        &found.label,
+        &found.placeholder,
+        &found.value,
+        &found.help,
+    ];
+    found.hidden.is_some() || said.iter().any(|text| text.is_some())
+}
+
+/// Whether this is on a page of Firefox, and nobody asked it about one before. It
+/// gets the names ready once it is asked, and until then a "Pay 40 €" is a button
+/// without one. So were 2 of 2 behind other windows.
+fn is_getting_ready(desk: &dyn Desk, app: i32, there: &Handle) -> bool {
+    let is_firefox = bundle_of(desk, app).is_some_and(|bundle| bundle.starts_with(FIREFOX));
+    is_firefox && is_in_a_page(there) && desk.is_getting_ready(app)
+}
+
+fn is_in_a_page(there: &Handle) -> bool {
+    let mut around = there.clone().outwards().take(PAGE);
+    around.any(|(_, facts)| facts.role == WEB_AREA)
 }
 
 /// What is at that place in a page of Chrome, when Chrome says that it is the page itself. It says so for as long as a
@@ -151,10 +183,6 @@ fn is_yet_to_tell(desk: &dyn Desk, app: i32, there: &Handle) -> bool {
     if !is_empty {
         return false;
     }
-    let is_in_a_page = || {
-        let mut around = there.clone().outwards().take(PAGE);
-        around.any(|(_, facts)| facts.role == WEB_AREA)
-    };
     match &**role {
         // Any other app says of an empty area that nothing is in it. Firefox says so of the one
         // of a page too, and calls it unknown.
@@ -164,7 +192,7 @@ fn is_yet_to_tell(desk: &dyn Desk, app: i32, there: &Handle) -> bool {
         // Chrome calls the boxes with nothing in them empty, and not its frames nor what can
         // have the keys.
         "AXGroup" => {
-            subrole.is_empty() && there.get(OF_CHROME).is_some() && !there.can_set("AXFocused") && is_in_a_page()
+            subrole.is_empty() && there.get(OF_CHROME).is_some() && !there.can_set("AXFocused") && is_in_a_page(there)
         }
         WEB_AREA => is_loading(there),
         _ => false,
@@ -704,6 +732,28 @@ mod tests {
             desk.open_app(EDITOR, "Ada", bundle);
             let found = under(&desk, Scope::App(EDITOR), HERE, DISPLAY.picture_of(DISPLAY.area, 720));
             assert_eq!(found.is_err(), is_silent, "{bundle}");
+        }
+    }
+
+    /// It gets the names on a page ready once somebody asks for them.
+    #[test]
+    fn firefox_tells_of_a_button_before_it_has_its_name() {
+        let button = |title| page(&[some("AXButton", 40.0).titled(title)]).titled("Ada's order");
+        let nothing = || page(&[]);
+        for (bundle, is_new, inside, is_silent) in [
+            ("org.mozilla.firefox", true, button(""), true),
+            ("org.mozilla.firefox", true, nothing(), true),
+            ("org.mozilla.firefox", true, button("Pay 40 €"), false),
+            ("org.mozilla.firefox", false, button(""), false),
+            ("org.mozilla.firefox", false, nothing(), false),
+            ("org.mozilla.firefox", true, some("AXGroup", 40.0), false),
+            ("com.google.Chrome", true, button(""), false),
+        ] {
+            let desk = desk_with(EDITOR, inside);
+            desk.open_app(EDITOR, "Ada", bundle);
+            desk.get_ready(is_new);
+            let found = under(&desk, Scope::App(EDITOR), HERE, DISPLAY.picture_of(DISPLAY.area, 720));
+            assert_eq!(found.is_err(), is_silent, "{bundle} {is_new}: {found:?}");
         }
     }
 

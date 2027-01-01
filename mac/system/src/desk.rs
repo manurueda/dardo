@@ -84,6 +84,12 @@ pub trait Desk: Send + Sync {
     fn patience(&self) -> Duration {
         Duration::from_secs(1)
     }
+    /// It was asked about a page of its own for the first time a moment ago, or is
+    /// now. Firefox gets the names on its pages ready only then.
+    fn is_getting_ready(&self, _pid: i32) -> bool {
+        false
+    }
+
     /// The same of an app that is only one of many to ask: when it hangs,
     /// nobody waits for it.
     fn glance(&self, pid: i32) -> Handle {
