@@ -78,6 +78,12 @@ fn hands_over(desk: &FakeDesk) {
     desk.bring_forward(NOTES);
 }
 
+fn names_nobody_yet(desk: &FakeDesk) {
+    desk.open_app(LOGIN_WINDOW, "loginwindow", "com.apple.loginwindow");
+    desk.leave_the_dock(LOGIN_WINDOW);
+    desk.bring_forward(LOGIN_WINDOW);
+}
+
 /// Each goes to the app in front.
 fn keys() -> [Action; 4] {
     [
@@ -219,6 +225,40 @@ fn the_finder_gets_nothing_that_is_for_an_app_that_broke() {
     }
 }
 
+/// macOS has not said yet who is in front when the second one is asked for.
+#[test]
+fn what_was_there_before_two_that_ended_gets_nothing() {
+    let ways: [(&str, Happens); 3] = [
+        ("macOS still names the first one", |desk| {
+            desk.say_who_types(Ok(Some(CHAT)));
+        }),
+        ("macOS names nobody", |_| {}),
+        ("macOS names its login window", names_nobody_yet),
+    ];
+    each(&ways, |(why, first)| {
+        let mut world = with_a_terminal();
+        let desk = world.desk.clone();
+        let mut first = Some(first);
+        world.mac.then(move || {
+            desk.bring_forward(CHAT);
+            desk.quit(CHAT);
+            match first.take() {
+                Some(first) => first(&desk),
+                None => {
+                    desk.bring_forward(TERMINAL);
+                    desk.say_who_types(Ok(Some(TERMINAL)));
+                }
+            }
+        });
+        for _ in 0..2 {
+            assert!(world.open("Chat", &drive()).is_ok(), "{why}");
+        }
+        for key in keys() {
+            world.refuses(key, why);
+        }
+    });
+}
+
 #[test]
 fn nothing_is_typed_once_it_has_left_the_front() {
     let ways: [(&str, Happens); 8] = [
@@ -236,9 +276,7 @@ fn nothing_is_typed_once_it_has_left_the_front() {
         }),
         ("it has ended, and nobody is in front yet", |desk| {
             desk.quit(CHAT);
-            desk.open_app(LOGIN_WINDOW, "loginwindow", "com.apple.loginwindow");
-            desk.leave_the_dock(LOGIN_WINDOW);
-            desk.bring_forward(LOGIN_WINDOW);
+            names_nobody_yet(desk);
         }),
         ("another app has come", |desk| desk.bring_forward(NOTES)),
         ("the one before has the keys", |desk| {

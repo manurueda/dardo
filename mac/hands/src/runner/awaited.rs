@@ -53,10 +53,19 @@ enum Goes {
 }
 
 impl Runner {
-    /// `running`: all apps now.
+    /// `running`: all apps now. Right after one has ended macOS can still name it, or nobody: then
+    /// the one before is the app of the first window.
     pub(super) fn before_it_opens(&self, running: &[App]) -> Before {
+        let front = self.desk.front().map(|app| app.pid);
+        let first = || {
+            let mut windows = self.desk.windows().into_iter();
+            windows.find(Window::is_ordinary).map(|window| window.pid)
+        };
         Before {
-            there: [self.desk.front().map(|app| app.pid), app_of(&*self.desk, To::System)],
+            there: [
+                front.filter(|app| self.desk.runs(*app)).or_else(first),
+                app_of(&*self.desk, To::System),
+            ],
             ran: running.iter().map(|app| app.pid).collect(),
         }
     }
