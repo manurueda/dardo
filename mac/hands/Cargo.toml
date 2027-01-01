@@ -44,6 +44,10 @@ name = "late"
 harness = false
 
 [[test]]
+name = "typed"
+harness = false
+
+[[test]]
 name = "control"
 harness = false
 
