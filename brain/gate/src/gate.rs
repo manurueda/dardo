@@ -392,7 +392,8 @@ impl Gate {
     ) -> Verdict {
         let verdict = self.assess_told(cmd, frame, context, landing, fast).await;
         // It may be "Pay 40 €", and money waits for a yes whatever they chose for the rest.
-        let may_be_anything = landing.silent && uses_a_button(cmd);
+        let lets_go = matches!(cmd.verb, Verb::Release(None));
+        let may_be_anything = landing.silent && (uses_a_button(cmd) || lets_go);
         verdict.or_stricter(may_be_anything.then(|| Verdict::confirm(NO_ANSWER).needing_yes()))
     }
 

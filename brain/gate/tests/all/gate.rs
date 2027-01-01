@@ -1631,6 +1631,9 @@ async fn a_press_whose_app_gives_no_answer_waits_for_a_yes_whatever_they_chose()
             ("double 5 5", true, asks_them),
             ("drag 5 5 50 50", true, asks_them),
             ("hold mouse", true, asks_them),
+            ("release mouse", true, asks_them),
+            // What they drag is dropped there.
+            ("release all", true, asks_them),
             // They press nothing.
             ("move 5 5", true, "allow move 5 5"),
             ("scroll 5 5 0 9", true, "allow scroll 5 5 0 9"),
