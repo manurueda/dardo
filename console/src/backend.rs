@@ -1,8 +1,9 @@
 //! What each system does for a session. [`crate::fakes`] does it on any of
 //! them, without touching the screen, the mouse or the keyboard.
 
+use std::iter;
 use std::sync::mpsc::{Receiver, channel};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub use dardo_lines::Deed;
 use dardo_picture::Picture;
@@ -73,7 +74,8 @@ pub enum One {
     Keys,
 }
 
-/// `None`, or nobody left who could send one: nobody can say.
+/// What an app has said by now, as it can hang halfway, and at last all of it: then nobody is left who could send more.
+/// `None`, or nothing at all: nobody can say.
 pub type Answer = Receiver<Option<AxNode>>;
 
 /// How long an app has to say what an element is. The brain waits for 1.5 s, and asks
@@ -82,6 +84,13 @@ pub const SAYS_WITHIN: Duration = Duration::from_millis(1400);
 
 /// And how long a picture waits for what has the keys.
 pub const SAYS_SOON: Duration = Duration::from_millis(150);
+
+/// All that comes in that time.
+pub fn last_word(answer: &Answer, within: Duration) -> Option<AxNode> {
+    let end = Instant::now() + within;
+    let next = || answer.recv_timeout(end.saturating_duration_since(Instant::now()));
+    iter::from_fn(|| next().ok()).last().flatten()
+}
 
 /// Whoever implements it keeps a [`crate::plan::Held`], leaves what the agent
 /// holds out when it asks whether the user holds a key, and lets go of it

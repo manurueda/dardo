@@ -542,7 +542,12 @@ fn what_a_busy_app_says_comes_later_and_meanwhile_everything_goes_on() {
         world.brain.told("ax.result").into_iter().map(said).collect::<Vec<_>>()
     };
     let click = json!({"at": {"x": 1, "y": 1, "frame_seq": 1}});
-    for (id, mut asks) in [("a", click.clone()), ("b", json!({"focus": true})), ("c", click)] {
+    for (id, mut asks) in [
+        ("a", click.clone()),
+        ("b", json!({"focus": true})),
+        ("c", click.clone()),
+        ("d", click),
+    ] {
         asks["query_id"] = json!(id);
         world.brain.say("ax.query", asks);
         world.client.pump(Duration::ZERO).unwrap();
@@ -553,18 +558,25 @@ fn what_a_busy_app_says_comes_later_and_meanwhile_everything_goes_on() {
 
     // Whoever answers first is told of first, and one of them has nobody left to answer.
     let mut asked = app.0.take();
-    asked[1]
-        .send(Some(node("button", "Delete", [300, 100, 80, 30])))
-        .unwrap();
-    drop(asked.pop());
+    let button = |name: &str| Some(node("button", name, [300, 100, 80, 30]));
+    asked[1].send(button("Report 12")).unwrap();
+    // It has said that much, and more is to come.
+    asked[3].send(button("Send")).unwrap();
+    world.client.pump(Duration::ZERO).unwrap();
+    assert_eq!(told(&mut world), []);
+    asked[1].send(button("Delete")).unwrap();
+    drop(asked.drain(1..3));
     world.client.pump(Duration::ZERO).unwrap();
     assert_eq!(
         told(&mut world),
         [(json!("b"), json!("Delete")), (json!("c"), Value::Null)]
     );
-
+    // An app that hangs then has said it all the same.
     world.wait(SAYS_WITHIN / 2);
-    assert_eq!(told(&mut world), [(json!("a"), Value::Null)]);
+    assert_eq!(
+        told(&mut world),
+        [(json!("a"), Value::Null), (json!("d"), json!("Send"))]
+    );
     assert!(asked[0].send(None).is_err(), "nobody waits for it any more");
     world.wait(SAYS_WITHIN);
     assert_eq!(told(&mut world), []);

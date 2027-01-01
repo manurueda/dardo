@@ -23,7 +23,7 @@ pub fn role(role: u32) -> &'static str {
         // Also a number with two arrows.
         51 | 52 => "slider",
         // Label, paragraph, caption, heading, static.
-        29 | 73 | 81 | 83 | 116 => "text",
+        29 | 73 | 81 | ROLE_HEADING | 116 => "text",
         26 | 27 => "image",
         ROLE_DIALOG | ROLE_FRAME | ROLE_WINDOW => "window",
         _ => "group",
@@ -41,6 +41,7 @@ pub const ROLE_PANEL: u32 = 39;
 pub const ROLE_PASSWORD_TEXT: u32 = 40;
 pub const ROLE_WINDOW: u32 = 69;
 pub const ROLE_APPLICATION: u32 = 75;
+pub const ROLE_HEADING: u32 = 83;
 
 /// Protected text, which is never read nor listed.
 pub fn is_secure(role: u32, name: &str) -> bool {

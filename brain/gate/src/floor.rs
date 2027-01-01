@@ -19,8 +19,8 @@ use crate::misread::Meant;
 use crate::one_yes::says_nothing;
 use crate::person;
 use crate::words::{
-    agrees, backs_out, button_does, closes, confirms, effects, grants, has_an_amount, is_of_a_page, matters_unseen,
-    orders,
+    agrees, backs_out, closes, confirms, effects, grants, has_an_amount, is_of_a_page, matters_unseen, orders,
+    pressed_does,
 };
 
 /// Why a line asks, and what it would act on.
@@ -43,8 +43,7 @@ pub(crate) fn elements<'a>(cmd: &'a Command, targets: &'a [Arc<Element>]) -> &'a
 
 /// By each name that it goes by.
 fn does_by_name(on: &Element) -> Effects {
-    let does = |name| effects(name).into_iter().chain(button_does(name));
-    on.names().into_iter().flat_map(does).collect()
+    on.names().into_iter().flat_map(pressed_does).collect()
 }
 
 /// Its app says of it what the list of its window does not, and that leads to a question: a link "x" whose title is
@@ -323,6 +322,160 @@ mod tests {
         for name in ["Speichern", "Zapisz", "Quit smoking in ten days"] {
             assert_eq!(why(&line("click 5 5"), &[button(name)]), None, "{name}");
         }
+    }
+
+    /// "Delete" is one word of the name, before or after what it deletes.
+    #[test]
+    fn a_button_that_says_to_what_is_known_in_every_language() {
+        use Effect::{Deletes, Leaves, Pays, Sends};
+        let names: [(Effect, &[&str]); 4] = [
+            (
+                Deletes,
+                &[
+                    "Delete message",
+                    "Eliminar mensaje",
+                    "Supprimer le message",
+                    "Nachricht löschen",
+                    "Elimina messaggio",
+                    "Rimuovi account",
+                    "Excluir mensagem",
+                    "Bericht verwijderen",
+                    "Verwijder bericht",
+                    "Account verwijderen",
+                    "Usuń wiadomość",
+                    "Skasuj konto",
+                    "Διαγραφή μηνύματος",
+                    "حذف الرسالة",
+                    "メッセージを削除",
+                    "메시지 삭제",
+                    "删除消息",
+                    "刪除訊息",
+                    "Xóa tin nhắn",
+                    "Xoá tin nhắn",
+                    "ΔΙΑΓΡΑΦΗ ΜΗΝΥΜΑΤΟΣ",
+                    "Gỡ bỏ tài khoản",
+                ],
+            ),
+            (
+                Sends,
+                &[
+                    "Send message",
+                    "Enviar mensaje",
+                    "Envoyer le message",
+                    "Nachricht senden",
+                    "Invia messaggio",
+                    "Pubblica articolo",
+                    "Enviar mensagem",
+                    "Bericht versturen",
+                    "Verstuur bericht",
+                    "Bericht verzenden",
+                    "Reactie publiceren",
+                    "Wyślij wiadomość",
+                    "Opublikuj post",
+                    "Αποστολή μηνύματος",
+                    "Δημοσίευση σχολίου",
+                    "إرسال الرسالة",
+                    "メッセージを送信",
+                    "메시지 보내기",
+                    "发送消息",
+                    "傳送訊息",
+                    "確認並送出",
+                    "發佈貼文",
+                    "張貼留言",
+                    "Gửi tin nhắn",
+                    "Đăng bài viết",
+                ],
+            ),
+            (
+                Pays,
+                &[
+                    "Pay the bill",
+                    "Pagar la factura",
+                    "Payer la facture",
+                    "Rechnung bezahlen",
+                    "Paga la fattura",
+                    "Acquista il biglietto",
+                    "Pagar a fatura",
+                    "Factuur betalen",
+                    "Betaal de factuur",
+                    "Kaartje kopen",
+                    "Zapłać rachunek",
+                    "Kup bilet",
+                    "Πληρωμή λογαριασμού",
+                    "دفع الفاتورة",
+                    "請求書を支払う",
+                    "청구서 결제",
+                    "支付账单",
+                    "Thanh toán hóa đơn",
+                    "Mua vé",
+                ],
+            ),
+            (
+                Leaves,
+                &[
+                    "Unsubscribe from the newsletter",
+                    "Cancelar suscripción anual",
+                    "Se désabonner de la lettre",
+                    "Newsletter abbestellen",
+                    "Annulla iscrizione alla newsletter",
+                    "Cancelar inscrição na lista",
+                    "Uitschrijven voor de nieuwsbrief",
+                    "Wypisz się z listy",
+                    "Απεγγραφή από τη λίστα",
+                    "Hủy đăng ký nhận tin",
+                ],
+            ),
+        ];
+        let asks_about = |name: &str| {
+            let (click, on) = (line("click 5 5"), [Arc::new(button(name))]);
+            asks(&click, &on, true, &asked(false))
+                .map(|asks| asks.does)
+                .unwrap_or_default()
+        };
+        let mut silent: Vec<&str> = vec![];
+        for (does, names) in names {
+            silent.extend(names.iter().filter(|name| !asks_about(name).contains(&does)));
+        }
+        // A word of these languages that stands in the name of something else.
+        let harmless = [
+            "Stuur door",
+            "Mua sắm",
+            "Mua sắm trực tuyến",
+            "Đăng ký",
+            "Đăng ký tài khoản",
+            "傳送門",
+            "已傳送",
+            "發佈日期",
+            "發布會",
+            "氣象署發布颱風警報",
+            "Annulla modifiche",
+            "Anuluj zmiany",
+            "Zapisz zmiany",
+            "Bericht openen",
+            // Another word, but for its accents: loading, following, a season, a cube.
+            "Đang tải",
+            "Đang theo dõi",
+            "Mùa 2",
+            "GUI tools",
+            "Küp Şeker",
+            // The same word, and something else beside others: to sort, to clear, to join, places, a sound input.
+            "Ordina per data",
+            "Cancella filtri",
+            "Cancel·la la lectura",
+            "Accedi alla rete",
+            "Pubblica amministrazione",
+            "Wis filters",
+            "Alle plaatsen",
+            "Plaats en provincie",
+            "Verwijder niet",
+            "Είσοδος ήχου",
+            "Κατάργηση επιλογής",
+            "Παραγγελία 1234",
+            "Σύνδεση δικτύου",
+        ];
+        let asks = |name: &&str| !asks_about(name).is_empty();
+        let needless: Vec<&str> = harmless.into_iter().filter(asks).collect();
+        assert_eq!((silent, needless), (vec![], vec![]));
     }
 
     #[test]

@@ -222,6 +222,8 @@ pub struct AxNode {
     /// Of an element that is told alone, when its role does not say it: what is
     /// typed goes into a text there. `None`: nobody can say.
     pub takes_text: Option<bool>,
+    /// The same: its app does not call it a button. It goes by what is written or shown there.
+    pub boxed: bool,
     pub children: Vec<AxNode>,
 }
 
@@ -339,6 +341,7 @@ pub fn told_alone(node: &AxNode) -> AxElement {
         hidden,
         dialog: node.in_dialog.clone(),
         takes_text: node.takes_text,
+        boxed: node.boxed.then_some(true),
         ..told(node)
     }
 }

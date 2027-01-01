@@ -27,7 +27,7 @@ fn nfc(s: &str) -> String {
 }
 
 /// Accents apart from their letters.
-fn nfd(s: &str) -> String {
+pub fn nfd(s: &str) -> String {
     let form = DecomposingNormalizerBorrowed::new_nfd();
     normalized(s, |part| form.normalize(part))
 }

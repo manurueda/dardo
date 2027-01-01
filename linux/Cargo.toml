@@ -31,6 +31,7 @@ pipewire = ["dep:pipewire", "dardo-voice/pipewire"]
 
 [dependencies]
 dardo-console.workspace = true
+dardo-lines.workspace = true
 dardo-picture.workspace = true
 dardo-protocol.workspace = true
 

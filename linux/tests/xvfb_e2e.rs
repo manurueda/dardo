@@ -15,7 +15,7 @@ use std::sync::mpsc::TryRecvError;
 use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
-use dardo_console::backend::{Accessibility, Capture, Deed, Frame, Input, One, SAYS_WITHIN};
+use dardo_console::backend::{Accessibility, Capture, Deed, Frame, Input, One, SAYS_WITHIN, last_word};
 use dardo_console::plan::{Mapping, plan};
 use dardo_console::privacy::{AxNode, CaptureScope, ProcessProbe, TargetBinding, element_table, plan_capture};
 use dardo_console::safety::{EVENT_TAG, UserEventKind};
@@ -239,7 +239,7 @@ fn the_whole_screen_tells_what_a_click_would_press_and_what_has_the_keys() {
         (OTHER, "Press me", "button", false),
     ] {
         let there = middle_of(window, title);
-        let node = asked_for(title, || Ok(ax.one(there, &SCREEN).recv().unwrap()));
+        let node = asked_for(title, || Ok(last_word(&ax.one(there, &SCREEN), SAYS_WITHIN)));
         let owner = Some(binding(window));
         assert_eq!(
             (&*node.role, node.secure, node.owner),
@@ -281,7 +281,7 @@ fn a_busy_app_is_heard_once_it_goes_on_and_nobody_stands_still_for_it() {
     cover_the_app();
     let mut ax = whole_screen(DisplayServer::X11);
     let there = middle_of(APP, "Press me");
-    asked_for("Press me", || Ok(ax.one(there, &SCREEN).recv().unwrap()));
+    asked_for("Press me", || Ok(last_word(&ax.one(there, &SCREEN), SAYS_WITHIN)));
 
     signal(APP, "-STOP");
     let asked = Instant::now();

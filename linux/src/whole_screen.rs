@@ -40,15 +40,21 @@ enum Question {
 }
 
 impl Reader {
-    /// `end`: until when somebody waits for the answer.
-    fn answer(&mut self, question: Question, picture: &Mapping, end: Instant) -> Option<AxNode> {
+    /// `end`: until when somebody waits for the answer. `first`: see [`under`].
+    fn answer(
+        &mut self,
+        question: Question,
+        picture: &Mapping,
+        end: Instant,
+        first: &dyn Fn(&AxNode),
+    ) -> Option<AxNode> {
         let (src, probe) = (self.src.as_mut(), self.probe.as_ref());
         src.until(end);
         match question {
             Question::At(place) => {
                 let window = self.windows.as_mut()?.window_at(place)?;
                 let apps = target_apps(src, window.owner, probe).ok()?;
-                under(src, probe, &apps, &window, place, picture)
+                under(src, probe, &apps, &window, place, picture, first)
             }
             Question::Keys => {
                 let front = match &mut self.windows {
@@ -89,7 +95,9 @@ impl WholeScreen {
         let (readers, picture, end) = (self.readers.clone(), *picture, Instant::now() + within);
         let asks = move || {
             let reader = readers.as_ref().as_ref().map(|reader| reader());
-            let _ = tell.send(reader.and_then(|mut reader| reader.answer(question, &picture, end)));
+            let first = |node: &AxNode| drop(tell.send(Some(node.clone())));
+            let last = reader.and_then(|mut reader| reader.answer(question, &picture, end, &first));
+            let _ = tell.send(last);
         };
         let _ = thread::Builder::new().name("dardo-element".into()).spawn(asks);
         answer
@@ -173,7 +181,7 @@ mod tests {
     }
 
     fn answer(reader: &mut Reader, question: Question) -> Option<String> {
-        reader.answer(question, &PICTURE, Instant::now())?.title
+        reader.answer(question, &PICTURE, Instant::now(), &|_| ())?.title
     }
 
     #[test]

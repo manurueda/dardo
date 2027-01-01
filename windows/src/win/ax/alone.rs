@@ -4,6 +4,8 @@
 //! Nobody stands still for an app that hangs: every question has a thread of its
 //! own. Windows gives up on such an app after a while, and so the thread ends, too.
 
+use std::cell::OnceCell;
+use std::iter::successors;
 use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -17,8 +19,10 @@ use windows::Win32::UI::Accessibility::{
     CUIAutomation8, IUIAutomation2, IUIAutomationCacheRequest, IUIAutomationElement, IUIAutomationTreeWalker,
     TreeScope, TreeScope_Children, TreeScope_Element,
 };
+use windows::Win32::UI::HiDpi::GetDpiForSystem;
+use windows::Win32::UI::WindowsAndMessaging::USER_DEFAULT_SCREEN_DPI;
 
-use super::{err, flag, known, parts, request};
+use super::{err, flag, known, parts, request, request_among};
 use crate::uia::alone::{Outwards, clicked, focused};
 use crate::uia::{Patterns, UiaElement, control, property};
 use crate::win::probe;
@@ -28,6 +32,8 @@ use crate::win::probe;
 const DEPTH: usize = 100;
 /// Elements of a dialog that are read for what it asks. With the last one its text says that there is more.
 const PARTS: usize = DIALOG_NODES + 1;
+/// For what more there is to say of a box, however slow its app is: the brain waits for it.
+const MORE: Duration = Duration::from_millis(300);
 
 #[derive(Clone, Copy)]
 pub(super) enum Question {
@@ -41,24 +47,27 @@ pub(super) enum Question {
 pub(super) fn ask(question: Question, picture: Mapping, within: Duration) -> Answer {
     let (tell, answer) = mpsc::channel();
     let asks = move || {
-        let _ = tell.send(look(question, picture, within));
+        let says = |node: Option<AxNode>| drop(tell.send(node));
+        says(look(question, picture, within, &|node| says(Some(node))));
     };
     let _ = thread::Builder::new().spawn(asks);
     answer
 }
 
-fn look(question: Question, picture: Mapping, within: Duration) -> Option<AxNode> {
+/// `first` hears what is known before more is asked.
+fn look(question: Question, picture: Mapping, within: Duration, first: &dyn Fn(AxNode)) -> Option<AxNode> {
     let eyes = Eyes::open(within).ok()?;
     let around = eyes.around(question)?;
     let start_time = probe::memo_start_time();
-    let node = match question {
-        Question::At(_) => clicked(&around, &start_time),
-        Question::Focus => focused(&around, &start_time),
-    }?;
-    Some(AxNode {
+    let in_picture = |node: AxNode| AxNode {
         rect: picture.to_picture(node.rect.map(|side| side as f64)),
         ..node
-    })
+    };
+    let node = match question {
+        Question::At(_) => clicked(&around, &start_time, &|node| first(in_picture(node.clone()))),
+        Question::Focus => focused(&around, &start_time),
+    }?;
+    Some(in_picture(node))
 }
 
 /// UI Automation for one question, that waits for no app for long.
@@ -70,6 +79,11 @@ struct Eyes {
     named: IUIAutomationCacheRequest,
     /// And with what is right in it.
     whole: IUIAutomationCacheRequest,
+    /// Out of an element through all that its app has. The other one leaves out what is no control, as `<p>`.
+    raw: IUIAutomationTreeWalker,
+    /// `named` and `whole` among all of that.
+    boxed: IUIAutomationCacheRequest,
+    in_box: IUIAutomationCacheRequest,
     end: Instant,
 }
 
@@ -90,10 +104,17 @@ impl Eyes {
         let with_children = TreeScope(TreeScope_Element.0 | TreeScope_Children.0);
         let kind = [&property::KIND[..], &property::TAKES].concat();
         let named = [&kind[..], &property::NAMES].concat();
+        let sometimes = [&property::DIALOG[..], &property::HEADING].concat();
+        // SAFETY: it only makes a condition.
+        let all = unsafe { uia.RawViewCondition() }.map_err(err("raw view"))?;
         Ok(Eyes {
             kind: request(&uia, TreeScope_Element, &kind)?,
             named: request(&uia, TreeScope_Element, &named)?,
             whole: request(&uia, with_children, &named)?,
+            // SAFETY: it only makes a walker.
+            raw: unsafe { uia.RawViewWalker() }.map_err(err("raw walker"))?,
+            boxed: request_among(&uia, &all, TreeScope_Element, &named, &sometimes)?,
+            in_box: request_among(&uia, &all, with_children, &named, &sometimes)?,
             uia,
             walker,
             end,
@@ -123,30 +144,54 @@ impl Eyes {
         Some(Around {
             kinds: all.iter().map(kind).collect(),
             all,
+            boxes: OnceCell::new(),
             eyes: self,
         })
     }
 
-    /// With its names, and with what is in it until `left` is used up.
-    fn whole(&self, of: &IUIAutomationElement, left: &mut usize) -> Option<UiaElement> {
+    /// This one and the boxes that it is in.
+    fn boxes(&self, of: &IUIAutomationElement, most: usize) -> Vec<IUIAutomationElement> {
         // SAFETY: an element from this thread's client.
-        let of = unsafe { of.BuildUpdatedCache(&self.whole) }.ok()?;
+        let itself = unsafe { of.BuildUpdatedCache(&self.boxed) }.ok();
+        // SAFETY: the same.
+        let around = |of: &IUIAutomationElement| unsafe { self.raw.GetParentElementBuildCache(of, &self.boxed) }.ok();
+        let end = self.soon();
+        let boxes = successors(itself, |of| around(of).filter(|_| Instant::now() < end));
+        boxes.take(most).collect()
+    }
+
+    /// When nobody waits any longer for [more](MORE).
+    fn soon(&self) -> Instant {
+        self.end.min(Instant::now() + MORE)
+    }
+
+    /// With its names, and with what is in it until `left` is used up. `asks`: `whole` or `in_box`.
+    fn whole(
+        &self,
+        of: &IUIAutomationElement,
+        asks: &IUIAutomationCacheRequest,
+        end: Instant,
+        left: &mut usize,
+    ) -> Option<UiaElement> {
+        // SAFETY: an element from this thread's client.
+        let of = unsafe { of.BuildUpdatedCache(asks) }.ok()?;
         let mut whole = known(&of);
         for part in parts(&of) {
             if *left == 0 {
                 break;
             }
-            if Instant::now() >= self.end {
+            if Instant::now() >= end {
                 return None;
             }
             *left -= 1;
             let itself = known(&part);
-            // Nothing is in a text, and what is in a password field is asked for
-            // by nobody.
-            let is_all = itself.is_password || itself.control_type == control::TEXT;
+            // Nothing is in a text with a name, and what is in a password field is
+            // asked for by nobody.
+            let is_text = itself.control_type == control::TEXT && !itself.name.is_empty();
+            let is_all = itself.is_password || is_text;
             whole.children.push(match is_all {
                 true => itself,
-                false => self.whole(&part, left)?,
+                false => self.whole(&part, asks, end, left)?,
             });
         }
         Some(whole)
@@ -172,9 +217,15 @@ struct Around<'a> {
     eyes: &'a Eyes,
     all: Vec<IUIAutomationElement>,
     kinds: Vec<UiaElement>,
+    boxes: OnceCell<Vec<IUIAutomationElement>>,
 }
 
 impl Outwards for Around<'_> {
+    fn dense(&self) -> f64 {
+        // SAFETY: it only asks the system for a number.
+        f64::from(unsafe { GetDpiForSystem() }) / f64::from(USER_DEFAULT_SCREEN_DPI)
+    }
+
     fn kinds(&self) -> &[UiaElement] {
         &self.kinds
     }
@@ -187,6 +238,22 @@ impl Outwards for Around<'_> {
 
     fn whole(&self, nth: usize) -> Option<UiaElement> {
         let mut left = PARTS;
-        self.eyes.whole(self.all.get(nth)?, &mut left)
+        self.eyes
+            .whole(self.all.get(nth)?, &self.eyes.whole, self.eyes.end, &mut left)
+    }
+
+    fn boxes(&self, most: usize) -> Vec<UiaElement> {
+        let boxes = self.boxes.get_or_init(|| self.eyes.boxes(&self.all[0], most));
+        boxes.iter().map(kind).collect()
+    }
+
+    fn in_box(&self, nth: usize) -> Option<UiaElement> {
+        let mut left = PARTS;
+        self.eyes.whole(
+            self.boxes.get()?.get(nth)?,
+            &self.eyes.in_box,
+            self.eyes.soon(),
+            &mut left,
+        )
     }
 }

@@ -3,7 +3,8 @@
 
 use std::time::Duration;
 
-use dardo_lines::buttons::{Does, does, plain};
+use dardo_lines::boxes::{self, App, Kind, Named, Shown};
+use dardo_lines::buttons::plain;
 use dardo_lines::closed::is_closed_page;
 use dardo_protocol::brain::{AxElement, Hidden};
 use dardo_system::{Desk, Facts, Handle, Mapping, Point};
@@ -31,13 +32,6 @@ const IN_A_BOX: usize = 24;
 
 /// For all of that, however slow the app is: the line waits for it.
 const TIME: Duration = Duration::from_millis(200);
-
-/// In points. What is higher holds more than one row, and is no button.
-const ROW: f64 = 64.0;
-
-/// In characters: what is written on a button, and the help of an icon.
-const LABEL: usize = 24;
-const HELP: usize = 60;
 
 const TEXT: &str = "AXStaticText";
 
@@ -185,14 +179,21 @@ fn outwards(there: Handle) -> (Vec<Found>, Option<Found>) {
 /// `<div onclick>Delete</div>`. The brain hears of it as a button: it asks
 /// before it presses one of this name.
 fn boxed(mut boxes: Vec<Found>) -> Option<Found> {
-    let Named { nth, name, does } = name_of(&boxes)?;
+    let Named { nth, name, does, also } = name_of(&boxes)?;
     let (element, facts) = boxes.swap_remove(nth);
-    let button = Facts {
+    let mut button = Facts {
         role: "AXButton".into(),
         subrole: String::new(),
         title: name,
         ..facts
     };
+    // What its app calls it stays.
+    let places = [&mut button.label, &mut button.help];
+    if let Some(also) = also.filter(|also| places.iter().all(|place| *place != also))
+        && let Some(place) = places.into_iter().find(|place| place.is_empty())
+    {
+        *place = also;
+    }
     Some((element, that_does(button, does)))
 }
 
@@ -220,94 +221,62 @@ fn that_does(facts: Facts, does: String) -> Facts {
     }
 }
 
-/// One of some boxes that goes by the name of a button.
-struct Named {
-    nth: usize,
-    /// "Pay 40 €", "Delete conversation".
-    name: String,
-    /// What it says of what it does: "Pay €", "Delete".
-    does: String,
-}
-
-/// Which of the `boxes` is a button, and what that says. A text to read is none,
-/// nor is the row of a list: there "Delete" is the title of a mail.
-fn name_of(boxes: &[Found]) -> Option<Named> {
-    let is_low = |(_, facts): &&Found| facts.area.is_some_and(|area| area.h <= ROW);
-    let low = &boxes[..boxes.iter().take_while(is_low).count()];
-    let is_late = after(TIME);
-    let there = low
-        .first()
-        .filter(|(_, facts)| facts.role == TEXT)
-        .and_then(|(text, _)| text.value());
-    // Not every app says which box it is that waits for the click.
-    let pressed = low.iter().position(|(element, _)| !is_late() && element.can("AXPress"));
-    let nth = pressed.or(low.len().checked_sub(1))?;
-    let only_shows = |roles: &[&str]| pressed.is_none() && low.iter().any(|(_, facts)| roles.contains(&&*facts.role));
-    if only_shows(&["AXHeading"]) {
-        return None;
-    }
-    let texts = texts_in(&low[nth].0, Budget::new(IN_A_BOX, &is_late));
-    let is_a_row = texts.iter().any(|text| is_to_read(text)) || texts.len() == 1 && only_shows(&["AXRow", "AXCell"]);
-    // The text that is there, or the only one beside a picture.
-    let only = texts.first().filter(|_| texts.len() == 1).cloned();
-    let mut read = there.into_iter().chain(only).filter(|_| !is_a_row);
-    let text = read.find_map(|text| does_by_name(&text).map(|does| (text, does)));
-    let own = || {
-        let mut own = low[..=nth]
-            .iter()
-            .flat_map(|(_, facts)| [&facts.title, &facts.label, &facts.help]);
-        // An icon that can be pressed says more: "Delete conversation". A larger
-        // picture says what is on it.
-        let is_small = low[nth].1.area.is_some_and(|area| area.w <= ROW);
-        let is_icon = pressed.is_some() && is_small && texts.is_empty();
-        own.find_map(|name| {
-            let says_more = is_icon && name.chars().count() <= HELP;
-            let mut words = name.split_whitespace().filter(|_| says_more);
-            let does = does_by_name(name).or_else(|| words.find_map(does_by_name))?;
-            Some((name.clone(), does))
-        })
+/// Which of these [goes by the name of a button](boxes::name_of), and what that says.
+fn name_of(found: &[Found]) -> Option<Named> {
+    let shown = |(_, facts): &Found| Shown {
+        kind: match facts.role.as_str() {
+            TEXT => Kind::Text,
+            "AXHeading" => Kind::Heading,
+            "AXRow" | "AXCell" => Kind::Row,
+            _ => Kind::Other,
+        },
+        size: facts.area.map(|area| [area.w, area.h]),
+        names: [&facts.title, &facts.label, &facts.help].map(String::clone).into(),
     };
-    let (name, does) = text.or_else(own)?;
-    let name = name.trim().to_string();
-    Some(Named { nth, name, does })
+    let is_late = after(TIME);
+    let mut asked = Asked {
+        found,
+        is_late: &is_late,
+    };
+    boxes::name_of(&found.iter().map(shown).collect::<Vec<_>>(), &mut asked)
 }
 
-/// What can be read in a box, but for what stands on a control in it. A sign or
-/// a number says nothing.
-fn texts_in(element: &Handle, mut budget: Budget) -> Vec<String> {
-    let mut texts = vec![];
-    let mut left = vec![element.clone()];
-    while budget.take() {
-        let Some(part) = left.pop() else { break };
-        let Some((facts, children)) = part.facts_and_children() else {
-            continue;
-        };
-        if facts.role == TEXT {
-            texts.extend(part.value());
-        } else if !facts.is_control() && !facts.is_field() {
-            left.extend(children);
-        }
+/// These elements, and whether it is too late to ask for more.
+struct Asked<'a> {
+    found: &'a [Found],
+    is_late: &'a dyn Fn() -> bool,
+}
+
+impl App for Asked<'_> {
+    fn text(&mut self, nth: usize) -> Option<String> {
+        self.found[nth].0.value()
     }
-    texts.retain(|text| text.chars().filter(|c| c.is_alphabetic()).count() > 1);
-    texts
-}
 
-/// More than a button has on it, or a part of a sentence: "the old files".
-fn is_to_read(text: &str) -> bool {
-    let words = text.split_whitespace().count();
-    let goes_on = words > 1 && text.trim_start().starts_with(char::is_lowercase);
-    goes_on || words > 3 || text.chars().count() > LABEL
-}
+    fn can_press(&mut self, nth: usize) -> bool {
+        !(self.is_late)() && self.found[nth].0.can("AXPress")
+    }
 
-/// What a button says that is asked about by its name alone, if that is all of
-/// the name but for numbers: "Delete", "Pay 40 €". What an "OK" does nobody knows
-/// without its page, and it stays a thing that nobody knows.
-fn does_by_name(name: &str) -> Option<String> {
-    let words = name.split_whitespace().filter(|word| !word.contains(char::is_numeric));
-    let words = words.collect::<Vec<_>>().join(" ");
-    let does = does(&words);
-    let nobody_asks = matches!(does, Does::Nothing | Does::Agrees | Does::Confirms | Does::Orders);
-    (!nobody_asks).then_some(words)
+    fn goes_by_its_cells(&self) -> bool {
+        true
+    }
+
+    fn texts(&mut self, nth: usize) -> Vec<String> {
+        let mut texts = vec![];
+        let mut left = vec![self.found[nth].0.clone()];
+        let mut budget = Budget::new(IN_A_BOX, self.is_late);
+        while budget.take() {
+            let Some(part) = left.pop() else { break };
+            let Some((facts, children)) = part.facts_and_children() else {
+                continue;
+            };
+            if facts.role == TEXT {
+                texts.extend(part.value());
+            } else if !facts.is_control() && !facts.is_field() {
+                left.extend(children);
+            }
+        }
+        texts
+    }
 }
 
 /// Of a window of Dardo there is an answer wherever it is: the brain asks before
@@ -407,6 +376,7 @@ mod tests {
     use std::sync::Arc;
     use std::thread::sleep;
 
+    use dardo_lines::buttons::{Does, does};
     use dardo_lines::itself;
     use dardo_system::testing::{FakeDesk, FakeElement};
     use dardo_system::{Attribute, Display, Rect};
@@ -674,6 +644,35 @@ mod tests {
             let told = [bin(20.0), bin(20.0).doing(&["AXPress"]), bin(300.0).doing(&["AXPress"])].map(button);
             assert_eq!(told, [None, Some(help.to_string()), None]);
         }
+    }
+
+    /// The picture "Send" in a box "Delete": the brain hears of both.
+    #[test]
+    fn a_picture_in_a_box_of_another_name_says_both() {
+        let around = low("AXGroup").titled("Delete").around(&[helped("AXImage", "Send")]);
+        let found = click(page(&[around])).unwrap();
+        assert_eq!(
+            [found.title.as_deref(), found.label.as_deref()],
+            [Some("Send"), Some("Delete")]
+        );
+    }
+
+    /// Nothing that its app calls it gets lost by that.
+    #[test]
+    fn a_box_keeps_the_label_that_it_has() {
+        let label = Attribute::Text("Report 12".into());
+        let around = low("AXGroup").titled("Delete").with("AXDescription", label);
+        let found = click(page(&[around.around(&[helped("AXImage", "Send")])])).unwrap();
+        let names = [found.title, found.label, found.help].map(Option::unwrap_or_default);
+        assert_eq!(names, ["Send", "Report 12", "Delete"]);
+    }
+
+    /// Chrome calls the cell of a table what is written in it. It asks, as it always did.
+    #[test]
+    fn a_cell_with_the_name_of_a_button_asks() {
+        let title = low("AXGroup").titled("Delete").around(&[reads("Delete")]);
+        let row = pressable(&[reads("Ana"), reads("The plan for the noon"), title]);
+        assert_eq!(button(row).as_deref(), Some("Delete"));
     }
 
     /// The brain asks more about a thing that nobody knows than about a calm name.
