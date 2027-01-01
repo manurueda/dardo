@@ -522,6 +522,11 @@ impl FakeDesk {
         app.expect("it runs").path = Some(path.into());
     }
 
+    /// As an installer does once it has the password.
+    pub fn run_as_another_user(&self, pid: i32) {
+        self.on().starts.remove(&pid);
+    }
+
     /// It works in the background only.
     pub fn leave_the_dock(&self, pid: i32) {
         let mut on = self.on();
@@ -703,6 +708,10 @@ impl Desk for FakeDesk {
     fn process(&self, pid: i32) -> Option<Process> {
         let started = *self.on().starts.get(&pid)?;
         Some(Process { pid, started })
+    }
+
+    fn runs(&self, pid: i32) -> bool {
+        self.on().apps.iter().any(|app| app.pid == pid)
     }
 
     fn elements(&self, pid: i32) -> Handle {

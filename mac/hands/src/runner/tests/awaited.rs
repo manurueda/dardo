@@ -302,7 +302,7 @@ fn no_key_answers_what_macos_asks() {
 /// As before there was anything to wait for.
 #[test]
 fn what_is_there_gets_its_keys_at_once() {
-    let ways: [(&str, Happens); 12] = [
+    let ways: [(&str, Happens); 13] = [
         ("it has a window", comes),
         ("it has none", |desk| desk.bring_forward(CHAT)),
         ("it starts", |desk| {
@@ -314,6 +314,10 @@ fn what_is_there_gets_its_keys_at_once() {
             desk.open_app(SECOND, "Second", "org.example.second")
         }),
         ("it starts another and ends", starts_another),
+        ("it starts again as another user", |desk| {
+            starts_another(desk);
+            desk.run_as_another_user(SECOND);
+        }),
         ("it hands over to one that runs", hands_over),
         ("nobody sees who took the front from it", |desk| {
             comes(desk);

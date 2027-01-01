@@ -71,6 +71,11 @@ pub trait Desk: Send + Sync {
     }
 
     fn process(&self, pid: i32) -> Option<Process>;
+
+    /// Something runs under that id, also as another user: of that `process` says nothing.
+    fn runs(&self, pid: i32) -> bool {
+        self.process(pid).is_some()
+    }
     /// The root of an app's elements.
     fn elements(&self, pid: i32) -> Handle;
     /// The same of an app that is only one of many to ask: when it hangs,

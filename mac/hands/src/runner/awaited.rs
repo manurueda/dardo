@@ -124,7 +124,7 @@ impl Runner {
     fn goes(&self, Awaited { app, before, .. }: &Awaited) -> Goes {
         // For a moment macOS still names an app that has ended, and the keys go to the next one.
         let named = app_of(&*self.desk, To::System);
-        let Some(keys) = named.filter(|keys| self.desk.process(*keys).is_some()) else {
+        let Some(keys) = named.filter(|keys| self.desk.runs(*keys)) else {
             return Goes::Elsewhere;
         };
         let is_there = match app.filter(|app| self.is_running(*app)) {
