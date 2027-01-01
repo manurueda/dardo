@@ -117,6 +117,10 @@ Chrome and Edge say what is on a page only once a screen reader asks them, so
 Dardo asks as one before it clicks or presses a key on a page. From then on until
 you close that browser, its heavy pages show later and take more memory.
 
+With `--private`, on a page with a thousand rows or more, Dardo may ask you about
+"something without a name" although the button there has one: the app did not say so
+in time.
+
 In the background it uses the elements that accessibility lists, and nothing
 else: it presses them and writes into them. No key, no click on a place and no
 scrolling reaches the app, so what is not in the list it leaves to you.
