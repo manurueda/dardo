@@ -96,6 +96,11 @@ What counts, above all:
   Windows and Linux it waits up to fifteen seconds until the browser says which button
   has the keyboard, and then presses it without a question. What a page hides from
   screen readers Dardo cannot see: it presses there without a question.
+- **A button that had the keyboard before.** Firefox on Windows does not say which button
+  has the keyboard when it had it before Dardo first looked at that Firefox. It says "the
+  page", until the keyboard goes to another place on it. Until then a Space presses that
+  button without a question, also where it pays, and a Return does after five seconds in
+  which you can say no.
 - **The same button in every row.** Before Dardo deletes, sends or pays, it compares what
   stands beside the button with what the AI saw there. When a list has moved since, it
   presses nothing, and the AI looks again. It compares pictures: it cannot tell rows that
