@@ -245,7 +245,7 @@ impl Shown {
     }
 
     /// Where those with dots are that a look did not come to, for it had no
-    /// more time. While their app does not answer they are where they were,
+    /// more time. While their app does not answer they are where it said last,
     /// and so are those that it was not asked for any more.
     pub(super) fn missed(&self, app: &Handle, asks: Budget) -> Vec<Rect> {
         let pid = app.pid();
@@ -265,7 +265,13 @@ impl Shown {
             };
             // Nobody waits for the same silence once more.
             is_busy = place.is_err();
-            places.extend(place.unwrap_or(field.facts.area));
+            let stands = place.unwrap_or(field.facts.area);
+            if stands.is_some() {
+                let mut fields = self.fields();
+                let known = fields.iter_mut().find(|known| known.element.is(&*field.element));
+                known.into_iter().for_each(|known| known.facts.area = stands);
+            }
+            places.extend(stands);
         }
         places
     }

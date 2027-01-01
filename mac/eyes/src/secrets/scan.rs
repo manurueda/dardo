@@ -227,6 +227,8 @@ mod tests {
         assert_eq!(look(1), [place(1.0)], "its app says nothing");
         let field = field.answering().placed(place(5.0));
         assert_eq!(look(1), [place(5.0)], "it has moved");
+        let field = field.silent_on("AXPosition", Unanswered::NoReply);
+        assert_eq!(look(1), [place(5.0)], "and its app says nothing again");
         let field = field.silent_on("AXPosition", Unanswered::Failed);
         assert!(look(1).is_empty(), "it is gone");
         let _ = (field.answering(), window.around(&[]));
