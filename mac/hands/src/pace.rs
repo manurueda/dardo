@@ -173,12 +173,14 @@ mod tests {
 
     #[test]
     fn who_is_late_at_every_step_is_waited_for_at_every_step() {
-        let (desk, _app, mut pace) = slow(LATE + Duration::from_millis(5), 5 * BACK);
-        let start = Instant::now();
+        let (desk, _app, mut pace) = slow(LATE + Duration::from_millis(5), PATIENCE);
         for step in 0..12 {
+            let (had, start) = (pace.patience, Instant::now());
             assert!(goes_on(&mut pace, &desk) && pace.app.is_some(), "{step}");
+            // By the time that it took: a busy computer sleeps for longer than it was told.
+            let left = had.saturating_sub(start.elapsed());
+            assert!(pace.patience >= PATIENCE.min(left + BACK), "{step}");
         }
-        assert!(start.elapsed() > 5 * BACK, "longer than the patience, in all");
     }
 
     #[test]
