@@ -22,9 +22,19 @@ use objc2_foundation::{NSDictionary, NSNumber, NSString};
 use crate::resample::Resampler;
 use crate::voices::{Kind, Reading, Voice, choose, language_of, speaking, suffice};
 
-/// A voice that gives nothing for so long will not go on. The first word that
-/// a program has it say may take over a second.
-const SOON: Duration = Duration::from_secs(5);
+/// A voice that gives nothing for so long gives no more.
+struct Patience {
+    /// macOS has to load it for its first word. On Macs that were busy, or had
+    /// little memory left, that took from 2 to more than 5 seconds.
+    begins: Duration,
+    goes_on: Duration,
+}
+const PATIENCE: Patience = Patience {
+    begins: Duration::from_secs(30),
+    goes_on: Duration::from_secs(5),
+};
+/// Some sound and its rate. `None` after the last of a text.
+type Piece = Option<(Vec<f32>, u32)>;
 /// For so long the list of the voices holds, and one that has spoken speaks
 /// again at once.
 const LASTS: Duration = Duration::from_secs(60);
@@ -224,26 +234,35 @@ impl<P: Fn(&[i16])> Aloud<P> {
                 .writeUtterance_toBufferCallback(&utterance, RcBlock::as_ptr(&block));
         }
         drop(block);
-        let mut resampler = None;
-        while let Ok(piece) = told.recv_timeout(SOON) {
-            let mut sound = Vec::new();
-            let Some((heard, rate)) = piece else {
-                resampler
-                    .into_iter()
-                    .for_each(|resampler: Resampler| resampler.finish(&mut sound));
-                takes(&sound);
-                return;
-            };
-            resampler
-                .get_or_insert_with(|| Resampler::new(rate, RATE))
-                .feed(&heard, &mut sound);
-            if !takes(&sound) {
-                break;
-            }
+        if !hand_on(&told, &PATIENCE, takes) {
+            // SAFETY: on the thread where the synthesizer was made.
+            unsafe { self.synthesizer.stopSpeakingAtBoundary(AVSpeechBoundary::Immediate) };
         }
-        // SAFETY: on the thread where the synthesizer was made.
-        unsafe { self.synthesizer.stopSpeakingAtBoundary(AVSpeechBoundary::Immediate) };
     }
+}
+
+/// Gives `takes` what macOS tells of a text, 24 kHz and one channel. Whether
+/// that was all of it.
+fn hand_on(told: &Receiver<Piece>, patience: &Patience, takes: impl Fn(&[i16]) -> bool) -> bool {
+    let (mut resampler, mut wait) = (None, patience.begins);
+    while let Ok(piece) = told.recv_timeout(wait) {
+        wait = patience.goes_on;
+        let mut sound = Vec::new();
+        let Some((heard, rate)) = piece else {
+            resampler
+                .into_iter()
+                .for_each(|resampler: Resampler| resampler.finish(&mut sound));
+            takes(&sound);
+            return true;
+        };
+        resampler
+            .get_or_insert_with(|| Resampler::new(rate, RATE))
+            .feed(&heard, &mut sound);
+        if !takes(&sound) {
+            break;
+        }
+    }
+    false
 }
 
 fn utterance(text: &str, voice: &Voice, rate: f64) -> Retained<AVSpeechUtterance> {
@@ -264,7 +283,7 @@ fn utterance(text: &str, voice: &Voice, rate: f64) -> Retained<AVSpeechUtterance
 /// # Safety
 ///
 /// Nobody changes the buffer meanwhile.
-unsafe fn samples(buffer: &AVAudioBuffer) -> Option<(Vec<f32>, u32)> {
+unsafe fn samples(buffer: &AVAudioBuffer) -> Piece {
     let buffer = buffer.downcast_ref::<AVAudioPCMBuffer>()?;
     // SAFETY: each of these only reads, and gives null when the samples are of another kind.
     let (count, step, rate, whole, parts) = unsafe {
@@ -311,6 +330,8 @@ fn guess(text: &str) -> Option<(String, f64)> {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
+
     use super::*;
 
     #[test]
@@ -337,6 +358,28 @@ mod tests {
         ] {
             assert_eq!(is_for_apps(id), is, "{id}");
         }
+    }
+
+    /// Nobody heard the first text that Dardo read on a busy Mac: the voice came
+    /// after five seconds, and was not waited for.
+    #[test]
+    fn a_voice_that_has_to_be_loaded_is_waited_for() {
+        let patience = Patience {
+            begins: Duration::from_secs(20),
+            goes_on: Duration::from_millis(50),
+        };
+        let (tells, told) = channel();
+        let loads = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(250));
+            let _ = tells.send(Some((vec![0.5; RATE as usize], RATE)));
+        });
+        let heard = Cell::new(0);
+        let is_whole = hand_on(&told, &patience, |sound| {
+            heard.set(heard.get() + sound.len());
+            true
+        });
+        loads.join().unwrap();
+        assert!(heard.get() > 0 && !is_whole, "{} samples", heard.get());
     }
 
     #[test]
