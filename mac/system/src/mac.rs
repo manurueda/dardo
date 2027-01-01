@@ -213,7 +213,9 @@ impl Desk for Mac {
     }
 
     fn runs(&self, pid: i32) -> bool {
-        Process::program(pid).is_some()
+        // Of one of another user macOS says only the program file, and of one whose file is gone it
+        // says everything else.
+        Process::of(pid).is_some() || Process::program(pid).is_some()
     }
 
     fn elements(&self, pid: i32) -> Handle {
@@ -299,7 +301,25 @@ unsafe extern "C" {
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+    use std::process::Command;
+
     use super::*;
+
+    /// Some installers delete what they came from, and an app can be thrown away while it runs.
+    #[test]
+    fn what_runs_goes_on_without_its_file() {
+        let folder = tempfile::tempdir().unwrap();
+        let program = folder.path().join("sleep");
+        fs::copy("/bin/sleep", &program).unwrap();
+        let mut child = Command::new(&program).arg("9").spawn().unwrap();
+        let pid = child.id() as i32;
+        fs::remove_file(&program).unwrap();
+        assert!(Mac.runs(pid));
+        child.kill().unwrap();
+        child.wait().unwrap();
+        assert!(!Mac.runs(pid));
+    }
 
     #[test]
     fn an_app_is_known_by_its_id() {
