@@ -250,7 +250,9 @@ fn at_place(nth: Nth, terminal: Option<&Open>) -> Result<(&App, Goal<'_>), Refus
 
 /// Nobody has the name. It says what a model can choose from: of every app some.
 fn there_is(open: &[Open]) -> Refusal {
-    let named = open.iter().map(|Open { app, windows, .. }| (&*app.name, names(windows)));
+    let named = open
+        .iter()
+        .map(|Open { app, windows, .. }| (&*app.name, names(windows)));
     let named: Vec<_> = named.filter(|(_, names)| !names.is_empty()).take(NAMES).collect();
     let told = |most: usize| named.iter().map(|(_, names)| names.len().min(most)).sum::<usize>();
     let most = (1..=NAMES).rev().find(|most| told(*most) <= NAMES).unwrap_or(1);
