@@ -42,6 +42,9 @@ const A_PICTURE_COMES_WITHIN: Duration = Duration::from_millis(1500);
 const TELLS_OF_IT_WITHIN: f64 = 0.3;
 /// How long an app that gave no answer is asked again what is at a place, in seconds, before the user is.
 const ANSWERS_WITHIN: f64 = 5.0;
+/// How long a place has to be empty to count as empty, in seconds, once its app gave no answer. Chrome says of a page
+/// that comes that nothing is there, and then what is.
+const STAYS_EMPTY_FOR: f64 = 2.0;
 /// How long an app may take to say that what they pay with is still there, in seconds.
 const TELLS_WITHIN: f64 = 1.0;
 /// How long a page may take to turn a button on after its box was ticked, in
@@ -439,9 +442,17 @@ impl Runner {
     async fn until_told(&self, places: &[Point], frame: &Rc<Frame>) -> Landing {
         let clock = &self.parts.clock;
         let latest = clock.now() + ANSWERS_WITHIN;
+        let mut is_empty_since = None;
         loop {
-            let landing = self.now(places, frame).await;
-            if !landing.silent || self.halt.is_set() || clock.now() >= latest {
+            let mut landing = self.now(places, frame).await;
+            let now = clock.now();
+            if landing.silent {
+                is_empty_since = None;
+            } else if !landing.targets.is_empty() || now - *is_empty_since.get_or_insert(now) >= STAYS_EMPTY_FOR {
+                return landing;
+            }
+            if self.halt.is_set() || now >= latest {
+                landing.silent = true;
                 return landing;
             }
             sleep(LOOKS_EVERY).await;
