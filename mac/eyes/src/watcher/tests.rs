@@ -780,6 +780,27 @@ fn a_page_is_harmless_for_a_while_after_it_was_checked() {
     assert!(stage.shots().is_empty());
 }
 
+/// macOS can need a second for a picture that it was asked for. Nobody knows when it took it, and the check from
+/// before says nothing of a form that came since.
+#[test]
+fn a_page_holds_a_picture_that_comes_long_after_its_check() {
+    let page: Handle = FakeElement::new("AXWebArea").titled("News");
+    let clean = || Page::Known(vec![]);
+    let left = |seconds: f64| {
+        let mut stage = Stage::screen();
+        stage.focus(Focus::Page(page.clone()));
+        stage.change(0.1, WHITE);
+        stage.checked(0.2, &page, clean(), 0.2);
+        // It is checked anew, and then a picture is asked for.
+        stage.watcher.looker.finds = Some((clean(), stage.at(1.35)));
+        stage.look(1.3).unwrap();
+        assert_eq!(stage.asked(), [1.3]);
+        stage.answer(seconds, Some(white()));
+        stage.shots().len()
+    };
+    assert_eq!([1.4, 2.3, 2.4].map(left), [1, 1, 0]);
+}
+
 /// Nobody knows what had the keys then.
 #[test]
 fn a_picture_that_waited_for_long_does_not_leave_at_once() {

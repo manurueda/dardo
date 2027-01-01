@@ -191,12 +191,15 @@ impl KnownPage {
     /// The password fields in a picture that was `taken` then. `None`: nobody
     /// knows yet. A check holds for a while, and two of them speak for the
     /// time between them: what went away by then is still in the picture.
-    fn says(&self, taken: Instant, now: Instant) -> Option<Result<Vec<Rect>, Hold>> {
+    /// One that macOS was asked for can be younger than the last check, so
+    /// that has to hold still when the look `began`.
+    fn says(&self, taken: Instant, began: Instant, now: Instant) -> Option<Result<Vec<Rect>, Hold>> {
         let (last, at) = self.last.as_ref()?;
         if let Page::Known(fields) = last
             && taken < *at
         {
-            let speaks = |since: &Instant| *since <= taken && at.duration_since(*since) < APART;
+            let is_new = began.duration_since(*at) < GOOD;
+            let speaks = |since: &Instant| is_new && *since <= taken && at.duration_since(*since) < APART;
             return match &self.before {
                 Some((Page::Known(before), since)) if speaks(since) => Some(Ok([&fields[..], before].concat())),
                 _ => None,
@@ -249,7 +252,7 @@ impl Secrets {
         let (focused, in_page) = match focus {
             Focus::Harmless => (None, Ok(Some(vec![]))),
             Focus::Password(field) => (Some(field), Ok(Some(vec![]))),
-            Focus::Page(page) => (None, self.passwords_in(page, scope.app(), taken, came, looker)),
+            Focus::Page(page) => (None, self.passwords_in(page, scope.app(), [taken, now, came], looker)),
             // It says nothing about any moment.
             Focus::Unsure(hold @ (Hold::FocusUnknown | Hold::AppIsBusy)) => return Err(hold),
             Focus::Unsure(hold) => return self.doubt(hold),
@@ -376,12 +379,12 @@ impl Secrets {
     /// page, and held every picture for as long as it was in front. Whoever has a password there may have the number of
     /// a card, too, so its app is looked through first. Nobody can do that while it is not known which app is in front.
     /// `None`: nobody knows what was there when the picture was `taken`.
+    /// `began`: the look at it.
     fn passwords_in(
         &mut self,
         page: Handle,
         front: Option<i32>,
-        taken: Instant,
-        now: Instant,
+        [taken, began, now]: [Instant; 3],
         looker: &mut impl Looker,
     ) -> Result<Option<Vec<Rect>>, Hold> {
         let age = |last: &Option<(Page, Instant)>| last.as_ref().map(|(_, at)| now.duration_since(*at));
@@ -407,7 +410,7 @@ impl Secrets {
         }
         // No picture of this page leaves without it, and for the next one on a
         // busy Mac it may be too old.
-        if known.says(taken, now).is_none() {
+        if known.says(taken, began, now).is_none() {
             known.hear(WAIT);
         }
         let came = known.came;
@@ -417,7 +420,7 @@ impl Secrets {
                 .is_some_and(|scan| scan.app == app && scan.begun >= came)
         };
         let are_hidden = |fields: &Vec<Rect>| fields.is_empty() || front.is_some_and(looked);
-        match known.says(taken, now) {
+        match known.says(taken, began, now) {
             Some(Ok(fields)) if are_hidden(&fields) => Ok(Some(fields)),
             Some(Err(hold)) => Err(hold),
             // Nobody knows what was there then, but what is there now.
