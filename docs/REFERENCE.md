@@ -32,7 +32,7 @@ What the [README](../README.md) has no room for. How to install Dardo is there, 
 | have a larger model think, or have it think more | **Model and effort**, under those keys. It holds from your next order on, and each AI keeps what you chose for it. More effort takes longer and uses more of your plan. “(recommended)” stands beside what was [measured](models.md) |
 | have its windows in another language | **Language**, under **General**. Until you choose, they are as your Mac is. If it is one of the [fourteen](#in-fourteen-languages), Dardo expects you to speak it, too |
 | see its arrow only when it has something to say | Turn off **Show the arrow beside my mouse** there |
-| leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings**, under **Privacy**. On macOS 15, a film made with Shift, Command and 5, or with an older recorder, still shows it |
+| leave it out of your screenshots | Turn off **Show Dardo in screenshots and recordings**, under **Privacy**. Some older recorders still show it, and on macOS 15 so does a film made with Shift, Command and 5 |
 | see how much of your Claude plan is used | Turn on **Show my Claude usage in the menu bar**, under **General**. The number beside the icon is of the limit that ends first, of the week or of five hours. Rest the pointer on it, and it says which one that is and until when. The menu shows it on a bar, with when it renews |
 | see which of your Claude accounts pays | Open the menu: its address is beside the sign of Claude. Sign in to Claude Code with another one, and once that one is there, it pays for what you ask next |
 | have no updates | Write `updates = false` in `~/.config/dardo/config.toml` |
