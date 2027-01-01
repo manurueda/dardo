@@ -41,6 +41,10 @@ mod eyes {
 
     /// More than anything here takes on any Mac.
     const LONG: Duration = Duration::from_secs(8);
+    /// An app that is slow answers a few questions, and then none for longer
+    /// than a look through it may take.
+    const ANSWERS: Duration = Duration::from_millis(2);
+    const SILENT: Duration = Duration::from_millis(350);
     /// Of 255. What is black is still a little bright in a JPEG.
     const BLACK: u8 = 24;
     const BRIGHT: u8 = 200;
@@ -70,6 +74,7 @@ mod eyes {
         world.the_password_is_black_and_so_is_everything_around_the_window();
         world.the_table_lists_what_can_be_used();
         world.a_window_that_is_still_comes_once_a_second();
+        world.the_password_stays_black_while_its_app_is_slow();
         world.a_change_comes_soon();
         world.a_window_that_never_rests_comes_four_times_a_second();
         world.while_the_hands_act_every_picture_comes();
@@ -267,7 +272,26 @@ mod eyes {
             let (shots, used) = self.cost();
             println!("at rest: {} pictures in 10 s, {used:.2} % of a core", shots.len());
             assert!((8..=11).contains(&shots.len()));
-            assert!(shots.iter().all(|shot| shot.changed.is_none()));
+            let changed: Vec<_> = shots.iter().filter_map(|shot| shot.changed).collect();
+            assert!(changed.is_empty(), "something changed at {changed:?}");
+        }
+
+        /// The app answers only for an instant now and then, so most looks
+        /// through it come to their end before they come to the password.
+        fn the_password_stays_black_while_its_app_is_slow(&mut self) {
+            let mut shots = vec![];
+            for _ in 0..20 {
+                self.window.wake();
+                thread::sleep(ANSWERS);
+                self.window.sleep();
+                shots.extend(self.during(SILENT));
+            }
+            self.window.wake();
+            shots.push(self.shot(|_| true).1);
+            println!("of an app that is slow: {} pictures", shots.len());
+            let password = self.window.password.center();
+            let shows = shots.iter().filter(|shot| light(shot, password) >= BLACK);
+            assert_eq!(shows.count(), 0, "the password shows");
         }
 
         fn a_change_comes_soon(&mut self) {

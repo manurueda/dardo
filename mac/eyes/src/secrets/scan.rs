@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 
 use dardo_lines::secrets::Secret;
-use dardo_system::{Facts, Handle, Rect, Unanswered};
+use dardo_system::{Attribute, Facts, Handle, Rect, Unanswered};
 
 use super::ask::{WEB_AREA, area, ask, elements, kind};
 use super::shown::{Field, Shown};
@@ -39,9 +39,13 @@ pub(super) fn scan(app: &Handle, mut budget: Budget, shown: &Shown) -> (Vec<Rect
     let (mut areas, mut found, mut looked_into) = (vec![], vec![], vec![]);
     let (mut vague, mut with_a_card): (Vec<Vague>, _) = (vec![], HashSet::new());
     let windows = app.windows();
-    // One that hangs tells of no window, and they are there all the same.
-    let hangs = || matches!(app.ask(&["AXWindows"]).first(), Some(Err(Unanswered::NoReply)));
-    let mut is_whole = !(windows.is_empty() && hangs());
+    // One that hangs tells of no window, and they are there all the same. It
+    // may have come back since.
+    let has_none = || match app.ask(&["AXWindows"]).into_iter().next() {
+        Some(Ok(Some(Attribute::Elements(windows)))) => windows.is_empty(),
+        said => !matches!(said, Some(Err(Unanswered::NoReply))),
+    };
+    let mut is_whole = !windows.is_empty() || has_none();
     // The last one is next, and that is the one in front.
     let windows = windows.into_iter().enumerate().rev();
     let mut left: Vec<Siblings> = windows
@@ -132,8 +136,9 @@ pub(super) fn scan(app: &Handle, mut budget: Budget, shown: &Shown) -> (Vec<Rect
         found.extend(facts.map(|facts| Field::new(within, element, facts.hiding(Secret::Card), true)));
     }
     let is_new = shown.saw(app.pid(), names, found, is_whole);
-    if is_whole {
-        shown.was_in(&looked_into);
+    match is_whole {
+        true => shown.was_in(&looked_into),
+        false => areas.extend(shown.missed(app)),
     }
     (areas, is_new)
 }
@@ -143,7 +148,6 @@ mod tests {
     use std::slice;
     use std::sync::Arc;
 
-    use dardo_system::Attribute;
     use dardo_system::testing::FakeElement;
 
     use super::*;
@@ -201,6 +205,43 @@ mod tests {
         let hangs = group(&[]).silent_on("AXChildren", Unanswered::NoReply);
         let app = app(&[group(&[role_unknown, nowhere, hangs, password(4.0)])]);
         assert_eq!(scan_all(&app), [place(1.0), place(4.0)]);
+    }
+
+    /// An app was slow for a moment, and a look through it came to its end
+    /// before it came to the password: a picture showed how long that is.
+    #[test]
+    fn a_password_that_a_look_did_not_come_to_is_hidden_all_the_same() {
+        let (shown, field) = (Shown::new(), password(1.0));
+        let window = FakeElement::new("AXWindow").around(slice::from_ref(&field));
+        let app = app(slice::from_ref(&window));
+        let look = |elements| scan(&app, Budget::new(elements, &never), &shown).0;
+        assert!(look(1).is_empty(), "nobody has seen it yet");
+        assert_eq!(look(ELEMENTS), [place(1.0)]);
+        assert_eq!(look(1), [place(1.0)]);
+        let field = field.silent_on("AXPosition", Unanswered::NoReply);
+        assert_eq!(look(1), [place(1.0)], "its app says nothing");
+        let field = field.answering().placed(place(5.0));
+        assert_eq!(look(1), [place(5.0)], "it has moved");
+        let field = field.silent_on("AXPosition", Unanswered::Failed);
+        assert!(look(1).is_empty(), "it is gone");
+        let _ = (field.answering(), window.around(&[]));
+        assert!(
+            look(ELEMENTS).is_empty() && look(1).is_empty(),
+            "nor is it in the window"
+        );
+    }
+
+    #[test]
+    fn an_app_that_says_nothing_for_a_moment_has_its_windows_all_the_same() {
+        let (shown, field) = (Shown::new(), password(1.0));
+        let window = FakeElement::new("AXWindow").around(slice::from_ref(&field));
+        // With the second question it is back.
+        for reads in [0, 1] {
+            let app: Handle = FakeElement::new("AXApplication").taking(&["AXWindows"]).late(reads);
+            assert!(app.set("AXWindows", Attribute::Elements(vec![window.clone()])));
+            let hidden = scan(&app, Budget::new(ELEMENTS, &never), &shown).0;
+            assert_eq!(hidden, [place(1.0)], "{reads}");
+        }
     }
 
     #[test]

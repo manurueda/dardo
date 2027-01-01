@@ -46,10 +46,10 @@ impl Browser {
         let _ = self.window.clone().around(&[tab.clone(), bar]);
     }
 
-    /// Somebody looks through so many elements at most.
-    fn is_looked_through(&self, elements: usize) {
+    /// Somebody looks through so many elements at most. Where there are dots.
+    fn is_looked_through(&self, elements: usize) -> Vec<Rect> {
         let app: Handle = self.app.clone();
-        scan(&app, Budget::new(elements, &never), &self.shown);
+        scan(&app, Budget::new(elements, &never), &self.shown).0
     }
 
     /// The same after that tab came to the front.
@@ -124,10 +124,12 @@ fn nothing_is_told_of_a_page_for_passwords_that_comes_back() {
 
 #[test]
 fn a_tab_behind_leaves_nothing_black_over_one_that_nobody_looks_through_to_its_end() {
-    let (browser, shop) = (Browser::new(), page(&[field("Card number", NUMBER)]));
+    let password = FakeElement::new("AXTextField").placed(BESIDE);
+    let password = password.with("AXSubrole", text("AXSecureTextField"));
+    let (browser, shop) = (Browser::new(), page(&[field("Card number", NUMBER), password]));
     browser.goes_to(&shop);
     browser.shows(&news());
-    browser.is_looked_through(2);
+    assert!(browser.is_looked_through(2).is_empty());
     assert_eq!(browser.hides(), Ok(vec![]));
     assert!(
         browser.shown.has_open(0),
@@ -135,6 +137,7 @@ fn a_tab_behind_leaves_nothing_black_over_one_that_nobody_looks_through_to_its_e
     );
     browser.shows(&shop);
     assert_eq!(browser.hides(), Ok(vec![NUMBER]));
+    assert_eq!(browser.is_looked_through(2), [BESIDE]);
 }
 
 // Which of its fields speaks for a page

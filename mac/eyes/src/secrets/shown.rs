@@ -243,6 +243,31 @@ impl Shown {
         Ok(places)
     }
 
+    /// Where those with dots are that a look did not come to, for it had no
+    /// more time. While their app does not answer they are where they were.
+    pub(super) fn missed(&self, app: &Handle) -> Vec<Rect> {
+        let pid = app.pid();
+        let is_missed = |field: &&Field| !field.is_open && field.last == Last::Missed && field.element.pid() == pid;
+        let missed: Vec<Field> = self.fields().iter().filter(is_missed).cloned().collect();
+        let (mut tabs, mut places, mut is_busy) = (Tabs::of(app), vec![], false);
+        for field in &missed {
+            let on_its_page = missed.iter().filter(|other| other.within.is_with(&field.within));
+            let on_its_page = on_its_page.map(|other| &other.element);
+            let place = match is_busy {
+                true => Err(Unanswered::NoReply),
+                false => match tabs.is_in_front(&field.within, on_its_page) {
+                    Ok(Some(false)) => Ok(None),
+                    Ok(_) => place_of(&field.element),
+                    Err(why) => Err(why),
+                },
+            };
+            // Nobody waits for the same silence once more.
+            is_busy = place.is_err();
+            places.extend(place.unwrap_or(field.facts.area));
+        }
+        places
+    }
+
     /// Whether there may be one to see while its app does not answer. Not one that a whole look did not find: with a form
     /// in some tab behind, no picture would leave whenever the browser is busy for a moment.
     pub fn has_open(&self, app: i32) -> bool {
