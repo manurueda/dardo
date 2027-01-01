@@ -242,21 +242,25 @@ fn quits_bare(world: &mut World) {
     assert!(world.act(press("q"), &everywhere(Mode::Drive)).is_ok());
 }
 
+/// Also while that app stands still, and macOS is slow to say who has the keys.
 #[test]
 fn a_stop_ends_the_wait() {
-    let mut world = with_a_terminal();
-    quits_bare(&mut world);
-    world.sent.sent();
-    let (brake, ticket) = (world.brake.clone(), world.brake.ticket());
-    let stop = thread::spawn(move || {
-        thread::sleep(SOON);
-        brake.pull();
-    });
-    let start = Instant::now();
-    let order = Order::Act(text("hi"));
-    let typed = world.runner.run(&order, &everywhere(Mode::Drive), &ticket);
-    assert_eq!(code(typed), Err("interrupted"));
-    assert!(start.elapsed() < 8 * SOON);
-    assert_eq!(world.sent.sent(), []);
-    stop.join().unwrap();
+    for late in [Duration::ZERO, SHOWS_WITHIN] {
+        let mut world = with_a_terminal();
+        quits_bare(&mut world);
+        world.sent.sent();
+        world.desk.say_late_who_types(late);
+        let (brake, ticket) = (world.brake.clone(), world.brake.ticket());
+        let stop = thread::spawn(move || {
+            thread::sleep(SOON);
+            brake.pull();
+        });
+        let start = Instant::now();
+        let order = Order::Act(text("hi"));
+        let typed = world.runner.run(&order, &everywhere(Mode::Drive), &ticket);
+        assert_eq!(code(typed), Err("interrupted"), "{late:?}");
+        assert!(start.elapsed() < 8 * SOON, "{late:?}: {:?}", start.elapsed());
+        assert_eq!(world.sent.sent(), [], "{late:?}");
+        stop.join().unwrap();
+    }
 }

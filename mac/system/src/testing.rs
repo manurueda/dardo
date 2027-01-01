@@ -9,6 +9,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
+use std::thread;
 use std::time::{Duration, Instant};
 
 use crate::desk::{App, Desk, MENU_BAR, WINDOW_SERVER, Window};
@@ -440,6 +441,8 @@ struct On {
     ended: HashSet<i32>,
     front: Option<i32>,
     typing: Answer<i32>,
+    /// How long it takes to say that.
+    typing_late: Duration,
     types_in_secret: bool,
     touches: u32,
     swipes: u32,
@@ -467,6 +470,7 @@ impl Default for FakeDesk {
                 ended: HashSet::new(),
                 front: None,
                 typing: Err(Unanswered::NoReply),
+                typing_late: Duration::ZERO,
                 types_in_secret: false,
                 touches: 0,
                 swipes: 0,
@@ -566,6 +570,11 @@ impl FakeDesk {
     /// What the system says of who gets the keys. By default it does not.
     pub fn say_who_types(&self, app: Answer<i32>) {
         self.on().typing = app;
+    }
+
+    /// As of an app that stands still.
+    pub fn say_late_who_types(&self, late: Duration) {
+        self.on().typing_late = late;
     }
 
     /// A password field has the keys, or no longer.
@@ -699,7 +708,12 @@ impl Desk for FakeDesk {
     }
 
     fn typing(&self) -> Answer<i32> {
-        self.on().typing
+        let (typing, late) = {
+            let on = self.on();
+            (on.typing, on.typing_late)
+        };
+        thread::sleep(late);
+        typing
     }
 
     fn types_in_secret(&self) -> bool {

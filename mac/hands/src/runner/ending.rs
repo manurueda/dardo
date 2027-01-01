@@ -115,10 +115,11 @@ impl Runner {
 
     /// The next one is there, or it stays.
     fn is_settled(&self, Ending { app, what, since }: &Ending) -> bool {
-        // The one and the other are late, each in its turn.
         let active = self.desk.active().map(|active| active.pid);
-        let named = [active, app_of(&*self.desk, To::System)];
         let is_another = |named: Option<i32>| named.is_some_and(|pid| pid != app.pid);
+        // The one and the other are late, each in its turn. Of an app that stands still macOS takes more than
+        // a second to say that it has the keys, and nobody would hear a stop meanwhile.
+        let is_next = || is_another(active) && is_another(app_of(&*self.desk, To::System));
         let within = match what {
             Closes::Window => ENDS_WITH_IT_WITHIN,
             Closes::App => ENDS_WITHIN,
@@ -130,7 +131,7 @@ impl Runner {
         // macOS names it, and no key does anything there.
         let is_lost = || active == Some(app.pid) && (!self.is_running(*app) || hangs());
         let time = since.elapsed();
-        named.into_iter().all(is_another)
+        is_next()
             || *what == Closes::Window && !self.shows_none(*app)
             || time >= HANGS_WITHIN
             || time >= within && !is_lost()
