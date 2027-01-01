@@ -171,6 +171,24 @@ fn what_has_ended_with_its_window_has_nothing_left_to_close() {
     }
 }
 
+/// By then they see the next one, and it is still there: nobody says that it was quit. They write it again.
+#[test]
+fn what_is_to_close_later_is_not_said_to_be_done() {
+    for keys in ["q", "w"] {
+        let mut world = with_a_terminal();
+        world.later(EVENTS, SOON, ends);
+        let drive = everywhere(Mode::Drive);
+        assert!(world.act(press("w"), &drive).is_ok(), "{keys}");
+        world.sent.sent();
+        thread::sleep(SHOWS_WITHIN);
+        assert_eq!(world.act(press(keys), &drive).map(drop), Err("stale_target"), "{keys}");
+        assert_eq!(world.sent.sent(), [], "{keys}");
+        world.later(EVENTS, Duration::ZERO, |desk| desk.close_window(3));
+        assert!(world.act(press(keys), &drive).is_ok(), "{keys}");
+        assert_eq!(world.sent.sent().len(), EVENTS, "{keys}");
+    }
+}
+
 #[test]
 fn nobody_waits_when_nothing_ends_or_the_line_says_where() {
     type Closes = fn(&mut World);

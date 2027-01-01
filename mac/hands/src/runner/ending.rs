@@ -95,8 +95,9 @@ impl Runner {
                 is_so_within(left, ticket, || !runs() || !self.shows_none(ending.app));
                 match closes {
                     _ if runs() => {}
-                    Closes::App => return Ok(Some(Done::since(Instant::now()))),
-                    Closes::Window => {
+                    // Written later it can be for the next one, and that one is still there.
+                    Closes::App if !left.is_zero() => return Ok(Some(Done::since(Instant::now()))),
+                    _ => {
                         self.let_go();
                         // Nothing was pressed, so whoever wrote it may go on.
                         return Err(Refusal::saying(NotDone::StaleTarget, HAS_ENDED).unless_stopped(ticket));
