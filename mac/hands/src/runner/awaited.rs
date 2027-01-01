@@ -20,6 +20,8 @@ use crate::plan::To;
 /// So long after a line asked for it, as on Windows and on Linux.
 const COMES_WITHIN: Duration = Duration::from_secs(10);
 const FINDER: &str = "com.apple.finder";
+/// Between an app that has ended and the next one in front, macOS can name this one.
+const LOGIN_WINDOW: &str = "com.apple.loginwindow";
 
 /// What the last line opened, for the next ones.
 pub(super) struct Awaited {
@@ -38,6 +40,8 @@ pub(super) struct Awaited {
 pub(super) struct Before {
     /// Who was in front, and who had the keys: a panel over it can have them.
     there: [Option<i32>; 2],
+    /// Whose window was the first.
+    first: Option<i32>,
     ran: Vec<i32>,
 }
 
@@ -51,10 +55,18 @@ enum Goes {
 }
 
 impl Runner {
-    /// `running`: all apps now.
+    /// `running`: all apps now. Right after one has ended macOS can still name it, or nobody: then
+    /// the one before is the app of the first window.
     pub(super) fn before_it_opens(&self, running: &[App]) -> Before {
+        let front = self.desk.front().map(|app| app.pid);
+        let mut windows = self.desk.windows().into_iter();
+        let first = windows.find(Window::is_ordinary).map(|window| window.pid);
         Before {
-            there: [self.desk.front().map(|app| app.pid), app_of(&*self.desk, To::System)],
+            there: [
+                front.filter(|app| self.desk.runs(*app)).or(first),
+                app_of(&*self.desk, To::System),
+            ],
+            first,
             ran: running.iter().map(|app| app.pid).collect(),
         }
     }
@@ -120,21 +132,35 @@ impl Runner {
     }
 
     fn goes(&self, Awaited { app, before, .. }: &Awaited) -> Goes {
-        let Some(keys) = app_of(&*self.desk, To::System) else {
+        // For a moment macOS still names an app that has ended, and the keys go to the next one.
+        let named = app_of(&*self.desk, To::System);
+        let Some(named) = named.filter(|named| self.desk.runs(*named)) else {
             return Goes::Elsewhere;
         };
+        // What a helper has that nobody sees, `take_back_the_front` gives to the app that they see.
+        let keys = match (self.desk.front(), self.desk.active()) {
+            (Some(seen), Some(active)) if seen != active => seen.pid,
+            _ => named,
+        };
+        let was_there = before.there.contains(&Some(keys)) || keys != named && before.first == Some(keys);
         let is_there = match app.filter(|app| self.is_running(*app)) {
+            _ if self.is_macos_asking(named) => return Goes::ToMacos,
             // While it shows nothing yet, the front would go back to the one before.
             Some(app) if app.pid == keys => self.front() == Some(app) || !self.is_front(app),
             Some(app) if self.is_part_of(app.pid, keys) => true,
-            _ if self.is_macos_asking(keys) => return Goes::ToMacos,
             // macOS can be a second late to say who is in front.
-            _ if before.there.contains(&Some(keys)) => false,
+            _ if was_there => false,
             // A panel over it can have the keys, or an app that came because of it.
             Some(app) => self.front() == Some(app) || !before.ran.contains(&keys),
             // Some only start another app and end, or hand over to one that runs. When one
             // breaks, macOS can show the Finder.
-            None => self.desk.running(keys).and_then(|app| app.bundle).as_deref() != Some(FINDER),
+            None => {
+                let is = |app, bundle| {
+                    let its = self.desk.running(app).and_then(|app| app.bundle);
+                    its.as_deref() == Some(bundle)
+                };
+                !is(named, LOGIN_WINDOW) && !is(keys, FINDER)
+            }
         };
         if is_there { Goes::There } else { Goes::Elsewhere }
     }

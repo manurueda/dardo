@@ -212,6 +212,10 @@ impl Desk for Mac {
         Process::of(pid)
     }
 
+    fn runs(&self, pid: i32) -> bool {
+        Process::program(pid).is_some()
+    }
+
     fn elements(&self, pid: i32) -> Handle {
         root_of(pid, PATIENCE)
     }
