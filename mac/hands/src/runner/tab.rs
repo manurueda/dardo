@@ -16,9 +16,9 @@ use super::theirs::{THEIR_PAGE, said};
 use super::undo::One;
 use super::{Runner, no_app};
 use crate::brake::Ticket;
-use crate::open_now::{Goal, Open, apps_by_use, goals, names, what_is_open};
+use crate::open_now::{Goal, Open, apps_by_use, ask_again, goals, names, what_is_open};
 use crate::order::{Done, Refusal, Scope};
-use crate::tabs::{Tab, tabs_in};
+use crate::tabs::{SAYS_ALL_WITHIN, Tab, tabs_in};
 
 const NOT_THERE: &str = "it did not come to the front; look where it is and press it there";
 const IN_THE_DOCK: &str = "that window would come out of the Dock before the one that the user is in, so nothing was \
@@ -48,14 +48,15 @@ impl Runner {
             apps.truncate(1);
         }
         let is_it = |open: &str| matches!(wanted, Wanted::Named(name) if fit(name, open) == Some(Fit::BEST));
-        let open = what_is_open(&*self.desk, apps, is_it);
+        let mut open = what_is_open(&*self.desk, apps, is_it);
+        // An app that was busy can have it.
+        if ticket.holds() && the_one(wanted, &open).is_err() {
+            ask_again(&*self.desk, &mut open, SAYS_ALL_WITHIN);
+        }
         if !ticket.holds() {
             return Err(Refusal::new(NotDone::Interrupted));
         }
-        let (app, goal) = match wanted {
-            Wanted::Named(name) => meant(name, &open).ok_or_else(|| there_is(&open)),
-            Wanted::OfTheTerminal(nth) => at_place(*nth, open.first()),
-        }?;
+        let (app, goal) = the_one(wanted, &open)?;
         if scope.mode == Mode::DryRun {
             return Ok(Done::since(Instant::now()));
         }
@@ -201,6 +202,14 @@ impl Goal<'_> {
 /// The window that an app shows before its others. The keys can still be in one of them.
 pub(super) fn main_of(app: &Handle) -> Option<Handle> {
     app.element("AXMainWindow").or_else(|| app.element("AXFocusedWindow"))
+}
+
+/// The tab or the window that is wanted, of these.
+fn the_one<'a>(wanted: &Wanted, open: &'a [Open]) -> Result<(&'a App, Goal<'a>), Refusal> {
+    match wanted {
+        Wanted::Named(name) => meant(name, open).ok_or_else(|| there_is(open)),
+        Wanted::OfTheTerminal(nth) => at_place(*nth, open.first()),
+    }
 }
 
 /// Of those that fit equally well it is the one that was used last.
