@@ -51,7 +51,7 @@ impl Runner {
         let mut open = what_is_open(&*self.desk, apps, is_it);
         // An app that was busy can have it.
         if ticket.holds() && the_one(wanted, &open).is_err() {
-            ask_again(&*self.desk, &mut open, SAYS_ALL_WITHIN);
+            ask_again(&*self.desk, &mut open, SAYS_ALL_WITHIN, ticket);
         }
         if !ticket.holds() {
             return Err(Refusal::new(NotDone::Interrupted));

@@ -1,12 +1,13 @@
 //! What the apps have open: their windows and the tabs in them, by their names.
 
 use std::iter;
-use std::sync::mpsc::channel;
+use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::thread;
 use std::time::{Duration, Instant};
 
 use dardo_system::{App, Desk, Handle};
 
+use crate::brake::Ticket;
 use crate::tabs::{AppWindow, Tab, all_windows_of, windows_of};
 use crate::web::browser_windows_of;
 
@@ -15,6 +16,9 @@ const TELLS_WITHIN: Duration = Duration::from_millis(400);
 
 /// How much later its last answer may come.
 const LAST_ANSWER: Duration = Duration::from_millis(200);
+
+/// How soon a stop is heard while somebody is waited for.
+const LOOK: Duration = Duration::from_millis(20);
 
 /// What an app has open.
 pub struct Open {
@@ -66,8 +70,8 @@ pub fn what_is_open(desk: &dyn Desk, apps: Vec<App>, enough: impl Fn(&str) -> bo
 }
 
 /// Those once more that have not said all, each for as long as `within`: a browser that loads a page
-/// answers nobody for a moment, and its tabs are there all the same.
-pub fn ask_again(desk: &dyn Desk, open: &mut [Open], within: Duration) {
+/// answers nobody for a moment, and its tabs are there all the same. Nobody waits after a stop.
+pub fn ask_again(desk: &dyn Desk, open: &mut [Open], within: Duration, ticket: &Ticket) {
     let windows = desk.windows();
     let has_one = |pid| windows.iter().any(|window| window.pid == pid && window.layer == 0);
     let is_busy = |open: &&mut Open| !open.is_all || open.windows.is_empty() && has_one(open.app.pid);
@@ -78,10 +82,19 @@ pub fn ask_again(desk: &dyn Desk, open: &mut [Open], within: Duration) {
         thread::spawn(move || told.send(windows_of(&app, until)));
         (open, heard)
     });
+    let left = || match ticket.holds() {
+        true => (until + LAST_ANSWER).saturating_duration_since(Instant::now()),
+        false => Duration::ZERO,
+    };
     // All of them are asked before one is waited for.
     for (open, heard) in asked.collect::<Vec<_>>() {
-        let left = (until + LAST_ANSWER).saturating_duration_since(Instant::now());
-        let told = heard.recv_timeout(left).unwrap_or_default();
+        let told = loop {
+            let left = left();
+            match heard.recv_timeout(left.min(LOOK)) {
+                Err(RecvTimeoutError::Timeout) if !left.is_zero() => {}
+                told => break told.unwrap_or_default(),
+            }
+        };
         if !told.is_empty() {
             open.windows = told;
         }
@@ -206,6 +219,7 @@ mod tests {
     use dardo_system::{Attribute, Rect};
 
     use super::*;
+    use crate::brake::Brake;
 
     const CHAT: i32 = 600;
 
@@ -233,7 +247,7 @@ mod tests {
             windows: known.iter().map(told).collect(),
             is_all,
         }];
-        ask_again(&desk, &mut open, Duration::from_secs(60));
+        ask_again(&desk, &mut open, Duration::from_secs(60), &Brake::default().ticket());
         names(&open[0].windows).into_iter().map(str::to_owned).collect()
     }
 
@@ -244,5 +258,24 @@ mod tests {
         assert_eq!(after(true, &[], true), ["Ana"], "a window of it is on the screen");
         assert!(after(true, &[], false).is_empty(), "it has none");
         assert_eq!(after(true, &["Bob"], true), ["Bob"], "it has said all");
+    }
+
+    #[test]
+    fn nobody_waits_for_an_app_that_hangs_once_they_have_stopped_it() {
+        let (desk, brake) = (FakeDesk::new(), Brake::default());
+        desk.open_app(CHAT, "Chat", "org.example.chat");
+        let (ticket, start) = (brake.ticket(), Instant::now());
+        let hangs = FakeElement::new("AXApplication").of(CHAT).meanwhile(move || {
+            brake.pull();
+            thread::sleep(Duration::from_secs(60));
+        });
+        desk.describe(CHAT, hangs);
+        let mut open = [Open {
+            app: (&desk as &dyn Desk).running(CHAT).unwrap(),
+            windows: vec![],
+            is_all: false,
+        }];
+        ask_again(&desk, &mut open, Duration::from_secs(60), &ticket);
+        assert!(start.elapsed() < Duration::from_secs(30), "{:?}", start.elapsed());
     }
 }
