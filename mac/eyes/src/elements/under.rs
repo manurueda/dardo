@@ -30,6 +30,8 @@ const TAKES: usize = 4;
 /// So many elements in a box are looked at for its texts.
 const IN_A_BOX: usize = 24;
 
+/// So many elements of a page are looked at for the one at a place in it.
+const IN_A_PAGE: usize = 200;
 /// For all of that, however slow the app is: the line waits for it.
 const TIME: Duration = Duration::from_millis(200);
 
@@ -77,10 +79,36 @@ fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bo
         return Ok(Some(closed));
     }
     let there = desk.elements(app).ask_under(place)?;
-    match takes_it(desk, app, there.clone(), picture, leads) {
+    let tell = |there: Option<Handle>| match takes_it(desk, app, there.clone(), picture, leads) {
         None if there.is_some_and(|there| is_yet_to_tell(desk, app, &there)) => Err(Unanswered::NoReply),
         found => Ok(found),
+    };
+    match tell(there.clone())? {
+        None => there.and_then(|there| in_its_page(&there, place)).map_or(Ok(None), |part| tell(Some(part))),
+        found => Ok(found),
     }
+}
+
+/// What is at that place in a page of Chrome, when Chrome says that it is the page itself. It says so for as long as a
+/// page that comes keeps it busy, when it found nothing else there at first.
+fn in_its_page(there: &Handle, place: Point) -> Option<Handle> {
+    let is_page = there.get(OF_CHROME).is_some() && there.text("AXRole")? == WEB_AREA;
+    let mut left = is_page.then(|| there.children())?;
+    let is_late = after(TIME);
+    let mut budget = Budget::new(IN_A_PAGE, &is_late);
+    let mut smallest: Option<(Handle, f64)> = None;
+    while budget.take() {
+        let Some(part) = left.pop() else { break };
+        let area = part.facts().and_then(|facts| facts.area);
+        let Some(area) = area.filter(|area| area.contains(place)) else {
+            continue;
+        };
+        left.extend(part.children());
+        if smallest.as_ref().is_none_or(|(_, surface)| area.surface() <= *surface) {
+            smallest = Some((part, area.surface()));
+        }
+    }
+    smallest.map(|(part, _)| part)
 }
 
 /// Whether its app has more to tell of this, where nothing takes a click. A browser shows a page
@@ -235,8 +263,11 @@ fn with_addresses(found: AxElement, link: &Handle) -> AxElement {
 /// The same one by itself, to see later whether it still exists.
 pub fn clicked(desk: &dyn Desk, scope: Scope, place: Point) -> Option<Handle> {
     let there = desk.elements(app_there(desk, scope, place)?).under(place)?;
-    let (boxes, clicked) = outwards(there);
-    clicked.or_else(|| boxed(boxes)).map(|(element, _)| element)
+    let takes = |there: Handle| {
+        let (boxes, clicked) = outwards(there);
+        clicked.or_else(|| boxed(boxes)).map(|(element, _)| element)
+    };
+    takes(there.clone()).or_else(|| takes(in_its_page(&there, place)?))
 }
 
 /// What a click on this is for, itself or what it is in: the control or the
@@ -607,6 +638,22 @@ mod tests {
         assert!(!is_silent(frame(&[])), "no page is around it");
         let of_another = some("AXGroup", 300.0).around(&[]);
         assert!(!is_silent(in_a_page(of_another)), "no frame of Firefox");
+    }
+
+    /// It says so of a page that was empty a moment ago, for as long as that page keeps it busy.
+    #[test]
+    fn chrome_says_that_it_is_the_page_and_something_in_it_is_there() {
+        let of_chrome = |element: Arc<FakeElement>| element.with(OF_CHROME, Attribute::Text("7".into()));
+        let pay = || some("AXButton", 40.0).titled("Pay 40 €");
+        let only_the_page = |inside: &[Arc<FakeElement>]| of_chrome(page(inside)).answering_for_all();
+        let title = |inside| click(inside).and_then(|on| on.title);
+        let boxed = some("AXGroup", 300.0).around(&[some("AXTable", 700.0), pay()]);
+        assert_eq!(title(only_the_page(&[boxed])).as_deref(), Some("Pay 40 €"));
+        assert!(is_silent(only_the_page(&[of_chrome(some("AXGroup", 300.0)).around(&[])])), "a frame");
+        let elsewhere = FakeElement::new("AXButton").placed(Rect::new(600.0, 600.0, 40.0, 40.0));
+        assert_eq!(click(only_the_page(&[elsewhere])), None);
+        assert_eq!(click(only_the_page(&[some("AXStaticText", 40.0)])), None, "it takes no click");
+        assert_eq!(click(page(&[pay()]).answering_for_all()), None, "no other browser does that");
     }
 
     /// Until the process of that page has come. Mail says the same of some places for good.
