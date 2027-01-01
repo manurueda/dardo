@@ -41,7 +41,9 @@ mod ours {
     const PATIENCE: Duration = Duration::from_secs(3);
     /// So long a menu still says what was so in front.
     const BEHIND: Duration = Duration::from_millis(1500);
-    const SUM: &str = "12 + 30 = A";
+    /// What is typed, and what is read of it. In many apps one letter runs something, so all of a text
+    /// with one in it comes with a single key, and the pad takes the first.
+    const TEXTS: [(&str, &str); 2] = [("12 + 30 =", "12 + 30 ="), ("see you at 4", "s")];
 
     pub fn try_all() {
         let main = MainThreadMarker::new().unwrap();
@@ -147,12 +149,14 @@ mod ours {
 
         /// As a calculator.
         fn reads(&mut self, place: &str, mode: Mode) -> Option<String> {
-            let start = Instant::now();
-            let said = self.act(Action::Type(SUM.into()), mode);
-            let took = start.elapsed();
-            let read = self.rest().concat();
-            println!("{place} it read {read:?} of {SUM:?}, {took:.1?}, and the line said {said:?}");
-            (said.is_err() || read != SUM).then(|| format!("{place}: {read:?} of {SUM:?}"))
+            TEXTS.into_iter().find_map(|(text, wanted)| {
+                let start = Instant::now();
+                let said = self.act(Action::Type(text.into()), mode);
+                let took = start.elapsed();
+                let read = self.rest().concat();
+                println!("{place} it read {read:?} of {text:?}, {took:.1?}, and the line said {said:?}");
+                (said.is_err() || read != wanted).then(|| format!("{place}: {read:?} of {text:?}"))
+            })
         }
 
         fn runs(

@@ -71,44 +71,46 @@ fn is_written_in(element: &Handle) -> bool {
     editor.is_some_and(|editor| editor.is(&**element))
 }
 
-/// What a blank presses: a text that comes there has missed its field.
-const PRESSED: [&str; 7] = [
-    "AXButton",
-    "AXCheckBox",
-    "AXDisclosureTriangle",
-    "AXLink",
-    "AXMenuButton",
-    "AXRadioButton",
-    "AXTab",
-];
+/// In many apps and pages a letter by itself runs something, and so does a blank: one archives a mail,
+/// the next one deletes it. A text that has missed its field would do all of that. Few have any at a
+/// figure or at the sign of a sum, and a calculator gets nothing else.
+fn is_sum(text: &str) -> bool {
+    let is_figure = |letter: char| letter.is_ascii_digit();
+    // The Calculator leaves out a sign that no keyboard has: of 12×30 it made 1,230.
+    let is_sign = |letter: char| "+-*/=%.,()".contains(letter);
+    let is_of_it = |letter: char| is_figure(letter) || is_sign(letter) || letter == ' ';
+    // Beside a sign, and not between the figures of a telephone.
+    let parts: Vec<&str> = text.split(' ').collect();
+    let mut blanks = parts.windows(2);
+    let are_beside = blanks.all(|around| around[0].ends_with(is_sign) || around[1].starts_with(is_sign));
+    text.contains(is_figure) && text.chars().all(is_of_it) && are_beside
+}
 
 /// An app says these when it names nothing that has the keys. The last one is the whole window of
 /// an app that was made for the iPad.
 const SAYS_NOTHING: [&str; 4] = ["AXApplication", "AXSheet", "AXWindow", "iOSContentGroup"];
 
-/// They go to what is typed, whatever else is in their page.
-const CHOOSES: [&str; 4] = ["AXDateTimeArea", "AXIncrementor", "AXList", "AXPopUpButton"];
-
-/// It takes no text and looks at each key: a calculator, a list, a game, the screen of another
-/// computer. Of several letters in one event it sees one. `missed`: the text was for a field, and
-/// that one does not have the keys. In some apps each letter is a shortcut, as it is in a page.
-pub fn reads_keys(element: &Handle, missed: impl FnOnce() -> bool) -> bool {
+/// It takes no text and looks at each key: a calculator, a list of a page, a part of a day there. Of
+/// several letters in one event it sees one. `missed`: the text was for a field, and that one does
+/// not have the keys.
+pub fn reads_keys(element: &Handle, text: &str, missed: impl FnOnce() -> bool) -> bool {
     let Some(facts) = element.facts() else {
         return false;
     };
-    let role = &*facts.role;
-    if facts.takes_text() || PRESSED.contains(&role) || is_written_in(element) {
+    if facts.takes_text() || is_written_in(element) {
         return false;
     }
-    match page_around(element) {
-        None => {
-            // Who draws the text by itself names nothing, or says where the caret is.
-            let says_nothing = [role, &*facts.subrole].iter().any(|name| SAYS_NOTHING.contains(name));
-            !says_nothing && element.get("AXSelectedTextRange").is_none() && !missed()
-        }
-        // Where a page has a field, the text may have missed it.
-        Some(page) => CHOOSES.contains(&role) || matches!(page.text_fields(1), Ok(Some(none)) if none.is_empty()),
+    if page_around(element).is_some() {
+        // A page gives other things the name of a part of a day, and hears all that they get.
+        let is_taken = facts.role != "AXIncrementor" || text.chars().all(|letter| letter.is_ascii_digit());
+        return is_taken && takes_letters(element, &facts);
     }
+    // Who draws the text by itself names nothing, or says where the caret is.
+    let mut names = [&*facts.role, &*facts.subrole].into_iter();
+    let says_nothing = names.any(|name| SAYS_NOTHING.contains(&name));
+    // A blank presses a button.
+    let is_known = !says_nothing && !facts.is_control();
+    is_sum(text) && is_known && element.get("AXSelectedTextRange").is_none() && !missed()
 }
 
 /// What Draft, the editor of X and others, calls the element that has the keys.

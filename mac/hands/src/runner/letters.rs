@@ -206,7 +206,7 @@ impl Runner {
             return events.into();
         };
         if !has_line_break(&text) {
-            return match self.is_read_by_key(app) {
+            return match self.is_read_by_key(&text, app) {
                 true => key_by_key(&text, &self.held).into(),
                 false => events.into(),
             };
@@ -229,7 +229,7 @@ impl Runner {
     }
 
     /// Whether what has the keys of this app looks at each of them, and no text goes in there.
-    fn is_read_by_key(&self, app: i32) -> bool {
+    fn is_read_by_key(&self, text: &str, app: i32) -> bool {
         let takes_text = |field: Handle| field.facts().is_some_and(|facts| facts.takes_text());
         // It was given the keys, whatever its app says.
         if self.clicked_in(app).is_some_and(takes_text) {
@@ -237,7 +237,8 @@ impl Runner {
         }
         let clicked = || self.desk.elements(app).at(self.clicked?);
         let missed = || clicked().is_some_and(takes_text);
-        self.with_keys(app).is_some_and(|element| reads_keys(&element, missed))
+        self.with_keys(app)
+            .is_some_and(|element| reads_keys(&element, text, missed))
     }
 
     /// Of an app that does not say it, as Safari behind the windows, what was clicked last.

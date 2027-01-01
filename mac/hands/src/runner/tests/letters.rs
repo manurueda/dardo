@@ -153,12 +153,11 @@ fn whatever_is_no_page_of_chrome_gets_a_text_as_ever() {
     assert_eq!(world.typed(), pieces(said));
 }
 
-/// Of "12+30=" the Calculator took the 1, and the Finder went from "Theo" to what begins with a T.
-/// Dardo said each time that it had typed all of it.
+/// Of "12+30=" the Calculator took the 1, and Dardo said that it had typed all of it.
 #[test]
-fn what_takes_no_text_gets_every_letter_by_itself() {
+fn what_takes_no_text_gets_every_figure_by_itself() {
     let mut world = world();
-    let said = "12+30= ñ🍎";
+    let said = "12 + 30.5 =";
     let behind = ["AXUnknown", "AXScrollArea", "AXList", "AXOutline"].map(|role| (role, Mode::Background, true));
     let in_front = behind.map(|(role, ..)| (role, Mode::Drive, true));
     let as_ever = ["AXTextArea", "AXTextField", "AXButton", "AXWindow", "AXApplication"];
@@ -179,7 +178,35 @@ fn what_takes_no_text_gets_every_letter_by_itself() {
     }
 }
 
-/// In some apps each letter is a tool.
+/// In many apps one letter runs something. A reader of news heard each of a text that had missed its
+/// field, and marked 400 articles as read. With one key for all of it, it gave one a star.
+#[test]
+fn a_text_with_a_letter_in_it_goes_out_as_ever() {
+    let mut world = world();
+    for role in ["AXUnknown", "AXScrollArea", "AXGroup", "AXList", "AXOutline", "AXTable"] {
+        let app = FakeElement::new("AXApplication").of(NOTES);
+        let there = Attribute::Element(FakeElement::new(role).of(NOTES));
+        world.desk.describe(NOTES, app.with("AXFocusedUIElement", there));
+        for said in [
+            "see you tomorrow #1",
+            "Theo",
+            "e",
+            "#1",
+            "4 pm",
+            "600 123 456",
+            " 4",
+            " - ",
+            "12×30=",
+        ] {
+            for mode in [Mode::Drive, Mode::Background] {
+                world.act(text(said), &only_notes(mode)).unwrap();
+                assert_eq!(world.typed(), pieces(said), "{role} {said:?} {mode:?}");
+            }
+        }
+    }
+}
+
+/// In some apps each figure is a tool.
 #[test]
 fn a_text_that_has_missed_its_field_goes_out_as_ever() {
     let mut world = world();
@@ -189,16 +216,16 @@ fn a_text_that_has_missed_its_field_goes_out_as_ever() {
         element.placed(Rect::new(140.0, y, 100.0, 40.0))
     });
     world.show(&[field, tools]);
-    for (y, wanted) in [(160.0, pieces("hi")), (260.0, keys("hi")), (160.0, pieces("hi"))] {
+    for (y, wanted) in [(160.0, pieces("40")), (260.0, keys("40")), (160.0, pieces("40"))] {
         world.act(click(Point::new(190.0, y)), &notes).unwrap();
         world.sent.sent();
-        world.act(text("hi"), &notes).unwrap();
+        world.act(text("40"), &notes).unwrap();
         assert_eq!(world.typed(), wanted, "{y}");
     }
     world.act(Action::Press(vec!["tab"]), &notes).unwrap();
     world.sent.sent();
-    world.act(text("hi"), &notes).unwrap();
-    assert_eq!(world.typed(), keys("hi"), "a key has gone somewhere else");
+    world.act(text("40"), &notes).unwrap();
+    assert_eq!(world.typed(), keys("40"), "a key has gone somewhere else");
 }
 
 /// An app that was made for the iPad has one name for all of its window.
@@ -208,37 +235,39 @@ fn an_app_that_names_nothing_gets_a_text_as_ever() {
     let window = FakeElement::new("AXGroup").of(NOTES);
     let window = window.with("AXSubrole", Attribute::Text("iOSContentGroup".into()));
     world.show(&[window]);
-    world.act(text("hi"), &only_notes(Mode::Drive)).unwrap();
-    assert_eq!(world.typed(), pieces("hi"));
+    world.act(text("40"), &only_notes(Mode::Drive)).unwrap();
+    assert_eq!(world.typed(), pieces("40"));
 }
 
-/// In a page each letter can be a shortcut, and a blank presses a button.
+/// A page hears every key. Of a text that had missed its field one with mail archived three, answered
+/// two and deleted one, also where a button for a menu or a list of its own had the keys.
 #[test]
-fn a_page_gets_them_where_they_choose_or_no_text_can_have_missed_a_field() {
+fn a_page_gets_them_only_where_they_choose() {
     let mut world = world();
-    let said = "New York";
-    for (role, fields, reads) in [
-        ("AXPopUpButton", 1, true),
-        ("AXList", 1, true),
-        ("AXIncrementor", 1, true),
-        ("AXDateTimeArea", 1, true),
-        ("AXImage", 0, true),
-        ("AXImage", 1, false),
-        ("AXButton", 0, false),
-        ("AXLink", 0, false),
+    for (role, takes, reads) in [
+        (
+            "AXPopUpButton",
+            &["AXValue"][..],
+            ["New York", "12+30=", "0517"].as_slice(),
+        ),
+        // A button that opens a menu.
+        ("AXPopUpButton", &[], &[]),
+        // A list of messages says that it can be set, too.
+        ("AXList", &["AXValue"], &[]),
+        ("AXIncrementor", &["AXValue"], &["0517"]),
+        ("AXImage", &[], &[]),
+        ("AXWebArea", &[], &[]),
     ] {
-        let there = of_a_page(role).of(NOTES);
-        let fields = vec![FakeElement::new("AXTextField") as Handle; fields];
-        let page = FakeElement::new("AXWebArea").of(NOTES);
-        let page = page.with("AXUIElementsForSearchPredicate", Attribute::Elements(fields));
-        let page = page.around(std::slice::from_ref(&there));
-        let app = FakeElement::new("AXApplication").of(NOTES).around(&[page]);
-        world
-            .desk
-            .describe(NOTES, app.with("AXFocusedUIElement", Attribute::Element(there)));
-        world.act(text(said), &only_notes(Mode::Drive)).unwrap();
-        let wanted = if reads { keys(said) } else { pieces(said) };
-        assert_eq!(world.typed(), wanted, "{role}");
+        world.show_with_keys(of_a_page(role).taking(takes));
+        for said in ["New York", "12+30=", "0517"] {
+            world.act(text(said), &only_notes(Mode::Drive)).unwrap();
+            let wanted = if reads.contains(&said) {
+                keys(said)
+            } else {
+                pieces(said)
+            };
+            assert_eq!(world.typed(), wanted, "{role} {takes:?} {said:?}");
+        }
     }
 }
 
