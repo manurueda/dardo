@@ -249,6 +249,15 @@ impl Hands for RunHands {
         Box::pin(async move { client.focused(clock, within).await.map(Arc::new) })
     }
 
+    fn keys_once_told(&self) -> LocalBoxFuture<'static, Option<Arc<Element>>> {
+        // The app for the Mac does not tell one from the other.
+        if !self.terms.can("ax.focus") || self.terms.platform == Platform::Macos {
+            return self.keys();
+        }
+        let (client, clock) = (self.client.clone(), self.clock);
+        Box::pin(async move { client.focused_once_told(clock, NAMES_WITHIN).await.map(Arc::new) })
+    }
+
     fn can_tell(&self, places: &[Point]) -> bool {
         self.terms.can(if places.is_empty() { "ax.focus" } else { "ax.at" })
     }
@@ -761,6 +770,36 @@ mod tests {
             iter::from_fn(|| self.app.try_recv().ok()).map(event).collect()
         }
 
+        /// Its app can say what has the keys.
+        fn on(platform: &str) -> World {
+            let asked = json!({"platform": platform, "mode": "drive", "capabilities": ["ax.focus"]});
+            World::agreed(Rc::default(), asked)
+        }
+
+        /// What a key would press, and after how many ms that is known, when the
+        /// app says these one after another, and then always the last of them.
+        async fn keys_told(&mut self, says: &[&Value]) -> (Option<Arc<Element>>, u64) {
+            let (keys, start) = (self.hands.keys_once_told(), Instant::now());
+            let answers = async {
+                for nth in 0.. {
+                    let query = loop {
+                        match self.heard_of("ax.query").pop() {
+                            Some(query) => break query,
+                            None => sleep(Duration::from_millis(1)).await,
+                        }
+                    };
+                    let mut result = says[says.len().min(nth + 1) - 1].clone();
+                    result["query_id"] = query["query_id"].clone();
+                    self.client.listed(serde_json::from_value(result).unwrap());
+                }
+            };
+            let found = tokio::select! {
+                found = keys => found,
+                () = answers => unreachable!(),
+            };
+            (found, start.elapsed().as_millis() as u64)
+        }
+
         fn heard_of(&mut self, event: &str) -> Vec<Value> {
             let events = self.heard();
             events
@@ -885,6 +924,42 @@ mod tests {
             let (found, waited) = join(keys, answer).await;
             assert_eq!(found.unwrap().app(), Some("com.apple.Notes"));
             assert!((waits_ms..waits_ms + 5).contains(&waited), "{text}: {waited}");
+        }
+    }
+
+    /// Chrome had told of its window alone when a Return paid: "Pay 40 €" had
+    /// the keys on the page in it.
+    #[tokio::test(start_paused = true)]
+    async fn on_a_pc_a_key_waits_until_its_app_has_said_what_it_presses() {
+        let button = json!({"role": "button", "title": "Pay 40 €", "x": 0, "y": 0, "w": 0, "h": 0});
+        let (pay, empty) = (json!({"elements": [button]}), json!({"elements": []}));
+        let silent = json!({"elements": [], "silent": true});
+        for (platform, says, pays, waits_ms) in [
+            ("windows", vec![&silent, &silent, &pay], true, 0..1000),
+            ("linux", vec![&silent, &silent, &pay], true, 0..1000),
+            // Nobody can say it, so there is nothing to wait for.
+            ("linux", vec![&empty, &pay], false, 0..100),
+            ("macos", vec![&silent, &pay], false, 0..100),
+        ] {
+            let (found, waited) = World::on(platform).keys_told(&says).await;
+            assert_eq!(found.is_some_and(|on| on.title == "Pay 40 €"), pays, "{platform}");
+            assert!(waits_ms.contains(&waited), "{platform}: {waited}");
+        }
+    }
+
+    /// Each Return took so long in an app that never tells.
+    #[tokio::test(start_paused = true)]
+    async fn an_app_that_never_says_what_has_the_keys_is_waited_for_once() {
+        let (empty, silent) = (json!({"elements": []}), json!({"elements": [], "silent": true}));
+        let mut world = World::on("windows");
+        for (says, waits_ms) in [
+            (&silent, 14900..15100),
+            (&silent, 0..100),
+            (&empty, 0..100),
+            (&silent, 14900..15100),
+        ] {
+            let (found, waited) = world.keys_told(&[says]).await;
+            assert!(found.is_none() && waits_ms.contains(&waited), "{says}: {waited}");
         }
     }
 

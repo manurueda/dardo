@@ -729,6 +729,29 @@ async fn who_is_never_asked_waits_only_for_the_field_of_a_text() {
     }
 }
 
+/// A browser says a moment after it has opened a page that its "Pay 40 €" has
+/// the keys, and a Return pays. Letters go into whatever it is.
+#[tokio::test(start_paused = true)]
+async fn only_what_a_key_presses_is_waited_for() {
+    for (lines, waits) in [
+        (&["press return"][..], true),
+        (&["press space"], true),
+        (&["press delete"], true),
+        (&[r#"type "a\nb""#], true),
+        (&[r#"type "Ana""#], false),
+        (&[r#"type "Ana Ruiz""#], false),
+        // The line before it is still on its way.
+        (&["press tab", "press return"], true),
+        (&["press tab", r#"type "Ana""#], false),
+    ] {
+        let world = World::new(settings());
+        world.hands.keys.replace(keys("field", Some(true)));
+        on(&world, lines).await;
+        assert!(world.hands.asked_keys.get() > 0, "{lines:?}");
+        assert_eq!(world.hands.waited_for_keys.get() > 0, waits, "{lines:?}");
+    }
+}
+
 /// Each question to the app takes a moment, and who has finished waits for none that is not needed.
 #[tokio::test(start_paused = true)]
 async fn the_app_is_asked_only_what_a_line_needs() {

@@ -101,6 +101,12 @@ pub trait Hands {
 
     /// What has the keys now, when the client can tell.
     fn keys(&self) -> LocalBoxFuture<'static, Option<Arc<Element>>>;
+    /// The same for a key that presses it, once its app has said it. A browser
+    /// does a moment after it has opened a page, and until then nobody can tell
+    /// its "Pay 40 €" from a field. Without this, what it says at once.
+    fn keys_once_told(&self) -> LocalBoxFuture<'static, Option<Arc<Element>>> {
+        self.keys()
+    }
 
     /// Whether it can tell what is at these places, or what has the keys when there are
     /// none: that it says nothing then means that nothing is there. Without this, nobody

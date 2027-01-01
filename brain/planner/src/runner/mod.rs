@@ -18,6 +18,7 @@ use std::rc::Rc;
 use dardo_gate::{Gate, Verdict};
 use dardo_kernel::job::unless;
 use dardo_kernel::{Frame, FrameRing, Job, Platform, SessionClock};
+use dardo_lines::keys::has_line_break;
 use dardo_lines::{Button, Command, ElementTable, Elements, Grammar, Hold, Point, Scale, Verb};
 use dardo_picture::Area;
 use dardo_protocol::brain::DrawEvent;
@@ -28,7 +29,7 @@ use crate::card::answer_card;
 use crate::clocks::{Marks, Unseen};
 use crate::drawings::{Drawings, drawing_news};
 use crate::elements::{ElementStore, TABLE_WAIT};
-use crate::forecast::{Forecast, Planned, Where, types_a_text};
+use crate::forecast::{Asked, Forecast, Planned, Where, types_a_text};
 use crate::halt::Halt;
 use crate::hands::Hands;
 use crate::hold::FrameHold;
@@ -233,7 +234,7 @@ impl Runner {
             Where::Under(at) => hands.under(at, frame),
             Where::Command(way) => hands.command(way),
             Where::Robbed => hands.keys(),
-            Where::Keys if self.needs_the_keys(&cmd) => hands.keys(),
+            Where::Keys if self.needs_the_keys(&cmd) => self.keys_for(&cmd),
             Where::Keys => Box::pin(ready(None)),
         };
         let planned = forecast.borrow_mut().plan(&cmd, elements, &report, ask);
@@ -257,6 +258,16 @@ impl Runner {
     /// place to go.
     fn needs_the_keys(&self, cmd: &Command) -> bool {
         self.parts.gate.asks() || types_a_text(cmd)
+    }
+
+    /// What has the keys as this line begins. A text goes into whatever it is,
+    /// and waits for no app that has not said it yet.
+    fn keys_for(&self, cmd: &Command) -> Asked {
+        let hands = &self.parts.hands;
+        match cmd.typed().is_none_or(has_line_break) {
+            true => hands.keys_once_told(),
+            false => hands.keys(),
+        }
     }
 
     /// What the gate knows about the run.

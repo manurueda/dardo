@@ -77,6 +77,8 @@ pub trait Source {
     fn at(&mut self, obj: &ObjRef, place: [i32; 2], in_window: bool) -> Option<ObjRef>;
     /// The last one that got the keys, as its app said it.
     fn last_focused(&mut self) -> Option<ObjRef>;
+    /// What in this window has the keys, where its app can look for it.
+    fn with_the_keys(&mut self, window: &ObjRef) -> Option<ObjRef>;
     /// Nobody waits for an answer any longer than until then.
     fn until(&mut self, end: Instant);
     /// One of these got no answer since then, or none in time: more may be there than anybody was told.
@@ -85,6 +87,9 @@ pub trait Source {
     fn toolkit(&mut self, app: &ObjRef) -> String;
     /// The program of this element was first asked about a page a moment ago.
     fn is_new(&mut self, obj: &ObjRef) -> bool;
+    /// Since a moment ago nobody finds a name for this element, or what has the
+    /// keys in this window.
+    fn lacks_it_since_now(&mut self, obj: &ObjRef) -> bool;
     /// Nothing at all is in this element.
     fn is_empty(&mut self, obj: &ObjRef) -> bool;
     /// Lets a Chrome that sleeps know that somebody reads the screen. `false`: it was told so a while ago, and never

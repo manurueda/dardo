@@ -27,6 +27,7 @@ const TEXT: &str = "org.a11y.atspi.Text";
 const EDITABLE: &str = "org.a11y.atspi.EditableText";
 const ACTION: &str = "org.a11y.atspi.Action";
 const APPLICATION: &str = "org.a11y.atspi.Application";
+const COLLECTION: &str = "org.a11y.atspi.Collection";
 /// What an app answers instead of an element when there is none.
 const NOTHING: &str = "/org/a11y/atspi/null";
 /// ATSPI_COORD_TYPE_SCREEN and ATSPI_COORD_TYPE_WINDOW.
@@ -72,6 +73,8 @@ pub struct DbusSource {
     asked: Arc<Mutex<HashMap<String, Instant>>>,
     /// The programs that were woken, by their names on the bus.
     woken: Arc<Mutex<HashMap<String, Woken>>>,
+    /// Since when an element has no name, or a window nothing that has the keys.
+    lacks: Arc<Mutex<HashMap<ObjRef, Instant>>>,
 }
 
 /// Since when a program knows that somebody reads the screen, and whether it has told of more than its window by then.
@@ -121,6 +124,7 @@ impl DbusSource {
             is_cut: Arc::default(),
             asked: Arc::default(),
             woken: Arc::default(),
+            lacks: Arc::default(),
         })
     }
 
@@ -303,6 +307,34 @@ impl Source for DbusSource {
         self.keys.lock().ok()?.clone()
     }
 
+    /// As Orca looks for something: with this state and whatever else it is, the
+    /// first one in the order of the window.
+    fn with_the_keys(&mut self, window: &ObjRef) -> Option<ObjRef> {
+        const FOCUSED: i32 = 1 << 12;
+        const ALL: i32 = 1;
+        const ANY: i32 = 2;
+        const IN_ORDER: u32 = 1;
+        let attributes: HashMap<String, String> = HashMap::new();
+        let (roles, interfaces): (Vec<i32>, Vec<String>) = (vec![], vec![]);
+        let rule = (
+            vec![FOCUSED, 0],
+            ALL,
+            attributes,
+            ANY,
+            roles,
+            ANY,
+            interfaces,
+            ALL,
+            false,
+        );
+        let asked = (rule, IN_ORDER, 1_i32, true);
+        let found = self.call(&window.bus, &window.path, COLLECTION, "GetMatches", &asked);
+        let found: Vec<(String, OwnedObjectPath)> = found.ok()?;
+        let keys = found.into_iter().find_map(element)?;
+        self.lacks.lock().ok()?.remove(window);
+        Some(keys)
+    }
+
     fn until(&mut self, end: Instant) {
         self.end = Some(end);
         self.is_cut = Arc::default();
@@ -320,6 +352,11 @@ impl Source for DbusSource {
     fn is_new(&mut self, o: &ObjRef) -> bool {
         let Ok(mut asked) = self.asked.lock() else { return false };
         asked.entry(o.bus.clone()).or_insert_with(Instant::now).elapsed() < READY
+    }
+
+    fn lacks_it_since_now(&mut self, o: &ObjRef) -> bool {
+        let Ok(mut lacks) = self.lacks.lock() else { return false };
+        lacks.entry(o.clone()).or_insert_with(Instant::now).elapsed() < READY
     }
 
     fn is_empty(&mut self, o: &ObjRef) -> bool {

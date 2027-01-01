@@ -54,6 +54,9 @@ pub const TELLS_WITHIN: Duration = Duration::from_millis(300);
 /// Of what a line would press. Nobody is asked about a "Delete" whose name came
 /// too late, so an app that is busy, or that reads a list first, gets longer.
 pub const NAMES_WITHIN: Duration = Duration::from_millis(1500);
+/// So long a browser takes, at most, to tell of a page that has just opened:
+/// Chrome did after 13 s, of 10,000 rows on a slow machine.
+const HAS_SAID_IT_WITHIN: Duration = Duration::from_secs(15);
 /// The app gives up after 5 s.
 const LOOKS_WITHIN: Duration = Duration::from_secs(7);
 /// It gives a busy app three seconds to say what is in its windows, and reads
@@ -87,6 +90,8 @@ pub struct Client {
     pub last: RefCell<Option<Last>>,
     /// When the keys are where the last line put them, at the earliest.
     pub settles: Cell<f64>,
+    /// What has the keys was waited for in vain, and no app has answered since.
+    is_mute: Cell<bool>,
     pub tongue: ToldIn,
     /// How many lines began so far. The next one has the next number.
     lines: Cell<LineId>,
@@ -231,6 +236,7 @@ impl Client {
             keyboard: Rc::default(),
             last: RefCell::default(),
             settles: Cell::default(),
+            is_mute: Cell::default(),
             tongue: ToldIn::new(tongue),
             lines: Cell::default(),
             questions: Cell::default(),
@@ -728,9 +734,15 @@ impl Client {
             at: Some(at),
             ..AxQuery::default()
         };
-        let told = self.ask(query, NAMES_WITHIN).await;
-        let told = told.filter(|told| told.silent != Some(true));
-        Ok(read(told.ok_or(NoAnswer)?).pop())
+        self.one(query, NAMES_WITHIN).await
+    }
+
+    /// The one that a question is about.
+    async fn one(&self, query: AxQuery, within: Duration) -> Result<Option<Element>, NoAnswer> {
+        let told = self.ask(query, within).await;
+        let told = told.filter(|told| told.silent != Some(true)).ok_or(NoAnswer)?;
+        self.is_mute.set(false);
+        Ok(read(told).pop())
     }
 
     /// What is in the closed menus there, also what is dim, of an app that can
@@ -856,13 +868,34 @@ impl Client {
     /// What has the keys once they are where the last line put them, of an app
     /// that can `ax.focus`.
     pub async fn focused(&self, clock: SessionClock, within: Duration) -> Option<Element> {
+        self.with_the_keys(clock, within).await.ok().flatten()
+    }
+
+    /// The same, asked again until its app has said it: it may be anything. One
+    /// that never does is waited for once.
+    pub async fn focused_once_told(&self, clock: SessionClock, within: Duration) -> Option<Element> {
+        let looks = async {
+            loop {
+                match self.with_the_keys(clock, within).await {
+                    Ok(found) => return found,
+                    Err(NoAnswer) if self.is_mute.get() => return None,
+                    Err(NoAnswer) => sleep(LOOKS_AGAIN).await,
+                }
+            }
+        };
+        let told = timeout(HAS_SAID_IT_WITHIN, looks).await;
+        self.is_mute.set(self.is_mute.get() || told.is_err());
+        told.ok().flatten()
+    }
+
+    async fn with_the_keys(&self, clock: SessionClock, within: Duration) -> Result<Option<Element>, NoAnswer> {
         let settles_in = self.settles.get() - clock.now();
         sleep(Duration::from_secs_f64(settles_in.max(0.0))).await;
         let query = AxQuery {
             focus: Some(true),
             ..AxQuery::default()
         };
-        self.list(query, within).await?.pop()
+        self.one(query, within).await
     }
 
     /// Whether what is typed now stays unsent until a Return, of an app that can `ax.focus`. `false`: nobody can say.

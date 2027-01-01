@@ -286,7 +286,7 @@ impl Runner {
         let targets = if needs_the_keys && planned.waits_for_the_keys().await {
             // In a dry run no click gave them to a field.
             let is_text = types_a_text(cmd) && !self.parts.settings.dry_run();
-            let Some(focused) = self.focused(is_text).await else {
+            let Some(focused) = self.focused(cmd, is_text).await else {
                 return Ok(checked);
             };
             if is_text && takes_no_text(&focused) {
@@ -527,12 +527,12 @@ impl Runner {
 
     /// What has the keys now. A text also waits for the field that something
     /// just opened.
-    async fn focused(&self, is_text: bool) -> Option<Arc<Element>> {
+    async fn focused(&self, cmd: &Command, is_text: bool) -> Option<Arc<Element>> {
         let Parts { hands, clock, .. } = &self.parts;
         let is_settled = hands.report().is_new;
         let latest = clock.now() + if is_settled { 0.0 } else { FIELD_COMES_WITHIN };
         loop {
-            let focused = hands.keys().await?;
+            let focused = self.keys_for(cmd).await?;
             if !is_text || !takes_no_text(&focused) || clock.now() >= latest {
                 return Some(focused);
             }

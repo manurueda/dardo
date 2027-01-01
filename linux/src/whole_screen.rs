@@ -35,8 +35,8 @@ pub struct Reader {
 enum Question {
     /// What a click there would press.
     At([i32; 2]),
-    /// What has the keys.
-    Keys,
+    /// What has the keys. `looks`: see [`focus`].
+    Keys { looks: bool },
 }
 
 impl Reader {
@@ -51,7 +51,7 @@ impl Reader {
         self.src.until(end);
         let found = match question {
             Question::At(place) => self.at(place, picture, first)?,
-            Question::Keys => self.keys(picture),
+            Question::Keys { looks } => self.keys(looks, picture)?,
         };
         match found {
             // Somebody did not answer, so it does not say that nothing is there.
@@ -68,12 +68,15 @@ impl Reader {
         under(src, probe, &apps, &window, place, picture, first)
     }
 
-    fn keys(&mut self, picture: &Mapping) -> Option<AxNode> {
+    fn keys(&mut self, looks: bool, picture: &Mapping) -> Result<Option<AxNode>, NoAnswer> {
         let front = match &mut self.windows {
-            Some(windows) => Some(windows.window_in_front()?),
             None => None,
+            Some(windows) => match windows.window_in_front() {
+                None => return Ok(None),
+                front => front,
+            },
         };
-        focus(self.src.as_mut(), self.probe.as_ref(), front.as_ref(), picture)
+        focus(self.src.as_mut(), self.probe.as_ref(), front.as_ref(), looks, picture)
     }
 }
 
@@ -130,7 +133,8 @@ impl Accessibility for WholeScreen {
     }
 
     fn focus(&mut self, picture: &Mapping) -> Result<Option<AxNode>, String> {
-        let answer = self.ask(Question::Keys, picture, SAYS_SOON);
+        // For each picture: no app has to look for it, and none is woken.
+        let answer = self.ask(Question::Keys { looks: false }, picture, SAYS_SOON);
         Ok(answer.recv_timeout(SAYS_SOON).ok().flatten())
     }
 
@@ -141,7 +145,7 @@ impl Accessibility for WholeScreen {
                 let (x, y) = picture.to_global((x, y));
                 Question::At([x.floor() as i32, y.floor() as i32])
             }
-            One::Keys => Question::Keys,
+            One::Keys => Question::Keys { looks: true },
         };
         self.ask(question, picture, SAYS_WITHIN)
     }
@@ -208,7 +212,11 @@ mod tests {
         assert_eq!(at([120, 180]).as_deref(), Some("Go"));
         assert_eq!(at([510, 180]), None, "it has a window of another app there");
         assert_eq!(at([20, 180]), None, "no window");
-        assert_eq!(answer(&mut reader, Question::Keys), None, "another app is in front");
+        assert_eq!(
+            answer(&mut reader, Question::Keys { looks: true }),
+            None,
+            "another app is in front"
+        );
     }
 
     #[test]

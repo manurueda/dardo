@@ -29,7 +29,7 @@ use crate::hands::Report;
 const HAS_SEEN_IT_FOR: f64 = 30.0;
 
 /// What the app says, when it is asked.
-type Asked = LocalBoxFuture<'static, Option<Arc<Element>>>;
+pub(crate) type Asked = LocalBoxFuture<'static, Option<Arc<Element>>>;
 
 /// An element, as soon as somebody has said which.
 type Found = Shared<Asked>;

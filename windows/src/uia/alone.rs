@@ -41,6 +41,8 @@ pub trait Outwards {
     fn is_cut(&self) -> bool;
     /// Its app was first asked about a page a moment ago.
     fn is_new(&self) -> bool;
+    /// Only since a moment ago it has the keys, as its app says it in these words.
+    fn has_just_got_them(&self, says: &str) -> bool;
 }
 
 /// What a click on the first of them presses, and no word of what is written in
@@ -233,10 +235,28 @@ impl App for Asked<'_> {
     }
 }
 
-/// What has the keys, whatever it is. The first of them says that it has.
+/// What has the keys, whatever it is. The first of them says that it has: a
+/// browser that has not told of its page says it of its window, and a "Pay 40 €"
+/// on the page was pressed by a Return.
 pub fn focused(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Result<Option<AxNode>, NoAnswer> {
-    let nth = password(around.kinds()).unwrap_or(0);
-    unless_cut(around, tell(around, nth, start_time, &|_| ()))
+    if is_before_its_page(around) {
+        return Err(NoAnswer);
+    }
+    let kinds = around.kinds();
+    let nth = password(kinds).unwrap_or(0);
+    let found = tell(around, nth, start_time, &|_| ());
+    // So it does for a third of a second of each page that opens, and Firefox
+    // has no name for the button at first.
+    let is_browser = |kind: &UiaElement| matches!(&*kind.class_name, CHROME_CLASS | FIREFOX_CLASS);
+    if let Some(node) = found.as_ref().filter(|_| kinds.iter().any(is_browser)) {
+        let is_new = around.has_just_got_them(&format!("{} {:?}", node.role, node.title));
+        let is_a_place = matches!(&*node.role, "document" | "window" | "group");
+        // A password is covered at once.
+        if is_new && !node.secure && (is_a_place || node.title.is_none()) {
+            return Err(NoAnswer);
+        }
+    }
+    unless_cut(around, found)
 }
 
 /// Whatever is in a password field counts as that field.
@@ -529,6 +549,10 @@ mod tests {
         }
 
         fn is_new(&self) -> bool {
+            self.is_new
+        }
+
+        fn has_just_got_them(&self, _: &str) -> bool {
             self.is_new
         }
     }
@@ -1036,6 +1060,56 @@ mod tests {
         assert_eq!(is(App::new([]).focused()), told("window", "Delete it all"));
         let nameless = App::new([some(BUTTON, "")]).focused();
         assert_eq!(is(nameless), told("button", ""));
+    }
+
+    /// What each says that has the keys, as measured, when it is a "Pay 40 €" on the page.
+    #[test]
+    fn a_browser_says_nothing_of_the_keys_until_it_has_told_of_its_page() {
+        let of = |class: &str, children: Vec<UiaElement>, what: UiaElement| UiaElement {
+            class_name: class.into(),
+            children,
+            ..what
+        };
+        let page = |takes_keys: bool, on_it: Vec<UiaElement>| UiaElement {
+            takes_keys,
+            ..of("", on_it, some(DOCUMENT, "Tickets"))
+        };
+        let pay = || some(BUTTON, "Pay 40 €");
+        let (pays, tells_page) = (Ok(Some("Pay 40 €".into())), Ok(Some("Tickets".into())));
+        let silent = Err(NoAnswer);
+        let holds_it = || of(CHROME_CLASS, vec![page(false, vec![])], some(PANE, ""));
+        for (class, is_new, all, what) in [
+            (CHROME_CLASS, true, vec![holds_it()], silent.clone()),
+            (CHROME_CLASS, false, vec![holds_it()], silent.clone()),
+            (CHROME_CLASS, true, vec![pay(), page(true, vec![pay()])], pays.clone()),
+            (CHROME_CLASS, true, vec![page(true, vec![pay()])], silent.clone()),
+            // Nothing on the page has them, or it is blank for good.
+            (CHROME_CLASS, false, vec![page(true, vec![pay()])], tells_page.clone()),
+            (CHROME_CLASS, false, vec![page(true, vec![])], tells_page.clone()),
+            (FIREFOX_CLASS, true, vec![some(PANE, "")], silent.clone()),
+            (FIREFOX_CLASS, true, vec![page(true, vec![pay()])], silent.clone()),
+            (FIREFOX_CLASS, true, vec![some(BUTTON, ""), page(true, vec![])], silent),
+            (FIREFOX_CLASS, true, vec![pay(), page(true, vec![pay()])], pays.clone()),
+            (FIREFOX_CLASS, false, vec![pay(), page(true, vec![pay()])], pays),
+            (FIREFOX_CLASS, false, vec![page(true, vec![pay()])], tells_page),
+            (
+                FIREFOX_CLASS,
+                true,
+                vec![password_field(""), page(true, vec![])],
+                Ok(None),
+            ),
+            // No other app is waited for.
+            ("Notepad", true, vec![some(DOCUMENT, "Notes")], Ok(Some("Notes".into()))),
+        ] {
+            let window = of(class, vec![], some(WINDOW, "Tickets"));
+            let app = App {
+                is_new,
+                ..App::on_the_desktop(all.iter().cloned().chain([window]))
+            };
+            let found = focused(&app, &|pid| Some(pid.into()));
+            let found = found.map(|found| found.and_then(|node| node.title));
+            assert_eq!(found, what, "{class}, {is_new}: {all:?}");
+        }
     }
 
     #[test]

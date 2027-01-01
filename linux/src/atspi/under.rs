@@ -148,7 +148,12 @@ pub fn under(
 
 /// The browser that shows a page there has not told of it, as in the first moment of each page: a "Pay 40 €" on one was
 /// pressed as a place with nothing in it. A Chrome sleeps until somebody asks it as a screen reader does.
-fn is_before_its_page(src: &mut dyn Source, apps: &[ObjRef], chain: &[(ObjRef, NodeInfo)], is_waking: bool) -> bool {
+pub(super) fn is_before_its_page(
+    src: &mut dyn Source,
+    apps: &[ObjRef],
+    chain: &[(ObjRef, NodeInfo)],
+    is_waking: bool,
+) -> bool {
     let Some((first, info)) = chain.first() else {
         return false;
     };
@@ -177,7 +182,7 @@ fn is_before_its_page(src: &mut dyn Source, apps: &[ObjRef], chain: &[(ObjRef, N
 
 /// Firefox gets ready what it says of its pages once somebody asks it. The first time a "Pay 40 €" had no name yet, or the
 /// page had nothing in it there: 27 times of 28, and for 60 ms or so.
-fn is_getting_ready(src: &mut dyn Source, apps: &[ObjRef], chain: &[(ObjRef, NodeInfo)]) -> bool {
+pub(super) fn is_getting_ready(src: &mut dyn Source, apps: &[ObjRef], chain: &[(ObjRef, NodeInfo)]) -> bool {
     let is_on_a_page = chain.iter().any(|(_, info)| is_document(info.role));
     let there = &chain[0].0;
     let app = apps.iter().find(|app| app.bus == there.bus);
@@ -234,7 +239,7 @@ fn is_a_field(info: &NodeInfo) -> bool {
 }
 
 /// The same window in the words of its app.
-fn window_of(src: &mut dyn Source, apps: &[ObjRef], window: &Shown) -> Option<(ObjRef, NodeInfo)> {
+pub(super) fn window_of(src: &mut dyn Source, apps: &[ObjRef], window: &Shown) -> Option<(ObjRef, NodeInfo)> {
     for app in apps {
         for top in src.children(app).unwrap_or_default() {
             let info = src.info(&top).ok();

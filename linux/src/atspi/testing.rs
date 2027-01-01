@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use dardo_console::privacy::{ProcessProbe, TargetBinding};
 
-use super::roles::{ROLE_PAGE_TAB, ROLE_PASSWORD_TEXT, state};
+use super::roles::{ROLE_PAGE_TAB, ROLE_PASSWORD_TEXT, has_state, state};
 use super::{NodeInfo, ObjRef, Source};
 
 /// A scripted AT-SPI bus: two applications, one of them the target.
@@ -28,6 +28,7 @@ pub struct FakeBus {
     /// Who draws every window, and the applications that were told of a reader.
     pub toolkit: &'static str,
     pub is_new: bool,
+    pub lacks_it_since_now: bool,
     pub woken: Vec<ObjRef>,
     pub is_waking: bool,
     pub sleeps_on: bool,
@@ -285,6 +286,14 @@ impl Source for FakeBus {
     fn last_focused(&mut self) -> Option<ObjRef> {
         self.keys.clone()
     }
+
+    fn with_the_keys(&mut self, window: &ObjRef) -> Option<ObjRef> {
+        let inside = self.nodes.get(window)?.1.clone();
+        inside.into_iter().find_map(|one| {
+            let has_them = has_state(&self.nodes.get(&one)?.0.states, state::FOCUSED);
+            if has_them { Some(one) } else { self.with_the_keys(&one) }
+        })
+    }
     fn until(&mut self, _: Instant) {}
 
     fn is_cut(&self) -> bool {
@@ -297,6 +306,10 @@ impl Source for FakeBus {
 
     fn is_new(&mut self, _: &ObjRef) -> bool {
         self.is_new
+    }
+
+    fn lacks_it_since_now(&mut self, _: &ObjRef) -> bool {
+        self.lacks_it_since_now
     }
 
     fn is_empty(&mut self, o: &ObjRef) -> bool {

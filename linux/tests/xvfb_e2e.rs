@@ -258,6 +258,13 @@ fn the_whole_screen_tells_what_a_click_would_press_and_what_has_the_keys() {
             "{title}"
         );
     }
+    // Who begins to listen after that hears of nothing, and has the app look for it.
+    let mut late = whole_screen(DisplayServer::X11);
+    let node = asked_for("Password", || Ok(last_word(&late.one(One::Keys, &SCREEN), SAYS_WITHIN)));
+    assert_eq!(
+        (&*node.role, node.secure, node.owner),
+        ("field", true, Some(binding(APP)))
+    );
 }
 
 fn middle_of(window: &str, title: &str) -> One {

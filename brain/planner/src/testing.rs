@@ -106,6 +106,8 @@ pub struct FakeHands {
     /// What has the keys, and how often it was asked.
     pub keys: RefCell<Option<Arc<Element>>>,
     pub asked_keys: Cell<usize>,
+    /// How often somebody waited until its app had said it.
+    pub waited_for_keys: Cell<usize>,
     /// How long it takes to say what has them.
     pub tells_in: Cell<Duration>,
     /// What an app asks by the time that the judge has looked, one time after the
@@ -183,6 +185,11 @@ impl Hands for FakeHands {
             }
             keys
         })
+    }
+
+    fn keys_once_told(&self) -> LocalBoxFuture<'static, Option<Arc<Element>>> {
+        self.waited_for_keys.update(|waited| waited + 1);
+        self.keys()
     }
 
     fn can_tell(&self, _: &[Point]) -> bool {
@@ -361,6 +368,7 @@ impl World {
                 command: RefCell::default(),
                 keys: RefCell::default(),
                 asked_keys: Cell::default(),
+                waited_for_keys: Cell::default(),
                 tells_in: Cell::default(),
                 app_asks: RefCell::default(),
                 stranger: Cell::default(),

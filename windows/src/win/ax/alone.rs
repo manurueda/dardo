@@ -40,6 +40,8 @@ const READY: Duration = Duration::from_millis(500);
 
 /// Since when a program is asked about its pages: its process, and when that began.
 static ASKED: Mutex<BTreeMap<(u32, Option<u64>), Instant>> = Mutex::new(BTreeMap::new());
+/// What of a program has the keys, in its words, and since when it says so.
+static SAID: Mutex<BTreeMap<(u32, Option<u64>), (String, Instant)>> = Mutex::new(BTreeMap::new());
 
 #[derive(Clone, Copy)]
 pub(super) enum Question {
@@ -338,5 +340,18 @@ impl Outwards for Around<'_> {
         let Ok(mut asked) = ASKED.lock() else { return false };
         let since = asked.entry((pid, probe::start_time(pid))).or_insert_with(Instant::now);
         since.elapsed() < READY
+    }
+
+    fn has_just_got_them(&self, says: &str) -> bool {
+        let Some(pid) = self.kinds.first().map(|kind| kind.process_id) else {
+            return false;
+        };
+        let Ok(mut said) = SAID.lock() else { return false };
+        let now = || (says.to_owned(), Instant::now());
+        let last = said.entry((pid, probe::start_time(pid))).or_insert_with(now);
+        if last.0 != says {
+            *last = now();
+        }
+        last.1.elapsed() < READY
     }
 }
