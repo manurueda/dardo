@@ -7,6 +7,7 @@ use dardo_lines::keys::{Closes, closes, combo};
 use dardo_protocol::{Mode, NotDone};
 
 use super::ending::Ending;
+use super::shortcut::off_behind;
 use super::tab::{NAMES, listed};
 use super::{Runner, no_app, stays};
 use crate::brake::Ticket;
@@ -26,7 +27,10 @@ impl Runner {
         let root = self.desk.elements(app.pid);
         let command = find(&root, way).map_err(there_is)?;
         if command.is_disabled {
-            return Err(Refusal::new(NotDone::ElementDisabled));
+            return Err(match scope.mode == Mode::Background && !self.is_front(app) {
+                true => off_behind(),
+                false => Refusal::new(NotDone::ElementDisabled),
+            });
         }
         // It is done in the window with the keys.
         if scope.mode == Mode::Background {

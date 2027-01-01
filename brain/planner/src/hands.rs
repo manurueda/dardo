@@ -82,6 +82,8 @@ pub struct Ran {
     pub was_open: bool,
     /// What a list says since the line picked something in its menu.
     pub chosen: Option<String>,
+    /// The app has the command of these keys off behind the windows. At most its page took them.
+    pub only_page: bool,
 }
 
 pub trait Hands {

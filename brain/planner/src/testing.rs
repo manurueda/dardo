@@ -92,6 +92,8 @@ pub struct FakeHands {
     pub is_late: Cell<bool>,
     /// What the next line is to open is open already.
     pub is_open: Cell<bool>,
+    /// The keys of the next line are for a page alone.
+    pub only_page: Cell<bool>,
     /// What the list says in whose menu the next line picks something.
     pub chosen: Cell<Option<&'static str>>,
     /// What a click anywhere would press, and how often it was asked.
@@ -236,6 +238,7 @@ impl Hands for FakeHands {
                 is_late: self.is_late.take(),
                 was_open: self.is_open.take(),
                 chosen: self.chosen.take().map(str::to_owned),
+                only_page: self.only_page.take(),
             })
         })
     }
@@ -350,6 +353,7 @@ impl World {
                 stays_behind: Cell::default(),
                 is_late: Cell::default(),
                 is_open: Cell::default(),
+                only_page: Cell::default(),
                 chosen: Cell::default(),
                 there: RefCell::default(),
                 asked_there: Cell::default(),

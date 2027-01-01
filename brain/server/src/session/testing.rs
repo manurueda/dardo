@@ -345,6 +345,8 @@ pub struct App {
     pub tells_in: Cell<Duration>,
     /// What a line opens does not come to the front.
     pub stays_behind: Cell<bool>,
+    /// At most a page takes the keys of a line.
+    pub only_page: Cell<bool>,
     /// The gray of an app that it is to show by itself. `None`: that has no window.
     pub alone: Cell<Option<u8>>,
     /// What is at work on the computer and ends by itself.
@@ -417,7 +419,9 @@ impl App {
                     self.focused.replace(Some(field));
                 }
                 let behind = self.stays_behind.get().then(|| json!({"stayed_behind": true}));
-                let observed = self.unread.get().map(|_| json!({"unread": true})).or(behind);
+                let only_page = self.only_page.get().then(|| json!({"only_page": true}));
+                let observed = self.unread.get().map(|_| json!({"unread": true}));
+                let observed = observed.or(behind).or(only_page);
                 let result = json!({
                     "cmd_id": data["cmds"][0]["cmd_id"], "ok": error.is_none(), "at": 1.0, "error": error,
                     "observed": observed,
@@ -697,6 +701,7 @@ impl World {
             fails: RefCell::default(),
             stays_unsent: Cell::default(),
             stays_behind: Cell::default(),
+            only_page: Cell::default(),
             alone: Cell::default(),
             unread: Cell::default(),
             has_a_box: Cell::default(),

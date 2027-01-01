@@ -357,6 +357,8 @@ impl Instant {
             | How::Chose(_)
             | How::InNoPicture
             | How::WouldAsk => None,
+            // Nobody knows whether the page did anything.
+            How::OnlyPage => Some(unknown(NotDone::NotInBackground.as_str(), Some(self.did(line)))),
             // What stands there is for a model. A code has its words.
             How::Denied(why) if NotDone::of(why).is_none() => {
                 Some(failed(who_said_no(why, &texts.orders.why).unwrap_or(says.denied)))
@@ -749,6 +751,19 @@ mod tests {
         say(&world, "go to the address").await;
         say(&world, "close it").await;
         assert_eq!(model.sent.borrow().len(), 2);
+    }
+
+    /// Behind the windows a browser does nothing with the keys of a command that is dim there.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_model_looks_when_at_most_a_page_took_the_keys() {
+        let answers = ["done \"No tab came.\"\n"];
+        let (world, model) = World::planning(json!({"mode": "background"}), answers);
+        in_front(&world, "Google Chrome");
+        world.app.only_page.set(true);
+        say(&world, "new tab").await;
+        assert_eq!(world.app.lines()[0], "press cmd+t");
+        assert_eq!(model.sent.borrow().len(), 1);
+        assert!(world.app.heard("error").is_empty());
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]

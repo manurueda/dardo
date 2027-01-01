@@ -237,8 +237,10 @@ impl Runner {
         let events = self.plan(fitted.as_ref().unwrap_or(action));
         chords::check(&events, &self.held, true)?;
         self.stays_behind(&events, process.pid)?;
+        let only_page = self.only_for_a_page(fitted.as_ref().unwrap_or(action), process)?;
         let Action::Trace(_) = action else {
-            return self.send(&events, Route::all(To::Process(process.pid)), None, ticket);
+            let done = self.send(&events, Route::all(To::Process(process.pid)), None, ticket)?;
+            return Ok(Done { only_page, ..done });
         };
         let clicked = action.place().and_then(|at| self.desk.clicked_in(process.pid, at));
         self.drawn_in = clicked.map(|window| window.id);

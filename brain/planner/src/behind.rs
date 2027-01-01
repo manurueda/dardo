@@ -39,6 +39,10 @@ pub fn unseen(works_in: &WorksIn) -> Option<String> {
 pub const STAYED_BEHIND: &str = "ok, but it stays behind the other windows: Background is on. No line brings it to the \
                                  front. Work in it there. At the end the user gets a button that shows it: if they \
                                  only asked to see it, say that it is open";
+
+/// For a model, beside keys that no command of the app took.
+pub const ONLY_PAGE: &str = "ok, but the app has that command off behind the windows: at most its page did \
+                             something with the keys. Look for it before you say that it is done";
 /// For the same, when the user was told already.
 pub const WHY_BEHIND: &str = "That is open, but behind the other windows: Background is on, and no line brings it to \
                               the front. They get a button that shows it.";

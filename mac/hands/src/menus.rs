@@ -1,10 +1,11 @@
 //! The commands in the menus of an app: read there, and chosen, without a menu that opens.
 
+use std::collections::VecDeque;
 use std::iter;
 use std::time::Instant;
 
 use dardo_lines::called::plain;
-use dardo_lines::keys::{Key, joined, key};
+use dardo_lines::keys::{Key, joined, key, unside};
 use dardo_lines::way::titles;
 use dardo_system::{Attribute, Handle};
 
@@ -137,6 +138,38 @@ fn called<'a>(title: &str, items: &'a [Item]) -> Option<&'a Item> {
     };
     let fitting = items.iter().filter_map(|item| Some((fit(item)?, item)));
     fitting.min_by_key(|(fit, _)| *fit).map(|(_, item)| item)
+}
+
+/// Whether the command that these keys run is dim, and no other runs with them. Behind the windows
+/// of another app, neither the keys nor a press in the menu do anything then. `false` also when no
+/// menu has them, or none was found by then.
+pub(crate) fn is_off(app: &Handle, keys: &[Key], until: Instant) -> bool {
+    let is_down = |name: &Key| keys.iter().any(|key| unside(key) == *name);
+    let down = ["cmd", "control", "option", "shift"].into_iter().filter(is_down);
+    let wanted = joined(&down.chain(keys.last().copied()).collect::<Vec<Key>>());
+    let menus = bar(app).into_iter().enumerate();
+    // From the menu of the app itself the services of all others open.
+    let menus = menus.filter_map(|(place, item)| Some((item.menu?, place > 0)));
+    let mut menus: VecDeque<_> = menus.collect();
+    let mut is_off = false;
+    while let Some((menu, goes_deeper)) = menus.pop_front() {
+        for item in menu.children() {
+            if Instant::now() >= until {
+                return is_off;
+            }
+            let Some(Item { command, menu }) = Item::read(item, &[]) else {
+                continue;
+            };
+            if command.keys.as_ref() == Some(&wanted) {
+                if !command.is_disabled {
+                    return false;
+                }
+                is_off = true;
+            }
+            menus.extend(menu.filter(|_| goes_deeper).map(|menu| (menu, true)));
+        }
+    }
+    is_off
 }
 
 /// The menus of the app. The first in the bar is the same in every app, and none of its own.

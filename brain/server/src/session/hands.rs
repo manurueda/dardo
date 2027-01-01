@@ -402,6 +402,7 @@ impl Hands for RunHands {
                 is_late: self.mode == Mode::Drive && is_observed(&result, "stayed_behind"),
                 was_open: is_observed(&result, "was_open"),
                 chosen: chosen(&result),
+                only_page: is_observed(&result, "only_page"),
             })
         })
     }
@@ -1037,6 +1038,19 @@ mod tests {
         ] {
             let ran = World::new(mode).run(&line("open \"Notes\""), observed).unwrap();
             assert_eq!((ran.stayed_behind, ran.is_late), (stayed_behind, is_late), "{mode}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_app_says_that_at_most_a_page_took_the_keys() {
+        for (observed, only_page) in [
+            (json!({"only_page": true}), true),
+            (json!({"only_page": 1}), false),
+            (json!({"unread": true}), false),
+            (json!(null), false),
+        ] {
+            let ran = World::new("background").run(&line("press cmd+p"), observed).unwrap();
+            assert_eq!(ran.only_page, only_page);
         }
     }
 

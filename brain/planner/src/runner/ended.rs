@@ -119,6 +119,8 @@ impl Runner {
             How::WasOpen
         } else if let Some(says) = &ran.chosen {
             How::Chose(says.clone())
+        } else if ran.only_page {
+            How::OnlyPage
         } else if matches!(&cmd.verb, Verb::Open { name, .. } if part_of(name).as_ref().is_some_and(Part::is_no_window))
         {
             How::InNoPicture

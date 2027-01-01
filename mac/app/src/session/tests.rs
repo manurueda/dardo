@@ -1694,6 +1694,42 @@ async fn the_brain_hears_that_an_app_stays_behind_in_background() {
     }
 }
 
+/// It said that it had printed the page, and no browser does that behind the windows.
+#[tokio::test(flavor = "local")]
+async fn the_brain_hears_that_at_most_a_page_took_the_keys() {
+    let mut world = World::new(|settings| settings.mode = Mode::Background);
+    let chat = Place::App("/Applications/Chat.app".into());
+    world.workspace.knows("chat", chat);
+    world.workspace.opens_in(CHAT, "Chat");
+    world.workspace.browses_with("/Applications/Chat.app");
+    world.desk.open_window(2, CHAT, SCREEN);
+    let element = |role: &str| FakeElement::new(role).of(CHAT);
+    let menu = |title: &str, items: &[Arc<FakeElement>]| {
+        let menu = element("AXMenu").around(items);
+        element("AXMenuBarItem").titled(title).around(&[menu])
+    };
+    let print = element("AXMenuItem").titled("Print…");
+    let print = print.with("AXMenuItemCmdChar", Attribute::Text("P".into()));
+    let print = print.with("AXEnabled", Attribute::Flag(false));
+    let bar = element("AXMenuBar").around(&[menu("Apple", &[]), menu("File", &[print])]);
+    let app = element("AXApplication").with("AXMenuBar", Attribute::Element(bar));
+    world.desk.describe(CHAT, app);
+    world.desk.bring_forward(EDITOR);
+    for (line, observed) in [
+        ("open \"Chat\"", Some(json!({"stayed_behind": true}))),
+        ("press cmd+p", Some(json!({"only_page": true}))),
+        ("press cmd+k", None),
+    ] {
+        world.line("c_1", line);
+        let result = world.result().await;
+        assert_eq!(
+            (result.ok, result.observed.map(Value::Object)),
+            (true, observed),
+            "{line}"
+        );
+    }
+}
+
 /// Its windows are like those of any other app.
 #[tokio::test(flavor = "local")]
 async fn the_brain_hears_that_a_window_of_dardo_is_in_front() {

@@ -6,7 +6,7 @@ use std::fmt;
 use dardo_lines::quote;
 use dardo_protocol::NotDone;
 
-use crate::behind::STAYED_BEHIND;
+use crate::behind::{ONLY_PAGE, STAYED_BEHIND};
 use crate::journal::without_tabs;
 use crate::reaction::Posted;
 
@@ -26,6 +26,9 @@ pub enum How {
     Chose(String),
     /// It shows the user something that no picture of the screen has.
     InNoPicture,
+    /// Its keys run a command that the app has off behind the windows. Its page may have done
+    /// something with them.
+    OnlyPage,
     /// It ran in a dry run, where nobody is asked. Outside one the user would
     /// have been.
     WouldAsk,
@@ -56,6 +59,7 @@ impl fmt::Display for How {
                 quote(says)
             ),
             How::InNoPicture => f.write_str("ok, they have it before them, and the pictures you get leave it out"),
+            How::OnlyPage => f.write_str(ONLY_PAGE),
             How::WouldAsk => f.write_str("ok, would ask user"),
             How::Skipped(why) => f.write_str(why),
             // Nobody said no to it, and why it waits is for whoever writes it again.
@@ -97,6 +101,7 @@ impl Ended {
                 | How::WasOpen
                 | How::Chose(_)
                 | How::InNoPicture
+                | How::OnlyPage
                 | How::WouldAsk
         )
     }

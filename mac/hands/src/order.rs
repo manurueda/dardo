@@ -118,6 +118,9 @@ pub struct Done {
     pub was_open: bool,
     /// What a list says since something was picked in its menu.
     pub chosen: Option<String>,
+    /// The command that its app has for these keys is off behind the windows. At most a page of it
+    /// did something with them.
+    pub only_page: bool,
 }
 
 impl Done {
@@ -130,6 +133,7 @@ impl Done {
             stayed_behind: false,
             was_open: false,
             chosen: None,
+            only_page: false,
         }
     }
 }

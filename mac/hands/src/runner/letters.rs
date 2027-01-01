@@ -241,7 +241,7 @@ impl Runner {
     }
 
     /// Of an app that does not say it, as Safari behind the windows, what was clicked last.
-    fn with_keys(&self, app: i32) -> Option<Handle> {
+    pub(super) fn with_keys(&self, app: i32) -> Option<Handle> {
         let focused = self.desk.elements(app).focused();
         let focused = focused.map(|focused| box_of(&focused).unwrap_or(focused));
         focused.or_else(|| self.clicked_in(app))

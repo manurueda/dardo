@@ -488,8 +488,9 @@ fn seen(done: &Done) -> Observed {
     let behind = done.stayed_behind.then(|| ("stayed_behind".into(), json!(true)));
     let was_open = done.was_open.then(|| ("was_open".into(), json!(true)));
     let chosen = done.chosen.as_ref().map(|says| ("chosen".into(), json!(says)));
+    let only_page = done.only_page.then(|| ("only_page".into(), json!(true)));
     let seen = opened.into_iter().chain(unread).chain(behind).chain(was_open);
-    (done.at, seen.chain(chosen).collect())
+    (done.at, seen.chain(chosen).chain(only_page).collect())
 }
 
 /// What the brain hears of that. The list comes also when nothing is in it: without one it takes it that nothing went

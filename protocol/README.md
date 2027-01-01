@@ -302,6 +302,12 @@ In `drive`, `open` goes to the tab or the window that has the page of a link ope
 or a name that no app has. Then the app says `was_open` in `observed`, so that no
 model waits for something to load, or opens it once more.
 
+Many commands of an app are for the window that has the user's keys. Behind the windows of another
+app there is none, and the menus show them dim: then neither their keys nor a press in the menu do
+anything. The app presses nothing there and says `not_in_background`. A page hears the keys before
+the menus do and may do something of its own, so in a browser they go out, and `only_page` in
+`observed` says that nothing else can have taken them.
+
 A page may write what is chosen in a list so that no picture shows it, black on
 black. When a line has picked something in the menu of a list, an app that can read
 the list says in `chosen` of `observed` what it says then. A browser takes the choice
