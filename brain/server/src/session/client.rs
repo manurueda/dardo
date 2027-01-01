@@ -130,6 +130,10 @@ pub struct Client {
     found: Waiting<AxResult>,
 }
 
+/// The app that has a place of the screen did not say what is there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NoAnswer;
+
 /// What they are saying, in the open conversation or with the talk keys.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 enum Talks {
@@ -717,13 +721,16 @@ impl Client {
         self.whole(query, within).await
     }
 
-    /// What a click there would press, of an app that can `ax.at`.
-    pub async fn under(&self, at: AxPlace) -> Option<Element> {
+    /// What a click there would press, of an app that can `ax.at`. An error: nobody gave an answer, and it may be
+    /// anything.
+    pub async fn under(&self, at: AxPlace) -> Result<Option<Element>, NoAnswer> {
         let query = AxQuery {
             at: Some(at),
             ..AxQuery::default()
         };
-        self.list(query, NAMES_WITHIN).await?.pop()
+        let told = self.ask(query, NAMES_WITHIN).await;
+        let told = told.filter(|told| told.silent != Some(true));
+        Ok(read(told.ok_or(NoAnswer)?).pop())
     }
 
     /// What is in the closed menus there, also what is dim, of an app that can

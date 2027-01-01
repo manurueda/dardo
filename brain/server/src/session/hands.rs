@@ -11,7 +11,7 @@ use base64::prelude::BASE64_STANDARD;
 use dardo_gate::rules::{DANGEROUS, TOO_MUCH};
 use dardo_gate::{Action, Ask, AskedFor, Came, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
-use dardo_kernel::{Frame, FrameRing, SessionClock};
+use dardo_kernel::{Frame, FrameRing, Platform, SessionClock};
 use dardo_lines::{Area, Command, Element, Hold, Page, Point, Verb, clean, sent};
 use dardo_planner::{
     Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, Unseen, may_bring_another_page, moves_focus,
@@ -220,7 +220,16 @@ impl Hands for RunHands {
         }
         let client = self.client.clone();
         let frame_seq = frame.seq as u32;
-        Box::pin(async move { client.under(AxPlace { x, y, frame_seq }).await.map(Arc::new) })
+        // The app for the Mac does not tell one from the other.
+        let tells_silence = self.terms.platform != Platform::Macos;
+        Box::pin(async move {
+            let found = client.under(AxPlace { x, y, frame_seq }).await;
+            let silent = Element {
+                is_silent: true,
+                ..Element::default()
+            };
+            found.unwrap_or_else(|_| tells_silence.then_some(silent)).map(Arc::new)
+        })
     }
 
     fn command(&self, way: String) -> LocalBoxFuture<'static, Option<Arc<Element>>> {
@@ -696,14 +705,16 @@ mod tests {
 
         /// Its lines are for what they want of this.
         fn working_for(theirs: Rc<Asked>, capabilities: &[&str], mode: &str) -> World {
+            World::agreed(theirs, json!({"mode": mode, "capabilities": capabilities}))
+        }
+
+        fn agreed(theirs: Rc<Asked>, mut asked: Value) -> World {
             let (out, app) = unbounded_channel();
             let clock = SessionClock::start();
             let wire = Wire::new("s".into(), clock, out);
             let client = Rc::new(Client::new(wire.into(), Arc::default(), Shared::default()));
-            let asked = json!({
-                "mode": mode, "modes": ["dry-run", "background", "drive", "guide"], "drive_consent": true,
-                "capabilities": capabilities,
-            });
+            asked["modes"] = json!(["dry-run", "background", "drive", "guide"]);
+            asked["drive_consent"] = json!(true);
             let asked = serde_json::from_value(asked).unwrap();
             let terms = Terms::agree(asked, true, &Config::default()).unwrap();
             let mut frame = Frame::new(*b"a frame", 100, 80, 0.0);
@@ -808,12 +819,38 @@ mod tests {
         };
         let (found, ()) = join(there, answer).await;
         assert_eq!(found.unwrap().title, "OK", "only its words");
-        let there = world.hands.under((40, 60), &world.frame);
-        assert_eq!(there.await, None, "it does not answer");
-        world.heard();
         let mut silent = World::new("drive");
         assert_eq!(silent.hands.under((40, 60), &silent.frame).await, None);
         assert!(silent.heard().is_empty());
+    }
+
+    /// Firefox gave no answer about a page that had just opened, which was taken for a place with nothing in it.
+    #[tokio::test(start_paused = true)]
+    async fn on_a_pc_a_place_whose_app_gives_no_answer_is_no_empty_one() {
+        let (empty, silent) = (json!({"elements": []}), json!({"elements": [], "silent": true}));
+        for (platform, says, is_silent) in [
+            ("windows", Some(&silent), Some(true)),
+            ("linux", Some(&silent), Some(true)),
+            ("windows", None, Some(true)),
+            ("windows", Some(&empty), None),
+            ("linux", Some(&empty), None),
+            // Its app tells neither from the other.
+            ("macos", Some(&empty), None),
+            ("macos", None, None),
+        ] {
+            let asked = json!({"platform": platform, "mode": "drive", "capabilities": ["ax.at"]});
+            let mut world = World::agreed(Rc::default(), asked);
+            let there = world.hands.under((40, 60), &world.frame);
+            let answer = async {
+                tokio::task::yield_now().await;
+                let query = world.heard_of("ax.query").remove(0);
+                let Some(mut says) = says.cloned() else { return };
+                says["query_id"] = query["query_id"].clone();
+                world.client.listed(serde_json::from_value(says).unwrap());
+            };
+            let (found, ()) = join(there, answer).await;
+            assert_eq!(found.map(|found| found.is_silent), is_silent, "{platform}: {says:?}");
+        }
     }
 
     #[tokio::test(start_paused = true)]

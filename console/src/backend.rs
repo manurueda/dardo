@@ -59,7 +59,7 @@ pub trait Accessibility {
     /// The same, or another element of whatever app, for the brain. It takes no time: what
     /// a busy app says comes later, up to [`SAYS_WITHIN`].
     fn one(&mut self, _which: One, _picture: &Mapping) -> Answer {
-        channel().1
+        nothing()
     }
 }
 
@@ -75,8 +75,19 @@ pub enum One {
 }
 
 /// What an app has said by now, as it can hang halfway, and at last all of it: then nobody is left who could send more.
-/// `None`, or nothing at all: nobody can say.
+/// `None`: nothing there takes a click, or this system can never tell. Not even that: [`NoAnswer`].
 pub type Answer = Receiver<Option<AxNode>>;
+
+/// An app does not say what is there, or not in time. That is no empty place: it may be anything.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NoAnswer;
+
+/// That of somebody who knows at once that there is nothing to tell.
+fn nothing() -> Answer {
+    let (tell, answer) = channel();
+    let _ = tell.send(None);
+    answer
+}
 
 /// How long an app has to say what an element is. The brain waits for 1.5 s, and asks
 /// nobody about a "Delete" whose name came later.

@@ -9,7 +9,7 @@ use dardo_protocol::brain::{AxElement, AxResult, FrameMeta};
 use dardo_protocol::{AxPlace, AxQuery, Mode, ev};
 
 use super::{Client, Terms};
-use crate::backend::{Answer, Backends, One, SAYS_SOON, SAYS_WITHIN, last_word};
+use crate::backend::{Answer, Backends, NoAnswer, One, SAYS_SOON, SAYS_WITHIN, last_word};
 use crate::plan::Mapping;
 use crate::privacy::{
     AxNode, CapturePlan, can_be_read, element_table, owner_at, plan_capture, pressed_at, told_alone, without_secrets,
@@ -46,8 +46,8 @@ struct Look {
 pub(super) struct Silent {
     query: AxQuery,
     answer: Answer,
-    /// What it said first counts if it hangs then.
-    said: Option<AxNode>,
+    /// What it said first counts if it hangs then. `None`: not a word yet.
+    said: Option<Option<AxNode>>,
     until: Instant,
 }
 
@@ -231,7 +231,7 @@ impl Client {
         for mut app in mem::take(&mut self.silent) {
             let more = loop {
                 match app.answer.try_recv() {
-                    Ok(said) => app.said = said,
+                    Ok(said) => app.said = Some(said),
                     Err(more) => break more,
                 }
             };
@@ -239,9 +239,9 @@ impl Client {
                 self.silent.push(app);
                 continue;
             }
-            let found = app.said.map(|found| self.as_told(&found));
-            self.keep_in_mind(&app.query, found.as_ref());
-            self.tell_of(&app.query, Vec::from_iter(found), false);
+            let said = app.said.ok_or(NoAnswer);
+            let found = said.map(|said| said.map(|found| self.as_told(&found)));
+            self.tell_of_one(&app.query, found);
         }
         (!self.silent.is_empty()).then(|| now + LISTENS_EVERY)
     }
@@ -264,7 +264,7 @@ impl Client {
     pub(super) fn under(&mut self, at: AxPlace) -> Option<AxElement> {
         // Of an app that it is bound to there is the list.
         if self.terms.scope.app().is_some() {
-            return self.listed_at(at);
+            return self.listed_at(at).ok().flatten();
         }
         let found = last_word(&self.ask_the_app(Some(at)), SAYS_SOON)?;
         Some(self.as_told(&found))
@@ -272,19 +272,18 @@ impl Client {
 
     /// What a click there would press of the app that it is bound to. `None`: nothing
     /// of its list is there, or the window of another one lies on it.
-    fn listed_at(&mut self, AxPlace { x, y, frame_seq }: AxPlace) -> Option<AxElement> {
-        let picture = *self.shown.find(frame_seq)?;
+    fn listed_at(&mut self, AxPlace { x, y, frame_seq }: AxPlace) -> Result<Option<AxElement>, NoAnswer> {
+        let picture = *self.shown.find(frame_seq).ok_or(NoAnswer)?;
         // In the background it does not matter what lies on it.
         if self.terms.mode != Mode::Background {
             let windows = self.backends.capture.windows();
             let owner = owner_at(&windows, picture.to_global((x, y)));
             if owner != self.terms.scope.binding() {
-                return None;
+                return Ok(None);
             }
         }
-        // An app that refuses to tell is one that does not say.
-        let (table, _) = self.elements(picture).ok()??;
-        pressed_at(table, (x, y))
+        let listed = self.elements(picture).map_err(|_| NoAnswer)?;
+        Ok(listed.and_then(|(table, _)| pressed_at(table, (x, y))))
     }
 
     /// The app by a name, one element, or all of the app that it is bound to.
@@ -310,24 +309,46 @@ impl Client {
             }
             // There is its list, and nothing of any other is read.
             (None, _) if is_one => {
-                let found = query.at.and_then(|at| self.listed_at(at));
-                self.keep_in_mind(query, found.as_ref());
-                (Vec::from_iter(found), false)
+                let found = query.at.map_or(Ok(None), |at| self.listed_at(at));
+                self.tell_of_one(query, found);
+                return Ok(());
             }
             (None, Some(picture)) => self.elements(picture)?.unwrap_or_default(),
             (None, None) => (vec![], true),
         };
-        self.tell_of(query, elements, more);
+        let truncated = more.then_some(true);
+        self.tell_of(
+            query,
+            AxResult {
+                elements,
+                truncated,
+                ..AxResult::default()
+            },
+        );
         Ok(())
     }
 
-    fn tell_of(&self, query: &AxQuery, elements: Vec<AxElement>, more: bool) {
-        let list = AxResult {
+    /// What a click there would press, or what has the keys.
+    fn tell_of_one(&mut self, query: &AxQuery, found: Result<Option<AxElement>, NoAnswer>) {
+        let silent = found.is_err().then_some(true);
+        let found = found.ok().flatten();
+        self.keep_in_mind(query, found.as_ref());
+        let elements = Vec::from_iter(found);
+        self.tell_of(
+            query,
+            AxResult {
+                elements,
+                silent,
+                ..AxResult::default()
+            },
+        );
+    }
+
+    fn tell_of(&self, query: &AxQuery, found: AxResult) {
+        let found = AxResult {
             query_id: query.query_id.clone(),
-            elements,
-            truncated: more.then_some(true),
-            ..AxResult::default()
+            ..found
         };
-        self.link.wire.tell(ev::AX_RESULT, &list);
+        self.link.wire.tell(ev::AX_RESULT, &found);
     }
 }

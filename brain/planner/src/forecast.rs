@@ -144,17 +144,24 @@ impl Planned {
 
     /// Where it lands, once the app has said what is there.
     pub async fn landing(&self) -> Landing {
-        let mut targets = vec![];
-        for found in join_all(self.targets.iter().cloned()).await.into_iter().flatten() {
-            if !targets.contains(&found) {
-                targets.push(found);
-            }
-        }
         Landing {
-            targets,
             held: self.held.clone(),
+            ..as_told(join_all(self.targets.iter().cloned()).await)
         }
     }
+}
+
+/// Where a line lands, by what the apps said of each place.
+pub fn as_told(told: Vec<Option<Arc<Element>>>) -> Landing {
+    let mut landing = Landing::default();
+    for found in told.into_iter().flatten() {
+        if found.is_silent {
+            landing.silent = true;
+        } else if !landing.targets.contains(&found) {
+            landing.targets.push(found);
+        }
+    }
+    landing
 }
 
 #[derive(Debug)]

@@ -1217,6 +1217,39 @@ async fn a_place_without_a_name_is_looked_at_again_before_anybody_is_asked() {
     }
 }
 
+/// Firefox gave no answer about a page that had just opened, and "Pay 40 €" on it was pressed without a question. Of
+/// what it says a few seconds later nobody is asked more than of any other place.
+#[tokio::test(start_paused = true)]
+async fn they_are_asked_about_a_place_whose_app_stays_silent() {
+    let silent = || Element {
+        is_silent: true,
+        ..Element::default()
+    };
+    let (pay, report) = (element("AXButton", "Pay 40 €"), element("AXLink", "Open the report"));
+    let unnamed = "Press something without a name?";
+    for (told, after, asked) in [
+        (Some(silent()), 1, &[unnamed][..]),
+        (Some(pay.clone()), 2, &["Pay 40 €? Say “yes, pay”"]),
+        (Some(report.clone()), 2, &[]),
+        // Nothing there takes a click, and its app says so.
+        (None, 2, &[]),
+        (Some(report), 60, &[unnamed]),
+        (Some(pay), 60, &[unnamed]),
+    ] {
+        let world = World::new(settings());
+        world.user.asked_for.replace(AskedFor::in_words("open the report"));
+        world.hands.there.replace(Some(Arc::new(silent())));
+        let what = format!("{told:?} after {after} s");
+        let tells = async {
+            sleep(Duration::from_secs(after)).await;
+            world.hands.there.replace(told.map(Arc::new));
+        };
+        join(on(&world, &["click 10 10"]), tells).await;
+        assert_eq!(*world.user.asked.borrow(), asked, "{what}");
+        assert_eq!(world.hands.ran().len(), 1, "{what}");
+    }
+}
+
 /// They think for an hour, and something else may be there by then.
 #[tokio::test(start_paused = true)]
 async fn what_they_pay_with_is_looked_at_again_before_it_is_pressed() {

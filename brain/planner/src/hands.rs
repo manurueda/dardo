@@ -91,7 +91,7 @@ pub trait Hands {
     /// act; nothing is posted yet.
     fn begin(&self, cmd: &Command, frame: &Frame) -> LineId;
 
-    /// What a click there would press, when the client can tell.
+    /// What a click there would press, when the client can tell. [Silent](Element::is_silent): its app does not say.
     fn under(&self, at: Point, frame: &Frame) -> LocalBoxFuture<'static, Option<Arc<Element>>>;
 
     /// The command of a closed menu, by the way to it, when the client can tell.

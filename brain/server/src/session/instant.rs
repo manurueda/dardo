@@ -547,7 +547,7 @@ impl Named {
         };
         let frame_seq = frame.seq as u32;
         let there = place.client.under(AxPlace { x, y, frame_seq }).await;
-        there.is_some_and(|there| is_still(control, &there))
+        there.is_ok_and(|there| there.is_some_and(|there| is_still(control, &there)))
     }
 }
 

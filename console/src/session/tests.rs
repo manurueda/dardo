@@ -513,25 +513,28 @@ fn an_app_that_refuses_to_tell_of_an_element_ends_nothing() {
     }
 }
 
+/// An app that answers when the test lets it.
+#[derive(Clone, Default)]
+struct Busy(Rc<RefCell<Vec<Sender<Option<AxNode>>>>>);
+
+impl Accessibility for Busy {
+    fn tree(&mut self, _: TargetBinding, _: &Mapping) -> Result<Vec<AxNode>, String> {
+        Ok(vec![])
+    }
+    fn act(&mut self, _: TargetBinding, _: &AxElement, _: &Deed) -> Result<(), String> {
+        Ok(())
+    }
+    fn one(&mut self, _: One, _: &Mapping) -> Answer {
+        let (says, answer) = channel();
+        self.0.borrow_mut().push(says);
+        answer
+    }
+}
+
 /// Without its name nobody would be asked about a "Delete", so it is worth waiting for. The brain
 /// waits, and nothing else does.
 #[test]
 fn what_a_busy_app_says_comes_later_and_meanwhile_everything_goes_on() {
-    #[derive(Clone, Default)]
-    struct Busy(Rc<RefCell<Vec<Sender<Option<AxNode>>>>>);
-    impl Accessibility for Busy {
-        fn tree(&mut self, _: TargetBinding, _: &Mapping) -> Result<Vec<AxNode>, String> {
-            Ok(vec![])
-        }
-        fn act(&mut self, _: TargetBinding, _: &AxElement, _: &Deed) -> Result<(), String> {
-            Ok(())
-        }
-        fn one(&mut self, _: One, _: &Mapping) -> Answer {
-            let (says, answer) = channel();
-            self.0.borrow_mut().push(says);
-            answer
-        }
-    }
     let app = Busy::default();
     let mut world = with(Mode::Drive, None, Platform::Linux, |backends| {
         backends.ax = Box::new(app.clone());
@@ -580,6 +583,47 @@ fn what_a_busy_app_says_comes_later_and_meanwhile_everything_goes_on() {
     assert!(asked[0].send(None).is_err(), "nobody waits for it any more");
     world.wait(SAYS_WITHIN);
     assert_eq!(told(&mut world), []);
+}
+
+/// Firefox gave no answer about a "Pay 40 €" on a page that had just opened, and the brain heard of a place with nothing
+/// in it: it was pressed without a question.
+#[test]
+fn an_app_that_gives_no_answer_is_told_apart_from_a_place_with_nothing_in_it() {
+    let button = || Some(node("button", "Pay 40 €", [300, 100, 80, 30]));
+    for query in [json!({"at": {"x": 1, "y": 1, "frame_seq": 1}}), json!({"focus": true})] {
+        // What the app says one after the other, and whether it hangs then.
+        for (says, hangs, title, silent) in [
+            (vec![], true, Value::Null, json!(true)),
+            (vec![], false, Value::Null, json!(true)),
+            (vec![None], false, Value::Null, Value::Null),
+            (vec![button()], false, json!("Pay 40 €"), Value::Null),
+            (vec![button()], true, json!("Pay 40 €"), Value::Null),
+        ] {
+            let app = Busy::default();
+            let mut world = with(Mode::Drive, None, Platform::Windows, |backends| {
+                backends.ax = Box::new(app.clone());
+            })
+            .at_work();
+            let mut asks = query.clone();
+            asks["query_id"] = json!("q");
+            world.brain.say("ax.query", asks);
+            world.client.pump(Duration::ZERO).unwrap();
+            let asked = app.0.take();
+            let case = format!("{query}: {says:?}, hangs: {hangs}");
+            says.into_iter().for_each(|said| asked[0].send(said).unwrap());
+            match hangs {
+                true => world.wait(SAYS_WITHIN),
+                false => drop(asked),
+            }
+            world.client.pump(Duration::ZERO).unwrap();
+            let told = world.brain.told("ax.result").remove(0);
+            assert_eq!(
+                (&told["elements"][0]["title"], &told["silent"]),
+                (&title, &silent),
+                "{case}"
+            );
+        }
+    }
 }
 
 /// By the list of the app that they picked. What has the keys may be of another

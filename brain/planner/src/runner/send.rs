@@ -21,7 +21,7 @@ use tokio::time::{sleep, timeout};
 
 use super::ended::{came_to_nothing, greyed_out, not_seen};
 use super::{Miss, Parts, Runner, Step};
-use crate::forecast::{Planned, may_take_none, takes_no_text, text_of, types_a_text, uses_keys};
+use crate::forecast::{Planned, as_told, may_take_none, takes_no_text, text_of, types_a_text, uses_keys};
 use crate::hands::{Copied, Hands, Line, LineId, Ran};
 use crate::reaction::Before;
 use crate::refusal::{self, Refusal, lets_go};
@@ -40,6 +40,8 @@ const A_PICTURE_COMES_WITHIN: Duration = Duration::from_millis(1500);
 /// How long an app may take to say that a field has the keys which the click before the text has opened, in seconds.
 /// The drawing programs in a browser have such fields. A look of the model takes four times as long and more.
 const TELLS_OF_IT_WITHIN: f64 = 0.3;
+/// How long an app that gave no answer is asked again what is at a place, in seconds, before the user is.
+const ANSWERS_WITHIN: f64 = 5.0;
 /// How long an app may take to say that what they pay with is still there, in seconds.
 const TELLS_WITHIN: f64 = 1.0;
 /// How long a page may take to turn a button on after its box was ticked, in
@@ -293,6 +295,10 @@ impl Runner {
             vec![focused]
         } else if checked.own {
             self.there(&planned.places, frame).await
+        } else if planned.landing().await.silent {
+            let landing = self.until_told(&planned.places, frame).await;
+            let gate = &self.parts.gate;
+            return Ok(gate.assess(cmd, Some(frame), &self.context(), &landing, true).await);
         } else if self.parts.gate.wants_a_name(cmd, &checked) {
             let there = self.there(&planned.places, frame).await;
             if there.iter().all(|on| on.name().is_empty()) {
@@ -408,12 +414,31 @@ impl Runner {
 
     /// What is at these places now, or has the keys when there are none.
     async fn there(&self, places: &[Point], frame: &Rc<Frame>) -> Vec<Arc<Element>> {
+        self.now(places, frame).await.targets
+    }
+
+    /// The same, and whether an app gave no answer.
+    async fn now(&self, places: &[Point], frame: &Rc<Frame>) -> Landing {
         let hands = &self.parts.hands;
         let asked = match places {
             [] => vec![hands.keys()],
             _ => places.iter().map(|at| hands.under(*at, frame)).collect(),
         };
-        join_all(asked).await.into_iter().flatten().collect()
+        as_told(join_all(asked).await)
+    }
+
+    /// Once the app of each place has said what is there. A browser says it a moment after it has opened a page, and
+    /// until then nobody can tell its "Pay 40 €" from a picture.
+    async fn until_told(&self, places: &[Point], frame: &Rc<Frame>) -> Landing {
+        let clock = &self.parts.clock;
+        let latest = clock.now() + ANSWERS_WITHIN;
+        loop {
+            let landing = self.now(places, frame).await;
+            if !landing.silent || self.halt.is_set() || clock.now() >= latest {
+                return landing;
+            }
+            sleep(LOOKS_EVERY).await;
+        }
     }
 
     /// A step that the model took without looking can end in the chat of somebody

@@ -52,6 +52,8 @@ use crate::{fast_path, floor, own, person, question, risk, stays};
 const LEAVE_IT: &str = "they asked you to write it, not to send it: leave it in its field, and ask nothing";
 const TYPE_IT: &str = "they asked you to write it, not to send it: type it without the line break at the end";
 const NOBODY_CAN_SAY: &str = "nobody can say what it presses";
+/// Of a place whose app is silent.
+const NO_ANSWER: &str = "the app did not say what it presses";
 const MAY_SEND: &str = "nobody can say where it goes, and something is written";
 const DELETES: &str = "runs a command that deletes";
 const UNWANTED: &str = "does what they said not to do";
@@ -94,6 +96,8 @@ pub struct Landing {
     pub targets: Vec<Arc<Element>>,
     /// What the lines planned before it hold down.
     pub held: BTreeSet<Hold>,
+    /// The app of a place that it presses gave no answer. That is no empty place: nobody can say what is there.
+    pub silent: bool,
 }
 
 /// The question a line needs answered before it runs.
@@ -386,6 +390,21 @@ impl Gate {
         landing: &Landing,
         fast: bool,
     ) -> Verdict {
+        let verdict = self.assess_told(cmd, frame, context, landing, fast).await;
+        // It may be "Pay 40 €", and money waits for a yes whatever they chose for the rest.
+        let may_be_anything = landing.silent && uses_a_button(cmd);
+        verdict.or_stricter(may_be_anything.then(|| Verdict::confirm(NO_ANSWER).needing_yes()))
+    }
+
+    /// By what the apps said.
+    async fn assess_told(
+        &self,
+        cmd: &Command,
+        frame: Option<&Rc<Frame>>,
+        context: &str,
+        landing: &Landing,
+        fast: bool,
+    ) -> Verdict {
         let elements = floor::elements(cmd, &landing.targets);
         let by_name = self.assess_on(elements, cmd, frame, context, landing, fast);
         if !elements.iter().any(|on| on.is_boxed) {
@@ -398,6 +417,7 @@ impl Gate {
         let others = others.into_iter().flatten().map(|targets| Landing {
             targets,
             held: landing.held.clone(),
+            ..Landing::default()
         });
         let others: Vec<Landing> = others.collect();
         let without = others

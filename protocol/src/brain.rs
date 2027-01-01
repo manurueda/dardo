@@ -433,6 +433,9 @@ pub struct AxResult {
     /// What `at_work` asked for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub at_work: Option<Works>,
+    /// With `at` or `focus`: the app gave no answer in time. What is there may be anything, and is no empty place.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub silent: Option<bool>,
 }
 
 /// Why a program in a terminal has not read what was sent to it.

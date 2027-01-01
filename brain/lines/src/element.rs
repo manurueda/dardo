@@ -72,6 +72,9 @@ pub struct Element {
     /// Its app does not call it a button, or says no name of it: it goes by what is written or shown there. That is a
     /// reason to ask, and none to ask less than about something that nobody can name.
     pub is_boxed: bool,
+    /// Its app gave no answer in time. This only stands for whatever is there, and the gate hears of it by
+    /// `Landing::silent`.
+    pub is_silent: bool,
     /// In pixels of the picture.
     pub area: Area,
 }
@@ -112,6 +115,7 @@ impl Element {
             page: address(told.page),
             is_in_a_page: told.in_page == Some(true),
             is_boxed: told.boxed == Some(true),
+            is_silent: false,
             area: Area {
                 x: told.x,
                 y: told.y,
