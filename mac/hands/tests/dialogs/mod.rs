@@ -192,7 +192,8 @@ fn pick(scene: &str, window: &NSWindow) -> Retained<NSWindow> {
             _ => msg_send![&panel, beginWithCompletionHandler: &*answered],
         };
         hide_there(&panel);
-        panel.setAlphaValue(FAINT);
+        // In one that nobody sees, macOS 15 turns the button that saves off.
+        panel.setAlphaValue(if scene == "save" { 1.0 } else { FAINT });
         panel
     }
 }
