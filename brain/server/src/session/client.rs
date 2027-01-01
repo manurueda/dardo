@@ -57,6 +57,8 @@ pub const NAMES_WITHIN: Duration = Duration::from_millis(1500);
 /// So long a browser takes, at most, to tell of a page that has just opened:
 /// Chrome did after 13 s, of 10,000 rows on a slow machine.
 const HAS_SAID_IT_WITHIN: Duration = Duration::from_secs(15);
+/// After an app that never told it. Chrome tells of a page of 3,000 rows after 1 s.
+const SAYS_IT_SOON: Duration = Duration::from_secs(2);
 /// The app gives up after 5 s.
 const LOOKS_WITHIN: Duration = Duration::from_secs(7);
 /// It gives a busy app three seconds to say what is in its windows, and reads
@@ -872,19 +874,22 @@ impl Client {
     }
 
     /// The same, asked again until its app has said it: it may be anything. One
-    /// that never does is waited for once.
+    /// that never does is waited for at length once, and then only as a small page needs it.
     pub async fn focused_once_told(&self, clock: SessionClock, within: Duration) -> Option<Element> {
         let looks = async {
             loop {
                 match self.with_the_keys(clock, within).await {
                     Ok(found) => return found,
-                    Err(NoAnswer) if self.is_mute.get() => return None,
                     Err(NoAnswer) => sleep(LOOKS_AGAIN).await,
                 }
             }
         };
-        let told = timeout(HAS_SAID_IT_WITHIN, looks).await;
-        self.is_mute.set(self.is_mute.get() || told.is_err());
+        let patience = match self.is_mute.get() {
+            true => SAYS_IT_SOON,
+            false => HAS_SAID_IT_WITHIN,
+        };
+        let told = timeout(patience, looks).await;
+        self.is_mute.set(told.is_err());
         told.ok().flatten()
     }
 

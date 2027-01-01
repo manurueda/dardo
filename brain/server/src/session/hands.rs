@@ -945,6 +945,18 @@ mod tests {
         }
     }
 
+    /// A page that has just opened is silent as well, and it is not the app that never tells.
+    #[tokio::test(start_paused = true)]
+    async fn a_page_that_opens_after_an_app_that_never_tells_is_waited_for() {
+        let button = json!({"role": "button", "title": "Pay 40 €", "x": 0, "y": 0, "w": 0, "h": 0});
+        let pay = json!({"elements": [button]});
+        let silent = json!({"elements": [], "silent": true});
+        let mut world = World::on("windows");
+        assert!(world.keys_told(&[&silent]).await.0.is_none());
+        let (found, waited) = world.keys_told(&[&silent, &silent, &pay]).await;
+        assert!(found.is_some_and(|on| on.title == "Pay 40 €"), "pressed after {waited} ms");
+    }
+
     /// Each Return took so long in an app that never tells.
     #[tokio::test(start_paused = true)]
     async fn an_app_that_never_says_what_has_the_keys_is_waited_for_once() {
@@ -952,7 +964,7 @@ mod tests {
         let mut world = World::on("windows");
         for (says, waits_ms) in [
             (&silent, 14900..15100),
-            (&silent, 0..100),
+            (&silent, 1900..2100),
             (&empty, 0..100),
             (&silent, 14900..15100),
         ] {
