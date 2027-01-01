@@ -327,6 +327,16 @@ impl Runner {
         verdict: &Verdict,
     ) -> Result<Option<Verdict>, Miss> {
         let Parts { gate, hands, clock, .. } = &self.parts;
+        // They said yes to what its app could not name, and by now it may be able to.
+        if verdict.let_go && verdict.shown().is_none() && planned.landing().await.silent {
+            let landing = self.now(&planned.places, frame).await;
+            if landing.silent || landing.targets.is_empty() {
+                return Ok(None);
+            }
+            return Ok(Some(
+                gate.assess(cmd, Some(frame), &self.context(), &landing, false).await,
+            ));
+        }
         // Of one that has a number in a list the app compares all but the dialog around it.
         let middle = cmd.element().map(|element| element.area.center());
         let places = middle.as_ref().map_or(&planned.places[..], slice::from_ref);

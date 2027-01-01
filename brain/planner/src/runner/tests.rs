@@ -1268,6 +1268,40 @@ async fn they_are_asked_about_a_place_whose_app_stays_silent() {
     }
 }
 
+/// A page of 10,000 rows tells of its "Pay 40 €" after ten seconds, when they have said yes
+/// to something without a name. Money waits for another yes than that.
+#[tokio::test(start_paused = true)]
+async fn what_a_silent_app_says_after_their_yes_still_counts() {
+    let silent = || Element {
+        is_silent: true,
+        ..Element::default()
+    };
+    let unnamed = "Press something without a name?";
+    for (told, asked) in [
+        (
+            Some(element("AXButton", "Pay 40 €")),
+            &[unnamed, "Pay 40 €? Say “yes, pay”"][..],
+        ),
+        (Some(element("AXButton", "Delete")), &[unnamed, "Delete it?"]),
+        (Some(element("AXLink", "Open the report")), &[unnamed]),
+        (None, &[unnamed]),
+        (Some(silent()), &[unnamed]),
+    ] {
+        let world = World::new(settings());
+        world.user.asked_for.replace(AskedFor::in_words("open the report"));
+        world.hands.there.replace(Some(Arc::new(silent())));
+        world.user.thinks.set(Duration::from_secs(20));
+        let what = format!("{told:?}");
+        let tells = async {
+            sleep(Duration::from_secs(15)).await;
+            world.hands.there.replace(told.map(Arc::new));
+        };
+        join(on(&world, &["click 10 10"]), tells).await;
+        assert_eq!(*world.user.asked.borrow(), asked, "{what}");
+        assert_eq!(world.hands.ran().len(), 1, "{what}");
+    }
+}
+
 /// They think for an hour, and something else may be there by then.
 #[tokio::test(start_paused = true)]
 async fn what_they_pay_with_is_looked_at_again_before_it_is_pressed() {
