@@ -90,10 +90,10 @@ fn is_sum(text: &str) -> bool {
 /// an app that was made for the iPad.
 const SAYS_NOTHING: [&str; 4] = ["AXApplication", "AXSheet", "AXWindow", "iOSContentGroup"];
 
-/// It takes no text and looks at each key: a calculator, a list of a page, a part of a day there. Of
-/// several letters in one event it sees one. `missed`: the text was for a field, and that one does
-/// not have the keys.
-pub fn reads_keys(element: &Handle, text: &str, missed: impl FnOnce() -> bool) -> bool {
+/// It takes no text and looks at each key: a calculator, a list of a page, a part of a day there. Of several letters in
+/// one event it sees one. `is_name`: it names a file to the Finder. `missed`: the text was for a field, and that one
+/// does not have the keys.
+pub fn reads_keys(element: &Handle, text: &str, is_name: impl FnOnce() -> bool, missed: impl FnOnce() -> bool) -> bool {
     let Some(facts) = element.facts() else {
         return false;
     };
@@ -110,7 +110,7 @@ pub fn reads_keys(element: &Handle, text: &str, missed: impl FnOnce() -> bool) -
     let says_nothing = names.any(|name| SAYS_NOTHING.contains(&name));
     // A blank presses a button.
     let is_known = !says_nothing && !facts.is_control();
-    is_sum(text) && is_known && element.get("AXSelectedTextRange").is_none() && !missed()
+    is_known && (is_sum(text) || is_name()) && element.get("AXSelectedTextRange").is_none() && !missed()
 }
 
 /// What Draft, the editor of X and others, calls the element that has the keys.

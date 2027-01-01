@@ -21,6 +21,7 @@ use crate::order::{Action, Done, Refusal};
 use crate::plan::{Break, Event, Held, Input, Route, To, key_by_key, plan, typed};
 use crate::view::DEEP;
 
+const FINDER: &str = "com.apple.finder";
 /// So often as long a field gets to take the keys, one that a shortcut has just opened.
 pub(super) const OPENS: usize = 3;
 
@@ -237,8 +238,13 @@ impl Runner {
         }
         let clicked = || self.desk.elements(app).at(self.clicked?);
         let missed = || clicked().is_some_and(takes_text);
+        // The Finder goes to the file of that name. A `/` or a `~` asks there for a folder.
+        let is_name = || {
+            let bundle = self.desk.running(app).and_then(|app| app.bundle);
+            bundle.as_deref() == Some(FINDER) && !text.contains(['/', '~'])
+        };
         self.with_keys(app)
-            .is_some_and(|element| reads_keys(&element, text, missed))
+            .is_some_and(|element| reads_keys(&element, text, is_name, missed))
     }
 
     /// Of an app that does not say it, as Safari behind the windows, what was clicked last.

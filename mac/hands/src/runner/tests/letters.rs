@@ -206,6 +206,32 @@ fn a_text_with_a_letter_in_it_goes_out_as_ever() {
     }
 }
 
+/// "Theo" chose Tea.txt by its first letter, and the next line opened that one.
+#[test]
+fn the_finder_gets_every_letter_of_a_name() {
+    const FINDER: i32 = 700;
+    let mut world = world();
+    world.desk.open_app(FINDER, "Finder", "com.apple.finder");
+    world.desk.open_window(13, FINDER, WINDOW);
+    for (role, said, reads) in [
+        ("AXList", "Theo plans", true),
+        ("AXOutline", "Theo plans", true),
+        // While a file gets another name.
+        ("AXTextField", "Theo plans", false),
+        ("AXList", "/Library/Fonts", false),
+        ("AXList", "~/Notes", false),
+    ] {
+        let app = FakeElement::new("AXApplication").of(FINDER);
+        let there = Attribute::Element(FakeElement::new(role).of(FINDER));
+        world.desk.describe(FINDER, app.with("AXFocusedUIElement", there));
+        world.act(text(said), &again::only("Finder")).unwrap();
+        let (typed, to): (Vec<Input>, Vec<To>) = world.sent.sent().into_iter().unzip();
+        let wanted = if reads { keys(said) } else { pieces(said) };
+        assert_eq!(typed, wanted, "{role} {said:?}");
+        assert!(to.iter().all(|to| *to == To::Process(FINDER)), "{to:?}");
+    }
+}
+
 /// In some apps each figure is a tool.
 #[test]
 fn a_text_that_has_missed_its_field_goes_out_as_ever() {
