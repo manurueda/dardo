@@ -356,7 +356,7 @@ the button.
 The fields for a password are black in the pictures and read by nobody, also while a page shows what is in
 them. So are those for the number, the date and the code of a card, and those for a code that was sent to
 you. That is so in the app in front, and in the windows that you see behind it. In the app in front, a page
-that has just opened with something in such a field can be read for up to half a second.
+that has just opened with something in such a field can be read for up to a second.
 
 **Behind the one in front it takes a moment**, because no picture waits for those windows. One that has
 just come up there can be read for about a second, and a page that scrolls or changes there by itself for
