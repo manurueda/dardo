@@ -229,7 +229,7 @@ mod tests {
             page: None,
         };
         let mut open = [Open {
-            app: desk.running(CHAT).unwrap(),
+            app: (&desk as &dyn Desk).running(CHAT).unwrap(),
             windows: known.iter().map(told).collect(),
             is_all,
         }];
