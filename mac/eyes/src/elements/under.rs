@@ -7,7 +7,7 @@ use dardo_lines::boxes::{self, App, Kind, Named, Shown};
 use dardo_lines::buttons::plain;
 use dardo_lines::closed::is_closed_page;
 use dardo_protocol::brain::{AxElement, Hidden};
-use dardo_system::{Answer, Desk, Facts, Handle, Mapping, Point};
+use dardo_system::{Answer, Attribute, Desk, Facts, Handle, Mapping, Point, Unanswered};
 
 use super::context::{NAME, cut, dialog_around, is_panel, name, own_name};
 use super::walk::{Around, describe, is_only_named};
@@ -34,6 +34,14 @@ const IN_A_BOX: usize = 24;
 const TIME: Duration = Duration::from_millis(200);
 
 const TEXT: &str = "AXStaticText";
+/// What a page is in.
+const AREA: &str = "AXScrollArea";
+
+/// Chrome, and whatever is made of it, has one for each thing of a page.
+const OF_CHROME: &str = "ChromeAXNodeId";
+
+/// And its preview, and the apps that it makes of a page.
+const SAFARI: &str = "com.apple.Safari";
 
 /// An element, and what it says of itself.
 type Found = (Handle, Facts);
@@ -69,7 +77,64 @@ fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bo
         return Ok(Some(closed));
     }
     let there = desk.elements(app).ask_under(place)?;
-    Ok(takes_it(desk, app, there, picture, leads))
+    match takes_it(desk, app, there.clone(), picture, leads) {
+        None if there.is_some_and(|there| is_yet_to_tell(desk, app, &there)) => Err(Unanswered::NoReply),
+        found => Ok(found),
+    }
+}
+
+/// Whether its app has more to tell of this, where nothing takes a click. A browser shows a page
+/// before it tells of it, for two seconds when it has 10,000 rows. Until then there is only what
+/// that page is in, with nothing in it that has a size: the area in the window, the frame in
+/// another page, or a page that still loads. What is gone by now was of the page before this one.
+fn is_yet_to_tell(desk: &dyn Desk, app: i32, there: &Handle) -> bool {
+    let told = there.ask(&["AXRole", "AXSubrole", "AXChildren"]);
+    let [Ok(Some(Attribute::Text(role))), Ok(subrole), Ok(inside)] = &told[..] else {
+        return true;
+    };
+    let subrole = match subrole {
+        Some(Attribute::Text(subrole)) => &**subrole,
+        _ => "",
+    };
+    let inside = match inside {
+        Some(Attribute::Elements(inside)) => Some(&inside[..]),
+        _ => None,
+    };
+    let has_no_size = |facts: &Facts| facts.area.is_none_or(|area| area.surface() <= 0.0);
+    let is_of_a_page = |facts: &Facts| role == WEB_AREA || facts.role == WEB_AREA;
+    let is_to_come = |one: &Handle| {
+        one.facts()
+            .is_none_or(|facts| is_of_a_page(&facts) && has_no_size(&facts))
+    };
+    let is_empty = match inside {
+        Some([one]) => is_to_come(one),
+        Some(inside) => inside.is_empty(),
+        None => true,
+    };
+    if !is_empty {
+        return false;
+    }
+    let pages = there.clone().outwards().take(PAGE);
+    let mut pages = pages.filter(|(_, facts)| facts.role == WEB_AREA);
+    match &**role {
+        // Any other app says of an empty area that nothing is in it. Firefox says so of the one
+        // of a page too, and calls it unknown.
+        AREA => inside.is_none_or(|inside| !inside.is_empty()) || subrole == "AXUnknown",
+        // Of the one where its first page comes Safari does not even say that it is empty.
+        "AXGroup" if inside.is_none() => bundle_of(desk, app).is_some_and(|bundle| bundle.starts_with(SAFARI)),
+        // Chrome calls the boxes with nothing in them empty, and not its frames.
+        "AXGroup" => subrole.is_empty() && there.get(OF_CHROME).is_some() && pages.next().is_some(),
+        WEB_AREA => pages.any(|(page, _)| is_loading(&page)),
+        _ => false,
+    }
+}
+
+fn is_loading(page: &Handle) -> bool {
+    match &page.ask(&["AXLoaded", "AXLoadingProgress"])[..] {
+        [Ok(Some(Attribute::Flag(false))), _] => true,
+        [_, Ok(Some(Attribute::Number(share)))] => *share < 1.0,
+        _ => false,
+    }
 }
 
 /// What takes a click on this, which is at the top there.
@@ -490,6 +555,77 @@ mod tests {
             let told = asks(&desk, Scope::App(EDITOR), HERE, picture);
             assert_eq!(told, Err(Unanswered::NoReply));
         }
+    }
+
+    fn called(subrole: &str, element: Arc<FakeElement>) -> Arc<FakeElement> {
+        element.with("AXSubrole", Attribute::Text(subrole.into()))
+    }
+
+    /// Whether the app has not said what is here, with this in its window.
+    fn is_silent(inside: Arc<FakeElement>) -> bool {
+        let desk = desk_with(EDITOR, some("AXGroup", 700.0).around(&[inside]));
+        let found = under(&desk, Scope::App(EDITOR), HERE, DISPLAY.picture_of(DISPLAY.area, 720));
+        found.is_err()
+    }
+
+    /// The page is there, and nobody knows yet how large it is.
+    fn page_to_come() -> Arc<FakeElement> {
+        FakeElement::new(WEB_AREA).placed(Rect::at(HERE))
+    }
+
+    /// What browsers say of a "Pay 40 €" that is on the screen already, and then what they say
+    /// of a page with nothing there.
+    #[test]
+    fn a_browser_that_has_not_told_of_its_page_has_not_said_that_nothing_is_there() {
+        let area = || some(AREA, 600.0);
+        assert!(is_silent(area()), "Chrome");
+        assert!(is_silent(area().around(&[page_to_come()])), "Chrome and Firefox");
+        assert!(is_silent(called("AXUnknown", area().around(&[]))), "Firefox");
+        assert!(!is_silent(area().around(&[page(&[])])));
+        assert!(!is_silent(area().around(&[])), "an empty list of any app");
+    }
+
+    /// Chrome shows the card form of another site before it tells of it.
+    #[test]
+    fn a_frame_that_nobody_has_told_of_is_no_empty_box() {
+        let in_a_page = |inside| some(AREA, 600.0).around(&[page(&[inside])]);
+        let of_chrome = || some("AXGroup", 300.0).with(OF_CHROME, Attribute::Text("7".into()));
+        let frame = |inside: &[Arc<FakeElement>]| of_chrome().around(inside);
+        assert!(is_silent(in_a_page(frame(&[]))));
+        assert!(is_silent(in_a_page(frame(&[page_to_come()]))));
+        assert!(!is_silent(in_a_page(frame(&[page(&[])]))));
+        assert!(!is_silent(in_a_page(called("AXEmptyGroup", frame(&[])))), "a box");
+        assert!(!is_silent(frame(&[])), "no page is around it");
+        let of_another = some("AXGroup", 300.0).around(&[]);
+        assert!(!is_silent(in_a_page(of_another)), "no frame of Firefox");
+    }
+
+    /// Until the process of that page has come. Mail says the same of some places for good.
+    #[test]
+    fn safari_has_not_said_that_nothing_is_where_its_first_page_comes() {
+        for (bundle, is_silent) in [("com.apple.Safari", true), ("com.apple.mail", false)] {
+            let desk = desk_with(EDITOR, some("AXGroup", 600.0));
+            desk.open_app(EDITOR, "Ada", bundle);
+            let found = under(&desk, Scope::App(EDITOR), HERE, DISPLAY.picture_of(DISPLAY.area, 720));
+            assert_eq!(found.is_err(), is_silent, "{bundle}");
+        }
+    }
+
+    #[test]
+    fn a_page_with_nothing_in_it_says_so_when_it_has_loaded() {
+        let loaded = |share| page(&[]).with("AXLoadingProgress", Attribute::Number(share));
+        assert!(is_silent(loaded(0.5)));
+        assert!(!is_silent(loaded(1.0)));
+        assert!(is_silent(loaded(1.0).with("AXLoaded", Attribute::Flag(false))));
+    }
+
+    #[test]
+    fn what_went_with_the_page_before_has_not_said_that_nothing_is_there() {
+        let desk = FakeDesk::new();
+        let text: Handle = some(TEXT, 40.0);
+        assert!(!is_yet_to_tell(&desk, EDITOR, &text));
+        let gone: Handle = some(TEXT, 40.0).silent_on("AXRole", Unanswered::Failed);
+        assert!(is_yet_to_tell(&desk, EDITOR, &gone));
     }
 
     #[test]
