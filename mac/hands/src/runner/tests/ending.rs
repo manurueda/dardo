@@ -189,6 +189,27 @@ fn what_is_to_close_later_is_not_said_to_be_done() {
     }
 }
 
+/// One of the menu bar goes on without a window, and so does one that hides.
+#[test]
+fn one_that_goes_behind_has_nothing_left_to_close() {
+    for keys in ["q", "w"] {
+        let mut world = with_a_terminal();
+        world.later(EVENTS, SOON, |desk| {
+            desk.close_window(1);
+            desk.bring_forward(UNDER);
+        });
+        let drive = everywhere(Mode::Drive);
+        assert!(world.act(press("w"), &drive).is_ok(), "{keys}");
+        world.sent.sent();
+        assert_eq!(world.act(press(keys), &drive).map(drop), Err("stale_target"), "{keys}");
+        assert_eq!(world.sent.sent(), [], "{keys}");
+        // Whoever means the one in front says so again.
+        world.later(EVENTS, Duration::ZERO, |desk| desk.close_window(3));
+        assert!(world.act(press(keys), &drive).is_ok(), "{keys}");
+        assert_eq!(world.sent.sent().len(), EVENTS, "{keys}");
+    }
+}
+
 #[test]
 fn nobody_waits_when_nothing_ends_or_the_line_says_where() {
     type Closes = fn(&mut World);

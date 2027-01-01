@@ -29,6 +29,9 @@ const HANGS_WITHIN: Duration = Duration::from_secs(15);
 const HAS_ENDED: &str = "the app has ended with its last window, and these keys were not pressed in \
                          the one behind it. If they are for that one, write them again";
 
+/// The same of one that goes on without a window, in the menu bar or hidden.
+const IS_BEHIND: &str = "another app came to the front when that window closed, and these keys were not \
+                         pressed there. If they are for that one, write them again";
 /// An app that is about to end, as far as anybody knows.
 pub(super) struct Ending {
     app: Process,
@@ -93,16 +96,16 @@ impl Runner {
                 let left = ENDS_WITH_IT_WITHIN.saturating_sub(ending.since.elapsed());
                 let runs = || self.is_running(ending.app);
                 is_so_within(left, ticket, || !runs() || !self.shows_none(ending.app));
-                match closes {
-                    _ if runs() => {}
+                let why = match closes {
+                    _ if runs() && self.front() == Some(ending.app) => return Ok(None),
+                    _ if runs() => IS_BEHIND,
                     // Written later it can be for the next one, and that one is still there.
                     Closes::App if !left.is_zero() => return Ok(Some(Done::since(Instant::now()))),
-                    _ => {
-                        self.let_go();
-                        // Nothing was pressed, so whoever wrote it may go on.
-                        return Err(Refusal::saying(NotDone::StaleTarget, HAS_ENDED).unless_stopped(ticket));
-                    }
-                }
+                    _ => HAS_ENDED,
+                };
+                self.let_go();
+                // Nothing was pressed, so whoever wrote it may go on.
+                return Err(Refusal::saying(NotDone::StaleTarget, why).unless_stopped(ticket));
             }
             // Its menu may be what the line names.
             (Closes::Window, None) if !presses_in_front(order, scope) => {}
