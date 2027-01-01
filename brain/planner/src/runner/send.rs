@@ -13,7 +13,7 @@ use dardo_gate::{
 };
 use dardo_kernel::{Frame, Platform};
 use dardo_lines::apps::is_terminal;
-use dardo_lines::{Command, Element, Place, Point, Verb};
+use dardo_lines::{Command, Effect, Element, Place, Point, Verb};
 use dardo_protocol::brain::Unread;
 use dardo_protocol::{Mode, NotDone};
 use futures_util::future::join_all;
@@ -217,7 +217,13 @@ impl Runner {
                 own: verdict.own,
                 on: verdict.target.as_deref(),
             };
-            match hands.run(line).await {
+            let ran = hands.run(line).await;
+            // Also when its answer got lost: it may have pressed all the same.
+            let waited = matches!(cmd.verb, Verb::Wait(_));
+            if waited || matches!(cmd.effect(), Effect::Acts | Effect::Prepares) {
+                self.have_run.update(|lines| lines + 1);
+            }
+            match ran {
                 Ok(ran) => {
                     let is_a_picture = gate.pastes_a_picture(cmd, verdict.target.as_deref());
                     if is_a_picture && !self.parts.settings.dry_run() {
@@ -298,8 +304,9 @@ impl Runner {
             vec![focused]
         } else if checked.own {
             self.there(&planned.places, frame).await
-        } else if !planned.places.is_empty() && planned.landing().await.silent {
-            let landing = self.until_told(&planned.places, frame).await;
+        } else if !planned.places.is_empty()
+            && let Some(landing) = self.told_anew(&checked, planned, frame).await
+        {
             let gate = &self.parts.gate;
             return Ok(gate.assess(cmd, Some(frame), &self.context(), &landing, true).await);
         } else if self.parts.gate.wants_a_name(cmd, &checked) {
@@ -435,6 +442,35 @@ impl Runner {
             _ => places.iter().map(|at| hands.under(*at, frame)).collect(),
         };
         as_told(join_all(asked).await)
+    }
+
+    /// What is at its places now, where nobody would be asked about the press and
+    /// what was said of them may not hold, or where an app gave no answer. `None`:
+    /// it holds, also where nothing is by now.
+    async fn told_anew(&self, checked: &Verdict, planned: &Planned, frame: &Rc<Frame>) -> Option<Landing> {
+        let said = planned.landing().await;
+        if said.silent {
+            return Some(self.until_told(&planned.places, frame).await);
+        }
+        if checked.action != Action::Allow || !self.is_from_before(planned) {
+            return None;
+        }
+        let mut landing = self.now(&planned.places, frame).await;
+        let is_gone = landing.targets.is_empty() && !said.targets.is_empty();
+        if landing.silent || is_gone {
+            landing = self.until_told(&planned.places, frame).await;
+        }
+        let was_there = |now: &Arc<Element>| said.targets.iter().any(|then| now.is_as_it_was(then));
+        let holds = !landing.silent && landing.targets.iter().all(was_there);
+        (!holds).then_some(landing)
+    }
+
+    /// A line of the same answer has run since the app was asked: a click may have
+    /// brought a "Pay 40 €" there. And a list is as old as the picture that the
+    /// model saw. What a drag starts on is not pressed.
+    fn is_from_before(&self, planned: &Planned) -> bool {
+        let is_old = planned.is_listed || planned.after != self.have_run.get();
+        is_old && planned.places.len() == 1
     }
 
     /// Once the app of each place has said what is there. A browser says it a moment after it has opened a page, and

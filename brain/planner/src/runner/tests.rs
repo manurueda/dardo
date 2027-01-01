@@ -1348,6 +1348,94 @@ async fn what_a_silent_app_says_after_their_yes_still_counts() {
     }
 }
 
+/// The list of the app said "Next", and a "Pay 40 €" that had come over it since was pressed without
+/// a question.
+#[tokio::test(start_paused = true)]
+async fn a_list_does_not_say_what_is_at_a_place_by_now() {
+    let silent = Element {
+        is_silent: true,
+        ..Element::default()
+    };
+    let (next, pay) = (element("AXButton", "Next"), element("AXButton", "Pay 40 €"));
+    for platform in [Platform::Windows, Platform::Linux, Platform::Macos] {
+        for (there, asked, seconds) in [
+            (Some(&pay), &["Pay 40 €? Say “yes, pay”"][..], 0..1),
+            (Some(&next), &[], 0..1),
+            // Chrome says so of a page that comes, and then what is there.
+            (None, &[], 2..3),
+            (Some(&silent), &["Press something without a name?"], 5..7),
+        ] {
+            let world = World::new(Settings {
+                platform,
+                ..settings()
+            });
+            let listed = AxElement {
+                n: Some(1),
+                role: "button".into(),
+                title: Some("Next".into()),
+                w: 80,
+                h: 20,
+                ..AxElement::default()
+            };
+            let table = AxElements {
+                table: "t".into(),
+                frame_seq: 1,
+                frame: [1000, 800],
+                elements: Some(vec![listed]),
+                truncated: None,
+                unchanged: None,
+            };
+            world.elements.receive(table).unwrap();
+            world.hands.there.replace(there.cloned().map(Arc::new));
+            let start = Instant::now();
+            on(&world, &["click 10 10"]).await;
+            let case = format!("{platform:?}: {there:?}");
+            assert_eq!(*world.user.asked.borrow(), asked, "{case}");
+            let took = start.elapsed().as_secs();
+            assert!(seconds.contains(&took), "{case}: {took} s");
+        }
+    }
+}
+
+/// Each line is checked as the model writes it. What the one before brought under a click was pressed
+/// without a question: a "Pay 40 €".
+#[tokio::test(start_paused = true)]
+async fn what_came_since_a_click_was_checked_is_asked_about() {
+    for platform in [Platform::Windows, Platform::Linux, Platform::Macos] {
+        for (first, brings, asks) in [
+            ("click 10 10", "Pay 40 €", true),
+            ("move 10 10", "Pay 40 €", true),
+            ("wait 100", "Pay 40 €", true),
+            ("click 10 10", "Later", false),
+            ("click 10 10", "Next", false),
+        ] {
+            let world = World::new(Settings {
+                platform,
+                ..settings()
+            });
+            let shows = |name| {
+                let button = Arc::new(element("AXButton", name));
+                world.hands.there.replace(Some(button));
+            };
+            let (runner, frame) = (world.runner(), world.ring.newest().unwrap());
+            let work = async {
+                shows("Next");
+                let plan = |text| runner.plan(line(text), &frame, Marks::at(0.0, 0.0));
+                let [one, two] = [first, "click 10 10"].map(plan);
+                // Both have been checked by then.
+                sleep(Duration::from_secs(1)).await;
+                runner.run(one, &frame).await;
+                shows(brings);
+                runner.run(two, &frame).await;
+            };
+            LocalSet::new().run_until(work).await;
+            let case = format!("{platform:?}: {first}, {brings}");
+            assert_eq!(!world.user.asked.borrow().is_empty(), asks, "{case}");
+            assert_eq!(world.hands.ran().len(), 2, "{case}");
+        }
+    }
+}
+
 /// Chrome says of a page that comes that nothing is there, and then what is.
 #[tokio::test(start_paused = true)]
 async fn a_place_that_is_empty_for_a_moment_after_a_silence_is_not_taken_for_empty() {
