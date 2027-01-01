@@ -20,6 +20,8 @@ use crate::plan::To;
 /// So long after a line asked for it, as on Windows and on Linux.
 const COMES_WITHIN: Duration = Duration::from_secs(10);
 const FINDER: &str = "com.apple.finder";
+/// Between an app that has ended and the next one in front, macOS can name this one.
+const LOGIN_WINDOW: &str = "com.apple.loginwindow";
 
 /// What the last line opened, for the next ones.
 pub(super) struct Awaited {
@@ -120,7 +122,9 @@ impl Runner {
     }
 
     fn goes(&self, Awaited { app, before, .. }: &Awaited) -> Goes {
-        let Some(keys) = app_of(&*self.desk, To::System) else {
+        // For a moment macOS still names an app that has ended, and the keys go to the next one.
+        let named = app_of(&*self.desk, To::System);
+        let Some(keys) = named.filter(|keys| self.desk.process(*keys).is_some()) else {
             return Goes::Elsewhere;
         };
         let is_there = match app.filter(|app| self.is_running(*app)) {
@@ -134,7 +138,10 @@ impl Runner {
             Some(app) => self.front() == Some(app) || !before.ran.contains(&keys),
             // Some only start another app and end, or hand over to one that runs. When one
             // breaks, macOS can show the Finder.
-            None => self.desk.running(keys).and_then(|app| app.bundle).as_deref() != Some(FINDER),
+            None => {
+                let bundle = self.desk.running(keys).and_then(|app| app.bundle);
+                !matches!(bundle.as_deref(), Some(FINDER | LOGIN_WINDOW))
+            }
         };
         if is_there { Goes::There } else { Goes::Elsewhere }
     }

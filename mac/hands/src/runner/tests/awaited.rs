@@ -13,6 +13,7 @@ const HELPER: i32 = 900;
 /// macOS asks in its windows.
 const ASKS: i32 = 901;
 const FINDER: i32 = 902;
+const LOGIN_WINDOW: i32 = 903;
 
 type Happens = fn(&FakeDesk);
 
@@ -220,7 +221,7 @@ fn the_finder_gets_nothing_that_is_for_an_app_that_broke() {
 
 #[test]
 fn nothing_is_typed_once_it_has_left_the_front() {
-    let ways: [(&str, Happens); 6] = [
+    let ways: [(&str, Happens); 8] = [
         ("the one before is there again", |desk| desk.bring_forward(TERMINAL)),
         ("and macOS is late to say so", |desk| {
             desk.say_who_types(Ok(Some(TERMINAL)))
@@ -228,6 +229,16 @@ fn nothing_is_typed_once_it_has_left_the_front() {
         ("it has ended", |desk| {
             desk.quit(CHAT);
             desk.bring_forward(TERMINAL);
+        }),
+        ("it has ended, and macOS still names it", |desk| {
+            desk.quit(CHAT);
+            desk.say_who_types(Ok(Some(CHAT)));
+        }),
+        ("it has ended, and nobody is in front yet", |desk| {
+            desk.quit(CHAT);
+            desk.open_app(LOGIN_WINDOW, "loginwindow", "com.apple.loginwindow");
+            desk.leave_the_dock(LOGIN_WINDOW);
+            desk.bring_forward(LOGIN_WINDOW);
         }),
         ("another app has come", |desk| desk.bring_forward(NOTES)),
         ("the one before has the keys", |desk| {
