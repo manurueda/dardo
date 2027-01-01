@@ -641,8 +641,7 @@ fn an_app_that_they_picked_is_asked_what_a_click_there_would_press() {
         (Mode::Drive, Some(Some(pay(OTHER))), json!("Tickets"), Value::Null),
         (Mode::Drive, Some(None), json!("Tickets"), Value::Null),
         (Mode::Drive, None, Value::Null, json!(true)),
-        // Another app can lie in front, so nobody is asked what is there.
-        (Mode::Background, None, json!("Tickets"), Value::Null),
+        (Mode::Background, Some(Some(pay(APP))), json!("Pay 40 €"), Value::Null),
     ] {
         let app = Busy::default();
         let mut world = with(mode, Some("Notes"), Platform::Linux, |backends| {
