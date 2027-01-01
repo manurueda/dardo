@@ -216,7 +216,7 @@ fn the_one<'a>(wanted: &Wanted, open: &'a [Open]) -> Result<(&'a App, Goal<'a>),
 fn meant<'a>(wanted: &str, open: &'a [Open]) -> Option<(&'a App, Goal<'a>)> {
     let goals = open
         .iter()
-        .flat_map(|Open { app, windows }| goals(app, windows).map(move |goal| (app, goal)));
+        .flat_map(|Open { app, windows, .. }| goals(app, windows).map(move |goal| (app, goal)));
     let fitting = goals.filter_map(|(app, goal)| Some((fit(wanted, goal.name)?, app, goal)));
     let (_, app, goal) = fitting.min_by_key(|(fit, ..)| *fit)?;
     Some((app, goal))
@@ -225,7 +225,7 @@ fn meant<'a>(wanted: &str, open: &'a [Open]) -> Option<(&'a App, Goal<'a>)> {
 /// The tab at that place of the front window. A window without a bar has one.
 fn at_place(nth: Nth, terminal: Option<&Open>) -> Result<(&App, Goal<'_>), Refusal> {
     let none = |why: String| Refusal::saying(NotDone::NoTab, &why);
-    let front = terminal.and_then(|Open { app, windows }| Some((app, windows.first()?)));
+    let front = terminal.and_then(|Open { app, windows, .. }| Some((app, windows.first()?)));
     let (app, front) = front.ok_or_else(|| none("no terminal has a window".into()))?;
     let counted = match nth {
         Nth::At(nth) => usize::from(nth),
@@ -250,7 +250,7 @@ fn at_place(nth: Nth, terminal: Option<&Open>) -> Result<(&App, Goal<'_>), Refus
 
 /// Nobody has the name. It says what a model can choose from: of every app some.
 fn there_is(open: &[Open]) -> Refusal {
-    let named = open.iter().map(|Open { app, windows }| (&*app.name, names(windows)));
+    let named = open.iter().map(|Open { app, windows, .. }| (&*app.name, names(windows)));
     let named: Vec<_> = named.filter(|(_, names)| !names.is_empty()).take(NAMES).collect();
     let told = |most: usize| named.iter().map(|(_, names)| names.len().min(most)).sum::<usize>();
     let most = (1..=NAMES).rev().find(|most| told(*most) <= NAMES).unwrap_or(1);
