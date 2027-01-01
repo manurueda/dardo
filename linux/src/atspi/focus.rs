@@ -76,6 +76,11 @@ fn told(src: &mut dyn Source, probe: &dyn ProcessProbe, front: Option<&Shown>) -
     }
     let chain = outwards(src, &keys).ok()??;
     let (window, said) = chain.last()?;
+    // In no window: Chrome keeps the page that was there before, and the link on
+    // it says that it has them still. A Return went to the "Pay 40 €" of the next.
+    if is_document(said.role) {
+        return None;
+    }
     let pid = src.pid(&window.bus)?;
     let owner = TargetBinding {
         pid,
@@ -241,6 +246,26 @@ mod tests {
             bus.show("/page");
             assert_eq!(looks(&mut bus, &WINDOW), what, "{area:?}");
         }
+    }
+
+    /// Chrome keeps the page that was there before.
+    #[test]
+    fn a_page_that_is_in_no_window_has_the_keys_no_more() {
+        let mut bus = FakeBus::fixture();
+        bus.toolkit = "Chromium";
+        bus.put("/link", 88, "Open the shop", [110, 250, 200, 24], &[]);
+        bus.put("/before", 95, "Start", [100, 100, 400, 300], &["/link"]);
+        bus.set("/link", state::FOCUSED);
+        bus.keys = Some(obj(":1.5", "/link"));
+        bus.show("/before");
+        assert_eq!(looks(&mut bus, &WINDOW), Ok(Some("Open the shop".into())));
+        bus.nodes.get_mut(&obj(":1.5", "/w")).unwrap().1.remove(0);
+        bus.put("/pay", 43, "Pay 40 €", [110, 250, 200, 24], &[]);
+        bus.put("/page", 95, "Tickets", [100, 100, 400, 300], &["/pay"]);
+        bus.show("/page");
+        assert_eq!(looks(&mut bus, &WINDOW), Ok(None));
+        bus.set("/pay", state::FOCUSED);
+        assert_eq!(looks(&mut bus, &WINDOW), Ok(Some("Pay 40 €".into())));
     }
 
     /// Firefox gets the names on a page ready only once it is asked for them.
