@@ -262,6 +262,10 @@ impl Forecast {
     ) -> Planned {
         let held = self.held.clone();
         let listed = |at| Some(elements?.at(at)?.element);
+        let has_two = |at| {
+            let there = |on: &Element| on.area.contains(at) && !only_shows(on);
+            elements.is_some_and(|all| all.rows.iter().filter(|(_, on)| there(on)).count() > 1)
+        };
         let mut keys = self.focused(report);
         let takes_out = self.takes(cmd) == Takes::Something;
         // The app for the Mac looks itself before it presses such keys.
@@ -272,10 +276,13 @@ impl Forecast {
             (false, _) => {
                 let on = |at| match listed(at) {
                     Some(shown) if only_shows(&shown) => with_a_box(shown, ask(Where::Under(at))),
-                    // The app for the Mac looks itself before it presses.
-                    Some(element) if self.platform == Platform::Macos => vec![known(element)],
-                    // Something may lie over it that the list has not, or has as well.
-                    Some(element) => vec![or_else(Some(ask(Where::Under(at)).shared()), known(element))],
+                    // Only the app knows which of them lies on top. That of the Mac looks itself before
+                    // it presses. Where there is one, nobody waits: while the list of a long page is
+                    // read, the app is not heard.
+                    Some(element) if self.platform != Platform::Macos && has_two(at) => {
+                        vec![or_else(Some(ask(Where::Under(at)).shared()), known(element))]
+                    }
+                    Some(element) => vec![known(element)],
                     None => vec![ask(Where::Under(at)).shared()],
                 };
                 // A drag also presses where it starts. That counts in a window of
@@ -596,9 +603,9 @@ mod tests {
         names(&planned)
     }
 
-    /// A layer had come over "Next", with a "Pay 40 €" at the same place. The list has both there.
+    /// A layer had come over "Next", with a "Pay 40 €" at the same place.
     #[test]
-    fn on_a_pc_the_app_says_what_is_at_the_place_of_a_button_of_the_list() {
+    fn on_a_pc_the_app_says_which_of_two_buttons_lies_on_top() {
         let pays: fn(Where) -> Asked = |_| {
             let button = Element {
                 title: "Pay 40 €".into(),
@@ -606,17 +613,27 @@ mod tests {
             };
             ready(Some(Arc::new(button))).boxed_local()
         };
-        for (platform, ask, name) in [
-            (Platform::Windows, pays, "Pay 40 €"),
-            (Platform::Linux, pays, "Pay 40 €"),
+        let at = |role, title, y, w, h| Element {
+            area: Area { x: 0, y, w, h },
+            ..element(role, title)
+        };
+        let page = || at("group", "Tickets", 0, 500, 500);
+        let button = |title| at("button", title, 50, 40, 20);
+        let one = listed([page(), button("Next")]);
+        let both = listed([page(), button("Next"), button("Pay 40 €")]);
+        for (platform, list, ask, name) in [
+            (Platform::Windows, &both, pays, "Pay 40 €"),
+            (Platform::Linux, &both, pays, "Pay 40 €"),
             // It cannot say.
-            (Platform::Windows, nothing, "Send"),
-            (Platform::Macos, pays, "Send"),
+            (Platform::Linux, &both, nothing, "Next"),
+            (Platform::Macos, &both, pays, "Next"),
+            (Platform::Windows, &one, pays, "Next"),
+            (Platform::Linux, &one, pays, "Next"),
         ] {
-            let (form, mut forecast) = (form(), Forecast::new(platform));
-            let click = line_in("click 10 55", &form);
-            let planned = forecast.plan(&click, Some(&form), &Report::default(), ask);
-            assert_eq!(names(&planned), [name], "{platform:?}");
+            let mut forecast = Forecast::new(platform);
+            let click = line_in("click 10 55", list);
+            let planned = forecast.plan(&click, Some(list), &Report::default(), ask);
+            assert_eq!(names(&planned), [name], "{platform:?}, {} there", list.rows.len() - 1);
         }
     }
 
