@@ -78,6 +78,11 @@ fn hands_over(desk: &FakeDesk) {
     desk.bring_forward(NOTES);
 }
 
+fn nobody_sees_who_is_in_front(desk: &FakeDesk) {
+    desk.open_app(HELPER, "Mouse", "org.example.mouse");
+    desk.leave_the_dock(HELPER);
+}
+
 fn names_nobody_yet(desk: &FakeDesk) {
     desk.open_app(LOGIN_WINDOW, "loginwindow", "com.apple.loginwindow");
     desk.leave_the_dock(LOGIN_WINDOW);
@@ -225,24 +230,40 @@ fn the_finder_gets_nothing_that_is_for_an_app_that_broke() {
     }
 }
 
-/// They see the terminal, so that one would get the front back, and the text.
-#[test]
-fn nothing_goes_by_way_of_a_helper_that_nobody_sees() {
+/// A line has opened Chat, and that ended. This happened too, and then a helper that nobody sees
+/// took the front: who types gives it back to the app that they see.
+fn ended_under_a_helper(front: i32, happens: Happens) -> World {
     let mut world = with_a_terminal();
+    world.desk.open_app(FINDER, "Finder", "com.apple.finder");
+    world.desk.bring_forward(front);
     let desk = world.desk.clone();
-    let mut is_open = false;
+    let mut has_ended = false;
     world.mac.then(move || {
-        if is_open {
-            return desk.bring_forward(TERMINAL);
+        if has_ended {
+            let seen = (&*desk as &dyn Desk).front().unwrap();
+            return desk.bring_forward(seen.pid);
         }
-        is_open = true;
+        has_ended = true;
         desk.quit(CHAT);
-        desk.open_app(HELPER, "Mouse", "org.example.mouse");
-        desk.leave_the_dock(HELPER);
+        happens(&desk);
+        nobody_sees_who_is_in_front(&desk);
     });
     assert!(world.open("Chat", &drive()).is_ok());
+    world
+}
+
+#[test]
+fn nothing_goes_to_the_app_before_by_way_of_a_helper() {
+    // The Finder has no window, so they see the terminal there as well.
+    each(&[TERMINAL, FINDER], |front| {
+        let mut world = ended_under_a_helper(front, |_| {});
+        for key in keys() {
+            world.refuses(key, "nothing has come");
+        }
+    });
     for key in keys() {
-        world.refuses(key, "it has ended");
+        let mut world = ended_under_a_helper(TERMINAL, |desk| desk.open_window(4, NOTES, WINDOW));
+        world.goes_at_once(Order::Act(key), &drive(), "it handed over to one that runs");
     }
 }
 
@@ -325,10 +346,11 @@ fn nothing_is_typed_once_it_has_left_the_front() {
 /// Whether the app may use the microphone, for one.
 #[test]
 fn no_key_answers_what_macos_asks() {
-    let ways: [(&str, Happens); 3] = [
+    let ways: [(&str, Happens); 4] = [
         ("over its window", comes),
         ("before it has one", |desk| desk.bring_forward(CHAT)),
         ("before it is there", |desk| desk.bring_forward(TERMINAL)),
+        ("under a helper", nobody_sees_who_is_in_front),
     ];
     each(&ways, |(why, front)| {
         let mut world = with_a_terminal();
@@ -380,8 +402,7 @@ fn what_is_there_gets_its_keys_at_once() {
         ("it hands over to one that runs", hands_over),
         ("nobody sees who took the front from it", |desk| {
             comes(desk);
-            desk.open_app(HELPER, "Mouse", "org.example.mouse");
-            desk.leave_the_dock(HELPER);
+            nobody_sees_who_is_in_front(desk);
         }),
         ("it asks something over its window", |desk| {
             comes(desk);
@@ -410,12 +431,21 @@ fn what_is_there_gets_its_keys_at_once() {
             assert!(world.sent.sent().iter().all(|(_, to)| *to == To::System), "{why}");
         }
     });
-    for key in keys() {
-        let mut world = with_a_terminal();
-        world.mac.opens_in(TERMINAL, "Terminal");
-        world.goes_at_once(Order::Open("Chat".into()), &drive(), "it was in front");
-        world.goes_at_once(Order::Act(key), &drive(), "it was in front");
-    }
+    let was_in_front: [(&str, Happens); 2] = [
+        ("it was in front", |_| {}),
+        ("it was in front, and a helper took that", nobody_sees_who_is_in_front),
+    ];
+    each(&was_in_front, |(why, happens)| {
+        for key in keys() {
+            let mut world = with_a_terminal();
+            let desk = world.desk.clone();
+            world.mac.opens_in(TERMINAL, "Terminal");
+            world.mac.then(move || desk.bring_forward(TERMINAL));
+            world.goes_at_once(Order::Open("Chat".into()), &drive(), why);
+            happens(&world.desk);
+            world.goes_at_once(Order::Act(key), &drive(), why);
+        }
+    });
 }
 
 /// It ran before, and its windows are those of the app. It can be in front already.
