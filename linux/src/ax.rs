@@ -2,12 +2,13 @@
 //! act on its elements without the pointer (Action, Component.GrabFocus,
 //! EditableText). Generic over the D-Bus seam so it is tested on any OS.
 
-use dardo_console::backend::{Accessibility, Deed};
+use dardo_console::backend::{Accessibility, Answer, Deed, One};
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, ProcessProbe, TargetBinding};
 use dardo_protocol::brain::AxElement;
 
 use crate::atspi::{self, Listed, PRESS_ACTIONS, Source};
+use crate::whole_screen::WholeScreen;
 
 pub struct AtspiAx<S: Source> {
     pub src: S,
@@ -56,6 +57,27 @@ impl<S: Source> Accessibility for AtspiAx<S> {
             Deed::Focus => self.src.grab_focus(&found),
             Deed::Type(text) => self.src.insert_text(&found, text),
         }
+    }
+}
+
+/// One app: its list, and what it says itself of a place in its window. The list of a
+/// Chrome has nothing of its page until somebody asks for that.
+pub struct OneApp<S: Source> {
+    pub list: AtspiAx<S>,
+    pub places: WholeScreen,
+}
+
+impl<S: Source> Accessibility for OneApp<S> {
+    fn tree(&mut self, target: TargetBinding, picture: &Mapping) -> Result<Vec<AxNode>, String> {
+        self.list.tree(target, picture)
+    }
+
+    fn act(&mut self, target: TargetBinding, element: &AxElement, deed: &Deed) -> Result<(), String> {
+        self.list.act(target, element, deed)
+    }
+
+    fn one(&mut self, which: One, picture: &Mapping) -> Answer {
+        self.places.one(which, picture)
     }
 }
 

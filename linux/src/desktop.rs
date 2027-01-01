@@ -16,7 +16,7 @@ use dardo_protocol::Mode;
 use zbus::zvariant::OwnedFd;
 
 use crate::atspi_dbus::DbusSource;
-use crate::ax::AtspiAx;
+use crate::ax::{AtspiAx, OneApp};
 use crate::display::{self, DisplayServer};
 use crate::hands::{BlindHands, Hands, InTheTerminal, is_the_terminal};
 use crate::input::ElementsOnly;
@@ -63,7 +63,7 @@ pub fn open(args: &Args) -> Result<Opened, String> {
         None => with_portal(args.mode, target)?,
     };
     let ax: Box<dyn Accessibility> = match bus {
-        Some(bus) => Box::new(AtspiAx::new(bus, Box::new(ProcProbe))),
+        Some(bus) => Box::new(one_app(server, bus)),
         None => Box::new(whole_screen(server)),
     };
     Ok(Opened {
@@ -177,12 +177,23 @@ fn on_the_bus(bus: &mut DbusSource) -> Vec<Candidate> {
 /// connect turns accessibility on for all of them. It is done at the start: some
 /// tell nothing before.
 pub fn whole_screen(server: DisplayServer) -> WholeScreen {
-    WholeScreen::start(move || readers(server))
+    WholeScreen::start(move || {
+        let bus = DbusSource::connect(SAYS_WITHIN)?;
+        bus.follow_the_keys()?;
+        readers(server, bus)
+    })
 }
 
-fn readers(server: DisplayServer) -> Result<Readers, String> {
-    let bus = DbusSource::connect(SAYS_WITHIN)?;
-    bus.follow_the_keys()?;
+/// The one that they share. Nobody hears who has the keys in the others.
+fn one_app(server: DisplayServer, bus: DbusSource) -> OneApp<DbusSource> {
+    let asks = bus.clone();
+    OneApp {
+        list: AtspiAx::new(bus, Box::new(ProcProbe)),
+        places: WholeScreen::start(move || readers(server, asks)),
+    }
+}
+
+fn readers(server: DisplayServer, bus: DbusSource) -> Result<Readers, String> {
     let x = match server {
         DisplayServer::X11 => Some(Arc::new(X11::connect()?)),
         DisplayServer::Wayland => None,

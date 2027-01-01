@@ -239,8 +239,12 @@ impl Client {
                 self.silent.push(app);
                 continue;
             }
-            let said = app.said.ok_or(NoAnswer);
-            let found = said.map(|said| said.map(|found| self.as_told(&found)));
+            let found = match app.said {
+                None => Err(NoAnswer),
+                Some(Some(found)) if self.is_shared(&found) => Ok(Some(self.as_told(&found))),
+                // Not every desktop can say what lies at a place, and then there is the list.
+                Some(_) => app.query.at.map_or(Ok(None), |at| self.listed_at(at)),
+            };
             self.tell_of_one(&app.query, found);
         }
         (!self.silent.is_empty()).then(|| now + LISTENS_EVERY)
@@ -262,25 +266,46 @@ impl Client {
 
     /// What a click there would press, if its app says it at once.
     pub(super) fn under(&mut self, at: AxPlace) -> Option<AxElement> {
-        // Of an app that it is bound to there is the list.
-        if self.terms.scope.app().is_some() {
-            return self.listed_at(at).ok().flatten();
+        let asked = self.is_asked(Some(at)).then(|| self.ask_the_app(Some(at)));
+        let said = asked.and_then(|answer| last_word(&answer, SAYS_SOON));
+        match said.filter(|found| self.is_shared(found)) {
+            Some(found) => Some(self.as_told(&found)),
+            None => self.listed_at(at).ok().flatten(),
         }
-        let found = last_word(&self.ask_the_app(Some(at)), SAYS_SOON)?;
-        Some(self.as_told(&found))
+    }
+
+    /// Whether the app itself says what is there. Of one that it is bound to there is
+    /// the list, but that of a browser can lack its page and that of a long page its end.
+    /// In the background it does not matter what lies in front, and only the list counts.
+    fn is_asked(&self, at: Option<AxPlace>) -> bool {
+        let is_in_front = |at| self.terms.mode != Mode::Background && self.is_its_window(at);
+        self.terms.scope.binding().is_none() || at.is_some_and(is_in_front)
+    }
+
+    /// Whether the window on top there is one of the app that it is bound to.
+    fn is_its_window(&self, AxPlace { x, y, frame_seq }: AxPlace) -> bool {
+        let windows = self.backends.capture.windows();
+        let owner = |picture: &Mapping| owner_at(&windows, picture.to_global((x, y)));
+        self.shown.find(frame_seq).and_then(owner) == self.terms.scope.binding()
+    }
+
+    /// Of the app that it is bound to nothing is told but its own.
+    fn is_shared(&self, found: &AxNode) -> bool {
+        self.terms
+            .scope
+            .binding()
+            .is_none_or(|bound| found.owner == Some(bound))
     }
 
     /// What a click there would press of the app that it is bound to. `None`: nothing
     /// of its list is there, or the window of another one lies on it.
-    fn listed_at(&mut self, AxPlace { x, y, frame_seq }: AxPlace) -> Result<Option<AxElement>, NoAnswer> {
+    fn listed_at(&mut self, at: AxPlace) -> Result<Option<AxElement>, NoAnswer> {
+        let AxPlace { x, y, frame_seq } = at;
         let picture = *self.shown.find(frame_seq).ok_or(NoAnswer)?;
         // In the background it does not matter what lies on it.
-        if self.terms.mode != Mode::Background {
-            let windows = self.backends.capture.windows();
-            let owner = owner_at(&windows, picture.to_global((x, y)));
-            if owner != self.terms.scope.binding() {
-                return Ok(None);
-            }
+        let is_covered = self.terms.mode != Mode::Background && !self.is_its_window(at);
+        if self.terms.scope.binding().is_none() || is_covered {
+            return Ok(None);
         }
         let listed = self.elements(picture).map_err(|_| NoAnswer)?;
         Ok(listed.and_then(|(table, _)| pressed_at(table, (x, y))))
@@ -292,10 +317,9 @@ impl Client {
             return Ok(());
         }
         let is_one = query.at.is_some() || query.focus == Some(true);
-        let is_bound = self.terms.scope.app().is_some();
         let (elements, more) = match (&query.opens, self.shown.last()) {
             (Some(name), _) => (Vec::from_iter(self.app_called(name)), false),
-            (None, _) if is_one && !is_bound => {
+            (None, _) if is_one && self.is_asked(query.at) => {
                 let app = Silent {
                     query: query.clone(),
                     answer: self.ask_the_app(query.at),

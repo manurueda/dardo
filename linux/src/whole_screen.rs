@@ -154,6 +154,7 @@ mod tests {
 
     use super::*;
     use crate::atspi::testing::{APP, FakeBus, alive, obj};
+    use crate::ax::{AtspiAx, OneApp};
 
     const OTHER: TargetBinding = TargetBinding { pid: 20, start_time: 9 };
     const PICTURE: Mapping = Mapping {
@@ -230,6 +231,18 @@ mod tests {
             let at = Question::At([310, 210]);
             assert_eq!(reader.answer(at, &PICTURE, Instant::now(), &|_| ()), said, "{tires}");
         }
+    }
+
+    #[test]
+    fn one_app_has_its_list_and_says_what_lies_at_a_place() {
+        let readers: Readers = Box::new(|| reader(Some(Box::new(TwoWindows))));
+        let mut app = OneApp {
+            list: AtspiAx::new(FakeBus::fixture(), Box::new(alive())),
+            places: WholeScreen::start(|| Ok(readers)),
+        };
+        assert_ne!(app.tree(APP, &PICTURE).unwrap(), []);
+        let go = app.one(One::At([60.5, 90.5]), &PICTURE).recv().unwrap();
+        assert_eq!(go.unwrap().title.as_deref(), Some("Go"));
     }
 
     /// The other app says nothing before the test lets it.

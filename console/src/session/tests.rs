@@ -513,13 +513,13 @@ fn an_app_that_refuses_to_tell_of_an_element_ends_nothing() {
     }
 }
 
-/// An app that answers when the test lets it.
+/// An app that answers when the test lets it. Its list has a text and no button.
 #[derive(Clone, Default)]
 struct Busy(Rc<RefCell<Vec<Sender<Option<AxNode>>>>>);
 
 impl Accessibility for Busy {
     fn tree(&mut self, _: TargetBinding, _: &Mapping) -> Result<Vec<AxNode>, String> {
-        Ok(vec![])
+        Ok(vec![node("text", "Tickets", [200, 20, 80, 30])])
     }
     fn act(&mut self, _: TargetBinding, _: &AxElement, _: &Deed) -> Result<(), String> {
         Ok(())
@@ -623,6 +623,43 @@ fn an_app_that_gives_no_answer_is_told_apart_from_a_place_with_nothing_in_it() {
                 "{case}"
             );
         }
+    }
+}
+
+/// Chrome on Linux tells of its page once somebody asks it about a place there, and until
+/// then its list has none of it: a "Pay 40 €" was pressed without a question.
+#[test]
+fn an_app_that_they_picked_is_asked_what_a_click_there_would_press() {
+    const OTHER: TargetBinding = TargetBinding { pid: 43, start_time: 8 };
+    let pay = |owner| AxNode {
+        owner: Some(owner),
+        ..node("button", "Pay 40 €", [300, 100, 80, 30])
+    };
+    for (mode, says, title, silent) in [
+        (Mode::Drive, Some(Some(pay(APP))), json!("Pay 40 €"), Value::Null),
+        // The window of another app has just come there.
+        (Mode::Drive, Some(Some(pay(OTHER))), json!("Tickets"), Value::Null),
+        (Mode::Drive, Some(None), json!("Tickets"), Value::Null),
+        (Mode::Drive, None, Value::Null, json!(true)),
+        // Another app can lie in front, so nobody is asked what is there.
+        (Mode::Background, None, json!("Tickets"), Value::Null),
+    ] {
+        let app = Busy::default();
+        let mut world = with(mode, Some("Notes"), Platform::Linux, |backends| {
+            backends.ax = Box::new(app.clone());
+        })
+        .at_work();
+        let place = json!({"x": 240, "y": 30, "frame_seq": 1});
+        world.brain.say("ax.query", json!({"query_id": "q", "at": place}));
+        world.client.pump(Duration::ZERO).unwrap();
+        let case = format!("{mode:?}: {says:?}");
+        for asked in app.0.take() {
+            says.iter().for_each(|said| asked.send(said.clone()).unwrap());
+        }
+        world.client.pump(Duration::ZERO).unwrap();
+        let told = world.brain.told("ax.result").remove(0);
+        let told = (&told["elements"][0]["title"], &told["silent"]);
+        assert_eq!(told, (&title, &silent), "{case}");
     }
 }
 
