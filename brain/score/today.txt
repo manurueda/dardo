@@ -319,9 +319,9 @@
   1400 claude-code:claude-sonnet-5-6 writes
   1400 runs open "Calendar": ok
   1600 claude-code:claude-sonnet-5-6 has written all
-  1750 runs click 284 110 on "Friday": ok
-  2100 they are told "It is on **Friday**."
-  2100 over, done: "Put the boat trip on Friday."
+  1800 runs click 284 110 on "Friday": ok
+  2150 they are told "It is on **Friday**."
+  2150 over, done: "Put the boat trip on Friday."
 == looks-in-between
      0 they say "Which train is the last one tonight?"
    160 asks Live (19620 letters of instructions 3cc4b7d7f81c663a, 1 picture)
