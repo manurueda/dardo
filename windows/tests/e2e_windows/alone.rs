@@ -231,7 +231,7 @@ fn a_busy_app_is_heard_once_it_goes_on_and_nobody_stands_still_for_it() {
         has_it.recv_timeout(SAYS_WITHIN).ok()?;
         thread::sleep(Duration::from_millis(400));
         go_on.send(()).ok()?;
-        let says = answer.recv().unwrap();
+        let says = answer.recv().ok()?;
         // The brain waits no longer. A computer that was too slow says nothing of the app, so it is asked again.
         (asked.elapsed() < SAYS_WITHIN).then_some(says)
     });

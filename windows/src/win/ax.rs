@@ -30,8 +30,8 @@ use windows::Win32::UI::Accessibility::{
     IUIAutomationValuePattern, TreeScope, TreeScope_Subtree, UIA_AriaRolePropertyId, UIA_AutomationIdPropertyId,
     UIA_BoundingRectanglePropertyId, UIA_ClassNamePropertyId, UIA_ControlTypePropertyId, UIA_ExpandCollapsePatternId,
     UIA_HeadingLevelPropertyId, UIA_HelpTextPropertyId, UIA_InvokePatternId, UIA_IsDialogPropertyId,
-    UIA_IsEnabledPropertyId, UIA_IsInvokePatternAvailablePropertyId, UIA_IsPasswordPropertyId,
-    UIA_IsSelectionItemPatternAvailablePropertyId, UIA_IsTogglePatternAvailablePropertyId,
+    UIA_IsEnabledPropertyId, UIA_IsInvokePatternAvailablePropertyId, UIA_IsKeyboardFocusablePropertyId,
+    UIA_IsPasswordPropertyId, UIA_IsSelectionItemPatternAvailablePropertyId, UIA_IsTogglePatternAvailablePropertyId,
     UIA_IsValuePatternAvailablePropertyId, UIA_LegacyIAccessiblePatternId, UIA_NamePropertyId, UIA_PROPERTY_ID,
     UIA_ProcessIdPropertyId, UIA_SelectionItemPatternId, UIA_TogglePatternId, UIA_ValueIsReadOnlyPropertyId,
     UIA_ValuePatternId, UIA_WindowIsModalPropertyId,
@@ -49,6 +49,7 @@ const _: () = {
     assert!(UIA_ProcessIdPropertyId.0 == property::PROCESS_ID);
     assert!(UIA_ControlTypePropertyId.0 == property::CONTROL_TYPE);
     assert!(UIA_NamePropertyId.0 == property::NAME);
+    assert!(UIA_IsKeyboardFocusablePropertyId.0 == property::TAKES_KEYS);
     assert!(UIA_IsEnabledPropertyId.0 == property::IS_ENABLED);
     assert!(UIA_AutomationIdPropertyId.0 == property::AUTOMATION_ID);
     assert!(UIA_HelpTextPropertyId.0 == property::HELP_TEXT);

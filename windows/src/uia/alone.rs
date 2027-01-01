@@ -2,6 +2,7 @@
 //! has the keys. The brain asks the user before it presses "Delete", and nobody
 //! lists the elements of a whole screen.
 
+use dardo_console::backend::NoAnswer;
 use dardo_console::privacy::{AxNode, dialog_text};
 use dardo_lines::boxes::{self, App, Kind, Named, Shown};
 
@@ -14,6 +15,9 @@ const TAKES: usize = 4;
 const NAMES: usize = 12;
 /// The window class of the desktop, which every window is in.
 const DESKTOP_CLASS: &str = "#32769";
+/// That of Chrome, of Edge and of each app that is one inside.
+const CHROME_CLASS: &str = "Chrome_WidgetWin_1";
+const FIREFOX_CLASS: &str = "MozillaWindowClass";
 
 /// An element and all that it is in, from the inside out, as far as a password field.
 pub trait Outwards {
@@ -31,6 +35,10 @@ pub trait Outwards {
     fn in_box(&self, nth: usize) -> Option<UiaElement>;
     /// So many pixels of the screen are one point.
     fn dense(&self) -> f64;
+    /// What is first in the first of them, wherever it is.
+    fn inside(&self) -> Option<UiaElement>;
+    /// One of these got no answer, or not all of it: more may be there than anybody was told.
+    fn is_cut(&self) -> bool;
 }
 
 /// What a click on the first of them presses, and no word of what is written in
@@ -40,7 +48,52 @@ pub fn clicked(
     around: &dyn Outwards,
     start_time: &dyn Fn(u32) -> Option<u64>,
     first: &dyn Fn(&AxNode),
-) -> Option<AxNode> {
+) -> Result<Option<AxNode>, NoAnswer> {
+    if is_before_its_page(around) {
+        return Err(NoAnswer);
+    }
+    unless_cut(around, pressed(around, start_time, first))
+}
+
+/// A browser shows a page before it tells of it. Until then it says at once that its own window is there, or the frame
+/// where a shop has the card paid, and nothing in it. On a heavy page, where "Pay 40 €" stood, Chrome did so for ten
+/// seconds. Some pages hold nothing for good: a blank one, a game of boxes without a word.
+fn is_before_its_page(around: &dyn Outwards) -> bool {
+    let kinds = around.kinds();
+    let Some(first) = kinds.first() else { return false };
+    let is_in = |class: &str| kinds.iter().any(|kind| kind.class_name == class);
+    let is_firefox = is_in(FIREFOX_CLASS);
+    let is_page = |kind: &UiaElement| kind.control_type == control::DOCUMENT;
+    let is_pane = |kind: &UiaElement| matches!(kind.control_type, control::WINDOW | control::PANE);
+    if !(is_firefox || is_in(CHROME_CLASS)) || !(is_page(first) || is_pane(first)) {
+        return false;
+    }
+    let inside = around.inside();
+    if !is_firefox {
+        return match is_page(first) {
+            // A page takes the keys, and a frame is one that does not.
+            true => inside.is_none() && !first.takes_keys,
+            // Its window holds the page, which has no place on the screen yet.
+            false => inside.as_ref().is_some_and(is_page),
+        };
+    }
+    if kinds.iter().any(is_page) {
+        return is_pane(first) && inside.is_none();
+    }
+    // Its window takes a click, it says, and so do the buttons around the page.
+    let is_on_one = takes_a_click(kinds).is_some_and(|nth| !is_pane(&kinds[nth]));
+    inside.is_some() && !is_on_one
+}
+
+/// Where somebody gave no answer, that nothing was found does not say that nothing is there.
+fn unless_cut(around: &dyn Outwards, found: Option<AxNode>) -> Result<Option<AxNode>, NoAnswer> {
+    match found {
+        None if around.is_cut() => Err(NoAnswer),
+        found => Ok(found),
+    }
+}
+
+fn pressed(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>, first: &dyn Fn(&AxNode)) -> Option<AxNode> {
     let kinds = around.kinds();
     let nth = password(kinds).or_else(|| takes_a_click(kinds));
     // First what is said of what says itself that it takes one: a slow app may say no more in time.
@@ -160,8 +213,9 @@ impl App for Asked<'_> {
 }
 
 /// What has the keys, whatever it is. The first of them says that it has.
-pub fn focused(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Option<AxNode> {
-    tell(around, password(around.kinds()).unwrap_or(0), start_time, &|_| ())
+pub fn focused(around: &dyn Outwards, start_time: &dyn Fn(u32) -> Option<u64>) -> Result<Option<AxNode>, NoAnswer> {
+    let nth = password(around.kinds()).unwrap_or(0);
+    unless_cut(around, tell(around, nth, start_time, &|_| ()))
 }
 
 /// Whatever is in a password field counts as that field.
@@ -306,9 +360,8 @@ mod tests {
     use super::super::{DIALOG_CLASS, Patterns};
     use super::*;
 
-    /// Two that are no more than a group to this program.
+    /// As a pane, no more than a group to this program.
     const GROUP: i32 = 50026;
-    const PANE: i32 = 50033;
     const APP: u32 = 10;
 
     fn some(control_type: i32, name: &str) -> UiaElement {
@@ -356,6 +409,7 @@ mod tests {
         /// Once it is asked about boxes, it says nothing more.
         tires: bool,
         is_tired: Cell<bool>,
+        is_cut: Cell<bool>,
         /// What was known before more was asked.
         first: RefCell<Vec<AxNode>>,
     }
@@ -386,17 +440,28 @@ mod tests {
                 hangs: false,
                 tires: false,
                 is_tired: Cell::default(),
+                is_cut: Cell::default(),
                 first: RefCell::default(),
             }
         }
 
-        fn clicked(&self) -> Option<AxNode> {
+        fn says(&self) -> Result<Option<AxNode>, NoAnswer> {
             let first = |node: &AxNode| self.first.borrow_mut().push(node.clone());
             clicked(self, &|pid| Some(pid.into()), &first)
         }
 
+        fn clicked(&self) -> Option<AxNode> {
+            self.says().ok().flatten()
+        }
+
         fn focused(&self) -> Option<AxNode> {
-            focused(self, &|pid| Some(pid.into()))
+            focused(self, &|pid| Some(pid.into())).ok().flatten()
+        }
+
+        fn answers(&self, hangs: bool, one: UiaElement) -> Option<UiaElement> {
+            let hangs = hangs || self.is_tired.get();
+            self.is_cut.set(self.is_cut.get() || hangs);
+            (!hangs).then_some(one)
         }
     }
 
@@ -406,13 +471,16 @@ mod tests {
         }
         fn named(&self, nth: usize) -> Option<UiaElement> {
             self.named.borrow_mut().push(nth);
-            (!self.is_tired.get()).then(|| UiaElement {
-                children: vec![],
-                ..self.all[nth].clone()
-            })
+            self.answers(
+                false,
+                UiaElement {
+                    children: vec![],
+                    ..self.all[nth].clone()
+                },
+            )
         }
         fn whole(&self, nth: usize) -> Option<UiaElement> {
-            (!self.hangs && !self.is_tired.get()).then(|| self.all[nth].clone())
+            self.answers(self.hangs, self.all[nth].clone())
         }
         fn boxes(&self, most: usize) -> Vec<UiaElement> {
             self.is_tired.set(self.tires);
@@ -427,6 +495,14 @@ mod tests {
 
         fn dense(&self) -> f64 {
             1.0
+        }
+
+        fn inside(&self) -> Option<UiaElement> {
+            self.all[0].children.first().cloned()
+        }
+
+        fn is_cut(&self) -> bool {
+            self.is_cut.get()
         }
     }
 
@@ -709,6 +785,87 @@ mod tests {
         }
         let nameless = App::new([some(BUTTON, "")]);
         assert_eq!((nameless.clicked(), nameless.first.take()), (None, vec![]));
+    }
+
+    /// Firefox gave no answer about a "Pay 40 €", which went as a place with nothing in it.
+    #[test]
+    fn what_gave_no_answer_is_no_empty_place() {
+        let report = || some(TEXT, "Report 12");
+        let app = |tires, hangs, all: Vec<UiaElement>| App {
+            tires,
+            hangs,
+            ..App::new(all)
+        };
+        assert_eq!(app(false, false, vec![report()]).says(), Ok(None));
+        assert_eq!(app(true, false, vec![report()]).says(), Err(NoAnswer));
+        // "OK" may be that to a dialog that says nothing.
+        let ok = || vec![some(BUTTON, "OK"), dialog("Delete Report 12?", "It is gone then.")];
+        assert_eq!(app(false, true, ok()).says(), Err(NoAnswer));
+        // What it has said counts, whatever comes of the rest.
+        let row = vec![report(), pressable(some(LIST_ITEM, "Trains"))];
+        assert!(app(true, false, row).says().is_ok_and(|row| row.is_some()));
+    }
+
+    /// What each says, as measured, of the place of a "Pay 40 €" that is on the screen.
+    #[test]
+    fn a_browser_that_has_not_told_of_its_page_yet_gives_no_answer() {
+        let of = |class: &str, inside: &[UiaElement], what: UiaElement| UiaElement {
+            class_name: class.into(),
+            children: inside.to_vec(),
+            ..what
+        };
+        let pane = |class: &str, inside: &[UiaElement]| of(class, inside, some(PANE, ""));
+        let text = || some(TEXT, "Report 12");
+        let told = |inside: &[UiaElement]| UiaElement {
+            takes_keys: true,
+            ..of("", inside, some(DOCUMENT, "Tickets"))
+        };
+        let (page, frame) = (told(&[some(GROUP, "")]), some(DOCUMENT, "Payment"));
+        let bar = pane("TopContainerView", &[text()]);
+        let window = |class: &str| of(class, slice::from_ref(&bar), some(WINDOW, "Tickets"));
+        let (chrome, firefox) = (window(CHROME_CLASS), pressable(window(FIREFOX_CLASS)));
+        let says = |on_it: &[UiaElement], around: &[UiaElement]| {
+            let app = App::on_the_desktop([on_it, around].concat());
+            app.says().map(|found| found.and_then(|node| node.title))
+        };
+        // Chrome holds it, without a place on the screen. Firefox tells of its window alone.
+        for class in [CHROME_CLASS, "View"] {
+            let holds_it = pane(class, slice::from_ref(&frame));
+            assert_eq!(says(&[holds_it], slice::from_ref(&chrome)), Err(NoAnswer), "{class}");
+        }
+        assert_eq!(says(slice::from_ref(&firefox), &[]), Err(NoAnswer));
+        for (window, frame) in [(&chrome, &frame), (&firefox, &pane("", &[]))] {
+            let between = [(); 3].map(|()| pane("", &[]));
+            let says = |on_it: &[UiaElement]| says(on_it, &[&between[..], slice::from_ref(window)].concat());
+            // The frame of another site, where the card is paid.
+            assert_eq!(says(&[frame.clone(), page.clone()]), Err(NoAnswer));
+            // Some pages hold nothing for good, also in a frame.
+            assert_eq!(says(&[told(&[])]), Ok(None));
+            assert_eq!(says(&[told(&[]), page.clone()]), Ok(None));
+            // Once it is told, an empty place on it is one.
+            for on_it in [&[][..], &[some(GROUP, "")], &[text()]] {
+                assert_eq!(says(&[on_it, slice::from_ref(&page)].concat()), Ok(None), "{on_it:?}");
+            }
+            // And until then a browser has buttons of its own, and a strip beside its tabs.
+            let reload = || some(BUTTON, "Reload");
+            for on_it in [vec![reload()], vec![pane("", &[text()]), reload()]] {
+                assert_eq!(says(&on_it), Ok(Some("Reload".into())), "{on_it:?}");
+            }
+            assert_eq!(says(&[pane("", &[])]), Ok(None));
+        }
+        assert_eq!(
+            says(&[pane("BrowserView", slice::from_ref(&bar))], slice::from_ref(&chrome)),
+            Ok(None)
+        );
+        assert_eq!(
+            says(slice::from_ref(&chrome), &[]),
+            Ok(None),
+            "the title of an app that is one inside"
+        );
+        // Most windows say so little at any time.
+        for on_it in [pane("TkChild", &[text()]), frame] {
+            assert_eq!(says(&[on_it], &[window("TkTopLevel")]), Ok(None));
+        }
     }
 
     /// First it says what it always did, and then what more there is.

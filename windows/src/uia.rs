@@ -29,6 +29,7 @@ pub mod control {
     pub const DOCUMENT: i32 = 50030;
     pub const SPLIT_BUTTON: i32 = 50031;
     pub const WINDOW: i32 = 50032;
+    pub const PANE: i32 = 50033;
 }
 
 pub fn role(control_type: i32) -> &'static str {
@@ -61,6 +62,7 @@ pub mod property {
     pub const PROCESS_ID: i32 = 30002;
     pub const CONTROL_TYPE: i32 = 30003;
     pub const NAME: i32 = 30005;
+    pub const TAKES_KEYS: i32 = 30009;
     pub const IS_ENABLED: i32 = 30010;
     pub const AUTOMATION_ID: i32 = 30011;
     pub const HELP_TEXT: i32 = 30013;
@@ -87,12 +89,13 @@ pub mod property {
     /// What it is called.
     pub const NAMES: [i32; 3] = [NAME, AUTOMATION_ID, HELP_TEXT];
     /// What a click there does, for one that is told alone (`uia::alone`).
-    pub const TAKES: [i32; 5] = [
+    pub const TAKES: [i32; 6] = [
         HAS_INVOKE,
         HAS_SELECTION_ITEM,
         HAS_TOGGLE,
         HAS_VALUE,
         VALUE_IS_READ_ONLY,
+        TAKES_KEYS,
     ];
 
     /// Cached too, each only when the system accepts it: they tell a dialog
@@ -158,6 +161,8 @@ pub struct UiaElement {
     pub is_enabled: bool,
     /// UIA_IsPasswordPropertyId.
     pub is_password: bool,
+    /// UIA_IsKeyboardFocusablePropertyId, which only [`alone`] reads.
+    pub takes_keys: bool,
     pub process_id: u32,
     /// BoundingRectangle mapped to frame pixels by the backend.
     pub rect: [i64; 4],

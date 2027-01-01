@@ -4,13 +4,12 @@
 //! Nobody stands still for an app that hangs: every question has a thread of its
 //! own. Windows gives up on such an app after a while, and so the thread ends, too.
 
-use std::cell::OnceCell;
-use std::iter::successors;
+use std::cell::{Cell, OnceCell};
 use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dardo_console::backend::Answer;
+use dardo_console::backend::{Answer, NoAnswer};
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, DIALOG_NODES};
 use windows::Win32::Foundation::POINT;
@@ -48,16 +47,26 @@ pub(super) fn ask(question: Question, picture: Mapping, within: Duration) -> Ans
     let (tell, answer) = mpsc::channel();
     let asks = move || {
         let says = |node: Option<AxNode>| drop(tell.send(node));
-        says(look(question, picture, within, &|node| says(Some(node))));
+        // Without an answer not a word: it may be anything.
+        if let Ok(found) = look(question, picture, within, &|node| says(Some(node))) {
+            says(found);
+        }
     };
     let _ = thread::Builder::new().spawn(asks);
     answer
 }
 
 /// `first` hears what is known before more is asked.
-fn look(question: Question, picture: Mapping, within: Duration, first: &dyn Fn(AxNode)) -> Option<AxNode> {
-    let eyes = Eyes::open(within).ok()?;
-    let around = eyes.around(question)?;
+fn look(
+    question: Question,
+    picture: Mapping,
+    within: Duration,
+    first: &dyn Fn(AxNode),
+) -> Result<Option<AxNode>, NoAnswer> {
+    let eyes = Eyes::open(within).map_err(|_| NoAnswer)?;
+    let Some(around) = eyes.around(question)? else {
+        return Ok(None);
+    };
     let start_time = probe::memo_start_time();
     let in_picture = |node: AxNode| AxNode {
         rect: picture.to_picture(node.rect.map(|side| side as f64)),
@@ -67,7 +76,16 @@ fn look(question: Question, picture: Mapping, within: Duration, first: &dyn Fn(A
         Question::At(_) => clicked(&around, &start_time, &|node| first(in_picture(node.clone()))),
         Question::Focus => focused(&around, &start_time),
     }?;
-    Some(in_picture(node))
+    Ok(node.map(in_picture))
+}
+
+/// `None`: there is none. Windows says so with an error that is none.
+fn there<T>(got: windows::core::Result<T>) -> Result<Option<T>, NoAnswer> {
+    match got {
+        Ok(one) => Ok(Some(one)),
+        Err(nothing) if nothing.code().is_ok() => Ok(None),
+        Err(_) => Err(NoAnswer),
+    }
 }
 
 /// UI Automation for one question, that waits for no app for long.
@@ -122,8 +140,9 @@ impl Eyes {
     }
 
     /// What the question is about first, and all that it is in, as far as a password
-    /// field. `None`: one of them does not answer, and nobody knows what is around it.
-    fn around(&self, question: Question) -> Option<Around<'_>> {
+    /// field. `None`: there is none, or it is in more than anybody looks through. An error:
+    /// one of them does not answer, and nobody knows what is around it.
+    fn around(&self, question: Question) -> Result<Option<Around<'_>>, NoAnswer> {
         // SAFETY: calls on the client of this thread.
         let first = unsafe {
             match question {
@@ -131,33 +150,55 @@ impl Eyes {
                 Question::Focus => self.uia.GetFocusedElementBuildCache(&self.kind),
             }
         };
-        let mut all = vec![first.ok()?];
+        let Some(first) = there(first)? else {
+            return Ok(None);
+        };
+        let mut all = vec![first];
         while !known(&all[all.len() - 1]).is_password {
             // SAFETY: an element from this thread's client.
-            match unsafe { self.walker.GetParentElementBuildCache(&all[all.len() - 1], &self.kind) } {
-                Ok(outer) if all.len() < DEPTH && Instant::now() < self.end => all.push(outer),
+            let outer = unsafe { self.walker.GetParentElementBuildCache(&all[all.len() - 1], &self.kind) };
+            match there(outer)? {
                 // The desktop is in nothing.
-                Err(nothing) if nothing.code().is_ok() => break,
-                _ => return None,
+                None => break,
+                Some(_) if Instant::now() >= self.end => return Err(NoAnswer),
+                Some(_) if all.len() >= DEPTH => return Ok(None),
+                Some(outer) => all.push(outer),
             }
         }
-        Some(Around {
+        Ok(Some(Around {
             kinds: all.iter().map(kind).collect(),
             all,
             boxes: OnceCell::new(),
+            cut: Cell::new(false),
             eyes: self,
-        })
+        }))
     }
 
-    /// This one and the boxes that it is in.
-    fn boxes(&self, of: &IUIAutomationElement, most: usize) -> Vec<IUIAutomationElement> {
+    /// This one and the boxes that it is in. `cut`: one of them did not answer in time.
+    fn boxes(&self, of: &IUIAutomationElement, most: usize, cut: &Cell<bool>) -> Vec<IUIAutomationElement> {
+        let told = |got| {
+            there(got).unwrap_or_else(|_| {
+                cut.set(true);
+                None
+            })
+        };
         // SAFETY: an element from this thread's client.
-        let itself = unsafe { of.BuildUpdatedCache(&self.boxed) }.ok();
-        // SAFETY: the same.
-        let around = |of: &IUIAutomationElement| unsafe { self.raw.GetParentElementBuildCache(of, &self.boxed) }.ok();
+        let itself = told(unsafe { of.BuildUpdatedCache(&self.boxed) });
         let end = self.soon();
-        let boxes = successors(itself, |of| around(of).filter(|_| Instant::now() < end));
-        boxes.take(most).collect()
+        let mut boxes = Vec::from_iter(itself);
+        while boxes.len() < most
+            && let Some(of) = boxes.last()
+        {
+            // SAFETY: the same.
+            let outer = told(unsafe { self.raw.GetParentElementBuildCache(of, &self.boxed) });
+            if Instant::now() >= end {
+                cut.set(true);
+                break;
+            }
+            let Some(outer) = outer else { break };
+            boxes.push(outer);
+        }
+        boxes
     }
 
     /// When nobody waits any longer for [more](MORE).
@@ -209,6 +250,7 @@ fn kind(of: &IUIAutomationElement) -> UiaElement {
             value: has(property::HAS_VALUE) && flag(of, property::VALUE_IS_READ_ONLY) == Some(false),
             ..Patterns::default()
         },
+        takes_keys: has(property::TAKES_KEYS),
         ..known(of)
     }
 }
@@ -218,6 +260,15 @@ struct Around<'a> {
     all: Vec<IUIAutomationElement>,
     kinds: Vec<UiaElement>,
     boxes: OnceCell<Vec<IUIAutomationElement>>,
+    /// Somebody gave no answer to one of these questions.
+    cut: Cell<bool>,
+}
+
+impl Around<'_> {
+    fn heard<T>(&self, got: Option<T>) -> Option<T> {
+        self.cut.set(self.cut.get() || got.is_none());
+        got
+    }
 }
 
 impl Outwards for Around<'_> {
@@ -233,27 +284,43 @@ impl Outwards for Around<'_> {
     fn named(&self, nth: usize) -> Option<UiaElement> {
         // SAFETY: an element from this thread's client.
         let named = unsafe { self.all.get(nth)?.BuildUpdatedCache(&self.eyes.named) };
-        Some(known(&named.ok()?))
+        self.heard(named.ok().as_ref().map(known))
     }
 
     fn whole(&self, nth: usize) -> Option<UiaElement> {
         let mut left = PARTS;
-        self.eyes
-            .whole(self.all.get(nth)?, &self.eyes.whole, self.eyes.end, &mut left)
+        let whole = self
+            .eyes
+            .whole(self.all.get(nth)?, &self.eyes.whole, self.eyes.end, &mut left);
+        self.heard(whole)
     }
 
     fn boxes(&self, most: usize) -> Vec<UiaElement> {
-        let boxes = self.boxes.get_or_init(|| self.eyes.boxes(&self.all[0], most));
+        let boxes = self
+            .boxes
+            .get_or_init(|| self.eyes.boxes(&self.all[0], most, &self.cut));
         boxes.iter().map(kind).collect()
     }
 
     fn in_box(&self, nth: usize) -> Option<UiaElement> {
         let mut left = PARTS;
-        self.eyes.whole(
+        let whole = self.eyes.whole(
             self.boxes.get()?.get(nth)?,
             &self.eyes.in_box,
             self.eyes.soon(),
             &mut left,
-        )
+        );
+        self.heard(whole)
+    }
+
+    fn inside(&self) -> Option<UiaElement> {
+        let (raw, cache) = (&self.eyes.raw, &self.eyes.kind);
+        // SAFETY: an element from this thread's client.
+        let inside = unsafe { raw.GetFirstChildElementBuildCache(&self.all[0], cache) };
+        self.heard(there(inside).ok())?.as_ref().map(kind)
+    }
+
+    fn is_cut(&self) -> bool {
+        self.cut.get()
     }
 }
