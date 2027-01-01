@@ -437,8 +437,9 @@ fn a_text_waits_while_somebody_else_holds_control() {
         None,
     )
     .unwrap();
-    // It takes two seconds.
-    let text = "Wait for me. ".repeat(20);
+    // It takes two seconds. None of these letters opens something with Control, which would be in the way of
+    // the tests after this one: a dot does, for the small pictures.
+    let text = "wait for me ".repeat(20);
     let mut user = seat();
     let control = user.keyboard().unwrap().strokes(keysyms::CONTROL[1])[0].key;
     let somebody = thread::spawn(move || {
@@ -455,10 +456,14 @@ fn a_text_waits_while_somebody_else_holds_control() {
         user.rest(Duration::ZERO).unwrap();
         written
     });
-    assert_eq!(post(&mut hands, &format!("type \"{text}\""), None), Ok(()));
+    let end = post(&mut hands, &format!("type \"{text}\""), None);
     let written = somebody.join().unwrap();
     assert!(written.last().unwrap() < &text.chars().count(), "{written:?}");
-    wait_for("the rest of it", || name_in(APP) == text);
+    match end {
+        Ok(()) => wait_for("the rest of it", || name_in(APP) == text),
+        // Their finger came down together with a letter: X11 has nothing against that, and the line says so.
+        Err(why) => assert!(why.starts_with("interrupted: the user pressed Ctrl"), "{why}"),
+    }
 }
 
 /// Sticky keys do that when it is pressed twice, and then nobody holds it.

@@ -227,6 +227,36 @@ fn a_line_waits_while_the_user_holds_control() {
     assert_eq!(desk.0.borrow().clock, Duration::ZERO);
 }
 
+/// The answer that nobody holds it is a moment old when the letter goes out,
+/// and a finger can come down just then. Whatever the letter did, the line
+/// that had it does not count as done.
+#[test]
+fn a_letter_that_went_out_with_control_is_told() {
+    let mut told = vec![];
+    for from in (0..90).map(Duration::from_millis) {
+        let desk = holding(&[(CONTROL, from..SECOND)]);
+        desk.0.borrow_mut().answers_after = MILLISECOND;
+        let end = post(&mut hands(&desk), TEXT);
+        let text = desk.text(EDITOR);
+        let state = desk.0.borrow();
+        match end {
+            Ok(()) => assert_eq!((&*text, state.with_control.len()), ("abcdefgh", 0), "{from:?}"),
+            Err(why) => {
+                assert_eq!(
+                    (why, state.with_control.len()),
+                    (format!("interrupted: {WITH_CONTROL}"), 1)
+                );
+                assert!(
+                    "abcdefgh".starts_with(&text) && state.down.is_empty(),
+                    "{from:?}: {text}"
+                );
+                told.push(text.len());
+            }
+        }
+    }
+    assert_eq!(told, [1, 2, 3, 4, 5, 6, 7, 8], "each of them can be that one");
+}
+
 /// Three keys are free here, so the fourth letter has to wait for one of them.
 #[test]
 fn control_that_comes_while_a_key_is_lent_is_waited_for_too() {

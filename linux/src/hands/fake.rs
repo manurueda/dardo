@@ -89,6 +89,8 @@ pub struct State {
     pub holds: Vec<(u8, Range<Duration>)>,
     /// What else changes by itself, and when.
     pub then: Vec<(Duration, Change)>,
+    /// So long the answer about the modifiers is on its way. By then it may be another one.
+    pub answers_after: Duration,
     /// What went out while they held Control: with it, it is something else.
     pub with_control: Vec<&'static str>,
     pub started_by: Option<Vec<u32>>,
@@ -229,13 +231,16 @@ impl Server for Fake {
     }
 
     fn modifiers_down(&mut self) -> Result<Vec<Modifier>, String> {
-        let state = self.0.borrow();
+        let mut state = self.0.borrow_mut();
         let down = state.down.iter().copied().filter(|key| MODIFIERS.contains(key));
         let modifier = |key| Modifier {
             key,
             is_control: CONTROLS.contains(&key),
         };
-        Ok(down.chain(state.they_hold(&MODIFIERS)).map(modifier).collect())
+        let down = down.chain(state.they_hold(&MODIFIERS)).map(modifier).collect();
+        let on_its_way = state.answers_after;
+        state.pass(on_its_way);
+        Ok(down)
     }
 
     fn user_did_something(&mut self) -> bool {

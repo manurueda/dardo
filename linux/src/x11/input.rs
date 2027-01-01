@@ -130,9 +130,15 @@ impl Server for Seat {
     }
 
     fn modifiers_down(&mut self) -> Result<Vec<Modifier>, String> {
-        let modifiers = self.x.conn.get_modifier_mapping().map_err(e)?;
+        // All at once, and with what was pressed just before. One question after the other leaves the user
+        // three times as long to press Control before the next letter.
+        let conn = &self.x.conn;
+        let modifiers = conn.get_modifier_mapping().map_err(e)?;
+        let down = conn.query_keymap().map_err(e)?;
+        let state = conn.xkb_get_state(THE_KEYBOARD).map_err(e)?;
         let modifiers = modifiers.reply().map_err(e)?.keycodes;
-        let down = self.x.conn.query_keymap().map_err(e)?.reply().map_err(e)?.keys;
+        let down = down.reply().map_err(e)?.keys;
+        let state = state.reply().map_err(e)?;
         let is_down = |key: &u8| down[usize::from(key / 8)] & (1 << (key % 8)) != 0;
         // Shift, Lock, Ctrl and the five others. A finger on Caps Lock is none.
         let rows = modifiers.chunks((modifiers.len() / 8).max(1)).enumerate();
@@ -142,8 +148,6 @@ impl Server for Seat {
         });
         let mut down: Vec<Modifier> = keys.filter(|Modifier { key, .. }| *key != 0 && is_down(key)).collect();
         // With sticky keys Control stays when it was pressed twice, and nobody holds a key.
-        let state = self.x.conn.xkb_get_state(THE_KEYBOARD).map_err(e)?;
-        let state = state.reply().map_err(e)?;
         if (state.locked_mods | state.latched_mods).contains(ModMask::CONTROL) {
             down.push(Modifier {
                 key: 0,

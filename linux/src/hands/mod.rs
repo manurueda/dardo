@@ -49,6 +49,9 @@ const WAITS: Duration = Duration::from_secs(10);
 
 const RELEASE: &str = "release Shift, Ctrl, Alt and Super before Dardo types";
 const ANOTHER_WINDOW: &str = "another window came to the front while Dardo waited";
+/// For the model: nobody else knows what such a shortcut does.
+const WITH_CONTROL: &str = "the user pressed Ctrl just as a letter went out, so that was a shortcut and no letter. \
+                            The text ends there: look what it did before you go on";
 
 /// For the model, which can do something about it. The hands on Windows say the
 /// same.
@@ -90,7 +93,8 @@ pub trait Server {
     fn set_key(&mut self, key: u8, symbol: u32) -> Result<(), String>;
     fn locks(&mut self) -> Result<Locks, String>;
     fn set_locks(&mut self, locks: Locks) -> Result<(), String>;
-    /// Those that are down, whoever holds them.
+    /// Those that are down, whoever holds them, once all of the above is
+    /// done: nothing else gets between it and this.
     fn modifiers_down(&mut self) -> Result<Vec<Modifier>, String>;
     /// The user pressed or turned something since this was last asked.
     fn user_did_something(&mut self) -> bool;
@@ -180,7 +184,8 @@ impl<S: Server + Owners> Hands<S> {
     /// shortcut, and what is dropped a copy. It is the key for the voice, so it
     /// is no reason to give up, as any other modifier is. `false`: it is not
     /// down. Between this answer and the next event is a fraction of a
-    /// millisecond, and X11 has no way to close that.
+    /// millisecond, and X11 has no way to close that: a text has hundreds of
+    /// such moments, so [`write`](Self::write) asks once more.
     fn waits(&mut self, goes_on: GoesOn<'_>) -> Result<bool, String> {
         if !self.they_hold_control()? {
             return Ok(false);
@@ -323,7 +328,12 @@ impl<S: Server + Owners> Hands<S> {
             self.keys.find(symbol, &mut self.server)?;
             self.may_go_on(front, goes_on)?;
             self.keys.press(symbol, &mut self.server)?;
+            // This reaches the server together with the key, so it tells what the letter went out with.
+            let with_control = self.they_hold_control();
             self.keys.let_up(symbol, &mut self.server)?;
+            if with_control? {
+                return Err(NotDone::Interrupted.saying(WITH_CONTROL));
+            }
         }
         Ok(())
     }
