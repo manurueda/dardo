@@ -225,6 +225,27 @@ fn the_finder_gets_nothing_that_is_for_an_app_that_broke() {
     }
 }
 
+/// They see the terminal, so that one would get the front back, and the text.
+#[test]
+fn nothing_goes_by_way_of_a_helper_that_nobody_sees() {
+    let mut world = with_a_terminal();
+    let desk = world.desk.clone();
+    let mut is_open = false;
+    world.mac.then(move || {
+        if is_open {
+            return desk.bring_forward(TERMINAL);
+        }
+        is_open = true;
+        desk.quit(CHAT);
+        desk.open_app(HELPER, "Mouse", "org.example.mouse");
+        desk.leave_the_dock(HELPER);
+    });
+    assert!(world.open("Chat", &drive()).is_ok());
+    for key in keys() {
+        world.refuses(key, "it has ended");
+    }
+}
+
 /// macOS has not said yet who is in front when the second one is asked for.
 #[test]
 fn what_was_there_before_two_that_ended_gets_nothing() {

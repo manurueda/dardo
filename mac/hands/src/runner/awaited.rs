@@ -142,7 +142,7 @@ impl Runner {
             Some(app) if self.is_part_of(app.pid, keys) => true,
             _ if self.is_macos_asking(keys) => return Goes::ToMacos,
             // macOS can be a second late to say who is in front.
-            _ if before.there.contains(&Some(keys)) => false,
+            _ if before.there.contains(&Some(self.gets_them(keys))) => false,
             // A panel over it can have the keys, or an app that came because of it.
             Some(app) => self.front() == Some(app) || !before.ran.contains(&keys),
             // Some only start another app and end, or hand over to one that runs. When one
@@ -153,6 +153,14 @@ impl Runner {
             }
         };
         if is_there { Goes::There } else { Goes::Elsewhere }
+    }
+
+    /// What a helper has that nobody sees, `take_back_the_front` gives to the app that they see.
+    fn gets_them(&self, keys: i32) -> i32 {
+        match (self.desk.front(), self.desk.active()) {
+            (Some(seen), Some(active)) if seen != active => seen.pid,
+            _ => keys,
+        }
     }
 
     /// The windows of some apps are of another program in their folder, as those of Steam.
