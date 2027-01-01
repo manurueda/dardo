@@ -94,8 +94,10 @@ What counts, above all:
   then asks you, whatever you have turned on. So it does with an app that gives no
   answer, and with a Chrome too busy to look at its page again. Before a Return on
   Windows and Linux it waits up to fifteen seconds until the browser says which button
-  has the keyboard, and then presses it without a question. What a page hides from
-  screen readers Dardo cannot see: it presses there without a question.
+  has the keyboard, and then presses it without a question. On a Mac a Return does not
+  wait for that yet: on a heavy page that has just opened it presses the button that has
+  the keyboard, also one that pays. What a page hides from screen readers Dardo cannot
+  see: it presses there without a question.
 - **A button that had the keyboard before.** Firefox on Windows does not say which button
   has the keyboard when it had it before Dardo first looked at that Firefox. It says "the
   page", until the keyboard goes to another place on it. Until then a Space presses that
