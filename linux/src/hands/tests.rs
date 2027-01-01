@@ -244,7 +244,7 @@ fn a_letter_that_went_out_with_control_is_told() {
             Err(why) => {
                 assert_eq!(
                     (why, state.with_control.len()),
-                    (format!("interrupted: {WITH_CONTROL}"), 1)
+                    (format!("not_seen: {WITH_CONTROL}"), 1)
                 );
                 assert!(
                     "abcdefgh".starts_with(&text) && state.down.is_empty(),

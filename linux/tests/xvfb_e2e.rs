@@ -462,7 +462,7 @@ fn a_text_waits_while_somebody_else_holds_control() {
     match end {
         Ok(()) => wait_for("the rest of it", || name_in(APP) == text),
         // Their finger came down together with a letter: X11 has nothing against that, and the line says so.
-        Err(why) => assert!(why.starts_with("interrupted: the user pressed Ctrl"), "{why}"),
+        Err(why) => assert!(why.starts_with("not_seen: the user pressed Ctrl"), "{why}"),
     }
 }
 

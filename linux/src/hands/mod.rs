@@ -332,7 +332,8 @@ impl<S: Server + Owners> Hands<S> {
             let with_control = self.they_hold_control();
             self.keys.let_up(symbol, &mut self.server)?;
             if with_control? {
-                return Err(NotDone::Interrupted.saying(WITH_CONTROL));
+                // They want to talk, and take nothing over. `Interrupted` would end the task.
+                return Err(NotDone::NotSeen.saying(WITH_CONTROL));
             }
         }
         Ok(())
