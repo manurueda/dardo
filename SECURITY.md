@@ -185,6 +185,9 @@ What counts, above all:
   model read on the page. When it closes, and when you choose another AI for it, it
   forgets them and keeps only when the last one was: for the rest of that hour each
   payment waits for your yes. With "Ask me" that switch does not count.
+  With "Ask me", once you say "yes to all" a Return does not wait for a yes yet: it presses
+  the button that has the keyboard, also one that pays, unless you spoke of money or turned
+  **Send messages** off.
   Dardo knows that something costs money by the words of the button
   and of the question around it, and by what you asked for: a button that hides that it
   pays, in a request that never spoke of money, looks like any other. When you told it of
