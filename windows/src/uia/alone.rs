@@ -100,6 +100,13 @@ fn is_before_its_page(around: &dyn Outwards) -> bool {
     inside.is_some() && !is_on_one
 }
 
+/// Where the page is that this is in, when Chrome shows it, or an app that is one inside.
+pub fn page_of_chrome(kinds: &[UiaElement]) -> Option<[i32; 4]> {
+    let page = kinds.iter().find(|kind| kind.control_type == control::DOCUMENT)?;
+    let is_chrome = kinds.iter().any(|kind| kind.class_name == CHROME_CLASS);
+    is_chrome.then(|| page.rect.map(|side| side as i32))
+}
+
 /// Firefox gets ready what it says of its pages once somebody asks it. The first time a "Pay 40 €" had no name yet, or the
 /// page had nothing in it there: 28 times of 28, and for 60 ms or so.
 fn is_getting_ready(around: &dyn Outwards) -> bool {
@@ -836,6 +843,25 @@ mod tests {
         }
         let nameless = App::new([some(BUTTON, "")]);
         assert_eq!((nameless.clicked(), nameless.first.take()), (None, vec![]));
+    }
+
+    #[test]
+    fn where_a_page_of_chrome_is() {
+        let page = UiaElement {
+            rect: [10, 20, 800, 600],
+            ..some(control::DOCUMENT, "Tickets")
+        };
+        let window = |class: &str| UiaElement {
+            class_name: class.into(),
+            ..some(control::WINDOW, "")
+        };
+        for (class, is_one) in [(CHROME_CLASS, true), (FIREFOX_CLASS, false)] {
+            let kinds = [some(control::BUTTON, "Next"), page.clone(), window(class)];
+            let shown = is_one.then_some([10, 20, 800, 600]);
+            assert_eq!(page_of_chrome(&kinds), shown, "{class}");
+        }
+        let own = [some(control::BUTTON, "Close"), window(CHROME_CLASS)];
+        assert_eq!(page_of_chrome(&own), None, "a button of its window");
     }
 
     /// Firefox gave no answer about a "Pay 40 €", which went as a place with nothing in it.

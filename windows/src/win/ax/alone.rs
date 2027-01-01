@@ -5,11 +5,12 @@
 //! own. Windows gives up on such an app after a while, and so the thread ends, too.
 
 use std::cell::{Cell, OnceCell};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Mutex, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use dardo_console::anew::{Page, newest};
 use dardo_console::backend::{Answer, NoAnswer};
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, DIALOG_NODES};
@@ -23,7 +24,7 @@ use windows::Win32::UI::HiDpi::GetDpiForSystem;
 use windows::Win32::UI::WindowsAndMessaging::USER_DEFAULT_SCREEN_DPI;
 
 use super::{err, flag, known, parts, request, request_among};
-use crate::uia::alone::{Outwards, clicked, focused};
+use crate::uia::alone::{Outwards, clicked, focused, page_of_chrome};
 use crate::uia::{Patterns, UiaElement, control, property};
 use crate::win::probe;
 
@@ -42,6 +43,9 @@ const READY: Duration = Duration::from_millis(500);
 static ASKED: Mutex<BTreeMap<(u32, Option<u64>), Instant>> = Mutex::new(BTreeMap::new());
 /// What of a program has the keys, in its words, and since when it says so.
 static SAID: Mutex<BTreeMap<(u32, Option<u64>), (String, Instant)>> = Mutex::new(BTreeMap::new());
+
+/// The programs that were seen to look anew at a place.
+static LOOKED: Mutex<BTreeSet<u32>> = Mutex::new(BTreeSet::new());
 
 #[derive(Clone, Copy)]
 pub(super) enum Question {
@@ -162,6 +166,37 @@ impl Eyes {
         let Some(first) = there(first)? else {
             return Ok(None);
         };
+        let Some(mut all) = self.outwards(first)? else {
+            return Ok(None);
+        };
+        let mut kinds: Vec<_> = all.iter().map(kind).collect();
+        if let Question::At(POINT { x, y }) = question
+            && let Some(shown) = page_of_chrome(&kinds)
+        {
+            let mut page = Asked {
+                eyes: self,
+                program: kinds[0].process_id,
+            };
+            let now = newest(&mut page, shown, [x, y], &all[0])?;
+            if !page.is_same(&now, &all[0]) {
+                let Some(new) = self.outwards(now)? else {
+                    return Ok(None);
+                };
+                kinds = new.iter().map(kind).collect();
+                all = new;
+            }
+        }
+        Ok(Some(Around {
+            kinds,
+            all,
+            boxes: OnceCell::new(),
+            cut: Cell::new(false),
+            eyes: self,
+        }))
+    }
+
+    /// This one and all that it is in, as [around](Eyes::around) has it.
+    fn outwards(&self, first: IUIAutomationElement) -> Result<Option<Vec<IUIAutomationElement>>, NoAnswer> {
         let mut all = vec![first];
         while !known(&all[all.len() - 1]).is_password {
             // SAFETY: an element from this thread's client.
@@ -174,13 +209,7 @@ impl Eyes {
                 Some(outer) => all.push(outer),
             }
         }
-        Ok(Some(Around {
-            kinds: all.iter().map(kind).collect(),
-            all,
-            boxes: OnceCell::new(),
-            cut: Cell::new(false),
-            eyes: self,
-        }))
+        Ok(Some(all))
     }
 
     /// This one and the boxes that it is in. `cut`: one of them did not answer in time.
@@ -245,6 +274,41 @@ impl Eyes {
             });
         }
         Some(whole)
+    }
+}
+
+/// A page of Chrome.
+struct Asked<'a> {
+    eyes: &'a Eyes,
+    program: u32,
+}
+
+impl Page for Asked<'_> {
+    type Part = IUIAutomationElement;
+
+    fn at(&mut self, [x, y]: [i32; 2]) -> Option<IUIAutomationElement> {
+        // SAFETY: a call on the client of this thread.
+        let found = unsafe { self.eyes.uia.ElementFromPointBuildCache(POINT { x, y }, &self.eyes.kind) };
+        there(found).ok()?
+    }
+
+    fn area(&mut self, part: &IUIAutomationElement) -> Option<[i32; 4]> {
+        Some(known(part).rect.map(|side| side as i32))
+    }
+
+    fn is_same(&mut self, one: &IUIAutomationElement, other: &IUIAutomationElement) -> bool {
+        // SAFETY: two elements of this thread's client.
+        unsafe { self.eyes.uia.CompareElements(one, other) }.is_ok_and(|same| same.as_bool())
+    }
+
+    fn has_looked(&mut self, now: bool) -> bool {
+        let Ok(mut looked) = LOOKED.lock() else {
+            return false;
+        };
+        if now {
+            looked.insert(self.program);
+        }
+        looked.contains(&self.program)
     }
 }
 

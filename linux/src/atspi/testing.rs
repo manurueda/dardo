@@ -32,6 +32,10 @@ pub struct FakeBus {
     pub woken: Vec<ObjRef>,
     pub is_waking: bool,
     pub sleeps_on: bool,
+    /// As Chrome does, it says what it found the last time where that is, and looks anew only then.
+    pub found_last: Option<ObjRef>,
+    pub looks_at: Option<(ObjRef, Instant)>,
+    pub has_looked: bool,
     pub text_reads: Vec<ObjRef>,
     pub info_reads: Vec<ObjRef>,
     pub acted: Vec<(String, ObjRef)>,
@@ -50,6 +54,9 @@ pub fn showing() -> Vec<u32> {
         0,
     ]
 }
+
+/// So long [one that says what it found the last time](FakeBus::found_last) takes to look.
+const LOOKS: Duration = Duration::from_millis(5);
 
 /// The target of the fixture.
 pub const APP: TargetBinding = TargetBinding { pid: 10, start_time: 7 };
@@ -236,6 +243,34 @@ impl FakeBus {
     }
 }
 
+impl FakeBus {
+    /// As Chrome says it, whichever of its elements is asked.
+    fn at_last(&mut self, o: &ObjRef, place: [i32; 2]) -> Option<ObjRef> {
+        let has_looked = |(_, since): &mut (ObjRef, Instant)| since.elapsed() >= LOOKS;
+        if let Some((found, _)) = self.looks_at.take_if(has_looked) {
+            self.found_last = Some(found);
+        }
+        let is_there = |bus: &FakeBus, one: &ObjRef| {
+            let area = bus.nodes.get(one).and_then(|(info, ..)| info.extents);
+            area.is_some_and(|[left, top, w, h]| {
+                (left..left + w).contains(&place[0]) && (top..top + h).contains(&place[1])
+            })
+        };
+        let mut here = o.clone();
+        while let Ok(Some(outer)) = self.parent(&here) {
+            here = outer;
+        }
+        while let Some(inner) = self.nodes[&here].1.iter().find(|one| is_there(self, one)) {
+            here = inner.clone();
+        }
+        self.looks_at = Some((here.clone(), Instant::now()));
+        self.found_last
+            .clone()
+            .filter(|last| is_there(self, last))
+            .or(Some(here))
+    }
+}
+
 impl Source for FakeBus {
     fn apps(&mut self) -> Result<Vec<ObjRef>, String> {
         let root = "/org/a11y/atspi/accessible/root";
@@ -268,6 +303,9 @@ impl Source for FakeBus {
     }
     /// As GTK 3 does: the first one that is there, and of a tab its page. And as Chrome: a page that has no place yet.
     fn at(&mut self, o: &ObjRef, [x, y]: [i32; 2], in_window: bool) -> Option<ObjRef> {
+        if self.found_last.is_some() {
+            return self.at_last(o, [x, y]);
+        }
         let (info, inside, _) = self.nodes.get(o)?;
         let is_there = |child: &&ObjRef| {
             let told = self.nodes.get(*child).map(|(info, ..)| match in_window {
@@ -324,6 +362,11 @@ impl Source for FakeBus {
     fn is_waking(&mut self, _: &ObjRef) -> bool {
         self.is_waking
     }
+    fn has_looked(&mut self, _: &ObjRef, now: bool) -> bool {
+        self.has_looked |= now;
+        self.has_looked
+    }
+
     fn text(&mut self, o: &ObjRef, _max: i32) -> Option<String> {
         self.text_reads.push(o.clone());
         self.nodes.get(o).and_then(|n| n.2.clone())

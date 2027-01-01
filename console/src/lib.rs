@@ -12,6 +12,7 @@
 //!   ([`consent`]) to the end of a task, in a [`terminal`].
 //! - [`voice`]: what they say instead of typing it.
 
+pub mod anew;
 pub mod args;
 pub mod backend;
 pub mod canvas;

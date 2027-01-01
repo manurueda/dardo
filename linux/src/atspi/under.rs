@@ -1,5 +1,6 @@
 //! What a click at a place would press.
 
+use dardo_console::anew::{Page, newest};
 use dardo_console::backend::NoAnswer;
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, ProcessProbe, TargetBinding};
@@ -99,10 +100,25 @@ pub fn under(
         return Ok(None);
     };
     let from = on_top(src, apps, window, place).unwrap_or(top);
-    let there = innermost(src, from, &window.said(place, &told));
-    let Some(chain) = outwards(src, &there)? else {
+    let there = innermost(src, from.clone(), &window.said(place, &told));
+    let Some(mut chain) = outwards(src, &there)? else {
         return Ok(None);
     };
+    if let Some(shown) = page_of_chrome(src, apps, window, &chain) {
+        let mut page = Asked {
+            src: &mut *src,
+            from,
+            window,
+            top: &told,
+        };
+        let now = newest(&mut page, shown, place, &there)?;
+        if now != there {
+            let Some(new) = outwards(src, &now)? else {
+                return Ok(None);
+            };
+            chain = new;
+        }
+    }
     let near = &chain[..chain.len().min(TAKES)];
     let taker = near.iter().position(|(_, info)| takes_a_click(info));
     let is_waking = chain.len() > 1 && src.is_waking(&there);
@@ -144,6 +160,57 @@ pub fn under(
     };
     node.filter(|node| !is_new && is_known(node))
         .map_or(nothing, |node| Ok(Some(node)))
+}
+
+/// A page of Chrome, which is asked from its window inwards.
+struct Asked<'a> {
+    src: &'a mut dyn Source,
+    from: ObjRef,
+    window: &'a Shown,
+    top: &'a NodeInfo,
+}
+
+impl Page for Asked<'_> {
+    type Part = ObjRef;
+
+    fn at(&mut self, place: [i32; 2]) -> Option<ObjRef> {
+        let said = self.window.said(place, self.top);
+        Some(innermost(self.src, self.from.clone(), &said))
+    }
+
+    fn area(&mut self, part: &ObjRef) -> Option<[i32; 4]> {
+        let info = self.src.info(part).ok()?;
+        self.window.place_of(&info)
+    }
+
+    fn is_same(&mut self, one: &ObjRef, other: &ObjRef) -> bool {
+        one == other
+    }
+
+    fn has_looked(&mut self, now: bool) -> bool {
+        self.src.has_looked(&self.from, now)
+    }
+}
+
+/// Where the page is that this is in, when Chrome shows it, or an app that is one inside.
+fn page_of_chrome(
+    src: &mut dyn Source,
+    apps: &[ObjRef],
+    window: &Shown,
+    chain: &[(ObjRef, NodeInfo)],
+) -> Option<[i32; 4]> {
+    let (_, page) = chain.iter().find(|(_, info)| is_document(info.role))?;
+    let app = apps.iter().find(|app| app.bus == chain[0].0.bus)?;
+    let page = window.place_of(page).filter(|_| src.toolkit(app) == "Chromium")?;
+    Some(shared(page, window.inside))
+}
+
+/// What lies in both.
+fn shared([x, y, w, h]: [i32; 4], [left, top, wide, high]: [i32; 4]) -> [i32; 4] {
+    let right = x.saturating_add(w).min(left.saturating_add(wide));
+    let bottom = y.saturating_add(h).min(top.saturating_add(high));
+    let (x, y) = (x.max(left), y.max(top));
+    [x, y, right.saturating_sub(x), bottom.saturating_sub(y)]
 }
 
 /// The browser that shows a page there has not told of it, as in the first moment of each page: a "Pay 40 €" on one was
@@ -747,6 +814,23 @@ mod tests {
         bus.keys = Some(obj(":1.5", "/more/delete"));
         assert_eq!(name(click(&mut bus, [320, 170])).as_deref(), Some("Delete"));
         assert_eq!(click(&mut bus, [120, 180]), Some(go()), "beside it");
+    }
+
+    /// A dialog comes over the button that was pressed last, and has one at the same place.
+    #[test]
+    fn what_has_come_over_the_last_button_is_told() {
+        let (button, place) = ([200, 250, 100, 30], [250, 265]);
+        let mut bus = FakeBus::fixture();
+        bus.toolkit = "Chromium";
+        bus.put("/next", BUTTON, "Next", button, &[]);
+        bus.put("/pay", BUTTON, "Pay 40 €", button, &[]);
+        bus.put("/dialog", ROLE_DIALOG, "", [150, 150, 250, 200], &["/pay"]);
+        bus.put("/page", 95, "Tickets", WINDOW.inside, &["/next"]);
+        bus.show("/page");
+        bus.found_last = Some(obj(":1.5", "/next"));
+        assert_eq!(name(click(&mut bus, place)).as_deref(), Some("Next"));
+        bus.put("/page", 95, "Tickets", WINDOW.inside, &["/dialog", "/next"]);
+        assert_eq!(name(click(&mut bus, place)).as_deref(), Some("Pay 40 €"));
     }
 
     /// Each app that is a browser inside has an empty panel over its page.

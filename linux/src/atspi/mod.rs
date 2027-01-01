@@ -98,6 +98,8 @@ pub trait Source {
     /// The program of this element tells of more than its window. `true`: it was woken a moment ago, and may show more
     /// than it has told of.
     fn is_waking(&mut self, obj: &ObjRef) -> bool;
+    /// The program of this element was seen to look anew at a place, `now` or before.
+    fn has_looked(&mut self, obj: &ObjRef, now: bool) -> bool;
     /// Text interface contents, at most `max` characters.
     fn text(&mut self, obj: &ObjRef, max: i32) -> Option<String>;
     /// Application name (the root accessible's Name), for `--private`.

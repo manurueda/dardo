@@ -4,7 +4,7 @@
 //!
 //! Only the end-to-end test runs this, against at-spi2-core and a GTK app.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -73,6 +73,8 @@ pub struct DbusSource {
     asked: Arc<Mutex<HashMap<String, Instant>>>,
     /// The programs that were woken, by their names on the bus.
     woken: Arc<Mutex<HashMap<String, Woken>>>,
+    /// Those that were seen to look anew at a place.
+    looked: Arc<Mutex<HashSet<String>>>,
     /// Since when an element has no name, or a window nothing that has the keys.
     lacks: Arc<Mutex<HashMap<ObjRef, Instant>>>,
 }
@@ -124,6 +126,7 @@ impl DbusSource {
             is_cut: Arc::default(),
             asked: Arc::default(),
             woken: Arc::default(),
+            looked: Arc::default(),
             lacks: Arc::default(),
         })
     }
@@ -383,6 +386,16 @@ impl Source for DbusSource {
             one.has_told = true;
             one.since.elapsed() < WAKES
         })
+    }
+
+    fn has_looked(&mut self, o: &ObjRef, now: bool) -> bool {
+        let Ok(mut looked) = self.looked.lock() else {
+            return false;
+        };
+        if now {
+            looked.insert(o.bus.clone());
+        }
+        looked.contains(&o.bus)
     }
 
     fn text(&mut self, o: &ObjRef, max: i32) -> Option<String> {
