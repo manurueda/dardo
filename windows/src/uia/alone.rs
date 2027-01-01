@@ -271,6 +271,11 @@ fn password(kinds: &[UiaElement]) -> Option<usize> {
     kinds.iter().position(|kind| kind.is_password)
 }
 
+/// The first of them is something to press itself, or on one: a button, a link, a field.
+pub fn is_pressed(kinds: &[UiaElement]) -> bool {
+    takes_a_click(kinds).is_some_and(|nth| !is_a_box(&kinds[nth]))
+}
+
 /// The nearest that is a control, or says that a click does something.
 fn takes_a_click(kinds: &[UiaElement]) -> Option<usize> {
     let near = || kinds.iter().take(TAKES);
@@ -862,6 +867,22 @@ mod tests {
         }
         let own = [some(control::BUTTON, "Close"), window(CHROME_CLASS)];
         assert_eq!(page_of_chrome(&own), None, "a button of its window");
+    }
+
+    /// All else may have a button in it that the page has not found yet.
+    #[test]
+    fn what_is_something_to_press_itself() {
+        let page = || some(DOCUMENT, "Tickets");
+        for (kinds, is_one) in [
+            (vec![some(TEXT, "Pay 40 €"), some(BUTTON, "Pay 40 €"), page()], true),
+            (vec![some(BUTTON, "Pay 40 €"), page()], true),
+            (vec![pressable(some(GROUP, "")), page()], false),
+            (vec![some(TEXT, "Your tickets"), some(GROUP, ""), page()], false),
+            (vec![page()], false),
+            (vec![], false),
+        ] {
+            assert_eq!(is_pressed(&kinds), is_one, "{kinds:?}");
+        }
     }
 
     /// Firefox gave no answer about a "Pay 40 €", which went as a place with nothing in it.

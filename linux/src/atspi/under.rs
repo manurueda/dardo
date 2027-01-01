@@ -187,6 +187,11 @@ impl Page for Asked<'_> {
         one == other
     }
 
+    fn is_pressed(&mut self, part: &ObjRef) -> bool {
+        let chain = outwards(self.src, part).ok().flatten().unwrap_or_default();
+        chain.iter().take(TAKES).any(|(_, info)| takes_a_click(info))
+    }
+
     fn has_looked(&mut self, now: bool) -> bool {
         self.src.has_looked(&self.from, now)
     }
@@ -816,21 +821,25 @@ mod tests {
         assert_eq!(click(&mut bus, [120, 180]), Some(go()), "beside it");
     }
 
-    /// A dialog comes over the button that was pressed last, and has one at the same place.
+    /// A dialog comes over the button that was pressed last, and has one at the same place, or a
+    /// larger one.
     #[test]
     fn what_has_come_over_the_last_button_is_told() {
         let (button, place) = ([200, 250, 100, 30], [250, 265]);
-        let mut bus = FakeBus::fixture();
-        bus.toolkit = "Chromium";
-        bus.put("/next", BUTTON, "Next", button, &[]);
-        bus.put("/pay", BUTTON, "Pay 40 €", button, &[]);
-        bus.put("/dialog", ROLE_DIALOG, "", [150, 150, 250, 200], &["/pay"]);
-        bus.put("/page", 95, "Tickets", WINDOW.inside, &["/next"]);
-        bus.show("/page");
-        bus.found_last = Some(obj(":1.5", "/next"));
-        assert_eq!(name(click(&mut bus, place)).as_deref(), Some("Next"));
-        bus.put("/page", 95, "Tickets", WINDOW.inside, &["/dialog", "/next"]);
-        assert_eq!(name(click(&mut bus, place)).as_deref(), Some("Pay 40 €"));
+        for pay in [button, [170, 230, 160, 70]] {
+            let mut bus = FakeBus::fixture();
+            bus.toolkit = "Chromium";
+            bus.put("/next", BUTTON, "Next", button, &[]);
+            bus.put("/pay", BUTTON, "Pay 40 €", pay, &[]);
+            bus.put("/dialog", ROLE_DIALOG, "", [150, 150, 250, 200], &["/pay"]);
+            bus.put("/page", 95, "Tickets", WINDOW.inside, &["/next"]);
+            bus.show("/page");
+            bus.found_last = Some(obj(":1.5", "/next"));
+            assert_eq!(name(click(&mut bus, place)).as_deref(), Some("Next"));
+            bus.put("/page", 95, "Tickets", WINDOW.inside, &["/dialog", "/next"]);
+            let found = name(click(&mut bus, place));
+            assert_eq!(found.as_deref(), Some("Pay 40 €"), "{pay:?}");
+        }
     }
 
     /// Each app that is a browser inside has an empty panel over its page.

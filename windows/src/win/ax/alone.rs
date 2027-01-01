@@ -24,7 +24,7 @@ use windows::Win32::UI::HiDpi::GetDpiForSystem;
 use windows::Win32::UI::WindowsAndMessaging::USER_DEFAULT_SCREEN_DPI;
 
 use super::{err, flag, known, parts, request, request_among};
-use crate::uia::alone::{Outwards, clicked, focused, page_of_chrome};
+use crate::uia::alone::{Outwards, clicked, focused, is_pressed, page_of_chrome};
 use crate::uia::{Patterns, UiaElement, control, property};
 use crate::win::probe;
 
@@ -303,6 +303,11 @@ impl Page for Asked<'_> {
     fn is_same(&mut self, one: &IUIAutomationElement, other: &IUIAutomationElement) -> bool {
         // SAFETY: two elements of this thread's client.
         unsafe { self.eyes.uia.CompareElements(one, other) }.is_ok_and(|same| same.as_bool())
+    }
+
+    fn is_pressed(&mut self, part: &IUIAutomationElement) -> bool {
+        let all = self.eyes.outwards(part.clone()).ok().flatten().unwrap_or_default();
+        is_pressed(&Vec::from_iter(all.iter().map(kind)))
     }
 
     fn has_looked(&mut self, now: bool) -> bool {

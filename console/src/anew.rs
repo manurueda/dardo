@@ -29,6 +29,9 @@ pub trait Page {
 
     fn is_same(&mut self, one: &Self::Part, other: &Self::Part) -> bool;
 
+    /// It is something to press itself, or on one: a button, a link, a field.
+    fn is_pressed(&mut self, part: &Self::Part) -> bool;
+
     /// Its program was seen to look anew, `now` or before. One that never was may say at once what
     /// is there.
     fn has_looked(&mut self, now: bool) -> bool;
@@ -39,17 +42,20 @@ pub trait Page {
 ///
 /// It is asked about a place beside that one, too. Once it has looked there, it says of the first
 /// place what is around both, and only what it says after that is new: before, it may also be a
-/// guess. An error: it does not look, or nobody can tell whether it has. What is around both may be
-/// all that is there by now, and then it says so the next time at once.
+/// guess. An error: it does not look, or nobody can tell whether it has.
+///
+/// What is around both is no answer, unless it is something to press itself: then a larger button has
+/// come there. It waits twice as long for what may be in it as it took until the page had looked.
 pub fn newest<P: Page>(page: &mut P, shown: [i32; 4], place: [i32; 2], said: &P::Part) -> Result<P::Part, NoAnswer> {
     let sides = beside(page, shown, place, said);
     if sides.is_empty() {
         sleep(LOOKS);
         return page.at(place).ok_or(NoAnswer);
     }
-    let end = Instant::now() + LOOKS_WITHIN;
+    let begun = Instant::now();
     let mut turns = sides.iter().cycle();
-    let mut is_looking = false;
+    // Once it has looked: since when a larger button counts.
+    let mut counts_from: Option<Instant> = None;
     let mut pause = ASKS_AFTER;
     loop {
         sleep(pause);
@@ -57,22 +63,24 @@ pub fn newest<P: Page>(page: &mut P, shown: [i32; 4], place: [i32; 2], said: &P:
         if let Some(now) = page.at(place) {
             let area = page.area(&now).unwrap_or_default();
             let is_around = sides.iter().any(|side| is_in(*side, area));
-            if is_looking && !is_around {
-                return Ok(now);
-            }
-            if is_around && !is_looking {
-                page.has_looked(true);
-                is_looking = true;
-                pause = ASKS_AFTER;
+            match counts_from {
+                Some(_) if !is_around => return Ok(now),
+                Some(from) if Instant::now() >= from && page.is_pressed(&now) => return Ok(now),
+                None if is_around => {
+                    page.has_looked(true);
+                    counts_from = Some(Instant::now() + LOOKS.max(begun.elapsed() * 2));
+                    pause = ASKS_AFTER;
+                }
+                _ => {}
             }
         }
-        if Instant::now() >= end {
-            return match is_looking || page.has_looked(false) {
+        if begun.elapsed() >= LOOKS_WITHIN {
+            return match counts_from.is_some() || page.has_looked(false) {
                 true => Err(NoAnswer),
                 false => page.at(place).ok_or(NoAnswer),
             };
         }
-        if let Some(side) = turns.next().filter(|_| !is_looking) {
+        if let Some(side) = turns.next().filter(|_| counts_from.is_none()) {
             page.at(*side);
         }
     }
@@ -186,6 +194,10 @@ mod tests {
             one == other
         }
 
+        fn is_pressed(&mut self, part: &Part) -> bool {
+            !["page", "dialog", "row"].contains(&part.0)
+        }
+
         fn has_looked(&mut self, now: bool) -> bool {
             self.has_looked |= now;
             self.has_looked
@@ -225,6 +237,24 @@ mod tests {
         let mut chrome = Chrome::new(&[PAGE, NEXT, DIALOG], NEXT);
         assert_eq!(chrome.newest(), Err(NoAnswer));
         assert_eq!(chrome.newest(), Ok("dialog"));
+    }
+
+    /// Its place and those beside the old one are all in it.
+    #[test]
+    fn a_larger_button_that_has_come_is_told_at_once() {
+        let pay = ("Pay 40 €", [50, 80, 300, 100]);
+        for takes in [3, 30] {
+            let mut chrome = Chrome::new(&[PAGE, NEXT, DIALOG, pay], NEXT);
+            chrome.takes = Duration::from_millis(takes);
+            assert_eq!(chrome.newest(), Ok("Pay 40 €"), "{takes} ms");
+        }
+        // One may be in another.
+        let card = ("The card", [0, 0, 600, 400]);
+        for takes in [3, 30] {
+            let mut chrome = Chrome::new(&[PAGE, NEXT, card, PAY], NEXT);
+            chrome.takes = Duration::from_millis(takes);
+            assert_eq!(chrome.newest(), Ok("Pay 40 €"), "{takes} ms, in a card");
+        }
     }
 
     /// Its guess knows nothing of what lies over what.
