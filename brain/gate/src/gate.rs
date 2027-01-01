@@ -14,7 +14,7 @@ use std::time::Duration;
 use dardo_kernel::config::{RiskCheck, split_spec};
 use dardo_kernel::{Decider, Frame, Platform};
 use dardo_lines::apps::is_terminal_by_name;
-use dardo_lines::keys::unside;
+use dardo_lines::keys::{has_line_break, unside};
 use dardo_lines::repeating::Repeating;
 use dardo_lines::{Command, Element, Hold, Page, Verb};
 use dardo_protocol::{NotDone, Payment};
@@ -31,7 +31,7 @@ use crate::fields::{are_quiet, is_password, is_search, is_terminal, keep_a_text,
 use crate::harmless::is_harmless;
 use crate::hidden::Hidden;
 use crate::keyboard::Keyboard;
-use crate::keys::{Held, MODIFIER_KEYS, reported_name};
+use crate::keys::{Held, MODIFIER_KEYS, is_focus_key, reported_name};
 use crate::misread::Meant;
 use crate::one_yes::{says_it_does, says_nothing};
 use crate::payment::paid_by;
@@ -393,7 +393,8 @@ impl Gate {
         let verdict = self.assess_told(cmd, frame, context, landing, fast).await;
         // It may be "Pay 40 €", and money waits for a yes whatever they chose for the rest.
         let lets_go = matches!(cmd.verb, Verb::Release(None));
-        let may_be_anything = landing.silent && (uses_a_button(cmd) || lets_go);
+        let by_key = is_focus_key(cmd) || cmd.typed().is_some_and(has_line_break);
+        let may_be_anything = landing.silent && (uses_a_button(cmd) || lets_go || by_key);
         verdict.or_stricter(may_be_anything.then(|| Verdict::confirm(NO_ANSWER).needing_yes()))
     }
 

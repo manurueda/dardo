@@ -295,7 +295,7 @@ impl Runner {
             vec![focused]
         } else if checked.own {
             self.there(&planned.places, frame).await
-        } else if planned.landing().await.silent {
+        } else if !planned.places.is_empty() && planned.landing().await.silent {
             let landing = self.until_told(&planned.places, frame).await;
             let gate = &self.parts.gate;
             return Ok(gate.assess(cmd, Some(frame), &self.context(), &landing, true).await);
@@ -308,10 +308,7 @@ impl Runner {
         } else {
             return Ok(checked);
         };
-        let landing = Landing {
-            targets,
-            ..Landing::default()
-        };
+        let landing = as_told(targets.into_iter().map(Some).collect());
         let gate = &self.parts.gate;
         Ok(gate.assess(cmd, Some(frame), &self.context(), &landing, true).await)
     }

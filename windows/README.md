@@ -87,7 +87,9 @@ even look for: Windows would sign you in there, and a web page can have named it
 
 In the background the app gets clicks, drags, text and single keys. No shortcut
 such as Ctrl+S reaches it and nothing stays held down, so Dardo goes through
-its menus and buttons.
+its menus and buttons. Windows does not say there what has the keyboard, so Dardo
+asks you before each Return and each Space, unless it has just put the keys in a
+field itself.
 
 The first time Dardo asks who should think: the plan of a Claude Code or Codex CLI, a
 service, or a server of your own, with its address, its key and its model. Whoever you

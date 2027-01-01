@@ -222,11 +222,7 @@ impl Hands for RunHands {
         let frame_seq = frame.seq as u32;
         Box::pin(async move {
             let found = client.under(AxPlace { x, y, frame_seq }).await;
-            let silent = Element {
-                is_silent: true,
-                ..Element::default()
-            };
-            found.unwrap_or(Some(silent)).map(Arc::new)
+            found.unwrap_or_else(|_| Some(silent())).map(Arc::new)
         })
     }
 
@@ -248,8 +244,14 @@ impl Hands for RunHands {
     }
 
     fn keys_once_told(&self) -> LocalBoxFuture<'static, Option<Arc<Element>>> {
+        let platform = self.terms.platform;
+        if !self.terms.can("ax.focus") {
+            // Windows says nothing of a window that is not in front, and its "Pay 40 €" was pressed.
+            let gets_keys = self.mode == Mode::Background && platform == Platform::Windows;
+            return Box::pin(ready(gets_keys.then(|| Arc::new(silent()))));
+        }
         // Of the keys the app for the Mac does not tell one from the other.
-        if !self.terms.can("ax.focus") || self.terms.platform == Platform::Macos {
+        if platform == Platform::Macos {
             return self.keys();
         }
         let (client, clock) = (self.client.clone(), self.clock);
@@ -651,6 +653,14 @@ fn image(copied: Copied) -> WireImage {
     }
 }
 
+/// What nobody can say.
+fn silent() -> Element {
+    Element {
+        is_silent: true,
+        ..Element::default()
+    }
+}
+
 /// Where a line acts.
 fn place(cmd: &Command) -> Option<Point> {
     let element = cmd.element().map(|element| element.area.center());
@@ -942,6 +952,24 @@ mod tests {
             let (found, waited) = World::on(platform).keys_told(&says).await;
             assert_eq!(found.is_some_and(|on| on.title == "Pay 40 €"), pays, "{platform}");
             assert!(waits_ms.contains(&waited), "{platform}: {waited}");
+        }
+    }
+
+    /// Its window is not in front there, and Windows does not say what has the keys in it.
+    #[tokio::test]
+    async fn in_the_background_of_windows_nobody_can_say_what_a_key_presses() {
+        for (platform, mode, is_silent) in [
+            ("windows", "background", true),
+            ("windows", "drive", false),
+            ("linux", "background", false),
+            ("macos", "background", false),
+        ] {
+            let asked = json!({"platform": platform, "mode": mode, "capabilities": []});
+            let world = World::agreed(Rc::default(), asked);
+            let told = world.hands.keys_once_told().await;
+            assert_eq!(told.is_some_and(|on| on.is_silent), is_silent, "{platform} {mode}");
+            let letters = world.hands.keys().await;
+            assert!(letters.is_none(), "letters press nothing: {platform} {mode}");
         }
     }
 

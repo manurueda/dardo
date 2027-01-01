@@ -1291,6 +1291,29 @@ async fn they_are_asked_about_a_place_whose_app_stays_silent() {
     }
 }
 
+/// In the background of Windows nobody says what has the keys, and a Return pressed "Pay 40 €"
+/// without a question.
+#[tokio::test(start_paused = true)]
+async fn they_are_asked_about_a_key_when_nobody_can_say_what_it_presses() {
+    for (lines, asked) in [
+        (&["press return"][..], 1),
+        (&["press space"], 1),
+        // The keys have moved by then, and nobody says where to.
+        (&["press tab", "press return"], 1),
+        (&["press tab"], 0),
+    ] {
+        let world = World::new(settings());
+        world.user.asked_for.replace(AskedFor::in_words("open the report"));
+        world.hands.keys.replace(Some(Arc::new(Element {
+            is_silent: true,
+            ..Element::default()
+        })));
+        on(&world, lines).await;
+        assert_eq!(world.user.asked.borrow().len(), asked, "{lines:?}");
+        assert_eq!(world.hands.ran().len(), lines.len(), "{lines:?}");
+    }
+}
+
 /// A page of 10,000 rows tells of its "Pay 40 €" after ten seconds, when they have said yes
 /// to something without a name. Money waits for another yes than that.
 #[tokio::test(start_paused = true)]

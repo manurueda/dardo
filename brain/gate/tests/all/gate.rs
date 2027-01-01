@@ -1659,6 +1659,27 @@ async fn a_press_whose_app_gives_no_answer_waits_for_a_yes_whatever_they_chose()
     }
 }
 
+/// The same of a key, when nobody can say what has the keys.
+#[tokio::test]
+async fn a_key_that_may_press_anything_waits_for_a_yes_too() {
+    for asks in [Asks::First, Asks::Announces, Asks::AtOnce, Asks::Never] {
+        for text in ["press return", "press space", "type \"Ana\\n\""] {
+            let mut desk = quiet_desk();
+            desk.settings.asks = asks;
+            desk.user.asked_for.replace(AskedFor::in_words("open the report"));
+            let (gate, cmd) = (desk.gate_alone(), line(text));
+            let landing = Landing {
+                silent: true,
+                ..Landing::default()
+            };
+            let assessed = gate.assess(&cmd, None, "", &landing, true).await;
+            gate.finalize(&cmd, assessed).await;
+            let last = desk.heard().pop().unwrap_or_default();
+            assert!(last.starts_with("asked: "), "{asks:?}: {text}: {last}");
+        }
+    }
+}
+
 /// They can say so while it is done already, to somebody else.
 #[tokio::test]
 async fn what_they_say_later_takes_back_and_asks_for_nothing_more() {
