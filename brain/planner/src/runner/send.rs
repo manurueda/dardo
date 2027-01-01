@@ -442,13 +442,14 @@ impl Runner {
     async fn until_told(&self, places: &[Point], frame: &Rc<Frame>) -> Landing {
         let clock = &self.parts.clock;
         let latest = clock.now() + ANSWERS_WITHIN;
+        // Silences between do not count: a page at work without a pause answers only now and then.
         let mut is_empty_since = None;
         loop {
             let mut landing = self.now(places, frame).await;
             let now = clock.now();
-            if landing.silent {
-                is_empty_since = None;
-            } else if !landing.targets.is_empty() || now - *is_empty_since.get_or_insert(now) >= STAYS_EMPTY_FOR {
+            if !landing.silent
+                && (!landing.targets.is_empty() || now - *is_empty_since.get_or_insert(now) >= STAYS_EMPTY_FOR)
+            {
                 return landing;
             }
             if self.halt.is_set() || now >= latest {

@@ -1380,6 +1380,36 @@ async fn a_place_that_is_empty_for_a_moment_after_a_silence_is_not_taken_for_emp
     }
 }
 
+/// A page at work says now and then that nothing is there, and nothing at all in between.
+#[tokio::test(start_paused = true)]
+async fn an_empty_place_of_a_page_at_work_counts_from_the_first_time() {
+    let pay = "Pay 40 €? Say “yes, pay”";
+    // How often it says so, and what it tells of after 2.5 s of silence.
+    for (times, comes, asked) in [(1, "Pay 40 €", &[pay][..]), (9, "", &[])] {
+        let world = World::new(settings());
+        world.user.asked_for.replace(AskedFor::in_words("open the report"));
+        let silent = Arc::new(Element {
+            is_silent: true,
+            ..Element::default()
+        });
+        world.hands.there.replace(Some(silent.clone()));
+        let tells = async {
+            for _ in 0..times {
+                sleep(Duration::from_millis(400)).await;
+                world.hands.there.replace(None);
+                sleep(Duration::from_millis(200)).await;
+                world.hands.there.replace(Some(silent.clone()));
+            }
+            sleep(Duration::from_millis(2500)).await;
+            let button = (!comes.is_empty()).then(|| Arc::new(element("AXButton", comes)));
+            world.hands.there.replace(button);
+        };
+        join(on(&world, &["click 10 10"]), tells).await;
+        assert_eq!(*world.user.asked.borrow(), asked, "{times} times");
+        assert_eq!(world.hands.ran().len(), 1, "{times} times");
+    }
+}
+
 /// They think for an hour, and something else may be there by then.
 #[tokio::test(start_paused = true)]
 async fn what_they_pay_with_is_looked_at_again_before_it_is_pressed() {
