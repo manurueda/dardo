@@ -108,6 +108,9 @@ pub fn under(
     if taker.is_none() && is_in(place, window.inside) && is_before_its_page(src, apps, &chain) {
         return Err(NoAnswer);
     }
+    // All of it is asked, or it is never got ready.
+    let is_new = is_getting_ready(src, apps, &chain);
+    let nothing = if is_new { Err(NoAnswer) } else { Ok(None) };
     // What is written on a button is its name. A picture on one can do
     // something else: the bin on the row of a mail.
     let is_shown = |nth: usize| nth > 0 && !is_a_field(&near[nth].1) && role_of(&near[0].1) != "text";
@@ -121,12 +124,12 @@ pub fn under(
     // First what the control says itself: a slow app may say no more in time.
     let control = match taker {
         Some(nth) => match told(src, nth)? {
-            None => return Ok(None),
+            None => return nothing,
             control => control,
         },
         None => None,
     };
-    if let Some(control) = control.as_ref().filter(|control| is_known(control)) {
+    if let Some(control) = control.as_ref().filter(|control| !is_new && is_known(control)) {
         first(control);
     }
     let named = taker
@@ -138,7 +141,8 @@ pub fn under(
         (Some(control), Some(named)) => Some(with_what_is_on_it(control, named)),
         (None, Some(named)) => told(src, named.nth)?.map(|of| goes_by(named, of)),
     };
-    Ok(node.filter(is_known))
+    node.filter(|node| !is_new && is_known(node))
+        .map_or(nothing, |node| Ok(Some(node)))
 }
 
 /// The browser that shows a page there has not told of it, as in the first moment of each page: a "Pay 40 €" on one was
@@ -165,6 +169,15 @@ fn is_before_its_page(src: &mut dyn Source, apps: &[ObjRef], chain: &[(ObjRef, N
     }
     // Its window, and nothing in it there.
     is_firefox && chain.len() == 1
+}
+
+/// Firefox gets ready what it says of its pages once somebody asks it. The first time a "Pay 40 €" had no name yet, or the
+/// page had nothing in it there: 27 times of 28, and for 60 ms or so.
+fn is_getting_ready(src: &mut dyn Source, apps: &[ObjRef], chain: &[(ObjRef, NodeInfo)]) -> bool {
+    let is_on_a_page = chain.iter().any(|(_, info)| is_document(info.role));
+    let there = &chain[0].0;
+    let app = apps.iter().find(|app| app.bus == there.bus);
+    is_on_a_page && src.is_new(there) && app.is_some_and(|app| src.toolkit(app) == "Gecko")
 }
 
 /// A field takes text, whatever it is called. Of a button without a name
@@ -383,6 +396,27 @@ mod tests {
             bus.put("/frame", ROLE_INTERNAL_FRAME, "Payment", all, inside);
             bus.show("/frame");
             assert_eq!(said(&mut bus), what, "{inside:?}");
+        }
+    }
+
+    /// Firefox tells of a page, and gets the names on it ready only once it is asked for them.
+    #[test]
+    fn what_firefox_says_of_a_page_at_first_does_not_count() {
+        for (toolkit, is_new, what) in [
+            ("Gecko", true, Err(NoAnswer)),
+            ("Gecko", false, Ok(Some("Pay 40 €".into()))),
+            ("Chromium", true, Ok(Some("Pay 40 €".into()))),
+        ] {
+            let mut bus = FakeBus::fixture();
+            (bus.toolkit, bus.is_new) = (toolkit, is_new);
+            // What is no part of a page is there at once.
+            assert_eq!(says(&mut bus, [120, 180]).1, Ok(Some(go())));
+            bus.put("/pay", BUTTON, "Pay 40 €", [350, 330, 100, 40], &[]);
+            bus.put("/page", 95, "Tickets", WINDOW.inside, &["/pay"]);
+            bus.show("/page");
+            let (first, said) = says(&mut bus, [400, 350]);
+            assert_eq!(said.map(|found| found.and_then(|node| node.title)), what, "{toolkit}");
+            assert_eq!(first.is_empty(), is_new && toolkit == "Gecko");
         }
     }
 

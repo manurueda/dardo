@@ -83,6 +83,8 @@ pub trait Source {
     fn is_cut(&self) -> bool;
     /// Who draws the windows of this application: "Chromium" for Chrome, Edge and each app that is one inside.
     fn toolkit(&mut self, app: &ObjRef) -> String;
+    /// The program of this element was first asked about a page a moment ago.
+    fn is_new(&mut self, obj: &ObjRef) -> bool;
     /// Nothing at all is in this element.
     fn is_empty(&mut self, obj: &ObjRef) -> bool;
     /// Text interface contents, at most `max` characters.

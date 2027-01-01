@@ -27,6 +27,7 @@ pub struct FakeBus {
     pub is_tired: bool,
     /// Who draws every window.
     pub toolkit: &'static str,
+    pub is_new: bool,
     pub text_reads: Vec<ObjRef>,
     pub info_reads: Vec<ObjRef>,
     pub acted: Vec<(String, ObjRef)>,
@@ -289,6 +290,10 @@ impl Source for FakeBus {
 
     fn toolkit(&mut self, _: &ObjRef) -> String {
         self.toolkit.into()
+    }
+
+    fn is_new(&mut self, _: &ObjRef) -> bool {
+        self.is_new
     }
 
     fn is_empty(&mut self, o: &ObjRef) -> bool {

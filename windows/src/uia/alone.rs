@@ -39,6 +39,8 @@ pub trait Outwards {
     fn inside(&self) -> Option<UiaElement>;
     /// One of these got no answer, or not all of it: more may be there than anybody was told.
     fn is_cut(&self) -> bool;
+    /// Its app was first asked about a page a moment ago.
+    fn is_new(&self) -> bool;
 }
 
 /// What a click on the first of them presses, and no word of what is written in
@@ -52,7 +54,18 @@ pub fn clicked(
     if is_before_its_page(around) {
         return Err(NoAnswer);
     }
-    unless_cut(around, pressed(around, start_time, first))
+    // All of it is asked, or it is never got ready.
+    let is_new = is_getting_ready(around);
+    let first = |node: &AxNode| {
+        if !is_new {
+            first(node);
+        }
+    };
+    let found = pressed(around, start_time, &first);
+    if is_new {
+        return Err(NoAnswer);
+    }
+    unless_cut(around, found)
 }
 
 /// A browser shows a page before it tells of it. Until then it says at once that its own window is there, or the frame
@@ -83,6 +96,14 @@ fn is_before_its_page(around: &dyn Outwards) -> bool {
     // Its window takes a click, it says, and so do the buttons around the page.
     let is_on_one = takes_a_click(kinds).is_some_and(|nth| !is_pane(&kinds[nth]));
     inside.is_some() && !is_on_one
+}
+
+/// Firefox gets ready what it says of its pages once somebody asks it. The first time a "Pay 40 €" had no name yet, or the
+/// page had nothing in it there: 28 times of 28, and for 60 ms or so.
+fn is_getting_ready(around: &dyn Outwards) -> bool {
+    let has = |is_one: &dyn Fn(&UiaElement) -> bool| around.kinds().iter().any(is_one);
+    let is_on_a_page = has(&|kind| kind.control_type == control::DOCUMENT);
+    is_on_a_page && has(&|kind| kind.class_name == FIREFOX_CLASS) && around.is_new()
 }
 
 /// Where somebody gave no answer, that nothing was found does not say that nothing is there.
@@ -410,6 +431,7 @@ mod tests {
         tires: bool,
         is_tired: Cell<bool>,
         is_cut: Cell<bool>,
+        is_new: bool,
         /// What was known before more was asked.
         first: RefCell<Vec<AxNode>>,
     }
@@ -441,6 +463,7 @@ mod tests {
                 tires: false,
                 is_tired: Cell::default(),
                 is_cut: Cell::default(),
+                is_new: false,
                 first: RefCell::default(),
             }
         }
@@ -503,6 +526,10 @@ mod tests {
 
         fn is_cut(&self) -> bool {
             self.is_cut.get()
+        }
+
+        fn is_new(&self) -> bool {
+            self.is_new
         }
     }
 
@@ -865,6 +892,40 @@ mod tests {
         // Most windows say so little at any time.
         for on_it in [pane("TkChild", &[text()]), frame] {
             assert_eq!(says(&[on_it], &[window("TkTopLevel")]), Ok(None));
+        }
+    }
+
+    /// Firefox tells of a page, and gets the names on it ready only once it is asked for them.
+    #[test]
+    fn what_firefox_says_of_a_page_at_first_does_not_count() {
+        let pay = Ok(Some("Pay 40 €".into()));
+        for (class, is_new, what) in [
+            (FIREFOX_CLASS, true, Err(NoAnswer)),
+            (FIREFOX_CLASS, false, pay.clone()),
+            (CHROME_CLASS, true, pay),
+        ] {
+            let window = UiaElement {
+                class_name: class.into(),
+                ..some(WINDOW, "Tickets")
+            };
+            let all = [some(BUTTON, "Pay 40 €"), some(DOCUMENT, "Tickets"), window.clone()];
+            let app = App {
+                is_new,
+                ..App::on_the_desktop(all)
+            };
+            assert_eq!(
+                app.says().map(|found| found.and_then(|node| node.title)),
+                what,
+                "{class}"
+            );
+            assert!(!app.named.borrow().is_empty(), "nobody asked for a name");
+            assert_eq!(app.first.borrow().is_empty(), what.is_err());
+            // What is no part of a page is there at once.
+            let app = App {
+                is_new,
+                ..App::on_the_desktop([some(BUTTON, "Reload"), window])
+            };
+            assert!(app.says().is_ok_and(|found| found.is_some()), "{class}");
         }
     }
 

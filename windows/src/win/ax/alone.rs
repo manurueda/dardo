@@ -5,7 +5,8 @@
 //! own. Windows gives up on such an app after a while, and so the thread ends, too.
 
 use std::cell::{Cell, OnceCell};
-use std::sync::mpsc;
+use std::collections::BTreeMap;
+use std::sync::{Mutex, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -33,6 +34,12 @@ const DEPTH: usize = 100;
 const PARTS: usize = DIALOG_NODES + 1;
 /// For what more there is to say of a box, however slow its app is: the brain waits for it.
 const MORE: Duration = Duration::from_millis(300);
+
+/// Asked about a page for the first time, Firefox has said all of it after this long, also of a heavy one.
+const READY: Duration = Duration::from_millis(500);
+
+/// Since when a program is asked about its pages: its process, and when that began.
+static ASKED: Mutex<BTreeMap<(u32, Option<u64>), Instant>> = Mutex::new(BTreeMap::new());
 
 #[derive(Clone, Copy)]
 pub(super) enum Question {
@@ -322,5 +329,14 @@ impl Outwards for Around<'_> {
 
     fn is_cut(&self) -> bool {
         self.cut.get()
+    }
+
+    fn is_new(&self) -> bool {
+        let Some(pid) = self.kinds.first().map(|kind| kind.process_id) else {
+            return false;
+        };
+        let Ok(mut asked) = ASKED.lock() else { return false };
+        let since = asked.entry((pid, probe::start_time(pid))).or_insert_with(Instant::now);
+        since.elapsed() < READY
     }
 }

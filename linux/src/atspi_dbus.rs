@@ -32,6 +32,8 @@ const NOTHING: &str = "/org/a11y/atspi/null";
 /// ATSPI_COORD_TYPE_SCREEN and ATSPI_COORD_TYPE_WINDOW.
 const COORD_SCREEN: u32 = 0;
 const COORD_WINDOW: u32 = 1;
+/// Asked about a page for the first time, Firefox has said all of it after this long, also of a heavy one.
+const READY: Duration = Duration::from_millis(500);
 fn e<E: std::fmt::Display>(err: E) -> String {
     format!("at-spi: {err}")
 }
@@ -61,6 +63,8 @@ pub struct DbusSource {
     end: Option<Instant>,
     /// One of them did not come.
     is_cut: Arc<AtomicBool>,
+    /// Since when a program is asked about its pages, by its name on the bus.
+    asked: Arc<Mutex<HashMap<String, Instant>>>,
 }
 
 impl DbusSource {
@@ -102,6 +106,7 @@ impl DbusSource {
             keys: Arc::default(),
             end: None,
             is_cut: Arc::default(),
+            asked: Arc::default(),
         })
     }
 
@@ -296,6 +301,11 @@ impl Source for DbusSource {
     fn toolkit(&mut self, app: &ObjRef) -> String {
         self.prop(&app.bus, ROOT, APPLICATION, "ToolkitName")
             .unwrap_or_default()
+    }
+
+    fn is_new(&mut self, o: &ObjRef) -> bool {
+        let Ok(mut asked) = self.asked.lock() else { return false };
+        asked.entry(o.bus.clone()).or_insert_with(Instant::now).elapsed() < READY
     }
 
     fn is_empty(&mut self, o: &ObjRef) -> bool {
