@@ -539,7 +539,7 @@ Une étape compte comme faite quand l’app le montre : le texte est dans son 
 Il est
 
 ## inside.is.with
-Un seul programme en Rust, 57 Mo. Pas de serveur, pas de compte, pas de port ouvert
+Un seul programme en Rust, 59 Mo. Pas de serveur, pas de compte, pas de port ouvert
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) (en anglais) suit une demande tout au long de ce chemin, milliseconde par milliseconde.

@@ -116,4 +116,18 @@ mod tests {
             assert_eq!(texts.keys(), english.keys(), "{language}");
         }
     }
+
+    /// It is written by hand in each of them, and each writes the unit its own way.
+    #[test]
+    fn every_language_says_how_large_the_program_is() {
+        let size = |language: &str| {
+            let texts = read(language).unwrap();
+            let said = texts.get("inside.is.with").unwrap();
+            let mut numbers = said.split(|letter: char| !letter.is_ascii_digit());
+            numbers.find(|number| !number.is_empty()).map(str::to_owned)
+        };
+        for language in LANGUAGES {
+            assert_eq!(size(language), size("en"), "{language}");
+        }
+    }
 }

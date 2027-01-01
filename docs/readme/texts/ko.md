@@ -539,7 +539,7 @@ Claude Sonnet 5.6. 이미 쓰고 있는 Claude Code를 통해서 돌아가요.<b
 정체
 
 ## inside.is.with
-Rust로 쓴 57MB짜리 프로그램 하나. 서버도, 계정도, 열린 포트도 없어요
+Rust로 쓴 59MB짜리 프로그램 하나. 서버도, 계정도, 열린 포트도 없어요
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md)(영어)는 부탁 하나가 이 모든 곳을 지나가는 길을 1밀리초씩 따라가요.
