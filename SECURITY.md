@@ -89,11 +89,13 @@ What counts, above all:
   did not speak of sending. An app that lists its buttons and not its box for a message
   looks as if nothing were there. With **Send messages** on it asks about none of them,
   unless you said not to send what it wrote.
-- **A page that has just opened.** On Windows and Linux a browser shows a page before it
-  tells other programs what is on it. Dardo waits for that before it presses there, up to
-  five seconds, and then asks you, whatever you have turned on. So it does with an app that
-  gives no answer. Before a Return it waits up to fifteen seconds until the browser says
-  which button has the keyboard, and then presses it without a question.
+- **A page that has just opened.** A browser shows a page before it tells other programs
+  what is on it. Dardo waits for that before it presses there, up to five seconds, and
+  then asks you, whatever you have turned on. So it does with an app that gives no
+  answer, and with a Chrome too busy to look at its page again. Before a Return on
+  Windows and Linux it waits up to fifteen seconds until the browser says which button
+  has the keyboard, and then presses it without a question. What a page hides from
+  screen readers Dardo cannot see: it presses there without a question.
 - **The same button in every row.** Before Dardo deletes, sends or pays, it compares what
   stands beside the button with what the AI saw there. When a list has moved since, it
   presses nothing, and the AI looks again. It compares pictures: it cannot tell rows that
