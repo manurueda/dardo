@@ -164,6 +164,8 @@ async fn only_a_line_with_a_place_waits_for_the_elements() {
     ] {
         let world = World::new(settings());
         form(&world);
+        let there = Arc::new(element("AXTextField", "Subject"));
+        world.hands.there.replace(Some(there));
         world.ring.push(frame_at(2, 0.0));
         let start = Instant::now();
         let ended = on(&world, lines).await;
@@ -1365,10 +1367,7 @@ async fn a_list_does_not_say_what_is_at_a_place_by_now() {
             (None, &[], 2..3),
             (Some(&silent), &["Press something without a name?"], 5..7),
         ] {
-            let world = World::new(Settings {
-                platform,
-                ..settings()
-            });
+            let world = World::new(Settings { platform, ..settings() });
             let listed = AxElement {
                 n: Some(1),
                 role: "button".into(),
@@ -1409,10 +1408,7 @@ async fn what_came_since_a_click_was_checked_is_asked_about() {
             ("click 10 10", "Later", false),
             ("click 10 10", "Next", false),
         ] {
-            let world = World::new(Settings {
-                platform,
-                ..settings()
-            });
+            let world = World::new(Settings { platform, ..settings() });
             let shows = |name| {
                 let button = Arc::new(element("AXButton", name));
                 world.hands.there.replace(Some(button));
@@ -1432,6 +1428,63 @@ async fn what_came_since_a_click_was_checked_is_asked_about() {
             let case = format!("{platform:?}: {first}, {brings}");
             assert_eq!(!world.user.asked.borrow().is_empty(), asks, "{case}");
             assert_eq!(world.hands.ran().len(), 2, "{case}");
+        }
+    }
+}
+
+/// Firefox names the old button for some ms after a press. The next one went to the "Pay 40 €" that it had
+/// painted by then.
+#[tokio::test(start_paused = true)]
+async fn a_press_waits_until_the_app_can_tell_what_the_one_before_brought() {
+    for platform in [Platform::Windows, Platform::Linux, Platform::Macos] {
+        let (click, key, letters) = ("click 10 10", "press return", "type \"hello\"");
+        for (lines, press, role, tells_after, asks, takes) in [
+            (&[click][..], click, "AXButton", Some(200), true, 0..1000),
+            (&[click], click, "AXButton", None, false, 300..350),
+            (&[click], key, "AXButton", Some(200), true, 0..1000),
+            (&[click], key, "AXButton", None, false, 300..350),
+            (&[click, "wait 100"], click, "AXButton", Some(200), true, 0..1000),
+            (&[click, "wait 100"], click, "AXButton", None, false, 250..300),
+            // These bring nothing, and nobody waits.
+            (&[click], click, "AXTextField", None, false, 0..50),
+            // It may send the letters, and that is asked about at once.
+            (&[click, letters], key, "AXTextField", None, true, 0..50),
+            (&[letters], click, "AXButton", None, false, 0..50),
+            (&["wait 100"], click, "AXButton", None, false, 0..50),
+        ] {
+            let world = World::new(Settings { platform, ..settings() });
+            let shows = |role, name| {
+                let there = Arc::new(element(role, name));
+                world.hands.there.replace(Some(there.clone()));
+                world.hands.keys.replace(Some(there));
+            };
+            let frame = world.ring.newest().unwrap();
+            // Each line of an AI that talks is planned once the one before has run, by
+            // a runner of its own.
+            let run = async |text| {
+                let runner = world.runner();
+                let step = runner.plan(line(text), &frame, Marks::at(0.0, 0.0));
+                runner.run(step, &frame).await;
+            };
+            let work = async {
+                shows(role, "Next");
+                for text in lines {
+                    run(text).await;
+                }
+                let start = Instant::now();
+                let tells = async {
+                    if let Some(ms) = tells_after {
+                        sleep(Duration::from_millis(ms)).await;
+                        shows(role, "Pay 40 €");
+                    }
+                };
+                join(run(press), tells).await;
+                start.elapsed().saturating_sub(LINE_TAKES).as_millis()
+            };
+            let took = LocalSet::new().run_until(work).await;
+            let case = format!("{platform:?}: {lines:?}, {press}, {role}, {tells_after:?}");
+            assert_eq!(!world.user.asked.borrow().is_empty(), asks, "{case}");
+            assert!(takes.contains(&took), "{case}: {took} ms");
         }
     }
 }

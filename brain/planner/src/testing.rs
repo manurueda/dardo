@@ -329,6 +329,7 @@ impl Confirm for FakeUser {
 
 /// Everything around a run, with a first frame on the screen.
 pub struct World {
+    pub forecast: Rc<RefCell<Forecast>>,
     pub settings: Settings,
     pub asks: Asks,
     pub may: May,
@@ -350,6 +351,7 @@ impl World {
         let (ring, clock) = (Rc::new(FrameRing::new(8)), SessionClock::start());
         ring.push(frame_at(1, 0.0));
         World {
+            forecast: Rc::new(RefCell::new(Forecast::new(settings.platform))),
             settings,
             asks: Asks::First,
             may: May::default(),
@@ -421,7 +423,7 @@ impl World {
                 elements: self.elements.clone(),
                 tasks: self.tasks.clone(),
                 journal: self.journal.clone(),
-                forecast: Rc::new(RefCell::new(Forecast::new(self.settings.platform))),
+                forecast: self.forecast.clone(),
                 rows: self.rows.clone(),
                 clock: self.clock,
             },

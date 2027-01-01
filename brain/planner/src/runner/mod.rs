@@ -92,8 +92,6 @@ pub struct Runner {
     /// then.
     looked_different: Cell<bool>,
     pub(crate) typed: Cell<Typed>,
-    /// So many lines have run that can change the screen, or gave it time to.
-    have_run: Cell<usize>,
 }
 
 impl Runner {
@@ -114,7 +112,6 @@ impl Runner {
             mouse_down: RefCell::default(),
             looked_different: Cell::default(),
             typed: Cell::default(),
-            have_run: Cell::default(),
             parts,
         }
     }
@@ -241,7 +238,7 @@ impl Runner {
             Where::Keys => Box::pin(ready(None)),
         };
         let mut planned = forecast.borrow_mut().plan(&cmd, elements, &report, ask);
-        planned.after = self.have_run.get();
+        planned.asked_at = self.parts.clock.now();
         let check = {
             let (gate, cmd, frame) = (gate.clone(), cmd.clone(), frame.clone());
             let (context, planned) = (self.context(), planned.clone());

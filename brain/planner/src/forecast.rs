@@ -19,7 +19,7 @@ use dardo_gate::{
 };
 use dardo_kernel::Platform;
 use dardo_lines::keys::{Key, has_line_break, is_modifier};
-use dardo_lines::{Command, Deed, Element, Elements, Hold, Point, Target, Verb};
+use dardo_lines::{Command, Deed, Effect, Element, Elements, Hold, Point, Target, Verb};
 use futures_util::future::{FutureExt, LocalBoxFuture, Shared, join_all};
 
 use crate::hands::Report;
@@ -27,6 +27,9 @@ use crate::hands::Report;
 /// A sheet gets one text after another. Whoever types another one there within so
 /// many seconds has seen that it takes them.
 const HAS_SEEN_IT_FOR: f64 = 30.0;
+/// How long an app may go on saying what was at a place before a press, in seconds. A browser has
+/// painted the new button by then, and the next press goes to that one.
+const SETTLES_WITHIN: f64 = 0.3;
 
 /// What the app says, when it is asked.
 pub(crate) type Asked = LocalBoxFuture<'static, Option<Arc<Element>>>;
@@ -133,8 +136,8 @@ pub struct Planned {
     pub takes_out: bool,
     /// The list of the app has something at one of its places.
     pub is_listed: bool,
-    /// So many lines had run by then.
-    pub after: usize,
+    /// When the apps were asked, in seconds of the run.
+    pub asked_at: f64,
 }
 
 impl Planned {
@@ -176,6 +179,9 @@ pub struct Forecast {
     /// A line planned this turn moves focus: the client's report is old.
     report_is_old: bool,
     held: BTreeSet<Hold>,
+    /// What an app was asked about a place before then may not hold: a line has run
+    /// since, or a moment before. Each line of an AI that talks is a run of its own.
+    pub holds_from: f64,
     /// The last text that went into something whose app does not say that it takes
     /// one, and when.
     unsure: Option<Unsure>,
@@ -197,7 +203,20 @@ impl Forecast {
             focus: None,
             report_is_old: false,
             held: BTreeSet::new(),
+            holds_from: 0.0,
             unsure: None,
+        }
+    }
+
+    /// A line has run, `on` something. Also when its answer got lost: it may have
+    /// pressed all the same. What it brought comes a moment later.
+    pub fn has_run(&mut self, cmd: &Command, on: Option<&Element>, now: f64) {
+        let scrolls = matches!(cmd.verb, Verb::Scroll { .. });
+        let brings = scrolls || may_bring_another_page(cmd, on, self.platform);
+        let passes = matches!(cmd.verb, Verb::Wait(_)) || matches!(cmd.effect(), Effect::Acts | Effect::Prepares);
+        if brings || passes {
+            let settles = if brings { SETTLES_WITHIN } else { 0.0 };
+            self.holds_from = self.holds_from.max(now + settles);
         }
     }
 
@@ -333,7 +352,7 @@ impl Forecast {
             is_early,
             takes_out,
             is_listed: presses.iter().any(|press| listed(press.end).is_some()),
-            after: 0,
+            asked_at: 0.0,
         }
     }
 

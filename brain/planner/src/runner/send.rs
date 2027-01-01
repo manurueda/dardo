@@ -8,12 +8,13 @@ use std::slice;
 use std::sync::Arc;
 use std::time::Duration;
 
+use dardo_gate::keys::is_focus_key;
 use dardo_gate::{
     Action, Landing, Verdict, costs_the_same, is_for_anybody, is_place, is_still, is_the_same_text, reader, takes_text,
 };
 use dardo_kernel::{Frame, Platform};
 use dardo_lines::apps::is_terminal;
-use dardo_lines::{Command, Effect, Element, Place, Point, Verb};
+use dardo_lines::{Command, Element, Place, Point, Verb};
 use dardo_protocol::brain::Unread;
 use dardo_protocol::{Mode, NotDone};
 use futures_util::future::join_all;
@@ -218,11 +219,8 @@ impl Runner {
                 on: verdict.target.as_deref(),
             };
             let ran = hands.run(line).await;
-            // Also when its answer got lost: it may have pressed all the same.
-            let waited = matches!(cmd.verb, Verb::Wait(_));
-            if waited || matches!(cmd.effect(), Effect::Acts | Effect::Prepares) {
-                self.have_run.update(|lines| lines + 1);
-            }
+            let (on, now) = (verdict.target.as_deref(), self.parts.clock.now());
+            self.parts.forecast.borrow_mut().has_run(cmd, on, now);
             match ran {
                 Ok(ran) => {
                     let is_a_picture = gate.pastes_a_picture(cmd, verdict.target.as_deref());
@@ -292,7 +290,11 @@ impl Runner {
         frame: &Rc<Frame>,
     ) -> Result<Verdict, Refusal> {
         let needs_the_keys = self.needs_the_keys(cmd) || planned.takes_out;
-        let targets = if needs_the_keys && planned.waits_for_the_keys().await {
+        let is_old = is_focus_key(cmd) && self.was_early(&checked, planned);
+        let targets = if needs_the_keys && (is_old || planned.waits_for_the_keys().await) {
+            if is_focus_key(cmd) {
+                self.until_it_can_tell().await;
+            }
             // In a dry run no click gave them to a field.
             let is_text = types_a_text(cmd) && !self.parts.settings.dry_run();
             let Some(focused) = self.focused(cmd, is_text).await else {
@@ -449,11 +451,15 @@ impl Runner {
     /// it holds, also where nothing is by now.
     async fn told_anew(&self, checked: &Verdict, planned: &Planned, frame: &Rc<Frame>) -> Option<Landing> {
         let said = planned.landing().await;
+        // A list is as old as the picture that the model saw.
+        let is_old = planned.is_listed && checked.action == Action::Allow || self.was_early(checked, planned);
+        // What a drag starts on is not pressed.
+        if !(said.silent || is_old && planned.places.len() == 1) {
+            return None;
+        }
+        self.until_it_can_tell().await;
         if said.silent {
             return Some(self.until_told(&planned.places, frame).await);
-        }
-        if checked.action != Action::Allow || !self.is_from_before(planned) {
-            return None;
         }
         let mut landing = self.now(&planned.places, frame).await;
         let is_gone = landing.targets.is_empty() && !said.targets.is_empty();
@@ -465,12 +471,17 @@ impl Runner {
         (!holds).then_some(landing)
     }
 
-    /// A line of the same answer has run since the app was asked: a click may have
-    /// brought a "Pay 40 €" there. And a list is as old as the picture that the
-    /// model saw. What a drag starts on is not pressed.
-    fn is_from_before(&self, planned: &Planned) -> bool {
-        let is_old = planned.is_listed || planned.after != self.have_run.get();
-        is_old && planned.places.len() == 1
+    /// Nobody would be asked about the press, and the app was asked before it could
+    /// tell what the line before brought: a "Pay 40 €" maybe.
+    fn was_early(&self, checked: &Verdict, planned: &Planned) -> bool {
+        checked.action == Action::Allow && planned.asked_at < self.parts.forecast.borrow().holds_from
+    }
+
+    async fn until_it_can_tell(&self) {
+        let settles = self.parts.forecast.borrow().holds_from - self.parts.clock.now();
+        if settles > 0.0 {
+            sleep(Duration::from_secs_f64(settles)).await;
+        }
     }
 
     /// Once the app of each place has said what is there. A browser says it a moment after it has opened a page, and

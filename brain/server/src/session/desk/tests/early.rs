@@ -427,8 +427,8 @@ async fn without_a_list_the_app_hears_what_it_always_did() {
     desk.works_for(Some(SAID));
     let song = desk.order("next song").unwrap().run.await;
     assert_eq!(song, Ordered::Done("press nexttrack (ok)".into()));
-    // It shows the screen after that.
-    sleep(Duration::from_millis(1)).await;
+    // It shows the screen after that. Right after a key it would be asked twice.
+    sleep(Duration::from_secs(1)).await;
     assert!(desk.take_turn().unwrap().act("click 10 10").await.unwrap().ran());
     let line = |cmd_id: &str, line: &str, frame_seq: u32| {
         let cmd = json!({"cmd_id": cmd_id, "line": line, "frame_seq": frame_seq, "mode": "drive"});
