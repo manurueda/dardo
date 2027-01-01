@@ -130,6 +130,10 @@ impl Runner {
         self.ended_on(&cmd, on, how, Some(ran.posted), may_have_sent);
         self.parts.hands.clocks(id, &marks);
         self.update_clocks();
+        if ran.only_page {
+            // What the next lines are for has hardly opened: they would go into the page.
+            self.end_turn();
+        }
         ran
     }
 

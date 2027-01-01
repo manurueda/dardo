@@ -101,21 +101,22 @@ async fn a_line_says_that_what_it_opens_was_open_already() {
     );
 }
 
-/// It said that it had printed the page, and no browser does that behind the windows.
+/// It said that it had printed the page, and no browser does that behind the windows. The Return for the
+/// dialog went into the page, where it can send what is written.
 #[tokio::test(start_paused = true)]
-async fn a_line_says_that_only_a_page_can_have_taken_its_keys() {
+async fn nothing_follows_keys_that_at_most_a_page_took() {
     let world = in_mode(Mode::Background);
     world.hands.only_page.set(true);
     let runner = world.runner();
-    let lines = ["press cmd+p".to_owned(), "press return".into()];
+    let lines = ["press cmd+p", "press return", "done \"Printed.\""].map(str::to_owned);
     let log = LocalSet::new().run_until(runner.act(&lines)).await.unwrap();
-    assert!(log.iter().all(Ended::ran));
-    let told = log[0].to_string();
+    let told: Vec<String> = log.iter().map(ToString::to_string).collect();
+    assert_eq!(told.len(), 1, "{told:?}");
     assert!(
-        told.starts_with("press cmd+p (ok, but the app has that command off"),
-        "{told}"
+        told[0].starts_with("press cmd+p (ok, but the app has that command off"),
+        "{told:?}"
     );
-    assert_eq!(log[1].to_string(), "press return (ok)");
+    assert_eq!(runner.turned().done, None);
 }
 
 /// The box looked empty, and it picked again.
