@@ -37,6 +37,9 @@ const THEIRS: &str = "that is what the user looks at, and nothing of the app tha
 const LEFT: &str = "that picture is of an app behind the user's windows, and you do not work there any more. Look at what \
                     they see. To work in that app, open it first";
 
+/// Of a place in a picture of an app that it has gone on from.
+const BEFORE: &str = "that picture is of another app than the one that you work in, and none of this one \
+                      has come yet. Look again first. To work in the other one, open it";
 /// So often it looks after a line whether something came up on another display, and so long before each look.
 const LOOKS: usize = 5;
 const LOOKS_EVERY: Duration = Duration::from_millis(400);
@@ -249,15 +252,21 @@ impl Worker {
         self.hands.take_back(lines.to_vec(), untouched, mode).await
     }
 
-    /// While no picture shows the app that it works in, the brain has only what the user looks at. And once it works there
-    /// no more, what it is asked for is about that. Whoever does not know it yet takes the one for the other, so nothing
-    /// is pressed then.
+    /// While no picture shows the app that it works in, the brain has only what
+    /// the user looks at, or an app from before: two programs of one browser
+    /// have one name. And once it works there no more, what it is asked for is
+    /// about what the user looks at. Whoever does not know it yet takes the one
+    /// for the other, so nothing is pressed then.
     async fn unless_blind(&self, wanted: Wanted) -> Result<Wanted, Refusal> {
         let What::Do { at, .. } = &wanted.what else {
             return Ok(wanted);
         };
-        let why = if wanted.behind.is_some() && self.screen.follows().is_none() {
+        let follows = self.screen.follows().map(|it| it.app);
+        let is_of_another = |shown: &Target| self.screen.is_blind() && shown.shared != follows;
+        let why = if wanted.behind.is_some() && follows.is_none() {
             LEFT
+        } else if wanted.behind.as_ref().is_some_and(is_of_another) {
+            BEFORE
         } else if wanted.on_screen && self.screen.is_blind() && !self.screen.is_its_own(*at).await {
             THEIRS
         } else {

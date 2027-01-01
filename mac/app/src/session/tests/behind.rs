@@ -9,6 +9,7 @@ use super::*;
 /// Of the chat, where the editor has one of its own.
 const SEND: Rect = Rect::new(20.0, 20.0, 40.0, 20.0);
 const WINDOW: u32 = 2;
+const MAIL: i32 = 13;
 
 impl World {
     /// The editor is in front and covers the chat. Each has a button at the same place, that of the user first.
@@ -507,6 +508,30 @@ async fn a_place_in_an_old_picture_of_the_chat_is_pressed_nowhere() {
     world.lines(json!([{"cmd_id": "c_3", "line": "click 20 15", "frame_seq": number}]));
     assert!(world.result().await.ok);
     assert_eq!((save.done().len(), send.done().len()), (0, 1));
+}
+
+/// Two programs of one browser have one name, so a model takes the last picture
+/// of the one for the other, whose first picture is late.
+#[tokio::test(flavor = "local")]
+async fn a_place_in_a_picture_of_the_app_before_is_pressed_nowhere() {
+    let (mut world, [save, send]) = World::with_a_chat(|_| {}).await;
+    let number = world.works_in_the_chat().await;
+    world.desk.open_app(MAIL, "Mail", "org.example.mail");
+    world.desk.describe(MAIL, FakeElement::new("AXApplication").of(MAIL));
+    world.desk.open_window(9, MAIL, SCREEN);
+    world
+        .workspace
+        .knows("mail", Place::App("/Applications/Mail.app".into()));
+    world.workspace.opens_in(MAIL, "Mail");
+    world.covers();
+    world.line("c_1", "open \"Mail\"");
+    assert_eq!(told!(world, Told::LooksInto(app) => app), MAIL);
+    assert!(world.eyes.send(Seen::Held(Hold::PageUnknown)).is_ok());
+    assert!(world.result().await.ok);
+    world.lines(json!([{"cmd_id": "c_2", "line": "click 20 15", "frame_seq": number}]));
+    let refused = world.result().await.error.unwrap_or_default();
+    assert!(refused.starts_with("stale_target: "), "{refused:?}");
+    assert!(save.done().is_empty() && send.done().is_empty());
 }
 
 /// An app of the menu bar shows no window when it is opened, and a launcher only one that floats over all others. They see
