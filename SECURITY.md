@@ -105,9 +105,10 @@ What counts, above all:
   which you can say no.
 - **The last moment before a press.** Between the look at a button and the press lies a
   tenth of a second, in Chrome up to three and on a slow machine a whole one. What comes
-  over the button in that time is pressed without a question, also when it pays. After a
-  press that can have brought something Dardo waits three tenths of a second before it
-  looks at the next button: for a moment a browser goes on naming the one that was there.
+  over the button in that time is pressed without a question, also when it pays, and so is
+  a button that says "Pay 40 €" only once the pointer is on it. After a press that can have
+  brought something Dardo waits three tenths of a second before it looks at the next
+  button: for a moment a browser goes on naming the one that was there.
 - **The same button in every row.** Before Dardo deletes, sends or pays, it compares what
   stands beside the button with what the AI saw there. When a list has moved since, it
   presses nothing, and the AI looks again. It compares pictures: it cannot tell rows that
