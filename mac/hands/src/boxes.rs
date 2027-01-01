@@ -62,12 +62,53 @@ pub fn takes_letters(element: &Handle, facts: &Facts) -> bool {
     let is_a_list = || facts.is_list() && element.can_set("AXValue");
     // As a number, or a part of a day.
     let is_counted = facts.role == "AXIncrementor";
-    // Some pages are written in as a whole. A button inside an editor names the editor here.
-    let is_written_in = || {
-        let editor = element.element("AXEditableAncestor");
-        editor.is_some_and(|editor| editor.is(&**element))
+    facts.takes_text() || is_counted || is_a_list() || is_written_in(element)
+}
+
+/// Some pages are written in as a whole. A button inside an editor names the editor here.
+fn is_written_in(element: &Handle) -> bool {
+    let editor = element.element("AXEditableAncestor");
+    editor.is_some_and(|editor| editor.is(&**element))
+}
+
+/// What a blank presses: a text that comes there has missed its field.
+const PRESSED: [&str; 7] = [
+    "AXButton",
+    "AXCheckBox",
+    "AXDisclosureTriangle",
+    "AXLink",
+    "AXMenuButton",
+    "AXRadioButton",
+    "AXTab",
+];
+
+/// An app says these when it names nothing that has the keys. The last one is the whole window of
+/// an app that was made for the iPad.
+const SAYS_NOTHING: [&str; 4] = ["AXApplication", "AXSheet", "AXWindow", "iOSContentGroup"];
+
+/// They go to what is typed, whatever else is in their page.
+const CHOOSES: [&str; 4] = ["AXDateTimeArea", "AXIncrementor", "AXList", "AXPopUpButton"];
+
+/// It takes no text and looks at each key: a calculator, a list, a game, the screen of another
+/// computer. Of several letters in one event it sees one. `missed`: the text was for a field, and
+/// that one does not have the keys. In some apps each letter is a shortcut, as it is in a page.
+pub fn reads_keys(element: &Handle, missed: impl FnOnce() -> bool) -> bool {
+    let Some(facts) = element.facts() else {
+        return false;
     };
-    facts.takes_text() || is_counted || is_a_list() || is_written_in()
+    let role = &*facts.role;
+    if facts.takes_text() || PRESSED.contains(&role) || is_written_in(element) {
+        return false;
+    }
+    match page_around(element) {
+        None => {
+            // Who draws the text by itself names nothing, or says where the caret is.
+            let says_nothing = [role, &*facts.subrole].iter().any(|name| SAYS_NOTHING.contains(name));
+            !says_nothing && element.get("AXSelectedTextRange").is_none() && !missed()
+        }
+        // Where a page has a field, the text may have missed it.
+        Some(page) => CHOOSES.contains(&role) || matches!(page.text_fields(1), Ok(Some(none)) if none.is_empty()),
+    }
 }
 
 /// What Draft, the editor of X and others, calls the element that has the keys.

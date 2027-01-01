@@ -81,6 +81,19 @@ impl Layout {
         }
     }
 
+    /// The key for one character of a text. `None`: no key of this keyboard types it.
+    pub fn types(&self, sign: char) -> Option<Stroke> {
+        let keyboard = self.keyboard();
+        // A shortcut names its letter without shift, and so do the keys here.
+        let small = sign.to_lowercase().next().filter(|small| *small != sign);
+        let stroke = *keyboard.strokes.get(&small.unwrap_or(sign))?;
+        let shift = small.map_or(0, |_| flags_of(["shift"]));
+        Some(Stroke {
+            flags: stroke.flags | shift,
+            ..stroke
+        })
+    }
+
     /// The letters of the two keys after Shift. `None`: what this keyboard has there is no letter of ours.
     pub fn after_shift(&self) -> Option<[char; 2]> {
         let keyboard = self.keyboard();
@@ -265,6 +278,19 @@ mod tests {
         assert_eq!(stroke('['), key(33, &["option"]));
         assert_eq!(stroke('™'), key(19, &["shift", "option"]));
         assert_eq!(stroke('\r'), None);
+    }
+
+    #[test]
+    fn a_text_has_capitals() {
+        let layout = Layout::of(table(spanish), Shortcuts::default());
+        let key = |code, modifiers: &[&str]| {
+            let flags = flags_of(modifiers.iter().copied());
+            Some(Stroke { code, flags })
+        };
+        assert_eq!(layout.types('a'), key(0, &[]));
+        assert_eq!(layout.types('A'), key(0, &["shift"]));
+        assert_eq!(layout.types('='), key(29, &["shift"]));
+        assert_eq!(layout.types('B'), None);
     }
 
     #[test]

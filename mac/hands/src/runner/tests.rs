@@ -1771,8 +1771,8 @@ fn a_field_of_one_app_takes_no_text_for_another() {
     assert_eq!(field.value().as_deref(), Some(""));
 }
 
-/// A page that draws itself. An app whose caret is there names no field that
-/// has it.
+/// A page that draws itself. An app whose caret is there names no field that has it, and nobody
+/// can tell it from a calculator: it gets each letter by itself.
 fn canvas() -> Arc<FakeElement> {
     let canvas = FakeElement::new("AXGroup").of(NOTES);
     canvas.placed(Rect::new(300.0, 200.0, 150.0, 150.0))
@@ -1811,7 +1811,7 @@ fn text_goes_into_the_field_clicked_last_until_the_caret_may_be_elsewhere() {
         let notes = only_notes(Mode::Background);
         assert!(world.act(click(INSIDE), &notes).is_ok());
         assert!(world.run(line, &notes).is_ok(), "case {case}");
-        let types = |(input, _): &(Input, To)| matches!(input, Input::Text(_));
+        let types = |(input, _): &(Input, To)| matches!(input, Input::Text(_) | Input::Sign(_));
         assert!(
             !world.sent.sent().iter().any(types),
             "case {case}: it goes there itself"
@@ -1819,8 +1819,13 @@ fn text_goes_into_the_field_clicked_last_until_the_caret_may_be_elsewhere() {
         assert!(world.act(text("hi"), &notes).is_ok());
         let field: Handle = field;
         assert_eq!(field.value().unwrap().ends_with("hi"), stays, "case {case}");
-        let keys = [(Input::Text("hi".into()), To::Process(NOTES))];
-        assert_eq!(world.sent.sent() == keys, !stays, "case {case}");
+        let sent = world.sent.sent();
+        let letters = sent.iter().map(|(input, to)| match (input, to) {
+            (Input::Text(text), To::Process(NOTES)) => text.clone(),
+            (Input::Sign(letter), To::Process(NOTES)) => letter.to_string(),
+            _ => panic!("case {case}: {sent:?}"),
+        });
+        assert_eq!(letters.collect::<String>() == "hi", !stays, "case {case}");
     }
 }
 
@@ -1837,7 +1842,8 @@ fn what_does_not_go_on_from_before_is_for_the_app_in_front() {
     assert!(world.act(text("Ana"), &behind).is_ok());
     let field: Handle = field;
     assert_eq!(field.value().as_deref(), Some("Dear "), "a rest forgets nothing");
-    assert_eq!(world.sent.sent(), [(Input::Text("Ana".into()), To::Process(NOTES))]);
+    let keys = ['A', 'n', 'a'].map(|letter| (Input::Sign(letter), To::Process(NOTES)));
+    assert_eq!(world.sent.sent(), keys);
     world.desk.bring_forward(CHAT);
     world.runner.forget();
     assert!(world.act(Action::Press(vec!["cmd", "z"]), &behind).is_ok());

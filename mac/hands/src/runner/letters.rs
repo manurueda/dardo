@@ -1,6 +1,7 @@
-//! A text for a page. Each has editors of its own, and some of them mix up two lines when the break is inside of a piece
-//! of the text. Behind the windows there is more: a page of Chrome takes one letter from an event there, and drops
-//! whatever holds more.
+//! A text for what has the keys. Each page has editors of its own, and some of them mix up two
+//! lines when the break is inside of a piece of the text. Behind the windows there is more: a page
+//! of Chrome takes one letter from an event there, and drops whatever holds more. So does what
+//! takes no text anywhere, such as a calculator.
 
 use std::borrow::Cow;
 
@@ -11,13 +12,13 @@ use dardo_text::unicode::is_from_right;
 
 use super::Runner;
 use super::act::NOT_SHOWN;
-use crate::boxes::{box_of, breaks_in, is_draft, is_of_chrome, takes_letters};
+use crate::boxes::{box_of, breaks_in, is_draft, is_of_chrome, reads_keys, takes_letters};
 use crate::brake::Ticket;
 use crate::chords;
 use crate::echo::{self, app_of};
 use crate::field::{Shown, comes, has_chosen, is_in_page, selected, shown, stays_before, tells, wait_for};
 use crate::order::{Action, Done, Refusal};
-use crate::plan::{Break, Event, Held, Input, Route, To, plan, typed};
+use crate::plan::{Break, Event, Held, Input, Route, To, key_by_key, plan, typed};
 use crate::view::DEEP;
 
 /// So often as long a field gets to take the keys, one that a shortcut has just opened.
@@ -190,19 +191,26 @@ impl Runner {
             .is_some_and(|keys| is_in(&keys, field) || is_in(field, &keys))
     }
 
-    /// The same events, or those of a text with its lines apart when a box of a page has the keys.
-    pub(super) fn lines_apart<'a>(&self, events: &'a [Event], keys: To, ticket: &Ticket) -> Cow<'a, [Event]> {
+    /// The same events, or those of a text as what has the keys takes it: with its lines apart in a
+    /// box of a page, and key by key where no text goes in.
+    pub(super) fn as_taken<'a>(&self, events: &'a [Event], keys: To, ticket: &Ticket) -> Cow<'a, [Event]> {
         let of_text = |event: &'a Event| match &event.input {
             Input::Text(text) => Some(&**text),
             _ => None,
         };
         let text: Option<String> = events.iter().map(of_text).collect();
-        let Some(text) = text.filter(|text| has_line_break(text)) else {
+        let Some(text) = text.filter(|text| !text.is_empty()) else {
             return events.into();
         };
         let Some(app) = app_of(&*self.desk, keys) else {
             return events.into();
         };
+        if !has_line_break(&text) {
+            return match self.is_read_by_key(app) {
+                true => key_by_key(&text, &self.held).into(),
+                false => events.into(),
+            };
+        }
         let mut there = None;
         // As above.
         comes(ticket, || {
@@ -218,6 +226,18 @@ impl Runner {
             }
             _ => events.into(),
         }
+    }
+
+    /// Whether what has the keys of this app looks at each of them, and no text goes in there.
+    fn is_read_by_key(&self, app: i32) -> bool {
+        let takes_text = |field: Handle| field.facts().is_some_and(|facts| facts.takes_text());
+        // It was given the keys, whatever its app says.
+        if self.clicked_in(app).is_some_and(takes_text) {
+            return false;
+        }
+        let clicked = || self.desk.elements(app).at(self.clicked?);
+        let missed = || clicked().is_some_and(takes_text);
+        self.with_keys(app).is_some_and(|element| reads_keys(&element, missed))
     }
 
     /// Of an app that does not say it, as Safari behind the windows, what was clicked last.

@@ -98,9 +98,17 @@ impl Quartz {
             }
             Input::Text(text) => {
                 let units: Vec<_> = text.encode_utf16().collect();
-                vec![self.text(&units, true)?, self.text(&units, false)?]
+                vec![self.text(0, &units, true)?, self.text(0, &units, false)?]
             }
-            Input::Letter(unit) => vec![self.text(&[*unit], true)?, self.text(&[*unit], false)?],
+            Input::Letter(unit) => vec![self.text(0, &[*unit], true)?, self.text(0, &[*unit], false)?],
+            Input::Sign(sign) => {
+                // A game and the screen of another computer look at the key.
+                let key = self.layout.types(*sign);
+                flags |= key.map_or(0, |key| key.flags);
+                let (code, mut units) = (key.map_or(0, |key| key.code), [0; 2]);
+                let units = sign.encode_utf16(&mut units);
+                vec![self.text(code, units, true)?, self.text(code, units, false)?]
+            }
             Input::Rest(_) | Input::Taken | Input::Same(_) => vec![],
         };
         for event in &made {
@@ -161,9 +169,9 @@ impl Quartz {
         CGEvent::new_keyboard_event(self.source.as_deref(), code, down)
     }
 
-    /// `units`: of UTF-16.
-    fn text(&self, units: &[u16], down: bool) -> Option<Made> {
-        let event = self.key(0, down)?;
+    /// `units`: of UTF-16, whatever the key types.
+    fn text(&self, code: u16, units: &[u16], down: bool) -> Option<Made> {
+        let event = self.key(code, down)?;
         // SAFETY: there are as many units there as it is told.
         unsafe { CGEvent::keyboard_set_unicode_string(Some(&event), units.len() as _, units.as_ptr()) };
         Some(event)
@@ -387,6 +395,8 @@ mod tests {
         for (input, wanted) in [
             (Input::Text("ñ🍎".into()), &text[..]),
             (Input::Letter(text[1]), &text[1..2]),
+            (Input::Sign('ñ'), &text[..1]),
+            (Input::Sign('🍎'), &text[1..]),
         ] {
             let events = made(&mut quartz(), input, To::System);
             let kinds: Vec<_> = events.iter().map(|event| CGEvent::r#type(Some(event))).collect();
@@ -398,6 +408,19 @@ mod tests {
                 CGEvent::keyboard_get_unicode_string(Some(&events[0]), 8, &raw mut length, units.as_mut_ptr());
             }
             assert_eq!(&units[..length as usize], wanted);
+        }
+    }
+
+    /// The screen of another computer, and a game, look at nothing but the key.
+    #[test]
+    fn a_letter_by_itself_has_the_key_that_types_it() {
+        // No key types the second one here.
+        for (sign, code, shift) in [('/', 26, true), ('ñ', 0, false)] {
+            for event in made(&mut quartz(), Input::Sign(sign), To::System) {
+                assert_eq!(field(&event, CGEventField::KeyboardEventKeycode), code, "{sign}");
+                let flags = NSEvent::eventWithCGEvent(&event).unwrap().modifierFlags();
+                assert_eq!(flags.contains(NSEventModifierFlags::Shift), shift, "{sign}");
+            }
         }
     }
 }

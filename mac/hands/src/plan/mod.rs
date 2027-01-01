@@ -70,6 +70,9 @@ pub enum Input {
     Text(String),
     /// One unit of UTF-16, which can be half of a character. A page behind the windows drops a text of more.
     Letter(u16),
+    /// One character, with the key that types it on this keyboard. Of a text of more, a calculator
+    /// takes the first one.
+    Sign(char),
     /// Nothing, for that long.
     Rest(Duration),
     /// Nothing, until the app that is dragged in has taken what came so far.
@@ -81,7 +84,10 @@ pub enum Input {
 impl Input {
     /// It writes, or runs a shortcut.
     pub fn is_typed(&self) -> bool {
-        matches!(self, Input::KeyDown(_) | Input::Text(_) | Input::Letter(_))
+        matches!(
+            self,
+            Input::KeyDown(_) | Input::Text(_) | Input::Letter(_) | Input::Sign(_)
+        )
     }
 
     fn place(&self) -> Option<Point> {
@@ -287,6 +293,13 @@ pub fn typed(text: &str, breaks: Break, by_letter: bool, held: &Held) -> Vec<Eve
         events.extend(inputs.into_iter().map(|input| Event { input, flags }));
     }
     events
+}
+
+/// A text for what reads the keys and takes no text.
+pub fn key_by_key(text: &str, held: &Held) -> Vec<Event> {
+    let flags = held.flags();
+    let signs = text.chars().map(Input::Sign);
+    signs.map(|input| Event { input, flags }).collect()
 }
 
 /// As much as one event carries in each, and no character cut in two.
