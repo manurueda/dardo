@@ -29,6 +29,9 @@ pub struct Reader {
     /// even its app knows it.
     pub windows: Option<Box<dyn Windows>>,
     pub probe: Box<dyn ProcessProbe>,
+    /// The app that they share. While another one is in front, nobody asks that
+    /// one what has the keys.
+    pub only: Option<TargetBinding>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -73,6 +76,7 @@ impl Reader {
             None => None,
             Some(windows) => match windows.window_in_front() {
                 None => return Ok(None),
+                Some(front) if self.only.is_some_and(|only| only != front.owner) => return Ok(None),
                 front => front,
             },
         };
@@ -197,6 +201,7 @@ mod tests {
             src: Box::new(bus),
             windows,
             probe: Box::new(alive()),
+            only: None,
         }
     }
 
@@ -251,6 +256,29 @@ mod tests {
         assert_ne!(app.tree(APP, &PICTURE).unwrap(), []);
         let go = app.one(One::At([60.5, 90.5]), &PICTURE).recv().unwrap();
         assert_eq!(go.unwrap().title.as_deref(), Some("Go"));
+    }
+
+    /// The window of the fixture is in front.
+    struct InFront;
+
+    impl Windows for InFront {
+        fn window_at(&mut self, place: [i32; 2]) -> Option<Shown> {
+            TwoWindows.window_at(place)
+        }
+
+        fn window_in_front(&mut self) -> Option<Shown> {
+            self.window_at([100, 100])
+        }
+    }
+
+    /// With one app that they share a Return paid on a "Pay 40 €" of it.
+    #[test]
+    fn the_app_that_they_share_alone_says_what_has_the_keys() {
+        for (only, name) in [(None, Some("Name")), (Some(APP), Some("Name")), (Some(OTHER), None)] {
+            let reader = reader(Some(Box::new(InFront)));
+            let found = answer(&mut Reader { only, ..reader }, Question::Keys { looks: true });
+            assert_eq!(found.as_deref(), name, "{only:?}");
+        }
     }
 
     /// The other app says nothing before the test lets it.

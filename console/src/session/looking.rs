@@ -277,8 +277,9 @@ impl Client {
     /// Whether the app itself says what is there. Of one that it is bound to there is
     /// the list, but that of a browser can lack its page and that of a long page its end.
     /// Nobody says what lies behind the window of another one, and no click goes there.
+    /// No list says what has the keys: a Return on a "Pay 40 €" was no question.
     fn is_asked(&self, at: Option<AxPlace>) -> bool {
-        self.terms.scope.binding().is_none() || at.is_some_and(|at| self.is_its_window(at))
+        self.terms.scope.binding().is_none() || at.is_none_or(|at| self.is_its_window(at))
     }
 
     /// Whether the window on top there is one of the app that it is bound to.

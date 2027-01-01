@@ -463,11 +463,13 @@ impl Terms {
         // or Delete, and with a list it presses a button by its name. In the background
         // of Linux no click on a place reaches an app.
         let clicks = self.mode != Mode::Background || self.platform != Platform::Linux;
+        // What has the keys is said of the app in front alone.
+        let keys = self.mode != Mode::Background || !has_app;
         // With an app to act in no other one opens.
         let opens = self.mode == Mode::Drive && !has_app;
         let can = lists
             .chain(clicks.then_some("ax.at"))
-            .chain((!has_app).then_some("ax.focus"))
+            .chain(keys.then_some("ax.focus"))
             .chain(opens.then_some("ax.app"))
             .chain(acts.then_some("countdown"))
             // What was understood of what they said with the keys down.

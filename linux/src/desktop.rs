@@ -63,7 +63,7 @@ pub fn open(args: &Args) -> Result<Opened, String> {
         None => with_portal(args.mode, target)?,
     };
     let ax: Box<dyn Accessibility> = match bus {
-        Some(bus) => Box::new(one_app(server, bus)),
+        Some(bus) => Box::new(one_app(server, bus, target)),
         None => Box::new(whole_screen(server)),
     };
     Ok(Opened {
@@ -180,20 +180,20 @@ pub fn whole_screen(server: DisplayServer) -> WholeScreen {
     WholeScreen::start(move || {
         let bus = DbusSource::connect(SAYS_WITHIN)?;
         bus.follow_the_keys()?;
-        readers(server, bus)
+        readers(server, bus, None)
     })
 }
 
 /// The one that they share. Nobody hears who has the keys in the others.
-fn one_app(server: DisplayServer, bus: DbusSource) -> OneApp<DbusSource> {
+fn one_app(server: DisplayServer, bus: DbusSource, target: Option<TargetBinding>) -> OneApp<DbusSource> {
     let asks = bus.clone();
     OneApp {
         list: AtspiAx::new(bus, Box::new(ProcProbe)),
-        places: WholeScreen::start(move || readers(server, asks)),
+        places: WholeScreen::start(move || readers(server, asks, target)),
     }
 }
 
-fn readers(server: DisplayServer, bus: DbusSource) -> Result<Readers, String> {
+fn readers(server: DisplayServer, bus: DbusSource, only: Option<TargetBinding>) -> Result<Readers, String> {
     let x = match server {
         DisplayServer::X11 => Some(Arc::new(X11::connect()?)),
         DisplayServer::Wayland => None,
@@ -202,5 +202,6 @@ fn readers(server: DisplayServer, bus: DbusSource) -> Result<Readers, String> {
         src: Box::new(bus.clone()),
         windows: x.clone().map(|x| Box::new(x) as Box<dyn Windows>),
         probe: Box::new(ProcProbe),
+        only,
     }))
 }

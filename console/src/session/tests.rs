@@ -210,6 +210,12 @@ fn it_says_first_what_the_user_agreed_to() {
         json!(["ax.query", "ax.elements", "countdown"]),
         "no click on a place would reach it"
     );
+    let shared = greeting(Mode::Drive, Some("Notes"), Platform::Linux);
+    assert_eq!(
+        shared["capabilities"],
+        json!(["ax.query", "ax.elements", "ax.at", "ax.focus", "countdown"]),
+        "only while it is in front does a key go there"
+    );
 
     let drive = greeting(Mode::Drive, None, Platform::Windows);
     assert_eq!(
@@ -663,7 +669,7 @@ fn an_app_that_they_picked_is_asked_what_a_click_there_would_press() {
 }
 
 /// By the list of the app that they picked. What has the keys may be of another
-/// one.
+/// one, and then nobody hears of it.
 #[test]
 fn with_an_app_it_tells_what_a_click_would_press_there_and_nothing_of_any_other() {
     const OTHER: TargetBinding = TargetBinding { pid: 43, start_time: 8 };
@@ -692,7 +698,11 @@ fn with_an_app_it_tells_what_a_click_would_press_there_and_nothing_of_any_other(
                 ..node("button", "Send", [300, 300, 80, 30])
             },
         ];
-        *world.fakes.focus.borrow_mut() = Some(form().remove(1));
+        let pay = |owner| AxNode {
+            owner: Some(owner),
+            ..node("button", "Pay 40 €", [300, 150, 80, 30])
+        };
+        *world.fakes.focus.borrow_mut() = Some(pay(OTHER));
         let mut world = world.at_work();
         let at = |x, y, frame_seq| json!({"at": {"x": x, "y": y, "frame_seq": frame_seq}});
         for (query, title) in [
@@ -705,6 +715,8 @@ fn with_an_app_it_tells_what_a_click_would_press_there_and_nothing_of_any_other(
         ] {
             assert_eq!(world.tells(query.clone())[0]["title"], title, "{mode:?} {query}");
         }
+        *world.fakes.focus.borrow_mut() = Some(pay(APP));
+        assert_eq!(world.tells(json!({"focus": true}))[0]["title"], "Pay 40 €");
     }
 }
 
