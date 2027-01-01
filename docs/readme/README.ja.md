@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## こんなことを頼めます
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="本物の録画です（英語）。コンピュータの声が「キリンの絵を描いて」と言うと、ポインタがJS Paintの筆を取り、キリンを1本ずつ線で描いて、色を流し込みます。その前にClaudeが考えていた7.6秒は切ってあります" width="38%"></picture>
 
 「メモを開いて」
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 「10分ごとに、Anaさんから連絡が来たか見て」
 
-「キャンセル」
+「キリンの絵を描いて」
 
-<br clear="both">
+「キャンセル」
 
 <details>
 <summary>ほかに頼めることと、Dardoがすること</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 14の言語がわかります。「メモを開いて」「下にスクロールして」「保存を押して」は、どの言語で言ってもすぐに動きます。 [Dardoに通じる言葉のすべて](../../docs/REFERENCE.md#what-you-can-say)（英語）。
+
+<br clear="both">
 
 ## Dardoにできること
 
@@ -173,7 +175,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 **Claudeに合わせて作ってあります。** ここまでに見たことは、すべてClaudeでやったものです。頼んだことは、お使いのプランの利用上限に数えられます。[ほかのモデル](#models)に考えさせることもできますが、本物のアカウントやAPIキーで試したものは、まだ1つもありません。グラフィックカードのないコンピュータで自前の小さなモデルを1つ動かしてみたところ、3つの手順がいる指示は1件こなしましたが、ほかの5件は、1件も最後までできませんでした。
 
-**声でしか頼めません。** 文字を打つ場所はありません。WindowsとLinuxでは、その逆です。
+**声でしか頼めません。** 文字を打つ場所はありません。WindowsとLinuxでは、声でも文字でも頼めます。
 
 <a id="install"></a>
 
@@ -253,7 +255,7 @@ dardo use openai
 | お持ちのもの | `dardo use` | 必要なもの |
 |---|---|---|
 | Claudeのプラン | `claude-code` | [Claude Code](https://code.claude.com)。アプリが取ってきます |
-| ChatGPTのプラン | `chatgpt` | [Codex CLI](https://github.com/openai/codex)。サインインしておきます |
+| ChatGPTのプラン | `chatgpt` | [ChatGPTアプリ](https://chatgpt.com/download)または[Codex CLI](https://github.com/openai/codex)。サインインしておきます |
 | 自前のモデル | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 画像を見られて、コンテキスト長が20,000以上のモデル。Ollamaなら、長さはDardoが合わせます |
 | APIキー | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | APIキー。Dardoがたずねます |
 
@@ -275,7 +277,7 @@ Ollamaのオープンなモデルの中では、Dardoは`qwen3-vl:4b-instruct`�
 | 👀 **見る** | 画面の画像と、そこに何があるかを教えるmacOSの情報 |
 | 🖱️ **動かす** | 本物のクリックと本物のキー入力。クリック1回に2ミリ秒 |
 | 🔁 **見直す** | アプリの画面に表れて、はじめて1つの手順が済んだことになります。<br>文字が欄に入っている、タブが閉じている、など |
-| 🦀 **正体** | Rustで書いた57MBのプログラム1つ。サーバーなし、アカウントなし、開いたポートなし |
+| 🦀 **正体** | Rustで書いた59MBのプログラム1つ。サーバーなし、アカウントなし、開いたポートなし |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md)（英語）では、1つの頼みごとがこの全部を通っていく様子を、1ミリ秒ずつ追っています。
 
@@ -354,7 +356,7 @@ Dardoは話しかけて使うために作られていて、ブラウザやター
 <details>
 <summary><b>Windows版やLinux版はありますか？</b></summary>
 
-どちらにも最初のプレビュー版があります。ターミナルで動き、文字を打って頼みます。声はまだありません。自分のパソコンでどうだったかを教えてくれた人は、まだいません。[最初の1人になれます](../../docs/preview.md)（英語）。
+どちらにも最初のプレビュー版があります。ターミナルで動き、声か文字で頼むと、文字で答えます。自分のパソコンでどうだったかを教えてくれた人は、まだいません。[最初の1人になれます](../../docs/preview.md)（英語）。
 
 </details>
 

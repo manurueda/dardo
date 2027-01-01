@@ -364,6 +364,10 @@ pub struct AxElement {
     /// likes. `None`: none has it, or the client cannot tell.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub in_page: Option<bool>,
+    /// Of what a click would press: its app does not call it a button, or says of the button no name. It goes by what
+    /// is written or shown there. `None`: its app says both.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub boxed: Option<bool>,
     pub x: i64,
     pub y: i64,
     pub w: i64,
@@ -429,6 +433,9 @@ pub struct AxResult {
     /// What `at_work` asked for.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub at_work: Option<Works>,
+    /// With `at` or `focus`: the app gave no answer in time. What is there may be anything, and is no empty place.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub silent: Option<bool>,
 }
 
 /// Why a program in a terminal has not read what was sent to it.

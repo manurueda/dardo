@@ -39,6 +39,17 @@ mod tests {
         assert!(told.is_empty(), "{}", told.join("\n"));
     }
 
+    /// A line under what did not work can be longer than the buttons below it, which `dardo-server` holds to this.
+    #[test]
+    fn a_button_has_less_room_than_the_line_above_it() {
+        let all = Languages::read(&folder()).unwrap();
+        let room = |name: &str| all.english().room(&["went_wrong".into(), name.into()]);
+        for button in ["repeat", "another_ai", "open_settings"] {
+            assert_eq!(room(button), Some(24), "{button}");
+        }
+        assert_eq!(room("too_slow"), Some(40));
+    }
+
     /// They are read here line by line, and every other program that knows TOML reads the same.
     #[test]
     fn every_file_is_toml() -> io::Result<()> {

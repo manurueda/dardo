@@ -25,8 +25,8 @@ use crate::spoken::plain;
 use crate::word_tables::TRANSFER;
 use crate::word_tables::misread::{self as tables, Keeps};
 use crate::words::{
-    as_read, button_does, effects, has_an_amount, only_backs_out, risky_words, speaks_of_money, without_money,
-    without_words_for,
+    as_read, button_does, effects, has_an_amount, only_backs_out, pressed_does, risky_words, speaks_of_money,
+    without_money, without_words_for,
 };
 
 /// What a press does there, by its words.
@@ -180,8 +180,7 @@ fn pays_nothing(on: &Element, meant: &Element, asked: &AskedFor, has_a_sum: bool
     let Some(&name) = names.first() else {
         return false;
     };
-    let does = |name: &str| effects(name).into_iter().chain(button_does(name));
-    let by_name: Effects = meant.names().into_iter().flat_map(does).collect();
+    let by_name: Effects = meant.names().into_iter().flat_map(pressed_does).collect();
     if by_name.contains(&Effect::Pays) || is_a_menu(on) {
         return false;
     }
@@ -316,7 +315,7 @@ fn only_keeps(name: &str) -> bool {
 
 /// It deletes or cancels something, and does no more.
 fn only_ends(name: &str) -> bool {
-    let ends = |part: &str| effects(part).into_iter().chain(button_does(part)).any(is_an_end);
+    let ends = |part: &str| pressed_does(part).into_iter().any(is_an_end);
     says_only(name, |part| ends(part) || goes_on(part)) && !says_only(name, goes_on)
 }
 

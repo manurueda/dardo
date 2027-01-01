@@ -251,6 +251,7 @@ pub fn ends(line: &str, scale: Scale) -> Vec<Point> {
     match line.verb {
         Verb::Click { at, .. } | Verb::Double(at) | Verb::Move(at) | Verb::Scroll { at, .. } => vec![at],
         Verb::Drag { from, to } => vec![from, to],
+        Verb::Trace(outline) => outline.ends().flat_map(|(start, end)| [start, end]).collect(),
         _ => vec![],
     }
 }

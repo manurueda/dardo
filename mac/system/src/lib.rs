@@ -55,13 +55,15 @@ pub use tidy::tidy_after;
 #[cfg(target_os = "macos")]
 pub use awake::Awake;
 #[cfg(target_os = "macos")]
+pub use ax::{raw_at, raw_names};
+#[cfg(target_os = "macos")]
 pub use event::{EVENT_TAG, address};
 #[cfg(target_os = "macos")]
 pub use icon::icon_of;
 #[cfg(target_os = "macos")]
 pub use internet::Internet;
 #[cfg(target_os = "macos")]
-pub use mac::{Mac, browse, clicks, has_voice_over, is_locked, root_of};
+pub use mac::{Mac, browse, clicks, has_app, has_voice_over, is_locked, open_out_of_sight, root_of};
 #[cfg(target_os = "macos")]
 pub use main_thread::{ask_on_main, spawn_on_main};
 #[cfg(target_os = "macos")]

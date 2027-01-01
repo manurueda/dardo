@@ -22,6 +22,7 @@ members = [
   "brain/vault",
   "brain/http",
   "brain/picture",
+  "brain/painting",
   "brain/undo",
   "brain/ends",
   "brain/gate",
@@ -49,15 +50,15 @@ members = [
   "mac/system",
   "mac/ui",
   "mac/update",
-  "mac/voice",
   "docs/readme",
   "notices",
+  "voice",
 ]
 
 [workspace.package]
 # Of the programs alone: with a version of its own each crate below them would
 # be built again for every new one.
-version = "0.6.2"
+version = "0.7.0"
 edition = "2024"
 rust-version = "1.92"
 license = "MIT"
@@ -85,6 +86,7 @@ dardo-kernel = { path = "brain/kernel" }
 dardo-vault = { path = "brain/vault" }
 dardo-http = { path = "brain/http" }
 dardo-picture = { path = "brain/picture" }
+dardo-painting = { path = "brain/painting" }
 dardo-planner = { path = "brain/planner" }
 dardo-live = { path = "brain/live" }
 dardo-decide = { path = "brain/decide" }
@@ -103,7 +105,7 @@ dardo-stage = { path = "mac/stage" }
 dardo-system = { path = "mac/system" }
 dardo-ui = { path = "mac/ui" }
 dardo-update = { path = "mac/update" }
-dardo-voice = { path = "mac/voice" }
+dardo-voice = { path = "voice" }
 serde = { version = "=1.0.230", features = ["derive"] }
 # Every number as it was written: one moment is compared with another.
 serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
@@ -129,7 +131,9 @@ icu_normalizer = { version = "=2.4.0", default-features = false, features = ["co
 toml = "=1.2.3"
 base64 = "=0.23.1"
 sha2 = "=0.11.3"
-# Speech models on this computer.
+# Speech models on this computer. A new version only after a look at whether its library
+# reports to anybody: Microsoft's own builds do, from ONNX Runtime 1.31 on (docs/Privacy.md
+# there). The scripts of the packages look for the address.
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "tls-native", "api-24"] }
 realfft = "=3.5.1"
 # The languages the user set on this computer, for a speech model that must be told.

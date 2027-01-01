@@ -30,6 +30,7 @@ fn nothing_is_copied_cut_or_dragged_out_of_a_field_that_hides_it() {
         press(&["control", "k"]),
         menu_of_it,
         drag,
+        Action::Trace(vec![vec![INSIDE, OUTSIDE]]),
     ] {
         for mode in [Mode::Drive, Mode::Background] {
             let mut world = world();

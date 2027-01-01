@@ -9,7 +9,7 @@ use std::cmp::Reverse;
 use std::ops::Range;
 use std::sync::LazyLock;
 
-use dardo_lines::buttons::{Does, Language, Name, does, plain, words_for};
+use dardo_lines::buttons::{Does, Language, Name, does, does_to, plain, words_for};
 use dardo_text::pattern::Flags;
 use dardo_text::text::len;
 use dardo_text::unicode::without_marks;
@@ -29,6 +29,10 @@ static RISKY: LazyLock<Vec<(Effect, Regex)>> = LazyLock::new(|| {
 static MILD: LazyLock<Regex> = LazyLock::new(|| any_word(&tables::MILD.join("|")));
 static IMPERATIVE: LazyLock<Regex> =
     LazyLock::new(|| any_of(tables::IMPERATIVE, tables::IMPERATIVE_ANYWHERE, IGNORE_CASE));
+static COURTESY: LazyLock<Regex> = LazyLock::new(|| {
+    let (whole, anywhere) = (tables::COURTESY.join("|"), tables::COURTESY_ANYWHERE.join("|"));
+    build(&format!(r"(?i)\b(?:{whole})\b|{anywhere}"))
+});
 static SENSITIVE: LazyLock<Regex> = LazyLock::new(|| any_of(tables::SENSITIVE, tables::SENSITIVE_ANYWHERE, EXACT));
 static BACKS_OUT: LazyLock<Regex> = LazyLock::new(|| {
     let (exact, start) = (tables::BACKS_OUT.join("|"), tables::BACKS_OUT_AT_START.join("|"));
@@ -138,7 +142,22 @@ pub(crate) fn speaks_of_money(text: &str) -> bool {
 
 /// What a button does that has just this name, in any language that Dardo hears.
 pub(crate) fn button_does(name: &str) -> Option<Effect> {
-    match does(name) {
+    effect_of(does(name))
+}
+
+/// All that something may do that has this name, once it is pressed: "Usuń wiadomość" as well as "Usuń".
+pub(crate) fn pressed_does(name: &str) -> Effects {
+    // "Quit" ends an app, and "Quit smoking" is something to read.
+    let says_to_what = effect_of(does_to(name)).filter(|effect| *effect != Effect::Closes);
+    effects(name)
+        .into_iter()
+        .chain(button_does(name))
+        .chain(says_to_what)
+        .collect()
+}
+
+fn effect_of(does: Does) -> Option<Effect> {
+    match does {
         // What stands around these says it: see `agrees` and `orders`.
         Does::Nothing | Does::Agrees | Does::Confirms | Does::Orders => None,
         Does::Sends => Some(Effect::Sends),
@@ -465,6 +484,12 @@ pub fn imperative(text: &str) -> bool {
     IMPERATIVE.is_match(text)
 }
 
+/// The text without those that only ask politely, in the parts between them:
+/// "sit down, please" is no request to a computer.
+pub fn around_courtesy(text: &str) -> Vec<&str> {
+    COURTESY.split(text).collect()
+}
+
 /// A field name, or a text, about credentials, payment, identity or recovery.
 pub(crate) fn sensitive(text: &str) -> bool {
     has(&SENSITIVE, &as_read(text))
@@ -545,6 +570,18 @@ mod tests {
         ] {
             assert_eq!(fixture["tables"][name], words.join("|"), "{name}");
         }
+    }
+
+    #[test]
+    fn a_word_of_courtesy_is_a_request_that_can_be_left_out() {
+        let words = tables::COURTESY.iter().chain(tables::COURTESY_ANYWHERE);
+        for word in words.flat_map(|words| words.split('|')) {
+            assert!(imperative(word), "{word}");
+            assert_eq!(around_courtesy(word), ["", ""], "{word}");
+        }
+        let parts = around_courtesy("Open the mail, Please. ¿Lo lees, por favor?");
+        assert_eq!(parts, ["Open the mail, ", ". ¿Lo lees, ", "?"]);
+        assert_eq!(around_courtesy("It pleases Ada."), ["It pleases Ada."]);
     }
 
     #[test]

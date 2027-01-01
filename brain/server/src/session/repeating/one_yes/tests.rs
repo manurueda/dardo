@@ -717,7 +717,8 @@ async fn somebody_looks_also_where_the_app_says_nothing() {
                 let settings = json!({"confirmations": false, "sends": true});
                 let model = told.map_or_else(|| model(WRITES), |_| model_of(&looks));
                 let world = chat_judged(model, settings, judge.clone()).await;
-                drop((world.app.there.take(), world.app.focused.replace(told.cloned())));
+                world.app.there.replace(Some(Value::Null));
+                world.app.focused.replace(told.cloned());
                 sees(&world, goes_there, NOT_SHOWN);
                 begins(&world, &wish, true).await.unwrap();
                 pass(seconds).await;
@@ -853,7 +854,7 @@ async fn a_draft_goes_out_by_nothing_that_nobody_can_name() {
     ] {
         let model = model("click 20 20\nDONE Nothing went out.");
         let world = chat_of(model.clone(), json!({"confirmations": false, "sends": true})).await;
-        world.app.there.replace(None);
+        world.app.there.replace(Some(Value::Null));
         world.app.focused.replace(Some(has_the_keys.clone()));
         begins(&world, ASKS, true).await.unwrap();
         pass(30).await;
@@ -907,7 +908,7 @@ async fn somebody_looks_for_a_draft_that_the_app_does_not_list() {
     let settings = json!({"confirmations": false, "sends": true});
     let draft = vec![field("Message", CHAT, "Sorry about"), button("")];
     let of_another = vec![field("Body", "org.example.mail", ""), button("")];
-    for (shows, cuts, tells_in) in [
+    for (shows, cuts, lists_in) in [
         (draft, "", 3),
         (vec![button("")], "front", 0),
         (vec![button("")], "", 0),
@@ -930,7 +931,7 @@ async fn somebody_looks_for_a_draft_that_the_app_does_not_list() {
             // The first turn begins with a look, and by then the app is slow.
             decider.delay.set(Duration::from_secs(1));
             begins(&world, ASKS, true).await.unwrap();
-            world.app.tells_in.set(Duration::from_secs(tells_in));
+            world.app.lists_in.set(Duration::from_secs(lists_in));
             for turn in 1..4 {
                 pass(30).await;
                 let presses = if goes { turn } else { 0 };
@@ -941,7 +942,7 @@ async fn somebody_looks_for_a_draft_that_the_app_does_not_list() {
                         looks_for_a_draft(&world)
                     ),
                     (presses, 1, turn),
-                    "{shows:?} {cuts} {tells_in}: {stands} {sure:?}"
+                    "{shows:?} {cuts} {lists_in}: {stands} {sure:?}"
                 );
                 pass(570).await;
             }
@@ -1151,7 +1152,7 @@ async fn a_chat_is_opened_without_a_question() {
     for confirmations in [true, false] {
         let settings = json!({"confirmations": confirmations, "sends": true});
         let world = chat_with(writes, settings.clone()).await;
-        world.app.there.replace(None);
+        world.app.there.replace(Some(Value::Null));
         begins(&world, &send, true).await.unwrap();
         for turn in 1..4 {
             pass(30).await;
@@ -1168,7 +1169,9 @@ async fn a_chat_is_opened_without_a_question() {
     let world = chat_with(writes, json!({"confirmations": true, "sends": true})).await;
     world.app.there.replace(None);
     begins(&world, &send, true).await.unwrap();
-    world.app.shows.replace(vec![field("Message", CHAT, "Sorry about")]);
+    let mut draft = field("Message", CHAT, "Sorry about");
+    draft["y"] = json!(700);
+    world.app.shows.replace(vec![draft]);
     pass(30).await;
     assert_eq!(
         (world.app.lines().len(), questions(&world).len()),

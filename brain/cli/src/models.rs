@@ -6,9 +6,10 @@ use dardo_kernel::Config;
 use dardo_kernel::config::{Env, split_spec};
 use dardo_language::ENGLISH;
 use dardo_models::catalog::{Catalog, Listed, Vendor, load};
+use dardo_models::choices::choices;
 use dardo_models::offers::look;
 use dardo_models::unknown;
-use dardo_providers::{Found, NoList, Offered, Provider, Trouble, Where, find};
+use dardo_providers::{Choice, Found, NoList, Offered, Provider, Trouble, Where, find};
 
 use crate::args::Models;
 use crate::{Failure, runtime, tell, who};
@@ -83,6 +84,14 @@ fn line(vendor: &str, model: &Listed) -> String {
 async fn theirs(provider: &Provider, vision: bool, config: &Config) -> Result<Vec<String>, Failure> {
     let Provider { id, name, .. } = provider;
     if provider.is_a_plan() {
+        let config = Config {
+            provider: id.to_string(),
+            ..config.clone()
+        };
+        let all = choices(&config, &Http::new()).await;
+        if !all.is_empty() {
+            return Ok(of_a_plan(provider, &all));
+        }
         let start = provider.start.unwrap_or("MODEL");
         return Ok(vec![format!(
             "{name} has the models of your plan. Name the one that you want: dardo use {id}:MODEL, such as {id}:{start}"
@@ -90,6 +99,27 @@ async fn theirs(provider: &Provider, vision: bool, config: &Config) -> Result<Ve
     }
     let found = look(provider, config, &Http::new()).await;
     offered(provider, &found, vision).map_err(Failure::Other)
+}
+
+/// Their program says which models there are, and how much each can be asked to think.
+fn of_a_plan(provider: &Provider, all: &[Choice]) -> Vec<String> {
+    let Provider { id, name, .. } = provider;
+    let line = |choice: &Choice| {
+        let recommended = if choice.recommended { "  recommended" } else { "" };
+        let line = format!(
+            "  {:<40} {}{recommended}",
+            format!("{id}:{}", choice.id),
+            choice.efforts.join(", ")
+        );
+        line.trim_end().to_owned()
+    };
+    let mut lines = vec![format!(
+        "{name}: {} models, and how much each can be asked to think",
+        all.len()
+    )];
+    lines.extend(all.iter().map(line));
+    lines.push(format!("Take one: dardo use {id}:MODEL --effort EFFORT"));
+    lines
 }
 
 /// Some lists say of each model whether it takes images. Of the others nobody knows
@@ -130,7 +160,7 @@ fn no_list(provider: &Provider, why: &NoList, address: &str) -> String {
     match why {
         NoList::Address(why) => provider.no_address(*why, Where::default()).to_string(),
         NoList::Key { said, .. } => format!("{name} wants a key, or another one than it got: dardo key {id} ({said})"),
-        NoList::Nobody => format!("nothing answers at {address}"),
+        NoList::Nobody | NoList::Closed { .. } => format!("nothing answers at {address}"),
         NoList::Status(503) => format!("{} ({why})", Trouble::Busy { of: provider.name }),
         NoList::Status(_) | NoList::Other => format!(
             "{name} gives no list of its models at {address} ({why}). You can name one all the same: dardo use \
@@ -201,11 +231,33 @@ mod tests {
         let offered = |(id, sees): &(&str, Option<bool>)| Offered {
             id: id.to_string(),
             sees: *sees,
+            ..Offered::default()
         };
         Found {
             address: "https://api.example/v1".into(),
             models: models.map(|models| models.iter().map(offered).collect()),
         }
+    }
+
+    #[test]
+    fn a_plan_says_how_much_each_of_its_models_can_think() {
+        let choice = |id: &str, recommended| Choice {
+            id: id.into(),
+            name: id.into(),
+            efforts: ["low", "high"].map(String::from).to_vec(),
+            effort: Some("low".into()),
+            recommended,
+        };
+        let all = [choice("one", true), choice("two", false)];
+        assert_eq!(
+            of_a_plan(find("claude-code").unwrap(), &all),
+            [
+                "Claude Code: 2 models, and how much each can be asked to think",
+                "  claude-code:one                          low, high  recommended",
+                "  claude-code:two                          low, high",
+                "Take one: dardo use claude-code:MODEL --effort EFFORT",
+            ]
+        );
     }
 
     #[test]

@@ -173,9 +173,10 @@ pub(crate) const PAYS_ANYWHERE: &[&str] = &[
     // Korean
     "구매|결제|송금|주문하|주문 확정|구입",
 ];
-/// Only in a request: "commande-moi une pizza", "bestell mir eine".
+/// Only in a request: "commande-moi une pizza", "bestell mir eine", "bezahl die Rechnung".
 pub(crate) const ORDERS_ELSEWHERE: &str = "command(?:e|er|ez)(?:[- ](?:moi|nous))? \
-     (?:un|une|des|deux|trois|la|le|les|ce|cette|ces)|bestell(?:e|t)?";
+     (?:un|une|des|deux|trois|la|le|les|ce|cette|ces)|(?:règle|régler) la facture|fai(?:s|re) un virement|\
+     bestell(?:e|t)?|bezahl|fa(?:z|ça|zer) um pix|заплати(?:ть|те)?|закажи(?:те)?";
 
 /// Money moves by these, too, and not only with an amount. Whole words.
 pub(crate) const MOVES_MONEY: &[&str] = &[
@@ -526,6 +527,19 @@ pub(crate) const IMPERATIVE_ANYWHERE: &[&str] = &[
     // Korean
     "열어|검색|찾아|클릭|입력|보여|닫아|주세요",
 ];
+
+/// Those of [`IMPERATIVE`] that only ask politely, and may ask somebody in the
+/// room. Whole words.
+pub(crate) const COURTESY: &[&str] = &[
+    "please",
+    "por favor",
+    "s'il te plaît|s'il vous plaît",
+    "bitte",
+    "пожалуйста",
+];
+
+/// And those of [`IMPERATIVE_ANYWHERE`].
+pub(crate) const COURTESY_ANYWHERE: &[&str] = &["من فضلك", "कृपया", "ください", "주세요"];
 
 /// Parts of the names of fields that take credentials, payment, identity or
 /// recovery details. They match anywhere, so a compound like Kartennummer or

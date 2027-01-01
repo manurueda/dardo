@@ -40,7 +40,7 @@ impl Gate {
         }
         let checked = self.checked_again(cmd, verdict.clone(), &held);
         let only_sends = checked.does == Some([Effect::Sends].into()) && !checked.needs_yes;
-        let is_there = checked.target.as_deref().filter(|on| is_browser(&on.app));
+        let is_there = checked.known().filter(|on| is_browser(&on.app));
         let Some(on) = is_there.filter(|_| checked.action == Action::Confirm && only_sends) else {
             return false;
         };

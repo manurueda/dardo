@@ -145,6 +145,9 @@ An app that can tell what is under a point or what has the keyboard says so in
 `capabilities` (`ax.at`, `ax.focus`). The brain asks it with `ax.query` before a
 click, a Return or a text, and judges the line by what it hears. It waits up to 1.5 s
 for what is under a point: a click on what has no name may go out without a question.
+What a page made a button and its browser calls a box goes by what is written on it, and so
+does a button that its app gives no name. Both say `boxed`: the brain asks about that name,
+and never less than about what has none.
 It types nothing where the app says that no text would take it (`takes_text`).
 Before the first half of a sentence that the user may not have finished it asks also
 whether what is typed there stays `unsent`: a program in a terminal shows its box, and
@@ -286,7 +289,9 @@ it for what it shows next.
 In `background` nothing comes to the front, also what `open` and `tab` are about.
 The app says `stayed_behind` in `observed` then, so that the brain does not open it
 again. The user hears that it is open, and once the order is over the app has a button
-that brings it before them. While the windows of the user cover
+that brings it before them. In `drive` it says so of an `open` whose app has not come to
+the front by the end of the line: what has a name is looked for in the app before until
+then. While the windows of the user cover
 the app that the lines go to, the frames show that one alone, and say its name.
 `works_in` of `client.state` says it, too, for a question about keys. When no window
 of it is on this desktop, or its first frame has not come yet, `unseen` says so

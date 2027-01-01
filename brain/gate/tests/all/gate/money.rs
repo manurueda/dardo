@@ -11,7 +11,7 @@ pub(super) fn of(app: &str, role: &str, name: &str) -> Arc<Element> {
     })
 }
 
-fn terminal() -> Arc<Element> {
+pub(super) fn terminal() -> Arc<Element> {
     of("com.mitchellh.ghostty", "AXTextArea", "Terminal content area")
 }
 
@@ -33,7 +33,7 @@ fn readers() -> [Arc<Element>; 7] {
 }
 
 /// Somebody who says yes to whatever they are asked.
-fn yes_man(asks: Asks, looked: Looked, asked_for: AskedFor) -> Desk {
+pub(super) fn yes_man(asks: Asks, looked: Looked, asked_for: AskedFor) -> Desk {
     let mut desk = desk();
     desk.settings.asks = asks;
     desk.user.looked.set(looked);
@@ -43,7 +43,7 @@ fn yes_man(asks: Asks, looked: Looked, asked_for: AskedFor) -> Desk {
 }
 
 /// One whose judge sees this risk in every line. `None`: nobody judges, and it goes by the words.
-fn gate_at(desk: &Desk, risk: Option<f64>) -> Gate {
+pub(super) fn gate_at(desk: &Desk, risk: Option<f64>) -> Gate {
     let Some(risk) = risk else {
         return desk.gate_alone();
     };
@@ -56,7 +56,7 @@ async fn asks_for_money(desk: &Desk, lines: &[&str], on: &Arc<Element>) -> Vec<b
     asks_by(&desk.gate(), desk, lines, on).await
 }
 
-async fn asks_by(gate: &Gate, desk: &Desk, lines: &[&str], on: &Arc<Element>) -> Vec<bool> {
+pub(super) async fn asks_by(gate: &Gate, desk: &Desk, lines: &[&str], on: &Arc<Element>) -> Vec<bool> {
     let mut asked = vec![];
     for text in lines {
         let verdict = judged(gate, "", text, Some(on)).await;

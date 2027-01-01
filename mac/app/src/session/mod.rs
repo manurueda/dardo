@@ -38,7 +38,7 @@ use dardo_protocol::ends::Works;
 use dardo_protocol::media::{self, MediaKind};
 use dardo_protocol::{AxPlace, AxQuery, BrainEvent, Label, Mode, TaskUpdated, ev};
 use dardo_stage::{shows_all, shows_message};
-use dardo_system::{Attribute, Desk, Handle, Mapping, Rect, Unanswered};
+use dardo_system::{Answer, Attribute, Desk, Handle, Mapping, Rect, Unanswered};
 use futures_util::future::{LocalBoxFuture, join5};
 use serde_json::Value;
 use tokio::sync::Notify;
@@ -342,10 +342,10 @@ impl Session {
                         found.page = self.page().await.map(Box::new);
                     }
                 }
-                (_, _, Some(at), _) => {
-                    let leads = query.leads == Some(true);
-                    found.elements.extend(self.under(at, leads).await);
-                }
+                (_, _, Some(at), _) => match self.under(at, query.leads == Some(true)).await {
+                    Ok(there) => found.elements.extend(there),
+                    Err(_) => found.silent = Some(true),
+                },
                 (.., Some(name)) => {
                     let name = self.worker.finds(name).await;
                     found.elements.extend(name.map(|name| self.app(name)));
@@ -436,10 +436,13 @@ impl Session {
         }
     }
 
-    async fn under(&self, at: AxPlace, leads: bool) -> Option<AxElement> {
-        let picture = self.screen.frames.borrow().mapping(Some(at.frame_seq))?;
+    /// An error: its app has not said. No line goes by a place that no picture shows.
+    async fn under(&self, at: AxPlace, leads: bool) -> Answer<AxElement> {
+        let picture = self.screen.frames.borrow().mapping(Some(at.frame_seq));
+        let Some((picture, scope)) = picture.zip(self.sees(Some(at.frame_seq))) else {
+            return Ok(None);
+        };
         let place = picture.on_screen(at.x as f64, at.y as f64);
-        let scope = self.sees(Some(at.frame_seq))?;
         self.screen.under(scope, place, picture, leads).await
     }
 
@@ -525,7 +528,7 @@ impl Session {
         let known = Known {
             down: self.held(),
             hides: hides.map(|why| why.reason().into()),
-            drive: self.worker.drive,
+            drive: self.worker.drive.get(),
             asks: self.app_questions.now().filter(|_| hides.is_none()),
             acts: self.touches.go_on(self.devices.desk.touches()),
             follows: self.screen.follows(),
@@ -712,7 +715,7 @@ impl Session {
                 self.asks.notify_one();
                 return;
             }
-            BrainEvent::Say(said) => Told::Says(said.text),
+            BrainEvent::Say(said) => Told::Says(said),
             BrainEvent::Error(error) => Told::Error(error),
             BrainEvent::PlanUpdated(plan) => Told::ToDo(plan),
             BrainEvent::PlanShow(PlanShow { open }) => Told::ShowsSteps(open),

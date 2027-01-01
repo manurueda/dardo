@@ -19,7 +19,7 @@ use dardo_lines::{Command, Effect, Grammar, Verb, quote};
 use dardo_live::{Failure, SignsIn, Works};
 use dardo_planner::{ElementStore, Ended, Forecast, Journal, Parts, Runner, Settings, need_a_look};
 use dardo_protocol::brain::Speaker;
-use dardo_protocol::{ErrorEvent, Label, Mode, WireCommand, ev};
+use dardo_protocol::{ErrorEvent, Label, Mode, Say, WireCommand, ev};
 use dardo_text::tongue::Tongue;
 use tokio::sync::{oneshot, watch};
 use tokio::task::spawn_local;
@@ -102,7 +102,7 @@ impl Workplace {
                 screen.hold.clone(),
                 reacts_within,
             ),
-            payments: Rc::default(),
+            payments: Rc::new(Payments::after(services.last_payment())),
             which: Which::default(),
             steps: Shown::default(),
             screen,
@@ -163,8 +163,8 @@ impl Workplace {
     }
 
     /// A few words for the user.
-    pub fn says(&self, text: String) {
-        self.client.says(text);
+    pub fn says(&self, said: impl Into<Say>) {
+        self.client.says(said);
         self.client.did(Last::said(self.clock.now()));
     }
 
@@ -173,7 +173,7 @@ impl Workplace {
     pub async fn tells_what_was_read(&self) {
         loop {
             self.client.is_read_at_last().await;
-            self.says(self.texts().meanwhile.gone.into());
+            self.says(self.texts().meanwhile.gone);
         }
     }
 
@@ -300,7 +300,7 @@ impl Workplace {
 
     /// The decider, or whoever thinks where that sees no picture. `None`: nobody here sees one.
     pub fn looker(&self) -> Result<Option<Looker>, String> {
-        let config = &self.config;
+        let config = &self.config.now();
         let thinks = format!("structured:{}", config.provider);
         let (spec, judge) = match self.decider()?.filter(|decider| !decider.text_only()) {
             Some(decider) => (&config.decider, Some(decider)),
@@ -334,6 +334,7 @@ impl Workplace {
         let (client, terms) = (self.client.clone(), self.terms.clone());
         let safety = self.safety(mode, &asked);
         let ring = self.screen.ring.clone();
+        let rows = asked.rows.clone();
         let hands = Rc::new(RunHands::new(client, terms, self.clock, asked, trace.clone(), ring));
         let gate = Gate::new(decider, hands.clone(), safety, self.client.keyboard.clone());
         let parts = Parts {
@@ -350,6 +351,7 @@ impl Workplace {
             tasks: self.board.tasks.clone(),
             journal: Rc::new(Traced::new(self.journal.clone(), trace, !mode.posts_nothing())),
             forecast: self.forecast.clone(),
+            rows,
             clock: self.clock,
         };
         Ok(Run {

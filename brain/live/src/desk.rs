@@ -56,6 +56,8 @@ pub enum News {
     HeldBack,
     /// A few words from the model.
     Says(String),
+    /// Why nothing comes of what they asked yet. Once something does, nobody has to read it.
+    Waits(String),
     /// What they did not want any more went back, or stayed.
     Undone(Vec<Taken>),
     /// What they said to a line that waits for them was not understood, and it still waits.
@@ -222,6 +224,9 @@ pub trait Desk {
 
     /// See [`Works`].
     fn works(&self) -> Works;
+
+    /// Whether the pointer can draw in the program in front, along a path and as fast as a hand.
+    fn draws(&self) -> bool;
 
     /// What they are told things in now: their words change it, and so does what they
     /// choose.

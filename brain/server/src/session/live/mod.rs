@@ -113,7 +113,7 @@ impl LiveMode {
         if self.state.borrow().is_heard() {
             return;
         }
-        let config = &self.place.config;
+        let config = &self.place.config.now();
         // An app offers only services that hear. Whoever wants a model that reads
         // says so in the settings, and that counts.
         let is_named = config.named.contains("live_provider") && egress::gets_words(&config.live_provider);
@@ -129,6 +129,7 @@ impl LiveMode {
         let this = self.clone();
         let start = Job::spawn(async move {
             let place = &this.place;
+            place.services.opens(&spec).await;
             let parts = LiveParts {
                 finder: this.finder(&spec),
                 platform: place.terms.platform,
@@ -170,7 +171,7 @@ impl LiveMode {
 
     /// Whether the voice and the screen may go to that model.
     fn check(&self, picked: Option<&str>) -> Result<(), String> {
-        let config = &self.place.config;
+        let config = &self.place.config.now();
         let spec = picked.unwrap_or(&config.live_provider);
         if egress::is_off(spec) {
             return Err("no model runs Live: set live_provider in ~/.config/dardo/config.toml".into());
@@ -410,6 +411,20 @@ mod tests {
         sleep(Duration::from_millis(1)).await;
         let on = json!({"on": true, "provider": CLAUDE});
         assert_eq!(world.app.heard("live.state"), [on, json!({"on": false})]);
+    }
+
+    /// Whoever answers may be a program of theirs that is only closed.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn whoever_answers_is_opened_while_they_talk() {
+        let (world, live) = world(json!({}), config());
+        world.services.opens_in.set(Duration::from_secs(3));
+        live.start(None, false);
+        sleep(Duration::from_secs(2)).await;
+        assert!(live.hear(&sound(1)));
+        assert_eq!(world.services.call.heard.borrow().len(), 0);
+        sleep(Duration::from_secs(2)).await;
+        assert_eq!(*world.services.call.heard.borrow(), [1]);
+        assert_eq!(*world.services.opened.borrow(), [CLAUDE]);
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]

@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## Che cosa puoi dirgli
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="Una registrazione vera, in inglese. La voce di un computer dice «Disegnami una giraffa». Il puntatore prende il pennello di JS Paint, disegna la giraffa linea per linea e versa i colori. I 7,6 secondi in cui Claude ha pensato prima sono tagliati" width="38%"></picture>
 
 «Apri Note»
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 «Ogni 10 minuti guarda se Ana ha scritto»
 
-«Annulla»
+«Disegnami una giraffa»
 
-<br clear="both">
+«Annulla»
 
 <details>
 <summary>Altre cose da dirgli, e che cosa fa Dardo</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 Capisce 14 lingue. «Apri Note», «scorri giù» e «premi Salva» funzionano subito in tutte. [Tutto quello che capisce](../../docs/REFERENCE.md#what-you-can-say) (in inglese).
+
+<br clear="both">
 
 ## Che cosa ti dà
 
@@ -173,7 +175,7 @@ Dalla tua ultima parola fino a quando dice che è fatto. Su pagine nostre: nessu
 
 **È fatto per Claude.** Tutto quello che hai visto qui sopra è stato fatto con Claude, e quello che chiedi pesa sui limiti del tuo abbonamento. Al suo posto può pensare [un altro modello](#models), ma nessuno è stato ancora provato con un vero account o una vera chiave. Un piccolo modello locale, su un computer senza scheda grafica, ha portato a termine una richiesta in tre passi e nessuna delle altre cinque.
 
-**Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux è il contrario.
+**Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux puoi fare tutte e due le cose.
 
 <a id="install"></a>
 
@@ -253,7 +255,7 @@ La seconda riga ti chiede la chiave e la salva nel portachiavi, senza mostrarla.
 | Hai | `dardo use` | Serve |
 |---|---|---|
 | Un abbonamento a Claude | `claude-code` | [Claude Code](https://code.claude.com), che l’app ti procura |
-| Un abbonamento a ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto |
+| Un abbonamento a ChatGPT | `chatgpt` | L’[app ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto |
 | Un modello tuo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modello che veda le immagini, con una lunghezza di contesto di 20.000 o più. Con Ollama se ne occupa Dardo |
 | Una chiave API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La chiave, che ti chiede Dardo |
 
@@ -275,7 +277,7 @@ Tra i modelli aperti di Ollama, Dardo preferisce `qwen3-vl:4b-instruct`. Un mode
 | 👀 **Vede** | Un’immagine dello schermo, e quello che macOS dice che c’è |
 | 🖱️ **Agisce** | Clic veri e tasti veri. Per un clic ci mette 2 ms |
 | 🔁 **Controlla** | Un passo conta come fatto quando l’app lo mostra: il testo è nel suo campo, la scheda è sparita |
-| 🦀 **È** | Un solo programma in Rust, 57 MB. Nessun server, nessun account, nessuna porta aperta |
+| 🦀 **È** | Un solo programma in Rust, 59 MB. Nessun server, nessun account, nessuna porta aperta |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md) (in inglese) segue una richiesta lungo tutto questo percorso, millisecondo per millisecondo.
 
@@ -354,7 +356,7 @@ Di quello che gli dici di ricordare: «ricordati che il mio terminale è Ghostty
 <details>
 <summary><b>Ce n’è uno per Windows o Linux?</b></summary>
 
-C’è una prima versione di prova per tutti e due, in un terminale: tu scrivi, e la voce non c’è ancora. Nessuno ci ha ancora raccontato come va sul proprio computer. [Potresti cominciare tu](../../docs/preview.md) (in inglese).
+C’è una prima versione di prova per tutti e due, in un terminale: tu parli o scrivi, e lui risponde per iscritto. Nessuno ci ha ancora raccontato come va sul proprio computer. [Potresti cominciare tu](../../docs/preview.md) (in inglese).
 
 </details>
 

@@ -161,6 +161,9 @@ Regarde tout seul, et vous prévient dès qu’elle a écrit
 ## say.again.2.does
 Attend, et vous dit comment ça s’est passé
 
+## say.draw
+« Dessine-moi une girafe »
+
 ## say.keep
 Retenir
 
@@ -536,7 +539,7 @@ Une étape compte comme faite quand l’app le montre : le texte est dans son 
 Il est
 
 ## inside.is.with
-Un seul programme en Rust, 57 Mo. Pas de serveur, pas de compte, pas de port ouvert
+Un seul programme en Rust, 59 Mo. Pas de serveur, pas de compte, pas de port ouvert
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) (en anglais) suit une demande tout au long de ce chemin, milliseconde par milliseconde.
@@ -549,6 +552,9 @@ Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Dis à Ana qu
 
 ## cart.shows
 Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Mets dans mon panier le moins cher qui arrive demain », et 1,7 seconde après le dernier mot, la bonne bouilloire parmi six est dans le panier. Dardo répond : ajoutée au panier, c’est la moins chère qui arrive demain
+
+## giraffe.shows
+Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Dessine-moi une girafe ». Le pointeur prend le pinceau de JS Paint, trace la girafe ligne par ligne et verse les couleurs. Les 7,6 secondes de réflexion de Claude, au début, sont coupées
 
 ## speed.clock
 À vitesse réelle, en une seule prise chacun, sur un MacBook avec M3 Max. Du dernier mot à la fin : 1,5 et 1,7 seconde. Une voix d’ordinateur parle anglais, et la messagerie et la boutique sont inventées.
@@ -597,7 +603,7 @@ Ses limites
 
 **Il est fait pour Claude.** Tout ce que vous avez vu plus haut a été fait avec Claude, et ce que vous demandez compte dans les limites de votre abonnement. [Un autre modèle](#models) peut réfléchir à sa place, mais aucun n’a encore été essayé avec un vrai compte ou une vraie clé. Un petit modèle local, sur un ordinateur sans carte graphique, a réussi une demande en trois étapes et aucune des cinq autres.
 
-**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, c’est l’inverse.
+**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, vous pouvez faire les deux.
 
 ## install.title
 Installation
@@ -668,7 +674,7 @@ Un abonnement Claude
 Un abonnement ChatGPT
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), avec votre session ouverte
+L’[application ChatGPT](https://chatgpt.com/download) ou [Codex CLI](https://github.com/openai/codex), avec votre session ouverte
 
 ## models.own
 Un modèle à vous
@@ -715,7 +721,7 @@ Questions
 
 **Pourquoi une deuxième flèche suit-elle mon pointeur ?** C’est Dardo. Sa lumière montre s’il vous entend. Pour la cacher tant qu’il n’a rien à dire, désactivez **Afficher la flèche à côté de ma souris** dans les réglages.
 
-**Y en a-t-il un pour Windows ou Linux ?** Il y a un premier aperçu des deux, dans un terminal : vous lui écrivez, il n’a pas encore de voix. Personne ne nous a encore dit ce que ça donne sur son propre ordinateur. [À vous d’ouvrir le bal]({root}docs/preview.md) (en anglais).
+**Y en a-t-il un pour Windows ou Linux ?** Il y a un premier aperçu des deux, dans un terminal : vous lui parlez ou vous lui écrivez, et il répond par écrit. Personne ne nous a encore dit ce que ça donne sur son propre ordinateur. [À vous d’ouvrir le bal]({root}docs/preview.md) (en anglais).
 
 ## privacy.title
 Vie privée

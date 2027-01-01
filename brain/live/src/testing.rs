@@ -11,8 +11,9 @@ use dardo_kernel::config::{Card, Remembered, SpokenShortcut, SpokenShortcuts, To
 use dardo_kernel::job::{unless, wait_until};
 use dardo_kernel::online::Online;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
+use dardo_lines::outline::pixel;
 use dardo_lines::repeating::Repeating;
-use dardo_lines::{Area, Element, Point};
+use dardo_lines::{Area, Element, Grammar, Point, Verb};
 use dardo_list::{Id, Work};
 use dardo_picture::Picture;
 use dardo_planner::{Ended, FrameHold, How, Posted};
@@ -22,6 +23,7 @@ use dardo_text::tongue::Tongue;
 use futures_util::future::{LocalBoxFuture, ready};
 use tokio::sync::Notify;
 use tokio::sync::mpsc::UnboundedSender;
+use tokio::task::spawn_local;
 use tokio::time::{sleep, timeout};
 
 use crate::desk::{ActingTurn, Adds, Before, Delegated, Desk, News, Note, Order, Ordered, Since, Works};
@@ -88,6 +90,29 @@ fn frame(t: f64, picture: Picture) -> Frame {
     Frame::new(picture.to_jpeg(90), picture.width as u32, picture.height as u32, t)
 }
 
+/// The canvas of [`World::paints`].
+const CANVAS: Area = Area {
+    x: 60,
+    y: 10,
+    w: 240,
+    h: 180,
+};
+
+/// What this line of the pointer makes black there.
+fn inked(line: &str) -> Vec<(Area, u8)> {
+    let Some(Ok(Verb::Trace(outline))) = Grammar::default().read(line).map(|read| read.map(|cmd| cmd.verb)) else {
+        return vec![];
+    };
+    let marks = outline.0.iter().flat_map(|stroke| stroke.marks(1.0));
+    let dot = |(x, y): Point| Area {
+        x: x - 1,
+        y: y - 1,
+        w: 3,
+        h: 3,
+    };
+    marks.map(|mark| (dot(pixel(mark.at)), 0)).collect()
+}
+
 /// The box that asks whether one is a person.
 pub fn robot(is_on: bool) -> Element {
     Element {
@@ -149,6 +174,30 @@ impl World {
         self.push_screen(self.clock.now(), Some((n % 250, 60 + n / 250 % 100)));
     }
 
+    /// A paint program is in front from now on: what the pointer draws on its canvas is in the next
+    /// picture.
+    pub fn paints(&self) {
+        let (desk, ring, clock) = (self.desk.clone(), self.ring.clone(), self.clock);
+        spawn_local(async move {
+            let (mut done, mut shown) = (0, None);
+            let mut screen = vec![(CANVAS, 255)];
+            loop {
+                let lines = desk.lines.borrow()[done..].to_vec();
+                done += lines.len();
+                screen.extend(lines.iter().flat_map(|line| inked(line)));
+                let is_ours = ring
+                    .newest()
+                    .zip(shown.clone())
+                    .is_some_and(|(a, b)| Rc::ptr_eq(&a, &b));
+                if !lines.is_empty() || !is_ours {
+                    ring.push(painted(clock.now(), &screen));
+                    shown = ring.newest();
+                }
+                sleep(Duration::from_millis(20)).await;
+            }
+        });
+    }
+
     pub fn eyes(&self) -> Eyes {
         Eyes::new(self.ring.clone(), self.hold.clone(), self.clock)
     }
@@ -176,11 +225,16 @@ impl Default for World {
 /// While they see steps, this is only about those.
 pub const SHOW_THE_STEPS: &str = "show me the list";
 
+/// How long a line takes.
+pub type Lasts = fn(&str) -> Duration;
+
 /// Every line runs, unless a test says otherwise.
 #[derive(Default)]
 pub struct FakeDesk {
     me: Weak<FakeDesk>,
     elements: RefCell<Option<Vec<Element>>>,
+    /// How long the app takes to say those.
+    pub lists_in: Cell<Duration>,
     /// How many times somebody asked for those.
     pub asked: Cell<usize>,
     /// They see the steps of what is under way.
@@ -211,6 +265,7 @@ pub struct FakeDesk {
     pub finds_in: Cell<Duration>,
     pub is_harmless: Cell<bool>,
     pub is_ultra_fast: Cell<bool>,
+    pub draws: Cell<bool>,
     /// The model that writes the lines, as it says itself.
     pub written_by: RefCell<String>,
     pub works: RefCell<Works>,
@@ -230,6 +285,8 @@ pub struct FakeDesk {
     pub cancels: RefCell<Vec<(String, bool)>>,
     /// How long a line takes.
     pub takes: Cell<Duration>,
+    /// Or as long as this says of it.
+    pub lasts: Cell<Option<Lasts>>,
     /// How long a job takes, unless it is stopped.
     pub jobs_take: Cell<Duration>,
     /// Whoever does it can be told of more.
@@ -438,7 +495,12 @@ impl Desk for FakeDesk {
 
     fn elements(&self) -> LocalBoxFuture<'_, Option<Vec<Element>>> {
         self.asked.set(self.asked.get() + 1);
-        Box::pin(ready(self.elements.borrow().clone()))
+        Box::pin(async {
+            if !self.lists_in.get().is_zero() {
+                sleep(self.lists_in.get()).await;
+            }
+            self.elements.borrow().clone()
+        })
     }
 
     fn means(&self, words: &str) -> Option<String> {
@@ -452,6 +514,10 @@ impl Desk for FakeDesk {
 
     fn works(&self) -> Works {
         self.works.borrow().clone()
+    }
+
+    fn draws(&self) -> bool {
+        self.draws.get()
     }
 
     fn tongue(&self) -> Tongue {
@@ -741,7 +807,8 @@ impl ActingTurn for FakeTurn {
             }
             self.desk.may_still_go_on(line).await;
             self.desk.lines.borrow_mut().push(line.into());
-            sleep(self.desk.takes.get()).await;
+            let lasts = self.desk.lasts.get().map(|lasts| lasts(line));
+            sleep(lasts.unwrap_or(self.desk.takes.get())).await;
             let asks = Asks(&self.desk);
             while self.desk.question().is_some() {
                 sleep(Duration::from_millis(1)).await;

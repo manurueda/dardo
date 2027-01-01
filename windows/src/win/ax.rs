@@ -24,13 +24,14 @@ use dardo_protocol::brain::AxElement;
 use windows::Win32::Foundation::POINT;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::UI::Accessibility::{
-    CUIAutomation, IUIAutomation, IUIAutomationCacheRequest, IUIAutomationElement, IUIAutomationElementArray,
-    IUIAutomationExpandCollapsePattern, IUIAutomationInvokePattern, IUIAutomationLegacyIAccessiblePattern,
-    IUIAutomationSelectionItemPattern, IUIAutomationTogglePattern, IUIAutomationValuePattern, TreeScope,
-    TreeScope_Subtree, UIA_AutomationIdPropertyId, UIA_BoundingRectanglePropertyId, UIA_ClassNamePropertyId,
-    UIA_ControlTypePropertyId, UIA_ExpandCollapsePatternId, UIA_HelpTextPropertyId, UIA_InvokePatternId,
-    UIA_IsDialogPropertyId, UIA_IsEnabledPropertyId, UIA_IsInvokePatternAvailablePropertyId, UIA_IsPasswordPropertyId,
-    UIA_IsSelectionItemPatternAvailablePropertyId, UIA_IsTogglePatternAvailablePropertyId,
+    CUIAutomation, HeadingLevel_None, IUIAutomation, IUIAutomationCacheRequest, IUIAutomationCondition,
+    IUIAutomationElement, IUIAutomationElementArray, IUIAutomationExpandCollapsePattern, IUIAutomationInvokePattern,
+    IUIAutomationLegacyIAccessiblePattern, IUIAutomationSelectionItemPattern, IUIAutomationTogglePattern,
+    IUIAutomationValuePattern, TreeScope, TreeScope_Subtree, UIA_AriaRolePropertyId, UIA_AutomationIdPropertyId,
+    UIA_BoundingRectanglePropertyId, UIA_ClassNamePropertyId, UIA_ControlTypePropertyId, UIA_ExpandCollapsePatternId,
+    UIA_HeadingLevelPropertyId, UIA_HelpTextPropertyId, UIA_InvokePatternId, UIA_IsDialogPropertyId,
+    UIA_IsEnabledPropertyId, UIA_IsInvokePatternAvailablePropertyId, UIA_IsKeyboardFocusablePropertyId,
+    UIA_IsPasswordPropertyId, UIA_IsSelectionItemPatternAvailablePropertyId, UIA_IsTogglePatternAvailablePropertyId,
     UIA_IsValuePatternAvailablePropertyId, UIA_LegacyIAccessiblePatternId, UIA_NamePropertyId, UIA_PROPERTY_ID,
     UIA_ProcessIdPropertyId, UIA_SelectionItemPatternId, UIA_TogglePatternId, UIA_ValueIsReadOnlyPropertyId,
     UIA_ValuePatternId, UIA_WindowIsModalPropertyId,
@@ -48,6 +49,7 @@ const _: () = {
     assert!(UIA_ProcessIdPropertyId.0 == property::PROCESS_ID);
     assert!(UIA_ControlTypePropertyId.0 == property::CONTROL_TYPE);
     assert!(UIA_NamePropertyId.0 == property::NAME);
+    assert!(UIA_IsKeyboardFocusablePropertyId.0 == property::TAKES_KEYS);
     assert!(UIA_IsEnabledPropertyId.0 == property::IS_ENABLED);
     assert!(UIA_AutomationIdPropertyId.0 == property::AUTOMATION_ID);
     assert!(UIA_HelpTextPropertyId.0 == property::HELP_TEXT);
@@ -60,6 +62,8 @@ const _: () = {
     assert!(UIA_ValueIsReadOnlyPropertyId.0 == property::VALUE_IS_READ_ONLY);
     assert!(UIA_WindowIsModalPropertyId.0 == property::WINDOW_IS_MODAL);
     assert!(UIA_IsDialogPropertyId.0 == property::IS_DIALOG);
+    assert!(UIA_HeadingLevelPropertyId.0 == property::HEADING_LEVEL);
+    assert!(UIA_AriaRolePropertyId.0 == property::ARIA_ROLE);
 };
 
 /// Bounds of one read, so a huge app cannot stall the session.
@@ -77,22 +81,43 @@ fn flag(e: &IUIAutomationElement, id: i32) -> Option<bool> {
     bool::try_from(&value).ok()
 }
 
+/// "Not a heading" is a level, too. Firefox gives a heading none, and only its role.
+fn is_heading(e: &IUIAutomationElement) -> bool {
+    // SAFETY: a cached read on an element from this thread's UIA client.
+    let level = unsafe { e.GetCachedPropertyValue(UIA_HeadingLevelPropertyId) };
+    // SAFETY: the same.
+    let role = unsafe { e.CachedAriaRole() };
+    level.is_ok_and(|level| i32::try_from(&level).is_ok_and(|level| level > HeadingLevel_None.0))
+        || role.is_ok_and(|role| role == "heading")
+}
+
 /// What is read of an element, and of which ones around it, in one call.
 fn request(uia: &IUIAutomation, scope: TreeScope, ids: &[i32]) -> Result<IUIAutomationCacheRequest, String> {
+    // SAFETY: it only makes a condition.
+    let controls = unsafe { uia.ControlViewCondition() }.map_err(err("control view"))?;
+    request_among(uia, &controls, scope, ids, &property::DIALOG)
+}
+
+/// `among`: which elements there are for it. `sometimes`: an older system refuses some of these, as IsDialog, and still
+/// tells the others.
+fn request_among(
+    uia: &IUIAutomation,
+    among: &IUIAutomationCondition,
+    scope: TreeScope,
+    ids: &[i32],
+    sometimes: &[i32],
+) -> Result<IUIAutomationCacheRequest, String> {
     // SAFETY: settings of an object that was just made.
     unsafe {
         let cache = uia.CreateCacheRequest().map_err(err("cache request"))?;
         for id in ids {
             cache.AddProperty(UIA_PROPERTY_ID(*id)).map_err(err("cache property"))?;
         }
-        for id in property::DIALOG {
-            // An older system refuses IsDialog: the others still tell a dialog.
-            let _ = cache.AddProperty(UIA_PROPERTY_ID(id));
+        for id in sometimes {
+            let _ = cache.AddProperty(UIA_PROPERTY_ID(*id));
         }
         cache.SetTreeScope(scope).map_err(err("tree scope"))?;
-        cache
-            .SetTreeFilter(&uia.ControlViewCondition().map_err(err("control view"))?)
-            .map_err(err("tree filter"))?;
+        cache.SetTreeFilter(among).map_err(err("tree filter"))?;
         Ok(cache)
     }
 }
@@ -113,6 +138,7 @@ fn known(e: &IUIAutomationElement) -> UiaElement {
             class_name: e.CachedClassName().map(|s| s.to_string()).unwrap_or_default(),
             is_dialog: flag(e, property::IS_DIALOG).unwrap_or(false),
             is_modal: flag(e, property::WINDOW_IS_MODAL).unwrap_or(false),
+            is_heading: is_heading(e),
             rect: [
                 r.left as i64,
                 r.top as i64,

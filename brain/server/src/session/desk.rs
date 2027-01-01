@@ -21,7 +21,7 @@ use dardo_planner::{Ended, How};
 use dardo_protocol::brain::{
     InkDraw, InkShape, LiveActivity, LiveTranscript, PlanUpdated, Speaker, StepTo, StepWhy, Unread,
 };
-use dardo_protocol::{Mode, Origin, TaskUpdated, WireCommand, ev};
+use dardo_protocol::{Mode, Origin, Say, TaskUpdated, WireCommand, ev};
 use dardo_text::text::squash;
 use dardo_text::tongue::Tongue;
 use futures_util::future::LocalBoxFuture;
@@ -93,6 +93,14 @@ impl LiveDesk {
             judge: place.decider().unwrap_or_default(),
             pointer,
         }
+    }
+
+    /// A few words for them, and all that keeps what they were told.
+    fn says(&self, said: Say) {
+        self.asked.told(&said.text);
+        self.place.client.offers.tells(&said.text);
+        self.spoken.trace().tells(&said.text);
+        self.place.says(said);
     }
 
     /// Whether the words of an order that is made now are the user's own. Those of a step on the list are not: a model
@@ -188,6 +196,10 @@ impl Desk for LiveDesk {
         self.place.works_where()
     }
 
+    fn draws(&self) -> bool {
+        self.place.terms.moves_a_pen()
+    }
+
     fn tongue(&self) -> Tongue {
         self.place.tongue()
     }
@@ -260,13 +272,12 @@ impl Desk for LiveDesk {
                 };
                 wire.tell(ev::LIVE_ACTIVITY, &activity);
             }
-            News::Problem(why) => crate::log(&format!("Live: {}", squash(&redact(&why)))),
-            News::Says(text) => {
-                self.asked.told(&text);
-                self.place.client.offers.tells(&text);
-                self.spoken.trace().tells(&text);
-                self.place.says(text);
-            }
+            News::Problem(why) => crate::warn(&format!("Live: {}", squash(&redact(&why)))),
+            News::Says(text) => self.says(text.into()),
+            News::Waits(text) => self.says(Say {
+                text,
+                until_it_acts: Some(true),
+            }),
             News::Undone(taken) => {
                 if let Some(words) = in_words(&taken, self.tongue()) {
                     self.tell(News::Says(words.into()));
@@ -315,6 +326,7 @@ impl Desk for LiveDesk {
         }
         match note {
             Note::Asks(shown) => {
+                self.asked.rows.begin(shown);
                 let client = &self.place.client;
                 if shown.is_some() {
                     client.app_questions.shown();

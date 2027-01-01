@@ -1,0 +1,70 @@
+# Who is asked before a "Pay 40 €" is pressed by its place, on Macs of GitHub. Nothing is paid: the pages are our own.
+name: Mac
+on:
+  push:
+    branches: ["mac/**"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  mac:
+    name: ${{ matrix.on }} ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {on: macos-26, part: behind}
+          - {on: macos-15, part: electron}
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: A new Mac
+        run: nohup .github/mac/warm.sh > "$RUNNER_TEMP/warm.txt" 2>&1 &
+      - name: Rust
+        run: |
+          rustup toolchain install 1.93.1 --profile minimal --no-self-update
+          rustup default 1.93.1
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: read-${{ matrix.on }}-${{ github.sha }}
+          restore-keys: read-${{ matrix.on }}-
+      - name: Build
+        run: .github/mac/pays.sh build
+      - name: Try
+        run: .github/mac/pays.sh ${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: Pictures ${{ matrix.on }} ${{ matrix.part }}
+          path: ${{ runner.temp }}/pictures
+          retention-days: 1
+          if-no-files-found: ignore
+      - name: What was built
+        if: ${{ !cancelled() && matrix.part == 'front' }}
+        run: |
+          rm -rf target/debug/{incremental,examples}
+          git -c core.quotePath=off ls-files -s | LC_ALL=C sort > target/built-from.txt
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !cancelled() && matrix.part == 'front' }}
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: read-${{ matrix.on }}-${{ github.sha }}

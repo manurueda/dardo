@@ -29,6 +29,7 @@ pub mod control {
     pub const DOCUMENT: i32 = 50030;
     pub const SPLIT_BUTTON: i32 = 50031;
     pub const WINDOW: i32 = 50032;
+    pub const PANE: i32 = 50033;
 }
 
 pub fn role(control_type: i32) -> &'static str {
@@ -61,6 +62,7 @@ pub mod property {
     pub const PROCESS_ID: i32 = 30002;
     pub const CONTROL_TYPE: i32 = 30003;
     pub const NAME: i32 = 30005;
+    pub const TAKES_KEYS: i32 = 30009;
     pub const IS_ENABLED: i32 = 30010;
     pub const AUTOMATION_ID: i32 = 30011;
     pub const HELP_TEXT: i32 = 30013;
@@ -77,23 +79,30 @@ pub mod property {
     /// Windows 10 1809 and later; added to the cache request when the
     /// system knows it (an older one refuses the id).
     pub const IS_DIALOG: i32 = 30174;
+    /// As old as that.
+    pub const HEADING_LEVEL: i32 = 30173;
+    /// "heading". Firefox says so here, and gives it no level.
+    pub const ARIA_ROLE: i32 = 30101;
 
     /// What an element is.
     pub const KIND: [i32; 5] = [BOUNDING_RECTANGLE, PROCESS_ID, CONTROL_TYPE, IS_ENABLED, IS_PASSWORD];
     /// What it is called.
     pub const NAMES: [i32; 3] = [NAME, AUTOMATION_ID, HELP_TEXT];
     /// What a click there does, for one that is told alone (`uia::alone`).
-    pub const TAKES: [i32; 5] = [
+    pub const TAKES: [i32; 6] = [
         HAS_INVOKE,
         HAS_SELECTION_ITEM,
         HAS_TOGGLE,
         HAS_VALUE,
         VALUE_IS_READ_ONLY,
+        TAKES_KEYS,
     ];
 
     /// Cached too, each only when the system accepts it: they tell a dialog
     /// (`uia::is_dialog`), and an unknown one reads as "not a dialog".
     pub const DIALOG: [i32; 3] = [CLASS_NAME, WINDOW_IS_MODAL, IS_DIALOG];
+    /// The same of a heading. No list needs them, and it would ask for them of each element of a page.
+    pub const HEADING: [i32; 2] = [HEADING_LEVEL, ARIA_ROLE];
 }
 
 /// The window class of a classic Win32 dialog box (MessageBox, the common
@@ -152,6 +161,8 @@ pub struct UiaElement {
     pub is_enabled: bool,
     /// UIA_IsPasswordPropertyId.
     pub is_password: bool,
+    /// UIA_IsKeyboardFocusablePropertyId, which only [`alone`] reads.
+    pub takes_keys: bool,
     pub process_id: u32,
     /// BoundingRectangle mapped to frame pixels by the backend.
     pub rect: [i64; 4],
@@ -161,6 +172,8 @@ pub struct UiaElement {
     pub is_dialog: bool,
     /// UIA_WindowIsModalPropertyId.
     pub is_modal: bool,
+    /// It is above a text, and says what that is about.
+    pub is_heading: bool,
     pub children: Vec<UiaElement>,
 }
 
@@ -198,6 +211,7 @@ pub fn to_ax(e: &UiaElement, start_time: &dyn Fn(u32) -> Option<u64>) -> AxNode 
         dialog: !e.is_password && is_dialog(e),
         in_dialog: None,
         takes_text: None,
+        boxed: false,
         children: if e.is_password {
             Vec::new()
         } else {
@@ -565,6 +579,7 @@ mod tests {
             &property::NAMES,
             &property::TAKES,
             &property::DIALOG,
+            &property::HEADING,
         ];
         assert!(
             !cached.concat().contains(&30045),

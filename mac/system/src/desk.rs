@@ -4,6 +4,7 @@
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process;
+use std::time::Duration;
 
 use dardo_lines::apps::asks_for_macos;
 
@@ -71,8 +72,24 @@ pub trait Desk: Send + Sync {
     }
 
     fn process(&self, pid: i32) -> Option<Process>;
+
+    /// Something runs under that id, also as another user: of that `process` says nothing.
+    fn runs(&self, pid: i32) -> bool {
+        self.process(pid).is_some()
+    }
     /// The root of an app's elements.
     fn elements(&self, pid: i32) -> Handle;
+
+    /// How long that app may take for each answer about one of them.
+    fn patience(&self) -> Duration {
+        Duration::from_secs(1)
+    }
+    /// It was asked about a page of its own for the first time a moment ago, or is
+    /// now. Firefox gets the names on its pages ready only then.
+    fn is_getting_ready(&self, _pid: i32) -> bool {
+        false
+    }
+
     /// The same of an app that is only one of many to ask: when it hangs,
     /// nobody waits for it.
     fn glance(&self, pid: i32) -> Handle {

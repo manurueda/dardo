@@ -92,7 +92,7 @@ mod tests {
     use super::*;
     use crate::args::Args;
     use crate::runner::{System, Words, run};
-    use crate::testing::{Script, env};
+    use crate::testing::{Room, Script, env};
 
     const SYSTEM: System = System {
         name: "dardo-test",
@@ -298,6 +298,22 @@ mod tests {
             "{:?}",
             user.told[0]
         );
+    }
+
+    /// It all begins anew once they have chosen.
+    #[test]
+    fn whoever_is_asked_who_thinks_reads_once_why_nobody_hears_them() {
+        let server = StubServer::start([Answer::models(&["sees-4b"]), Answer::words("yellow")]);
+        let computer = Computer::before_an_update(r#"{"accepted":["Anthropic","your mouse and keyboard"]}"#);
+        let mut user = Script::new(["openai-compatible", &server.url("/v1"), "", ""]);
+        let room = Room::default();
+        room.inside().trouble = Some("I find no microphone.".into());
+        user.room = Some(room);
+        let came_to = computer.runs(&[], &["--yes"], &mut user);
+        assert_eq!(came_to, Err("nobody asked for a real screen".into()));
+        let told = |line: &str| user.told.iter().filter(|told| told.starts_with(line)).count();
+        assert_eq!(told("I find no microphone."), 1, "{:#?}", user.told);
+        assert_eq!(told("From now on openai-compatible:sees-4b"), 1, "{:#?}", user.told);
     }
 
     #[test]

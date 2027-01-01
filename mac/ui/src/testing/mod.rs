@@ -2,6 +2,7 @@
 //! the user's screen.
 
 pub mod choosing;
+pub mod options;
 mod picture;
 pub mod samples;
 
@@ -11,7 +12,7 @@ use objc2::rc::Retained;
 use objc2_app_kit::{NSButton, NSColor};
 use objc2_foundation::NSSize;
 
-use crate::page::{Control, How, Kind, Page, Seconds, Tally, ToPress};
+use crate::page::{Control, How, Kind, Lines, Page, Seconds, Tally, ToPress};
 use crate::pages::how::behind;
 use crate::pages::limits::beside_the_icon;
 use crate::pages::repeats::beside_the_dart;
@@ -50,10 +51,15 @@ pub mod page {
 pub mod host {
     pub use crate::clock::Clock;
     pub use crate::host::*;
-    pub use crate::own::Login;
+    pub use crate::own::{Login, Trouble};
     pub use crate::place::Display;
     pub use crate::shortcuts::Key;
     pub use crate::this_mac::ThisMac;
+}
+
+/// What stands in a field of many lines once they press Return there.
+fn another_line(text: &str) -> String {
+    format!("{text}\n")
 }
 
 /// What there is to read in it, first its line and then what is under that.
@@ -86,7 +92,7 @@ impl Page {
         Some(kind)
     }
 
-    fn control(&self, name: &str) -> &Kind {
+    pub fn control(&self, name: &str) -> &Kind {
         let names = || {
             self.0
                 .iter()
@@ -120,6 +126,12 @@ impl Page {
 
     pub fn enter(&self, name: &str, own: &mut Own) {
         match self.control(name) {
+            Kind::Writes {
+                text,
+                lines: Lines::Each,
+                typed,
+                ..
+            } => typed.run(another_line(text), own),
             Kind::Field { entered, .. } | Kind::Writes { entered, .. } => entered.run((), own),
             _ => panic!("{name:?} is no field"),
         }

@@ -1,12 +1,10 @@
 //! Puts the README together: one page, and a file of texts for each language.
 //!
-//! `cargo run -p dardo-readme` writes `README.md`, `README.LANGUAGE.md` beside the
-//! texts, and the card that stands beside what one can say. `cargo run -p dardo-readme
-//! -- words es` says the words of one language as the pictures read them, and `cargo
-//! run -p dardo-readme -- stars FOLDER` draws the chart of the stars that
-//! `FOLDER/stars.txt` has, beside it.
+//! `cargo run -p dardo-readme` writes `README.md`, and `README.LANGUAGE.md` beside the
+//! texts. `cargo run -p dardo-readme -- words es` says the words of one language as the
+//! pictures read them, and `cargo run -p dardo-readme -- stars FOLDER` draws the chart
+//! of the stars that `FOLDER/stars.txt` has, beside it.
 
-mod card;
 mod page;
 mod stars;
 mod texts;
@@ -66,7 +64,7 @@ fn stars(folder: &Path) -> Result<(), String> {
 }
 
 fn write() -> Result<(), String> {
-    for (place, file) in pages()?.into_iter().chain(card::files()) {
+    for (place, file) in pages()? {
         fs::write(root().join(&place), file).map_err(|why: io::Error| format!("{place}: {why}"))?;
     }
     Ok(())
@@ -90,8 +88,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_pages_and_the_card_are_as_they_are_written_here() {
-        for (place, file) in pages().unwrap().into_iter().chain(card::files()) {
+    fn the_pages_are_as_they_are_written_here() {
+        for (place, file) in pages().unwrap() {
             let written = fs::read_to_string(root().join(&place)).unwrap_or_default();
             assert!(written == file, "{place} is old: cargo run -p dardo-readme");
         }
@@ -116,6 +114,20 @@ mod tests {
         for language in LANGUAGES {
             let texts = read(language).unwrap();
             assert_eq!(texts.keys(), english.keys(), "{language}");
+        }
+    }
+
+    /// It is written by hand in each of them, and each writes the unit its own way.
+    #[test]
+    fn every_language_says_how_large_the_program_is() {
+        let size = |language: &str| {
+            let texts = read(language).unwrap();
+            let said = texts.get("inside.is.with").unwrap();
+            let mut numbers = said.split(|letter: char| !letter.is_ascii_digit());
+            numbers.find(|number| !number.is_empty()).map(str::to_owned)
+        };
+        for language in LANGUAGES {
+            assert_eq!(size(language), size("en"), "{language}");
         }
     }
 }

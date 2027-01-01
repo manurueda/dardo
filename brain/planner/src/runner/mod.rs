@@ -36,6 +36,7 @@ use crate::journal::Journal;
 use crate::reaction::Reaction;
 use crate::refusal::BAD_LINE;
 use crate::repeats::RepeatGuard;
+use crate::rows::Rows;
 use crate::settings::Settings;
 use crate::story::{Ended, How, Story};
 use crate::tasks::Tasks;
@@ -54,6 +55,7 @@ pub struct Parts {
     /// Kept from run to run: the field that one clicked is where the next
     /// one types.
     pub forecast: Rc<RefCell<Forecast>>,
+    pub rows: Rc<Rows>,
     pub clock: SessionClock,
 }
 
@@ -175,8 +177,14 @@ impl Runner {
                 if has_a_place(&cmd) {
                     // A line before it may have opened a dialog: the gate names
                     // what a click lands on from the newest table.
-                    self.look(&self.parts.ring.newest().unwrap_or_else(|| frame.clone()))
-                        .await;
+                    let newest = self.parts.ring.newest().unwrap_or_else(|| frame.clone());
+                    match cmd.verb {
+                        // A picture that is being painted never holds still, so
+                        // its table would come late for every stroke. The app is
+                        // asked about each of its places anyway.
+                        Verb::Trace(_) => drop(self.table.replace(self.parts.elements.read_for(&newest))),
+                        _ => self.look(&newest).await,
+                    }
                 }
                 let marks = Marks::at(self.parts.clock.now(), frame.t);
                 self.run(self.plan(cmd, &frame, marks), &frame).await;
@@ -192,7 +200,8 @@ impl Runner {
 
     /// The lines planned so far have run: start afresh on `frame`. Returns
     /// what the last turn did.
-    pub(crate) async fn new_turn(&self, frame: &Frame) -> Turned {
+    pub(crate) async fn new_turn(&self, frame: &Rc<Frame>) -> Turned {
+        self.parts.rows.begin(Some(frame));
         self.look(frame).await;
         self.start_turn()
     }

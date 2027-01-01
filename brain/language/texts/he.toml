@@ -226,8 +226,8 @@ tried_for.other = "ניסיתי שוב במשך {count} שניות, ואני מ�
 
 # en: I can't hear you: the lid is closed
 lid.short = "אני לא שומע אותך: המכסה סגור"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "כשהמכסה סגור, ה-Mac הזה מכבה את המיקרופון שלו. אפשר לחבר אוזניות עם מיקרופון, לבחור מיקרופון אחר בהגדרות או לפתוח את המכסה."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "כשהמכסה סגור, ה-Mac הזה מכבה את המיקרופון שלו. אפשר לחבר אוזניות עם מיקרופון, לבחור מיקרופון אחר ב״הצגת אפשרויות״ או לפתוח את המכסה."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "אין מיקרופון ב-Mac הזה: יש לחבר אחד"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -256,6 +256,10 @@ waits_for_speech_model.short = "ההאזנה מחכה למודל הדיבור"
 waits_for_speech_model.full = "מודל הדיבור בהורדה. בעזרתו ה-Mac הזה הופך את הדיבור שלך לטקסט."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "הורדת מודל הדיבור לא הצליחה: {why}. אנסה שוב מעצמי."
+# en: No speech model
+speech_model_stopped.short = "מודל הדיבור חסר"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "הורדת מודל הדיבור לא הצליחה: {why}. הפסקתי לנסות, כדי לא להוריד אותו שוב ושוב."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "נדרשים {gigabytes} ג״ב פנויים בכונן"
 # en: the connection broke
@@ -396,8 +400,8 @@ choose_one = "בחירה"
 
 # en: Needs a paid Claude plan
 needs_claude = "דרוש מינוי Claude בתשלום"
-# en: Needs Codex, from OpenAI
-needs_codex = "דרוש Codex של OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "דרושה אפליקציית ChatGPT"
 # en: Needs Ollama
 needs_ollama = "דרוש Ollama"
 # en: Get it
@@ -417,8 +421,31 @@ make_key = "יצירת מפתח"
 address = "כתובת השרת שלך"
 # en: No answer. Check the address
 no_answer = "אין תשובה. כדאי לבדוק את הכתובת"
-# en: Which model?
-which_model = "איזה מודל?"
+
+# en: Model and effort
+model_and_effort = "מודל ומאמץ"
+# en: Model
+model = "מודל"
+# en: Effort
+effort = "מאמץ"
+# en: None
+not_at_all = "ללא"
+# en: Minimal
+minimal = "מזערי"
+# en: Low
+low = "נמוך"
+# en: Medium
+medium = "בינוני"
+# en: High
+high = "גבוה"
+# en: Very high
+very_high = "גבוה מאוד"
+# en: Highest
+highest = "מרבי"
+# en: {name} (recommended)
+recommended = "{name} (מומלץ)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "המודל {model} לא זמין לך, ולכן {other} ממשיך עד שבוחרים מודל אחר."
 
 # en: Find another
 find_another = "חיפוש שירות אחר"
@@ -526,8 +553,8 @@ to_talk = "כדי לדבר יש ללחוץ על {drawn_keys}"
 asks = "שליחת נתוני שימוש אנונימיים, בלי קול, מסך או טקסט"
 # en: Done
 done = "סיום"
-# en: Thank you. Change it in **Settings**.
-thanks = "תודה. אפשר לשנות את זה ב**הגדרות**."
+# en: Thank you. Change it under **See options**.
+thanks = "תודה. אפשר לשנות את זה ב**הצגת אפשרויות**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -683,8 +710,8 @@ without_asking = "מה הוא עושה בלי לשאול אותי"
 sends = "שליחת הודעות"
 # en: Pay
 pays = "תשלום"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "רק מה שביקשת, ותמיד עם 3 שניות לומר ״cancel״ (ביטול)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "רק מה שביקשת, ותמיד עם {seconds} לומר ״cancel״ (ביטול)"
 # en: Type passwords
 signs_in = "הקלדת סיסמאות"
 
@@ -1597,6 +1624,10 @@ nothing_paid = "לא שילמתי דבר: התשלום כבר לא מופיע ע
 may_be_paid = "כבר לחצתי על {it}, ואני לא יודע אם התשלום בוצע."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "כבר לחצתי על משהו, ואני לא יודע אם התשלום בוצע."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "כבר לחצתי על {it}, ונראה שהתשלום בוצע."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "כבר לחצתי על משהו, ונראה שהתשלום בוצע."
 # en: This may run {command}.
 may_run = "זה עלול להריץ את {command}."
 # en: This was hidden in codes.
@@ -1966,6 +1997,8 @@ read_the_report = "הדיווח גלוי לכולם. יש לקרוא אותו, �
 send_to_dardo = "שליחה אל Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "נשלח. תודה."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "אני לא יכול למלא את זה כאן בצבע, אז זה נשאר בקווים."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2010,6 +2043,8 @@ only_a_script = "המודל הזה רק חוזר על טקסט מוכן, וגם 
 no_program = "התוכנה {name} לא נמצאה במחשב הזה. אפשר להוריד אותה מכאן: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "אף אחד לא מחובר ל-{name}. יש להקליד {command} במסוף ולהתחבר."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "אף אחד לא מחובר ל-{name}. יש לפתוח את אפליקציית {name} ולהתחבר."
 
 # en: {name} needs a key.
 no_key = "ל-{name} דרוש מפתח API."
@@ -2142,6 +2177,16 @@ ended = "התוכנה {name} נסגרה לפני שאמרה משהו. יש לה�
 no_words = "התשובה של {name} הגיעה ריקה. כדאי לבחור מודל אחר."
 # en: {name} did not answer as it should: {said}
 odd = "התשובה של {name} לא הייתה כמו שצריך: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "הגרסה של {name} במחשב הזה ישנה מדי בשביל Dardo. אפשר להוריד את החדשה מכאן: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "התוכנה {name} לא נפתחת: יש טעות בהגדרות שלה במחשב הזה. כדאי לבחור מודל אחר."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "מינוי {name} שלך קטן מדי בשביל Dardo. אפשר לבחור שם מינוי גדול יותר, או מודל אחר."
+# en: {name} closed before it said anything. Try again.
+closed = "התוכנה {name} נסגרה לפני שאמרה משהו. כדאי לנסות שוב."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "הגרסה של {name} במחשב הזה ישנה מדי בשביל Dardo. יש להקליד {command} במסוף."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "יש תשובה מ-{name}, אבל ל-Dardo לא הייתה אפשרות לשמור את ההגדרה הזאת. {why}"
 
@@ -2460,6 +2505,11 @@ other_window.first = "כשליישום יש שני חלונות"
 
 # en: where there is one
 press_a_button.first = "איפה שיש כפתור כזה"
+
+# en: with a paint program open
+draw_a_picture.first = "כשתוכנת ציור פתוחה"
+# en: draws it there with the pointer
+draw_a_picture.does = "מצייר שם ג׳ירפה עם המצביע"
 
 [learn.messages]
 # en: Messages

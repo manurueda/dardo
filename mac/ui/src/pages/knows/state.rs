@@ -52,7 +52,7 @@ pub enum Refused {
     Order(String),
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct Knows {
     /// What they look for.
     pub search: String,

@@ -26,8 +26,8 @@ mod writes;
 
 pub use dardo_undo::Way;
 pub(crate) use keys::is_browser;
-pub(crate) use said::waits_for_their_word;
-pub use said::{of_words, verbs_in};
+pub(crate) use said::{begins_to_pay, waits_for_their_word};
+pub use said::{begins_with_an_act, of_words, verbs_in};
 pub use warm::warm;
 pub use writes::may_grow;
 
@@ -141,7 +141,12 @@ pub fn of_line(cmd: &Command, seen: &Seen) -> Early {
         // Nobody can say of a field that nothing listens to each letter: a search, a till, whoever else has the page open.
         Verb::Type(_) | Verb::Use(_, Deed::Type(_)) => None,
         Verb::Use(_, Deed::Focus | Deed::Press) => presses::puts_the_caret(seen.on).then_some(Way::GoesTo),
-        Verb::Click { .. } | Verb::Double(_) | Verb::Drag { .. } | Verb::Hold(_) | Verb::Release(_) => None,
+        Verb::Click { .. }
+        | Verb::Double(_)
+        | Verb::Drag { .. }
+        | Verb::Trace(_)
+        | Verb::Hold(_)
+        | Verb::Release(_) => None,
         Verb::Choose(_) | Verb::Cancel { .. } | Verb::Copy(_) | Verb::Report(_) | Verb::Tell(_) => None,
         // It goes on without them, and "every five minutes" may still become "every hour".
         Verb::Repeat(_) => None,

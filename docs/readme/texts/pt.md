@@ -161,6 +161,9 @@ Olha sozinho e avisa você assim que ela escrever
 ## say.again.2.does
 Espera e conta para você como foi
 
+## say.draw
+“Desenha uma girafa pra mim”
+
 ## say.keep
 Guardar
 
@@ -536,7 +539,7 @@ Um passo só conta como feito quando o app mostra: o texto está no campo, a aba
 É
 
 ## inside.is.with
-Um programa só, em Rust, de 57 MB. Sem servidor, sem conta, sem porta aberta
+Um programa só, em Rust, de 59 MB. Sem servidor, sem conta, sem porta aberta
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) (em inglês) acompanha um pedido por tudo isso, milissegundo a milissegundo.
@@ -549,6 +552,9 @@ Uma gravação real, em inglês. Uma voz de computador diz “Avisa a Ana que vo
 
 ## cart.shows
 Uma gravação real, em inglês. Uma voz de computador diz “Põe no carrinho o mais barato que chega amanhã”, e 1,7 segundo depois da última palavra a chaleira certa, entre seis, está no carrinho. O Dardo diz: Está no carrinho, é a mais barata que chega amanhã
+
+## giraffe.shows
+Uma gravação real, em inglês. Uma voz de computador diz “Desenha uma girafa pra mim”. O ponteiro pega o pincel do JS Paint, desenha a girafa linha por linha e despeja as cores. Os 7,6 segundos em que o Claude pensou antes foram cortados
 
 ## speed.clock
 Em velocidade real, sem cortes, em um MacBook com M3 Max. Da última palavra até o fim: 1,5 e 1,7 segundo. Quem fala é uma voz de computador, em inglês, e a conversa e a loja são inventadas.
@@ -597,7 +603,7 @@ Os limites dele
 
 **Ele foi feito para funcionar com o Claude.** Tudo o que você viu acima foi feito com o Claude, e o que você pede conta para os limites do seu plano. [Outro modelo](#models) pode pensar no lugar dele, mas nenhum foi testado ainda com uma conta ou uma chave de verdade. Um modelo local pequeno, em um computador sem placa de vídeo, terminou um pedido de três passos e nenhum dos outros cinco.
 
-**Você só pode falar com ele.** Não há onde digitar. No Windows e no Linux é o contrário.
+**Você só pode falar com ele.** Não há onde digitar. No Windows e no Linux dá para fazer as duas coisas.
 
 ## install.title
 Instalar
@@ -668,7 +674,7 @@ Um plano do Claude
 Um plano do ChatGPT
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), com a sua conta conectada
+O [app do ChatGPT](https://chatgpt.com/download) ou [Codex CLI](https://github.com/openai/codex), com a sua conta conectada
 
 ## models.own
 Um modelo seu
@@ -715,7 +721,7 @@ Perguntas
 
 **Por que uma segunda seta segue o meu ponteiro?** É o Dardo. A luz dela mostra se ele está ouvindo você. Para escondê-la até ele ter algo a dizer, desligue **Mostrar a seta ao lado do meu mouse** nos ajustes.
 
-**Existe para Windows ou Linux?** Existe uma primeira prévia para os dois, em um terminal: você digita, e ela ainda não tem voz. Até agora ninguém nos contou como ela se sai no próprio computador. [Você pode ser a primeira pessoa]({root}docs/preview.md) (em inglês).
+**Existe para Windows ou Linux?** Existe uma primeira prévia para os dois, em um terminal: você fala ou digita, e ela responde por escrito. Até agora ninguém nos contou como ela se sai no próprio computador. [Você pode ser a primeira pessoa]({root}docs/preview.md) (em inglês).
 
 ## privacy.title
 Privacidade

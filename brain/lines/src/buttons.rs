@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 
 pub use dardo_text::Language;
 use dardo_text::text::{rstrip, strip};
-use dardo_text::unicode::{casefold, nfkc, without_marks};
+use dardo_text::unicode::{casefold, nfd, nfkc, without_marks};
 
 use crate::keys::combo;
 use crate::names::NAMES;
@@ -86,6 +86,22 @@ struct Meaning {
     language: Language,
     /// Of `NAMES`.
     row: usize,
+    word: &'static str,
+}
+
+impl Meaning {
+    /// Its accents are a part of it: "Đang tải" is loading, and "Đăng" is to post. "Xóa" is also written "Xoá", and
+    /// Greek capitals have none.
+    fn is_spelled(&self, words: &str) -> bool {
+        let letters = |text: &str| {
+            let mut letters: Vec<char> = nfd(&casefold(&nfkc(text))).chars().collect();
+            letters.sort_unstable();
+            letters
+        };
+        let words = letters(words);
+        let is_greek = self.language == Language::Greek;
+        words == letters(self.word) || is_greek && words == letters(&without_marks(self.word))
+    }
 }
 
 /// By the word, as [`plain`] writes it.
@@ -94,7 +110,10 @@ static MEANINGS: LazyLock<HashMap<String, Vec<Meaning>>> = LazyLock::new(|| {
     for (row, name) in NAMES.iter().enumerate() {
         for (language, words) in Language::ALL.into_iter().zip(name.words) {
             for word in words.split('|') {
-                meanings.entry(plain(word)).or_default().push(Meaning { language, row });
+                meanings
+                    .entry(plain(word))
+                    .or_default()
+                    .push(Meaning { language, row, word });
             }
         }
     }
@@ -109,6 +128,90 @@ pub fn does(name: &str) -> Does {
     // A word with two meanings does the same in both.
     let meaning = meanings.and_then(|meanings| meanings.first());
     meaning.map_or(Does::Nothing, |meaning| NAMES[meaning.row].does)
+}
+
+/// The languages that the gate knows no words of but for these names. In the others each word of a name counts by itself.
+const BY_NAME: [Language; 5] = [
+    Language::Italian,
+    Language::Dutch,
+    Language::Polish,
+    Language::Greek,
+    Language::Vietnamese,
+];
+/// So many words can say what a button does: "Hủy đăng ký", and then from what.
+const LONGEST: usize = 3;
+/// They begin with such a word and are none: "Shopping", which begins with "Buy", and what the state does.
+const THINGS: [&str; 2] = ["Mua sắm", "Pubblica amministrazione"];
+/// They say what a button does only when they stand alone. Beside others most of them say something else: "Ordina per"
+/// sorts, "Cancella filtri" clears, "Accedi alla rete" joins, "Alle plaatsen" are places, "Σύνδεση δικτύου" is a network.
+const ALONE: [&str; 10] = [
+    "Accedi",
+    "Cancella",
+    "Ordina",
+    "Aanmelden",
+    "Plaatsen",
+    "Wis",
+    "Είσοδος",
+    "Κατάργηση",
+    "Παραγγελία",
+    "Σύνδεση",
+];
+/// "Verwijder niet" leaves it.
+const NOT: [&str; 2] = ["niet", "geen"];
+
+/// The words of Taiwan that send or post, which no space parts from the others. What stands behind one can say that
+/// nothing is sent: 傳送門 is a link, 發布會 an event, and 發佈日期 only the day.
+const OF_TAIWAN: [(&str, &[&str]); 5] = [
+    ("傳送", &["門", "速", "日期", "者"]),
+    ("送出", &["日期"]),
+    ("發佈", POSTED),
+    ("發布", POSTED),
+    ("張貼", POSTED),
+];
+const POSTED: &[&str] = &["日期", "年份", "時間", "者", "於", "會"];
+/// Now, again, all: what a button says before such a word. Behind any other it is part of a sentence, or done already.
+const BEFORE: [&str; 6] = ["", "立即", "馬上", "直接", "重新", "全部"];
+
+/// "傳送訊息", "確認並送出".
+fn sends_in_taiwan(name: &str) -> bool {
+    OF_TAIWAN.iter().any(|(word, others)| {
+        let Some((before, behind)) = name.split_once(word) else {
+            return false;
+        };
+        let is_an_act = BEFORE.contains(&before) || before.ends_with('並');
+        is_an_act && !others.iter().any(|other| behind.starts_with(other))
+    })
+}
+
+/// What a button does whose name says to what, in [one of those languages](BY_NAME) or as in Taiwan: "Usuń wiadomość",
+/// "Verwijder bericht", "傳送訊息".
+pub fn does_to(name: &str) -> Does {
+    let name = without_key(name);
+    if sends_in_taiwan(name) {
+        return Does::Sends;
+    }
+    let words: Vec<&str> = name.split_whitespace().collect();
+    let does = |words: &[&str], languages: &[Language]| {
+        let words = words.join(" ");
+        let words = words.trim_matches(|c: char| !c.is_alphanumeric());
+        let is_one = |meaning: &&Meaning| {
+            let counts = languages.contains(&meaning.language) && !ALONE.contains(&meaning.word);
+            counts && meaning.is_spelled(words)
+        };
+        let mut meanings = MEANINGS.get(&plain(words))?.iter();
+        meanings.find(is_one).map(|meaning| NAMES[meaning.row].does)
+    };
+    let is_a_thing = THINGS.iter().any(|thing| plain(name).starts_with(&plain(thing)));
+    if is_a_thing || words.iter().any(|word| NOT.contains(&&*casefold(word))) {
+        return Does::Nothing;
+    }
+    let mut firsts = (1..=words.len().min(LONGEST)).rev().map(|count| &words[..count]);
+    // In Dutch it stands behind it, too: "Bericht verwijderen". Of a longer text the last word says nothing.
+    let last = || words.last().filter(|word| words.len() < 5 && word.ends_with("en"));
+    let first = firsts.find_map(|words| does(words, &BY_NAME));
+    first
+        .or_else(|| does(&[last()?], &[Language::Dutch]))
+        .unwrap_or(Does::Nothing)
 }
 
 /// Whether a button of this name puts one thing into a basket, in any of the languages: also "Add to cart, Ethiopia,

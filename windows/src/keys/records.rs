@@ -3,7 +3,7 @@
 use dardo_console::plan::{Button, Held, PlannedEvent};
 use dardo_console::safety::EVENT_TAG;
 
-use super::{Typed, Vk, is_extended, layout_vk, typed, virtual_key, wheel_units};
+use super::{Typed, VK_RETURN, VK_TAB, Vk, is_extended, layout_vk, typed, virtual_key, wheel_units};
 
 pub const KEYEVENTF_EXTENDEDKEY: u32 = 0x0001;
 
@@ -31,6 +31,20 @@ pub enum Record {
     Mouse { dx: i32, dy: i32, data: i32, flags: u32 },
     Key { vk: u16, scan: u16, flags: u32 },
     Sleep { ms: u64 },
+}
+
+impl Record {
+    /// It types something: a letter as itself, a line break and a tab as the keys that they are.
+    pub(super) fn begins_a_letter(&self) -> bool {
+        match *self {
+            Record::Key {
+                flags: KEYEVENTF_UNICODE,
+                ..
+            } => true,
+            Record::Key { vk, flags: 0, .. } => matches!(vk, VK_RETURN | VK_TAB),
+            _ => false,
+        }
+    }
 }
 
 /// The virtual desktop: `[x, y, width, height]` in physical pixels.
@@ -211,7 +225,7 @@ pub(super) fn ups_for(prefix: &[Record]) -> Vec<Record> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::keys::{VK_RETURN, VK_TAB, WHEEL_DELTA};
+    use crate::keys::WHEEL_DELTA;
 
     #[test]
     fn absolute_mapping_hits_the_pixel_and_refuses_outside() {

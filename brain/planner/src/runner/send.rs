@@ -21,10 +21,11 @@ use tokio::time::{sleep, timeout};
 
 use super::ended::{came_to_nothing, greyed_out, not_seen};
 use super::{Miss, Parts, Runner, Step};
-use crate::forecast::{Planned, may_take_none, takes_no_text, text_of, types_a_text, uses_keys};
+use crate::forecast::{Planned, as_told, may_take_none, takes_no_text, text_of, types_a_text, uses_keys};
 use crate::hands::{Copied, Hands, Line, LineId, Ran};
 use crate::reaction::Before;
 use crate::refusal::{self, Refusal, lets_go};
+use crate::rows::ANOTHER_ROW;
 use crate::sight;
 use crate::unread::why_unread;
 
@@ -39,6 +40,11 @@ const A_PICTURE_COMES_WITHIN: Duration = Duration::from_millis(1500);
 /// How long an app may take to say that a field has the keys which the click before the text has opened, in seconds.
 /// The drawing programs in a browser have such fields. A look of the model takes four times as long and more.
 const TELLS_OF_IT_WITHIN: f64 = 0.3;
+/// How long an app that gave no answer is asked again what is at a place, in seconds, before the user is.
+const ANSWERS_WITHIN: f64 = 5.0;
+/// How long a place has to be empty to count as empty, in seconds, once its app gave no answer. Chrome says of a page
+/// that comes that nothing is there, and then what is.
+const STAYS_EMPTY_FOR: f64 = 2.0;
 /// How long an app may take to say that what they pay with is still there, in seconds.
 const TELLS_WITHIN: f64 = 1.0;
 /// How long a page may take to turn a button on after its box was ticked, in
@@ -195,6 +201,8 @@ impl Runner {
                 continue;
             }
             let before = Before::now(ring);
+            let for_good = verdict.for_good();
+            self.parts.rows.acts(cmd, ring.newest(), !for_good.is_empty());
             preview.sent.set(true);
             let line = Line {
                 id: preview.id,
@@ -205,7 +213,7 @@ impl Runner {
                 sends: verdict.sends,
                 is_a_message: verdict.is_a_message(),
                 pays: verdict.pays,
-                for_good: verdict.for_good(),
+                for_good,
                 own: verdict.own,
                 on: verdict.target.as_deref(),
             };
@@ -241,6 +249,10 @@ impl Runner {
                         verdict = self.in_its_turn(cmd, &assessed, &step.planned, frame).await;
                     }
                     Some(NotDone::StaleTarget) => return Err(undone(Miss::Outdated(why))),
+                    // What the keys were for has not come: nobody got them.
+                    Some(NotDone::OpenTimeout) if !matches!(cmd.verb, Verb::Open { .. }) => {
+                        return Err(undone(Miss::Failed(why)));
+                    }
                     // The app could not read what was there, so it could not put that back.
                     Some(NotDone::OnlyAfterTheEnd) => return Err(undone(Miss::Denied(why))),
                     Some(code @ (NotDone::Compacting | NotDone::Asking)) => {
@@ -286,6 +298,10 @@ impl Runner {
             vec![focused]
         } else if checked.own {
             self.there(&planned.places, frame).await
+        } else if planned.landing().await.silent {
+            let landing = self.until_told(&planned.places, frame).await;
+            let gate = &self.parts.gate;
+            return Ok(gate.assess(cmd, Some(frame), &self.context(), &landing, true).await);
         } else if self.parts.gate.wants_a_name(cmd, &checked) {
             let there = self.there(&planned.places, frame).await;
             if there.iter().all(|on| on.name().is_empty()) {
@@ -320,7 +336,7 @@ impl Runner {
         // What has neither a place nor goes to the keys is not to be found here.
         let is_found_here = !places.is_empty() || !cmd.keys().is_empty() || cmd.typed().is_some();
         let is_ours_to_look = verdict.pays && is_found_here && hands.can_tell(places);
-        let Some(then) = verdict.target.as_ref().filter(|_| is_ours_to_look) else {
+        let Some(then) = verdict.shown().filter(|_| is_ours_to_look) else {
             return Ok(None);
         };
         let latest = clock.now() + TELLS_WITHIN;
@@ -361,7 +377,11 @@ impl Runner {
             false => vec![],
         };
         let checked = checked.clone();
-        gate.finalize(cmd, Verdict { lands_on, ..checked }).await
+        let turn = gate.finalize(cmd, Verdict { lands_on, ..checked });
+        self.parts
+            .rows
+            .while_asked(&self.parts.ring, self.parts.clock.now(), turn)
+            .await
     }
 
     /// A line that they said yes to stays here until then. When they change what they want, or stop, whoever wrote it drops
@@ -397,12 +417,39 @@ impl Runner {
 
     /// What is at these places now, or has the keys when there are none.
     async fn there(&self, places: &[Point], frame: &Rc<Frame>) -> Vec<Arc<Element>> {
+        self.now(places, frame).await.targets
+    }
+
+    /// The same, and whether an app gave no answer.
+    async fn now(&self, places: &[Point], frame: &Rc<Frame>) -> Landing {
         let hands = &self.parts.hands;
         let asked = match places {
             [] => vec![hands.keys()],
             _ => places.iter().map(|at| hands.under(*at, frame)).collect(),
         };
-        join_all(asked).await.into_iter().flatten().collect()
+        as_told(join_all(asked).await)
+    }
+
+    /// Once the app of each place has said what is there. A browser says it a moment after it has opened a page, and
+    /// until then nobody can tell its "Pay 40 €" from a picture.
+    async fn until_told(&self, places: &[Point], frame: &Rc<Frame>) -> Landing {
+        let clock = &self.parts.clock;
+        let latest = clock.now() + ANSWERS_WITHIN;
+        let mut is_empty_since = None;
+        loop {
+            let mut landing = self.now(places, frame).await;
+            let now = clock.now();
+            if landing.silent {
+                is_empty_since = None;
+            } else if !landing.targets.is_empty() || now - *is_empty_since.get_or_insert(now) >= STAYS_EMPTY_FOR {
+                return landing;
+            }
+            if self.halt.is_set() || now >= latest {
+                landing.silent = true;
+                return landing;
+            }
+            sleep(LOOKS_EVERY).await;
+        }
     }
 
     /// A step that the model took without looking can end in the chat of somebody
@@ -511,12 +558,17 @@ impl Runner {
         // new picture and means that place, and nobody had to be asked about it.
         let is_second = cmd.point().is_some() && self.looked_different.take() && !verdict.let_go;
         let changed = looks_different && !is_second && !self.is_there_still(cmd, frame, verdict).await;
+        // The same button stands in every row of a list.
+        let is_another = !verdict.for_good().is_empty() && self.parts.rows.went_on(cmd, ring.newest()).await;
         let copied = match cmd.verb {
             Verb::Copy(area) => Some(sight::copy(area, frame).await),
             _ => None,
         };
         if self.halt.is_set() {
             Err(Miss::Stopped)
+        } else if is_another {
+            self.looked_different.set(changed);
+            Err(Miss::Outdated(NotDone::StaleTarget.saying(ANOTHER_ROW)))
         } else if changed {
             self.looked_different.set(true);
             Err(Miss::Outdated(NotDone::StaleTarget.as_str().into()))
@@ -540,7 +592,7 @@ impl Runner {
         // A drag can go on from what takes no click.
         let is_click = cmd.has_to_show() && cmd.end_point() == cmd.point();
         let clicked = cmd.point().filter(|_| is_click && !settings.dry_run());
-        let Some(at) = clicked.filter(|_| is_off(verdict.target.as_deref())) else {
+        let Some(at) = clicked.filter(|_| is_off(verdict.shown())) else {
             return false;
         };
         let latest = clock.now() + TURNS_ON_WITHIN;
@@ -616,7 +668,7 @@ impl Runner {
             return false;
         };
         let there = self.parts.hands.under(at, frame).await;
-        there.zip(verdict.target.as_ref()).is_some_and(|(now, then)| {
+        there.zip(verdict.shown()).is_some_and(|(now, then)| {
             now.is_as_it_was(then) || verdict.pays && is_still(then, &now) && costs_the_same(then, &now)
         })
     }

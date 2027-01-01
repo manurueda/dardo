@@ -223,8 +223,8 @@ tried_for.other = "Pokušavao sam ponovno {count} sekundi i nastavljam"
 
 # en: I can't hear you: the lid is closed
 lid.short = "Ne čujem vas: poklopac je zatvoren"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Kad je poklopac zatvoren, ovaj Mac isključuje svoj mikrofon. Priključite slušalice s mikrofonom, u postavkama odaberite drugi mikrofon ili otvorite poklopac."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Kad je poklopac zatvoren, ovaj Mac isključuje svoj mikrofon. Priključite slušalice s mikrofonom, pod „Pogledaj opcije” odaberite drugi mikrofon ili otvorite poklopac."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Ovaj Mac nema mikrofon: priključite ga"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -253,6 +253,10 @@ waits_for_speech_model.short = "Čekam govorni model"
 waits_for_speech_model.full = "Govorni model je na putu. Uz njega ovaj Mac zapisuje ono što govorite."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Govorni model nije stigao: {why}. Sam ću pokušati ponovno."
+# en: No speech model
+speech_model_stopped.short = "Nedostaje govorni model"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Govorni model nije stigao: {why}. Više ne pokušavam, da ga ne preuzimam iznova i iznova."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "treba {gigabytes} GB slobodnog prostora na disku"
 # en: the connection broke
@@ -393,8 +397,8 @@ choose_one = "Odaberi"
 
 # en: Needs a paid Claude plan
 needs_claude = "Potreban je plaćeni Claude plan"
-# en: Needs Codex, from OpenAI
-needs_codex = "Potreban je Codex tvrtke OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Potrebna je aplikacija ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Potreban je program Ollama"
 # en: Get it
@@ -414,8 +418,31 @@ make_key = "Izradi"
 address = "Adresa vašeg poslužitelja"
 # en: No answer. Check the address
 no_answer = "Nema odgovora. Provjerite adresu"
-# en: Which model?
-which_model = "Koji model?"
+
+# en: Model and effort
+model_and_effort = "Model i trud"
+# en: Model
+model = "Model"
+# en: Effort
+effort = "Trud"
+# en: None
+not_at_all = "Bez truda"
+# en: Minimal
+minimal = "Minimalan"
+# en: Low
+low = "Nizak"
+# en: Medium
+medium = "Srednji"
+# en: High
+high = "Visok"
+# en: Very high
+very_high = "Vrlo visok"
+# en: Highest
+highest = "Najviši"
+# en: {name} (recommended)
+recommended = "{name} (preporučeno)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "Model {model} nije vam dostupan, pa nastavlja {other} dok ne odaberete drugi model."
 
 # en: Find another
 find_another = "Pronađi drugi"
@@ -523,8 +550,8 @@ to_talk = "Za govor pritisnite {drawn_keys}"
 asks = "Šalji anonimne podatke o upotrebi, bez glasa, zaslona i teksta"
 # en: Done
 done = "Gotovo"
-# en: Thank you. Change it in **Settings**.
-thanks = "Hvala. To mijenjate u **Postavkama**."
+# en: Thank you. Change it under **See options**.
+thanks = "Hvala. To mijenjate pod **Pogledaj opcije**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -669,19 +696,19 @@ at_once = "Odmah"
 # en: Seconds to cancel
 to_cancel = "Sekunde za odustajanje"
 # en: {count} second
-seconds.one = "{count} sekunda"
+seconds.one = "{count} sekunda"
 # en: {count} seconds
-seconds.few = "{count} sekunde"
+seconds.few = "{count} sekunde"
 # en: {count} seconds
-seconds.other = "{count} sekundi"
+seconds.other = "{count} sekundi"
 # en: What it does without asking me
 without_asking = "Što radi bez pitanja"
 # en: Send messages
 sends = "Šalje poruke"
 # en: Pay
 pays = "Plaća"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Samo ono što ste zatražili, a uvijek imate 3 sekunde da kažete „cancel” (odustani)"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Samo ono što ste zatražili, a uvijek imate {seconds} da kažete „cancel” (odustani)"
 # en: Type passwords
 signs_in = "Upisuje lozinke"
 
@@ -1594,6 +1621,10 @@ nothing_paid = "Ništa nisam platio: plaćanja više nema na zaslonu."
 may_be_paid = "Već sam pritisnuo {it} i ne znam je li plaćeno."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Već sam nešto pritisnuo i ne znam je li plaćeno."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Već sam pritisnuo {it} i čini se da je plaćeno."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Već sam nešto pritisnuo i čini se da je plaćeno."
 # en: This may run {command}.
 may_run = "Ovo može pokrenuti {command}."
 # en: This was hidden in codes.
@@ -1963,6 +1994,8 @@ read_the_report = "Javno je. Pročitajte, a zatim pritisnite Create."
 send_to_dardo = "Pošalji autorima Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Poslano. Hvala."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Ovdje to ne mogu ispuniti bojom, pa ostavljam samo linije."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2007,6 +2040,8 @@ only_a_script = "Ovaj model samo reproducira scenarij, i to samo za probu. Upiš
 no_program = "Dardo na ovom računalu ne nalazi program {name}. Preuzmite ga ovdje: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nitko nije prijavljen u program {name}. Upišite {command} u terminal i prijavite se."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nitko nije prijavljen u program {name}. Otvorite aplikaciju {name} i prijavite se."
 
 # en: {name} needs a key.
 no_key = "{name} traži API ključ."
@@ -2139,6 +2174,16 @@ ended = "Program {name} završio je prije nego što je išta odgovorio. Upišite
 no_words = "{name} vraća prazan odgovor. Odaberite drugi model."
 # en: {name} did not answer as it should: {said}
 odd = "{name} ne odgovara kako treba: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "Program {name} na ovom je računalu prestar za Dardo. Novi preuzmite ovdje: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "Program {name} ne pokreće se: u njegovim je postavkama na ovom računalu pogreška. Odaberite drugi model."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Vaš {name} plan nije dovoljan za Dardo. Ondje odaberite veći plan ili odaberite drugi model."
+# en: {name} closed before it said anything. Try again.
+closed = "Program {name} završio je prije nego što je išta odgovorio. Pokušajte ponovno."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "Program {name} na ovom je računalu prestar za Dardo. Upišite {command} u terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} odgovara, ali Dardo nije mogao spremiti vaš odabir. {why}"
 
@@ -2457,6 +2502,11 @@ other_window.first = "kad aplikacija ima dva prozora"
 
 # en: where there is one
 press_a_button.first = "gdje taj gumb postoji"
+
+# en: with a paint program open
+draw_a_picture.first = "kad je otvoren program za crtanje"
+# en: draws it there with the pointer
+draw_a_picture.does = "ondje pokazivačem nacrta žirafu"
 
 [learn.messages]
 # en: Messages

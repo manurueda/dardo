@@ -2,6 +2,8 @@
 //! something with it.
 
 use std::ops::RangeInclusive;
+#[cfg(any(test, feature = "testing"))]
+use std::panic::Location;
 use std::rc::Rc;
 
 use dardo_app::Settings;
@@ -130,6 +132,8 @@ pub enum Lines {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Item {
     pub words: String,
+    /// In the open menu they stand in these, which are paler than they: `Sonnet 5.6 (recommended)`.
+    pub around: Option<String>,
     /// One sees them in place of the words, and hears the words.
     pub keys: Option<ToPress>,
 }
@@ -214,7 +218,10 @@ impl Seconds {
 
 impl From<String> for Item {
     fn from(words: String) -> Item {
-        Item { words, keys: None }
+        Item {
+            words,
+            ..Item::default()
+        }
     }
 }
 
@@ -243,6 +250,7 @@ impl Control {
     }
 
     /// What Return does in a field that looks for something.
+    #[track_caller]
     pub fn enters(mut self, does: impl Fn(&mut Own) + 'static) -> Control {
         if let Kind::Field { entered, .. } = &mut self.kind {
             *entered = Do::new(move |(), own| does(own));
@@ -275,6 +283,7 @@ impl Control {
     }
 }
 
+#[track_caller]
 pub fn button(title: impl Into<String>, press: impl Fn(&mut Own) + 'static) -> Control {
     let title = title.into();
     Control {
@@ -288,20 +297,24 @@ pub fn button(title: impl Into<String>, press: impl Fn(&mut Own) + 'static) -> C
     }
 }
 
+#[track_caller]
 pub fn primary(title: impl Into<String>, press: impl Fn(&mut Own) + 'static) -> Control {
     button(title, press).looks(Look::Primary)
 }
 
+#[track_caller]
 pub fn switch(is_on: bool, turn: impl Fn(bool, &mut Own) + 'static) -> Control {
     let turn = Do::new(turn);
     unnamed(Kind::Switch { is_on, turn })
 }
 
+#[track_caller]
 pub fn play(is_on: bool, turn: impl Fn(bool, &mut Own) + 'static) -> Control {
     let turn = Do::new(turn);
     unnamed(Kind::Play { is_on, turn })
 }
 
+#[track_caller]
 pub fn field(
     text: &str,
     hint: impl Into<String>,
@@ -321,6 +334,7 @@ pub fn field(
 }
 
 /// Who could think, each on a key. `are_small`: the others of the table.
+#[track_caller]
 pub fn minds(minds: Vec<Mind>, are_small: bool, press: impl Fn(usize, &mut Own) + 'static) -> Control {
     unnamed(Kind::Minds {
         minds,
@@ -330,6 +344,7 @@ pub fn minds(minds: Vec<Mind>, are_small: bool, press: impl Fn(usize, &mut Own) 
 }
 
 /// The same, for words that stand there like any others.
+#[track_caller]
 pub fn writes(
     text: &str,
     hint: impl Into<String>,
@@ -348,6 +363,7 @@ pub fn writes(
 }
 
 /// A field to look for something. Nobody has to press Return in it.
+#[track_caller]
 pub fn search(text: &str, hint: impl Into<String>, typed: impl Fn(String, &mut Own) + 'static) -> Control {
     let mut control = field(text, hint, typed, |_| {});
     if let Kind::Field { finds, .. } = &mut control.kind {
@@ -357,6 +373,7 @@ pub fn search(text: &str, hint: impl Into<String>, typed: impl Fn(String, &mut O
 }
 
 /// One of many, in a menu.
+#[track_caller]
 pub fn choice<T: PartialEq + Clone + 'static>(
     options: Vec<(T, impl Into<Item>)>,
     now: &T,
@@ -371,6 +388,7 @@ pub fn choice<T: PartialEq + Clone + 'static>(
 }
 
 /// One of a few, which one sees all at once.
+#[track_caller]
 pub fn ways<T: PartialEq + Clone + 'static>(
     ways: Vec<(T, Sign, &str)>,
     now: &T,
@@ -388,6 +406,7 @@ pub fn ways<T: PartialEq + Clone + 'static>(
 }
 
 /// The same, each on a card with a picture.
+#[track_caller]
 pub fn listens<T: PartialEq + Clone + 'static>(
     ways: Vec<(T, Listen)>,
     now: &T,
@@ -401,6 +420,7 @@ pub fn listens<T: PartialEq + Clone + 'static>(
     })
 }
 
+#[track_caller]
 fn one_of<T: Clone + 'static>(values: Vec<T>, choose: impl Fn(T, &mut Own) + 'static) -> Do<usize> {
     Do::new(move |place: usize, own| {
         if let Some(value) = values.get(place) {
@@ -410,6 +430,7 @@ fn one_of<T: Clone + 'static>(values: Vec<T>, choose: impl Fn(T, &mut Own) + 'st
 }
 
 /// `ends`: how few and how many there can be.
+#[track_caller]
 pub fn seconds(
     now: u8,
     ends: RangeInclusive<u8>,
@@ -430,6 +451,7 @@ pub fn seconds(
 }
 
 /// How often something is done, from ten seconds to a day.
+#[track_caller]
 pub fn often(every: u32, shown_in: Option<Written>, set: impl Fn(u32, &mut Own) + 'static) -> Control {
     let seconds = Seconds {
         least: 10,
@@ -451,6 +473,7 @@ pub fn still(still: Still) -> Control {
 }
 
 /// One of these is what they press.
+#[track_caller]
 pub fn places(places: Vec<Place>, press: impl Fn(usize, &mut Own) + 'static) -> Control {
     unnamed(Kind::Places {
         places,
@@ -476,23 +499,37 @@ pub(super) fn unnamed(kind: Kind) -> Control {
 
 /// What happens when the user does something with a control. `T` is what they
 /// gave it: nothing to a button, a text to a field.
-pub struct Do<T>(Rc<Deed<T>>);
+pub struct Do<T> {
+    does: Rc<Deed<T>>,
+    /// The line of a page that made it: the tests know each of them by it.
+    #[cfg(any(test, feature = "testing"))]
+    pub made: &'static Location<'static>,
+}
 
 type Deed<T> = dyn Fn(T, &mut Own);
 
 impl<T> Do<T> {
+    #[track_caller]
     pub fn new(what: impl Fn(T, &mut Own) + 'static) -> Do<T> {
-        Do(Rc::new(what))
+        Do {
+            does: Rc::new(what),
+            #[cfg(any(test, feature = "testing"))]
+            made: Location::caller(),
+        }
     }
 
     pub fn run(&self, given: T, own: &mut Own) {
-        self.0(given, own);
+        (self.does)(given, own);
     }
 }
 
 impl<T> Clone for Do<T> {
     fn clone(&self) -> Do<T> {
-        Do(self.0.clone())
+        Do {
+            does: self.does.clone(),
+            #[cfg(any(test, feature = "testing"))]
+            made: self.made,
+        }
     }
 }
 

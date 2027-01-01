@@ -23,7 +23,7 @@ pub fn role(role: u32) -> &'static str {
         // Also a number with two arrows.
         51 | 52 => "slider",
         // Label, paragraph, caption, heading, static.
-        29 | 73 | 81 | 83 | 116 => "text",
+        29 | 73 | 81 | ROLE_HEADING | 116 => "text",
         26 | 27 => "image",
         ROLE_DIALOG | ROLE_FRAME | ROLE_WINDOW => "window",
         _ => "group",
@@ -34,6 +34,7 @@ pub const ROLE_ALERT: u32 = 2;
 pub const ROLE_DIALOG: u32 = 16;
 pub const ROLE_FILE_CHOOSER: u32 = 19;
 pub const ROLE_FRAME: u32 = 23;
+pub const ROLE_INTERNAL_FRAME: u32 = 28;
 pub const ROLE_MENU: u32 = 33;
 pub const ROLE_PAGE_TAB: u32 = 37;
 pub const ROLE_PAGE_TAB_LIST: u32 = 38;
@@ -41,6 +42,7 @@ pub const ROLE_PANEL: u32 = 39;
 pub const ROLE_PASSWORD_TEXT: u32 = 40;
 pub const ROLE_WINDOW: u32 = 69;
 pub const ROLE_APPLICATION: u32 = 75;
+pub const ROLE_HEADING: u32 = 83;
 
 /// Protected text, which is never read nor listed.
 pub fn is_secure(role: u32, name: &str) -> bool {
@@ -63,7 +65,11 @@ pub fn is_dialog(role: u32, name: &str) -> bool {
 /// says nothing of one button in it.
 pub fn is_page(role: u32) -> bool {
     let is_window = matches!(role, ROLE_FRAME | ROLE_WINDOW | ROLE_APPLICATION);
-    is_window || is_dialog(role, "") || matches!(role, 82 | 92..=96)
+    is_window || is_dialog(role, "") || is_document(role)
+}
+
+pub fn is_document(role: u32) -> bool {
+    matches!(role, 82 | 92..=96)
 }
 
 /// When a list, a table, a tree or a folder of icons has the keys, it is what is

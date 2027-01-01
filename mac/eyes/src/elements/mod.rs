@@ -24,7 +24,7 @@ use self::icons::icons;
 use self::on_top::on_top;
 pub use self::page::page_around;
 use self::takes_text::takes_text;
-pub use self::under::{clicked, under, under_with_link};
+pub use self::under::{TOLD, clicked, under, under_with_link};
 use self::walk::{is_only_named, is_usable, reported_role, state, walk, walk_through};
 use crate::budget::{Budget, after};
 use crate::closed::is_closed;
@@ -511,6 +511,47 @@ mod tests {
             (40, None, None),
         ];
         assert_eq!(told, expected, "never by the title of the window");
+    }
+
+    /// As the tools of JS Paint are made: `<div class="tool" title="Brush">`.
+    #[test]
+    fn a_small_box_that_says_what_it_is_when_the_pointer_rests_on_it_is_a_button() {
+        let says = |element, help| with(element, "AXHelp", help);
+        let tool = |help, x| says(at(FakeElement::new("AXGroup"), x, 0.0), help);
+        let wide = FakeElement::new("AXGroup").placed(Rect::new(100.0, 90.0, 400.0, 20.0));
+        let unsaid = at(FakeElement::new("AXGroup"), 80.0, 0.0);
+        let page = window(&[
+            tool("Brush", 0.0),
+            tool("Fill With Color", 40.0),
+            unsaid,
+            says(wide, "Updated today"),
+        ]);
+        let table = read(&app(&[page]));
+        let told: Vec<_> = table
+            .rows
+            .iter()
+            .map(|row| (&*row.info.role, row.info.title.as_deref()))
+            .collect();
+        assert_eq!(
+            told,
+            [("AXButton", Some("Brush")), ("AXButton", Some("Fill With Color"))]
+        );
+    }
+
+    /// Else a click there passes for one on "Secure", and nobody asks before "Pay".
+    #[test]
+    fn a_small_box_in_a_button_is_none_beside_it() {
+        let icon = |help| with(at(FakeElement::new("AXGroup"), 0.0, 0.0), "AXHelp", help);
+        let link = |title| at(FakeElement::new("AXLink").titled(title), 0.0, 0.0);
+        let told = |on: Arc<FakeElement>| names(&read(&app(&[window(&[on])])));
+        let within = FakeElement::new("AXGroup").around(&[icon("Secure")]);
+        for inside in [icon("Secure"), within] {
+            assert_eq!(told(link("Pay 40 €").around(&[inside])), ["Pay 40 €"]);
+        }
+        // Nothing else says what this one is, nor what is in a row.
+        assert_eq!(told(link("").around(&[icon("Delete")])), ["Delete"]);
+        let row = at(FakeElement::new("AXRow").titled("Report 12"), 0.0, 0.0);
+        assert_eq!(told(row.around(&[icon("Delete")])), ["Report 12", "Delete"]);
     }
 
     #[test]
@@ -1034,7 +1075,8 @@ mod tests {
         let focus = focus(&desk.elements(KEEPER), Some("com.bitwarden.desktop")).unwrap();
         let expected = ("AXTextField", "", Some(Hidden::Filled));
         assert_eq!((&*focus.role, &*focus.title, focus.hidden), expected);
-        let here = under(&desk, Scope::App(KEEPER), PANEL.center(), picture()).unwrap();
+        let here = under(&desk, Scope::App(KEEPER), PANEL.center(), picture());
+        let here = here.unwrap().unwrap();
         assert_eq!(
             (here.title.as_deref(), here.hidden),
             (Some("Keeper"), Some(Hidden::Filled))

@@ -4,6 +4,7 @@ use std::iter;
 
 pub use dardo_lines::Button;
 use dardo_lines::keys::{Key, is_modifier};
+use dardo_lines::outline::{Spot, Stroke, by_hand};
 use dardo_lines::{Command, Hold, Point, Verb};
 use dardo_protocol::NotDone;
 
@@ -19,9 +20,14 @@ pub struct Mapping {
 impl Mapping {
     /// The middle of a pixel.
     pub fn to_global(&self, (px, py): Point) -> (f64, f64) {
+        self.between((px as f64, py as f64))
+    }
+
+    /// The same for a place between two of them.
+    fn between(&self, (px, py): Spot) -> (f64, f64) {
         let [x, y, w, h] = self.region;
         let [across, down] = self.frame.map(f64::from);
-        (x + (px as f64 + 0.5) * w / across, y + (py as f64 + 0.5) * h / down)
+        (x + (px + 0.5) * w / across, y + (py + 0.5) * h / down)
     }
 
     /// `[x, y, w, h]` in global points as pixels of the picture.
@@ -86,6 +92,22 @@ fn wheel(pixels: i64) -> i64 {
     -((pixels as f64 / LINE_PX).round_ties_even() as i64)
 }
 
+/// Of a screen, in a second, and how long each of them is in milliseconds.
+const FRAMES: f64 = 60.0;
+const FRAME_MS: u64 = 16;
+
+/// A pen goes down, along the line as fast as a hand, and up.
+fn drawn(stroke: &Stroke, picture: &Mapping) -> Vec<PlannedEvent> {
+    use PlannedEvent::*;
+    let places: Vec<_> = stroke.marks(1.0).iter().map(|mark| picture.between(mark.at)).collect();
+    let hand = by_hand(if stroke.is_dot() { &places[..1] } else { &places }, FRAMES);
+    let go = |(x, y): Spot| MouseMove { x, y };
+    let button = Button::Left;
+    let begins = [go(hand[0]), MouseDown { button }];
+    let goes_on = hand.into_iter().skip(1).flat_map(|at| [Sleep { ms: FRAME_MS }, go(at)]);
+    begins.into_iter().chain(goes_on).chain([MouseUp { button }]).collect()
+}
+
 /// The events of a line that uses the mouse or the keyboard. `picture`: the
 /// one its places are of. `held`: the names of what earlier lines hold. Nothing
 /// for any other line.
@@ -111,6 +133,10 @@ pub fn plan(line: &Command, picture: Option<&Mapping>, held: &[String]) -> Resul
             go(*to)?,
             MouseUp { button: Button::Left },
         ],
+        Verb::Trace(outline) => {
+            let picture = picture.ok_or(NotDone::NoFrameMapping.as_str())?;
+            outline.0.iter().flat_map(|stroke| drawn(stroke, picture)).collect()
+        }
         Verb::Scroll { at, by } => {
             let there = go(*at)?;
             let (right, down) = by.pixels(picture.map_or(0, |picture| picture.frame[1]));
@@ -299,11 +325,32 @@ mod tests {
         assert_eq!(planned("press volumeup+volumeup"), [once(), once()].concat());
         assert_eq!(planned(r#"type "a b""#), [Unicode { text: "a b".into() }]);
         assert!(planned("wait 10").is_empty());
+        let click = [&[place()][..], &left()].concat();
+        assert_eq!(planned("drag \"M640 360ZM640 360Z\""), [&click[..], &click].concat());
+    }
+
+    #[test]
+    fn a_pen_is_as_slow_as_a_hand() {
+        let events = planned("drag \"M0 0L640 0L640 360\"");
+        let places: Vec<_> = events
+            .iter()
+            .filter_map(|event| match event {
+                MouseMove { x, y } => Some((*x, *y)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!((places[0], places.last()), ((100.25, 50.25), Some(&(420.25, 230.25))));
+        let far = |pair: &[(f64, f64)]| (pair[0].0 - pair[1].0).hypot(pair[0].1 - pair[1].1);
+        assert!(places.windows(2).all(|pair| far(pair) < 20.0));
+        let rests = events.iter().filter(|event| **event == Sleep { ms: FRAME_MS }).count();
+        assert_eq!((rests, events.len()), (places.len() - 1, 2 * places.len() + 1));
+        assert_eq!(events.last(), Some(&MouseUp { button: Button::Left }));
     }
 
     #[test]
     fn only_a_place_needs_its_picture() {
         assert_eq!(plan(&line("click 1 1"), None, &[]), Err("no_frame_mapping"));
+        assert_eq!(plan(&line("drag \"M1 1Z\""), None, &[]), Err("no_frame_mapping"));
         assert_eq!(plan(&line("press a"), None, &[]), Ok(vec![down("a"), up("a")]));
     }
 

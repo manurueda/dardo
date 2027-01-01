@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## Qué le puedes decir
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="Una grabación real, en inglés. Una voz de ordenador dice «Dibújame una jirafa». El puntero coge el pincel de JS Paint, dibuja la jirafa línea a línea y le echa los colores. Los 7,6 segundos que Claude pensó antes están cortados" width="38%"></picture>
 
 «Abre Notas»
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 «Cada 10 minutos, mira si ha escrito Ana»
 
-«Cancela»
+«Dibújame una jirafa»
 
-<br clear="both">
+«Cancela»
 
 <details>
 <summary>Más cosas que decirle, y lo que hace Dardo</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 Entiende 14 idiomas. «Abre Notas», «baja» y «pulsa Guardar» van al instante en todos ellos. [Todo lo que entiende](../../docs/REFERENCE.md#what-you-can-say) (en inglés).
+
+<br clear="both">
 
 ## Lo que te llevas
 
@@ -173,7 +175,7 @@ Desde tu última palabra hasta que dice que está hecho. En páginas nuestras: n
 
 **Está hecho para Claude.** Todo lo que has visto arriba se hizo con él, y lo que le pides cuenta para los límites de tu plan. Puede pensar [otro modelo](#models), pero todavía no se ha probado ninguno con una cuenta o una clave de verdad. Uno pequeño, en un ordenador sin tarjeta gráfica, hizo una orden de tres pasos y ninguna de otras cinco.
 
-**Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux es al revés.
+**Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux puedes hacer las dos cosas.
 
 <a id="install"></a>
 
@@ -253,7 +255,7 @@ La segunda línea te pide la clave y la guarda en el llavero, sin enseñarla. La
 | Tienes | `dardo use` | Hace falta |
 |---|---|---|
 | Un plan de Claude | `claude-code` | [Claude Code](https://code.claude.com), que la app te consigue |
-| Un plan de ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), con la sesión iniciada |
+| Un plan de ChatGPT | `chatgpt` | La [aplicación de ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con la sesión iniciada |
 | Un modelo tuyo | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modelo que vea imágenes, con una longitud de contexto de 20.000 o más. Con Ollama se encarga Dardo |
 | Una clave de API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La clave, que te pide Dardo |
 
@@ -275,7 +277,7 @@ De los modelos abiertos de Ollama, Dardo prefiere `qwen3-vl:4b-instruct`. Un mod
 | 👀 **Ve** | Una imagen de la pantalla, y lo que macOS dice que hay en ella |
 | 🖱️ **Actúa** | Clics y teclas de verdad. Un clic tarda 2 ms |
 | 🔁 **Comprueba** | Un paso cuenta como hecho cuando la app lo muestra: el texto está en su campo, la pestaña se ha cerrado |
-| 🦀 **Es** | Un programa en Rust, de 57 MB. Sin servidor, sin cuenta y sin puertos abiertos |
+| 🦀 **Es** | Un programa en Rust, de 59 MB. Sin servidor, sin cuenta y sin puertos abiertos |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md) (en inglés) sigue una petición por todo ese camino, milisegundo a milisegundo.
 
@@ -354,7 +356,7 @@ Es Dardo. Su luz dice si te está oyendo. Para esconderla hasta que tenga algo q
 <details>
 <summary><b>¿Hay uno para Windows o Linux?</b></summary>
 
-Hay una primera versión de prueba para los dos, en un terminal: le escribes, y todavía no tiene voz. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú](../../docs/preview.md) (en inglés).
+Hay una primera versión de prueba para los dos, en un terminal: le hablas o le escribes, y te contesta por escrito. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú](../../docs/preview.md) (en inglés).
 
 </details>
 

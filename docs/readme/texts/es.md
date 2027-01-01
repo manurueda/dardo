@@ -161,6 +161,9 @@ Mira él solo, y te avisa cuando ha escrito
 ## say.again.2.does
 Espera, y te dice cómo ha ido
 
+## say.draw
+«Dibújame una jirafa»
+
 ## say.keep
 Guardar
 
@@ -536,7 +539,7 @@ Un paso cuenta como hecho cuando la app lo muestra: el texto está en su campo, 
 Es
 
 ## inside.is.with
-Un programa en Rust, de 57 MB. Sin servidor, sin cuenta y sin puertos abiertos
+Un programa en Rust, de 59 MB. Sin servidor, sin cuenta y sin puertos abiertos
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) (en inglés) sigue una petición por todo ese camino, milisegundo a milisegundo.
@@ -549,6 +552,9 @@ Una grabación real. Una voz de ordenador dice «Dile a Ana que llego diez minut
 
 ## cart.shows
 Una grabación real. Una voz de ordenador dice «Mete en el carrito el más barato que llegue mañana», y 2,1 segundos después de la última palabra el hervidor que toca, de seis que hay, ya está en el carrito. Dardo dice: Añadido al carrito el Faro, 27,50 €
+
+## giraffe.shows
+Una grabación real, en inglés. Una voz de ordenador dice «Dibújame una jirafa». El puntero coge el pincel de JS Paint, dibuja la jirafa línea a línea y le echa los colores. Los 7,6 segundos que Claude pensó antes están cortados
 
 ## speed.clock
 A velocidad real, en una sola toma cada uno, en un MacBook con M3 Max. Desde la última palabra hasta el final: 1,4 y 2,1 segundos. Habla una voz de ordenador, y el chat y la tienda son inventados.
@@ -597,7 +603,7 @@ Sus límites
 
 **Está hecho para Claude.** Todo lo que has visto arriba se hizo con él, y lo que le pides cuenta para los límites de tu plan. Puede pensar [otro modelo](#models), pero todavía no se ha probado ninguno con una cuenta o una clave de verdad. Uno pequeño, en un ordenador sin tarjeta gráfica, hizo una orden de tres pasos y ninguna de otras cinco.
 
-**Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux es al revés.
+**Solo le puedes hablar.** No hay dónde escribirle. En Windows y Linux puedes hacer las dos cosas.
 
 ## install.title
 Instalarlo
@@ -668,7 +674,7 @@ Un plan de Claude
 Un plan de ChatGPT
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), con la sesión iniciada
+La [aplicación de ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con la sesión iniciada
 
 ## models.own
 Un modelo tuyo
@@ -715,7 +721,7 @@ Preguntas
 
 **¿Por qué me sigue una segunda flecha junto al puntero?** Es Dardo. Su luz dice si te está oyendo. Para esconderla hasta que tenga algo que decir, desactiva **Mostrar la flecha junto al ratón** en los ajustes.
 
-**¿Hay uno para Windows o Linux?** Hay una primera versión de prueba para los dos, en un terminal: le escribes, y todavía no tiene voz. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú]({root}docs/preview.md) (en inglés).
+**¿Hay uno para Windows o Linux?** Hay una primera versión de prueba para los dos, en un terminal: le hablas o le escribes, y te contesta por escrito. Nadie nos ha contado todavía qué tal va en su propio ordenador. [Puedes estrenarla tú]({root}docs/preview.md) (en inglés).
 
 ## privacy.title
 Privacidad

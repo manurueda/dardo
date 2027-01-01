@@ -48,6 +48,9 @@ pub struct Verdict {
     /// The element the line acts on, if anybody knows, and of two the one
     /// that made it ask.
     pub target: Option<Arc<Element>>,
+    /// What stands on something that [its app does not name](Element::is_boxed), when that does not say what it does:
+    /// "Go on". Whoever reads of it hears that, and to the rules it has no name: `target` is `None`.
+    pub reads: Option<Arc<Element>>,
     /// It acts in a window of Dardo itself, and that was checked.
     pub own: bool,
     /// All that it lands on is a text that they keep, such as a script in an editor. Nothing runs there what it types.
@@ -65,6 +68,8 @@ pub struct Verdict {
     pub pays_nothing: bool,
     /// Nobody else hears of it, so "don't publish it yet" is not about this one.
     pub tells_nobody: bool,
+    /// It goes to the program in a terminal whose box takes it, as somebody has seen: a list is no command there.
+    pub is_in_a_box: bool,
     /// All that it does is to send their own words to an AI, in a chat that nobody else reads.
     pub is_for_an_ai: bool,
     /// It runs a command that they said not to run.
@@ -83,6 +88,9 @@ pub struct Verdict {
     pub gone: bool,
     /// It is there to send what is written, and that has to leave its field.
     pub sends: bool,
+    /// Its name says that it sends, or the same press would if nobody could name it. Of what
+    /// [its app does not call a button](Element::is_boxed), also when nobody knows all that it does.
+    pub may_send: bool,
     /// What they said to the question, when it was neither a yes nor a no.
     pub instead: Option<String>,
     /// Of one that is denied: they asked for less than that. Only the model hears
@@ -112,7 +120,7 @@ impl Verdict {
 
     /// It sends something, as far as anybody can tell.
     pub(crate) fn does_send(&self) -> bool {
-        self.does.as_ref().is_some_and(|does| does.contains(&Effect::Sends))
+        self.may_send || self.does.as_ref().is_some_and(|does| does.contains(&Effect::Sends))
     }
 
     /// The same, and somebody gets it: nobody does in a search or a terminal.
@@ -130,7 +138,7 @@ impl Verdict {
 
     /// What nobody can take back once this line has run, as far as anybody knows. Nobody gets what one looks for.
     pub fn for_good(&self) -> Effects {
-        let is_looked_for = || self.target.as_deref().is_some_and(is_search);
+        let is_looked_for = || self.known().is_some_and(is_search);
         let deletes = |does: &Effects| does.contains(&Effect::Deletes);
         let all = [
             (Effect::Sends, self.sends || self.does_send() && !is_looked_for()),
@@ -173,6 +181,7 @@ impl Verdict {
             backend: String::new(),
             fast: false,
             target: None,
+            reads: None,
             own: false,
             kept: false,
             may_run: None,
@@ -181,6 +190,7 @@ impl Verdict {
             has_its_yes: false,
             pays_nothing: false,
             tells_nobody: false,
+            is_in_a_box: false,
             is_for_an_ai: false,
             unwanted: None,
             let_go: false,
@@ -189,6 +199,7 @@ impl Verdict {
             moved: 0,
             gone: false,
             sends: false,
+            may_send: false,
             instead: None,
             unasked: false,
             lands_on: vec![],
@@ -241,6 +252,7 @@ impl Verdict {
         if let Some(does) = &mut self.does {
             does.remove(&Effect::Sends);
         }
+        self.may_send = false;
         self
     }
 
@@ -265,9 +277,20 @@ impl Verdict {
         }
     }
 
+    /// What the line acts on, where its app says itself what that is: only of that is a name a reason to ask less. See
+    /// [`Element::is_boxed`].
+    pub(crate) fn known(&self) -> Option<&Element> {
+        self.target.as_deref().filter(|on| !on.is_boxed)
+    }
+
+    /// What the line acts on, for whoever reads of it.
+    pub fn shown(&self) -> Option<&Element> {
+        self.target.as_deref().or(self.reads.as_deref())
+    }
+
     /// The app's name for what the line acts on, in quotes: `"Send"`.
     pub fn on(&self) -> Option<String> {
-        self.target.as_deref().map(name)
+        self.shown().map(name)
     }
 
     /// `other` when it is stricter, with what judged this one. When both ask,

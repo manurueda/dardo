@@ -30,6 +30,11 @@ impl Fit {
         is_inexact: false,
         share: Share::Whole,
     };
+
+    /// No letter of it is wrong.
+    pub fn is_exact(self) -> bool {
+        !self.is_inexact
+    }
 }
 
 /// These are for a model that has to say it more clearly.

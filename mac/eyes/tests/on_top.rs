@@ -76,9 +76,15 @@ mod on_top {
             [of.title.as_deref(), of.label.as_deref()]
         }
 
-        fn is_pressed_there(&self, element: &AxElement) -> bool {
+        /// What a click in the middle of it would press.
+        fn pressed(&self, element: &AxElement) -> Option<AxElement> {
             let pressed = under(self.desk, self.scope, self.middle(element), self.picture);
-            pressed.is_some_and(|pressed| Self::names(&pressed) == Self::names(element))
+            pressed.ok().flatten()
+        }
+
+        fn is_pressed_there(&self, element: &AxElement) -> bool {
+            self.pressed(element)
+                .is_some_and(|pressed| Self::names(&pressed) == Self::names(element))
         }
 
         fn press(&self, at: Point) {
@@ -114,10 +120,7 @@ mod on_top {
             println!("{} icons in the menu bar", icons.len());
             // The one of the Control Center says for a while that the screen was recorded, and that can end between two looks.
             while let Some(icon) = icons.iter().find(|icon| !self.is_pressed_there(icon)) {
-                let (now, pressed) = (
-                    self.icons(),
-                    under(self.desk, self.scope, self.middle(icon), self.picture),
-                );
+                let (now, pressed) = (self.icons(), self.pressed(icon));
                 assert_ne!(now, icons, "a click on {icon:?} presses {pressed:?}");
                 println!("another name: {:?}", icon.title);
                 icons = now;

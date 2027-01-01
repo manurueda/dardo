@@ -2,7 +2,7 @@
 //! Whoever thinks goes on until the other one has said a word.
 
 use dardo_app::{Brings, Thinks, View, Wish};
-use dardo_providers::{Pick, Provider, Trouble, Where};
+use dardo_providers::{Offer, Pick, Provider, Trouble, Where};
 
 use crate::own::Own;
 
@@ -54,10 +54,24 @@ pub struct Whom {
     pub asks: bool,
 }
 
+fn offer<'a>(view: &'a View, provider: &Provider) -> Option<&'a Offer> {
+    view.offers.iter().find(|offer| offer.provider.id == provider.id)
+}
+
 /// What is missing for somebody, as far as the app has looked.
 pub fn lacks(view: &View, provider: &Provider) -> Option<Trouble> {
-    let offer = view.offers.iter().find(|offer| offer.provider.id == provider.id)?;
-    offer.trouble(Where::Here)
+    offer(view, provider)?.trouble(Where::Here)
+}
+
+/// The same, and only they can bring it. An app that is closed is opened for them.
+pub fn waits_for_them(view: &View, provider: &Provider) -> bool {
+    let opens = offer(view, provider).and_then(Offer::closed) == Some(true);
+    !opens && lacks(view, provider).is_some()
+}
+
+/// Its program is on this Mac, and does not run.
+pub fn is_closed(view: &View, provider: &Provider) -> bool {
+    offer(view, provider).and_then(Offer::closed).is_some()
 }
 
 /// What is on its way for them, or did not come.
@@ -163,13 +177,6 @@ impl Own {
         }
         let give = |pick: &mut Pick| std::mem::replace(&mut pick.address, address.clone());
         self.give(&address, give, taken);
-    }
-
-    pub fn give_model(&mut self, model: String, taken: u32) {
-        if let Some(pick) = self.wanted().filter(|_| !model.is_empty()) {
-            pick.model = model;
-            self.try_it(taken);
-        }
     }
 
     /// `puts`: into what they gave, and hands back what stood there.

@@ -1051,6 +1051,7 @@ async fn a_click_nobody_can_name_is_judged_by_what_they_said() {
         ("show me the calendar", 0),
     ] {
         let (world, live) = world(json!({"mode": "drive", "capabilities": ["ax.at"]}), judged_by_words());
+        world.app.there.replace(Some(Value::Null));
         world.app.says_yes.set(true);
         let desk = desk(&world, &live).await;
         desk.tell(heard(says, false));
@@ -1540,7 +1541,7 @@ async fn a_yes_to_another_question_on_a_card_lifts_none_either() {
 }
 
 /// Each reply of the model begins anew, and still it knows what it has pressed. What they ask
-/// for next pays as before.
+/// for next can be the same for an hour.
 #[tokio::test(flavor = "local", start_paused = true)]
 async fn nobody_pays_twice_in_a_conversation() {
     let terms = json!({"mode": "drive", "pays": true, "capabilities": ["countdown", "ax.at"]});
@@ -1552,12 +1553,14 @@ async fn nobody_pays_twice_in_a_conversation() {
         "I have pressed “Buy” already, and I can't tell whether it was paid. Buy it? Say “yes, pay”",
         false,
     );
-    for (says, looks_first, summary) in [
-        (Some("buy the ticket to Rome"), false, by_itself),
-        (None, true, asks),
-        (Some("again"), true, asks),
-        (Some("buy the ticket to Oslo"), false, by_itself),
+    for (minutes, says, looks_first, summary) in [
+        (0, Some("buy the ticket to Rome"), false, by_itself),
+        (0, None, true, asks),
+        (0, Some("again"), true, asks),
+        (0, Some("buy the ticket to Oslo"), false, asks),
+        (61, Some("buy the ticket to Oslo"), false, by_itself),
     ] {
+        sleep(Duration::from_secs(60 * minutes)).await;
         says.into_iter().for_each(|says| desk.tell(heard(says, false)));
         let turn = desk.take_turn().unwrap();
         if looks_first {
@@ -1572,7 +1575,7 @@ async fn nobody_pays_twice_in_a_conversation() {
         desk.answer("yes, pay", desk.question().as_ref());
         assert!(buys.await.unwrap().ran());
     }
-    assert_eq!(world.app.lines().len(), 4);
+    assert_eq!(world.app.lines().len(), 5);
 }
 
 /// They read it, so the voice says nothing of it.

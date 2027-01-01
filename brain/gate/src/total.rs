@@ -355,15 +355,18 @@ pub fn is_worth(one: &str, other: &str) -> bool {
     is_as_much(one, other) || cents(one).zip(cents(other)).is_some_and(|(one, other)| one == other)
 }
 
-/// "84.20" is as much as "$84.20", and "100" as much as "100,00 €".
+/// "84.20" is as much as "$84.2", and "100" as much as "100,00 €".
 fn cents(sum: &str) -> Option<u64> {
     static HAS_CENTS: LazyLock<Regex> = LazyLock::new(|| build(r"[.,]\d\d[^\d]*$"));
+    static HAS_TENTHS: LazyLock<Regex> = LazyLock::new(|| build(r"[.,]\d[^\d]*$"));
     let digits: String = sum.chars().filter(char::is_ascii_digit).collect();
     let whole: u64 = digits.parse().ok()?;
-    match HAS_CENTS.is_match(sum) {
-        true => Some(whole),
-        false => whole.checked_mul(100),
-    }
+    let times = match sum {
+        _ if HAS_CENTS.is_match(sum) => 1,
+        _ if HAS_TENTHS.is_match(sum) => 10,
+        _ => 100,
+    };
+    whole.checked_mul(times)
 }
 
 /// All of it is one of the names, with the sum or without it.
@@ -561,6 +564,20 @@ mod tests {
         let mut listed = shop("", &texts);
         listed.push(button.clone());
         total(&listed, &button).map(str::to_owned)
+    }
+
+    #[test]
+    fn a_sum_can_be_written_in_many_ways() {
+        for (one, other, is_as_much) in [
+            ("18,40 €", "€18.40", true),
+            ("€62.5", "62,50 €", true),
+            ("100", "100,00 €", true),
+            ("1.250 €", "1,250.00 EUR", true),
+            ("€62.5", "€625", false),
+            ("€62.5", "€62.05", false),
+        ] {
+            assert_eq!(is_worth(one, other), is_as_much, "{one} and {other}");
+        }
     }
 
     #[test]

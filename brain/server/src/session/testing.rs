@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
-use dardo_data::{Entry, KeptRepeats, Record};
+use dardo_data::{Entry, KeptRepeats, LastPayment, Record};
 use dardo_kernel::connection::Message;
 use dardo_kernel::model::{Space, System};
 use dardo_kernel::speech::Samples;
@@ -63,6 +63,9 @@ pub struct FakeServices {
     pub finder: RefCell<Option<Finder>>,
     /// The list that each of them is to work from.
     pub lists: RefCell<Vec<Option<Listed>>>,
+    /// Whom it was to open, if they are closed, and how long that takes.
+    pub opened: RefCell<Vec<String>>,
+    pub opens_in: Cell<Duration>,
     /// The specs it was asked for.
     pub asked: RefCell<Vec<String>>,
     pub tokens: watch::Sender<Tokens>,
@@ -87,6 +90,8 @@ impl FakeServices {
             call: Rc::default(),
             finder: RefCell::default(),
             lists: RefCell::default(),
+            opened: RefCell::default(),
+            opens_in: Cell::default(),
             asked: RefCell::default(),
             tokens: watch::Sender::default(),
             asks_limits: Cell::default(),
@@ -110,6 +115,11 @@ impl Services for FakeServices {
             model,
             until: Instant::now() + self.starts_in.get(),
         }))
+    }
+
+    fn opens<'a>(&'a self, spec: &'a str) -> LocalBoxFuture<'a, ()> {
+        self.opened.borrow_mut().push(spec.to_owned());
+        Box::pin(sleep(self.opens_in.get()))
     }
 
     /// As in the program, the offline words are nobody to ask.
@@ -155,6 +165,10 @@ impl Services for FakeServices {
 
     fn repeats(&self) -> Rc<KeptRepeats> {
         self.repeats.clone()
+    }
+
+    fn last_payment(&self) -> Rc<LastPayment> {
+        Rc::new(LastPayment::in_folder(self.data.path()))
     }
 
     fn tokens(&self) -> watch::Receiver<Tokens> {
@@ -309,7 +323,7 @@ pub struct App {
     pub takes: Cell<Duration>,
     pub draws_in: Cell<Duration>,
     /// What it says is at every place, and what has the keys. `None`: it does
-    /// not answer.
+    /// not answer. Null: nothing is there.
     pub there: RefCell<Option<Value>>,
     /// What was there at first is no longer, as when its page has closed.
     pub gone: Cell<bool>,
@@ -329,6 +343,8 @@ pub struct App {
     pub apps: RefCell<Vec<&'static str>>,
     /// How long it takes to say so.
     pub tells_in: Cell<Duration>,
+    /// How much longer for all but what is at a place: a list of a long page.
+    pub lists_in: Cell<Duration>,
     /// What a line opens does not come to the front.
     pub stays_behind: Cell<bool>,
     /// The gray of an app that it is to show by itself. `None`: that has no window.
@@ -381,7 +397,7 @@ impl App {
         self.next_frame(&self.place.screen.ring.newest().unwrap().jpeg);
     }
 
-    fn next_frame(&self, jpeg: &[u8]) {
+    pub fn next_frame(&self, jpeg: &[u8]) {
         let n = self.frames.get() + 1;
         self.frames.set(n);
         self.place.screen.show(f64::from(n), n, jpeg).unwrap();
@@ -461,7 +477,13 @@ impl App {
                 self.place.client.listed(serde_json::from_value(told).unwrap());
             } else if kind == "ax.query" {
                 sleep(self.tells_in.get()).await;
-                let one = |element: &RefCell<Option<Value>>| element.borrow().clone().map(|element| vec![element]);
+                if data["at"].is_null() {
+                    sleep(self.lists_in.get()).await;
+                }
+                let one = |element: &RefCell<Option<Value>>| {
+                    let told = element.borrow().clone()?;
+                    Some(if told.is_null() { vec![] } else { vec![told] })
+                };
                 let elements = match data["opens"].as_str() {
                     Some(name) => {
                         let id = |app: &&str| match app.split_once(": ") {
@@ -636,10 +658,18 @@ impl World {
         self
     }
 
+    /// They have started Dardo anew, or chosen another AI for it: a session after that one, with what is kept in files.
+    pub fn after(before: &World, asked: Value, config: Config) -> World {
+        World::of(asked, before.services.clone(), config, true).shown()
+    }
+
     fn build(asked: Value, model: Rc<dyn Model>, config: Config, ours: bool) -> World {
+        World::of(asked, Rc::new(FakeServices::with(model)), config, ours)
+    }
+
+    fn of(asked: Value, services: Rc<FakeServices>, config: Config, ours: bool) -> World {
         let home = tempfile::tempdir().unwrap();
         let variable = ("HOME".to_owned(), home.path().to_str().unwrap().to_owned());
-        let services = Rc::new(FakeServices::with(model));
         // One that needs no key, unless the test names another.
         let provider = match config.provider == Config::default().provider {
             true => "claude-code:m".into(),
@@ -690,6 +720,7 @@ impl World {
             clicked: RefCell::default(),
             apps: RefCell::default(),
             tells_in: Cell::default(),
+            lists_in: Cell::default(),
             at_work: RefCell::default(),
             silent: RefCell::default(),
             says_yes: Cell::default(),

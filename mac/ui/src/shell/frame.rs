@@ -3,6 +3,7 @@
 use std::cell::{Cell, OnceCell};
 use std::time::Instant;
 
+use dardo_stage::Text;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyClass, AnyObject, NSObject, ProtocolObject};
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
@@ -105,6 +106,10 @@ impl Watcher {
     pub fn closes(&self) {
         if self.ivars().is_open.replace(false) {
             self.ivars().closed.set(Some(Instant::now()));
+            // The box opens many times a day. In a window they delete what it says.
+            if !self.ivars().is_fleeting {
+                Text::forget();
+            }
             (self.ivars().moved)();
         }
     }
@@ -147,6 +152,77 @@ impl Watcher {
     }
 }
 
+/// Around who has the keyboard: a page dissolves towards its edges.
+const CLEAR: f64 = 42.0;
+
+define_class!(
+    /// Tab leads to what lies further down, too, and the page goes there with it.
+    // SAFETY: it calls the originals of the methods that it changes.
+    #[unsafe(super(NSWindow))]
+    #[thread_kind = MainThreadOnly]
+    struct Followed;
+
+    impl Followed {
+        #[unsafe(method(selectNextKeyView:))]
+        fn goes_on(&self, sender: Option<&AnyObject>) {
+            if let Some(page) = self.has_nobody() {
+                return self.selectKeyViewFollowingView(&page);
+            }
+            // SAFETY: with what it was called with.
+            let () = unsafe { msg_send![super(self), selectNextKeyView: sender] };
+            self.follow();
+        }
+
+        #[unsafe(method(selectPreviousKeyView:))]
+        fn goes_back(&self, sender: Option<&AnyObject>) {
+            if let Some(page) = self.has_nobody() {
+                return self.selectKeyViewPrecedingView(&page);
+            }
+            // SAFETY: with what it was called with.
+            let () = unsafe { msg_send![super(self), selectPreviousKeyView: sender] };
+            self.follow();
+        }
+
+        #[unsafe(method(selectKeyViewFollowingView:))]
+        fn goes_on_from(&self, view: &NSView) {
+            // SAFETY: with what it was called with.
+            let () = unsafe { msg_send![super(self), selectKeyViewFollowingView: view] };
+            self.follow();
+        }
+
+        #[unsafe(method(selectKeyViewPrecedingView:))]
+        fn goes_back_from(&self, view: &NSView) {
+            // SAFETY: with what it was called with.
+            let () = unsafe { msg_send![super(self), selectKeyViewPrecedingView: view] };
+            self.follow();
+        }
+    }
+);
+
+impl Followed {
+    /// Who has the keyboard.
+    fn writer(&self) -> Option<Retained<NSView>> {
+        self.firstResponder()?.downcast().ok()
+    }
+
+    /// Whoever had it is gone with their page: this is where Tab begins then.
+    fn has_nobody(&self) -> Option<Retained<NSView>> {
+        match self.writer() {
+            Some(_) => None,
+            None => self.contentView(),
+        }
+    }
+
+    fn follow(&self) {
+        if let Some(view) = self.writer() {
+            let NSRect { mut origin, mut size } = view.bounds();
+            origin.y -= CLEAR;
+            size.height += 2.0 * CLEAR;
+            view.scrollRectToVisible(NSRect::new(origin, size));
+        }
+    }
+}
+
 /// AppKit takes a window that cannot be made small for a dialog, and whoever
 /// hears what is in it would hear each of its buttons as an answer.
 pub fn asks_nothing(window: &NSWindow) {
@@ -165,15 +241,15 @@ impl Frame {
         // SAFETY: an ordinary window, which `Retained` releases, and not the
         // one who closes it.
         let window = unsafe {
-            let window = NSWindow::initWithContentRect_styleMask_backing_defer(
-                NSWindow::alloc(mtm),
-                NSRect::new(NSPoint::ZERO, content.frame().size),
-                NSWindowStyleMask::Titled | NSWindowStyleMask::Closable | NSWindowStyleMask::FullSizeContentView,
-                NSBackingStoreType::Buffered,
-                true,
-            );
+            let window: Retained<Followed> = msg_send![
+                super(Followed::alloc(mtm).set_ivars(())),
+                initWithContentRect: NSRect::new(NSPoint::ZERO, content.frame().size),
+                styleMask: NSWindowStyleMask::Titled | NSWindowStyleMask::Closable | NSWindowStyleMask::FullSizeContentView,
+                backing: NSBackingStoreType::Buffered,
+                defer: true,
+            ];
             window.setReleasedWhenClosed(false);
-            window
+            window.into_super()
         };
         // Its page says what it is about.
         window.setTitle(&NSString::from_str(title));
@@ -193,6 +269,8 @@ impl Frame {
         window.setBackgroundColor(Some(&NSColor::clearColor()));
         window.setContentView(Some(&pane(ROUND, content, mtm)));
         asks_nothing(&window);
+        // Pages come and go in it, and Tab goes where they are now.
+        window.setAutorecalculatesKeyViewLoop(true);
         window.center();
         let watcher = Watcher::new(false, moved, mtm);
         window.setDelegate(Some(ProtocolObject::from_ref(&*watcher)));

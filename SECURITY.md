@@ -71,14 +71,15 @@ What counts, above all:
   thing: after "send it to Ana", a step that sends something else runs too. With
   Live on, whoever the microphone hears can ask for something, but not while you
   are on a call on this Mac.
-- **Who reads what you ask an AI.** With **Send messages** off, your own words go to an AI in
-  your browser without a question [when nobody else reads that chat](docs/REFERENCE.md#what-you-ask-an-ai).
-  Dardo tells that from the address, and from what stands around the field, never from what
-  the page says of itself. A chat of yours in a shared project of Claude has the address of any
-  other and goes out as they do: its makers say that nobody else in the project reads it. Dardo
-  does not know who else uses your account, nor what your company can read of a plan that it
-  pays for, and an extension of your browser can change any page. Once one of these pages looks
-  different, it asks again until somebody has looked at it.
+- **Who reads what you ask an AI.** With **Send messages** off, your own words go to an AI in your
+  browser without a question [when nobody else reads that chat](docs/REFERENCE.md#what-you-ask-an-ai).
+  Dardo tells that from the address, and from what stands around the field, never from what the page
+  says of itself. A chat of yours in a shared project of Claude has the address of any other and goes
+  out as they do: its makers say that nobody else in the project reads it. So does one with Claude or
+  Gemini that you shared by a link: their makers say that whoever has the link does not read later
+  words, with Claude until you update it. Dardo does not know who else uses your account, nor what your
+  company can read of a plan that it pays for, and an extension of your browser can change any page.
+  Once one of these pages looks different, it asks again until somebody has looked at it.
 - **Buttons without a name.** Many have none, and nobody can say what a press on one
   does. With **Send messages** off, Dardo looks first whether something is there that
   could go out: a text that it wrote, a message that you have begun or, once you asked
@@ -88,6 +89,18 @@ What counts, above all:
   did not speak of sending. An app that lists its buttons and not its box for a message
   looks as if nothing were there. With **Send messages** on it asks about none of them,
   unless you said not to send what it wrote.
+- **A page that has just opened.** On Windows and Linux a browser shows a page before it
+  tells other programs what is on it. Dardo waits for that before it presses there, up to
+  five seconds, and then asks you, whatever you have turned on. So it does with an app that
+  gives no answer. On Linux, apps that are built on Chrome tell nothing of their pages at all.
+  There it presses at a place without a question, also where a button pays.
+- **The same button in every row.** Before Dardo deletes, sends or pays, it compares what
+  stands beside the button with what the AI saw there. When a list has moved since, it
+  presses nothing, and the AI looks again. It compares pictures: it cannot tell rows that
+  look the same, nor see a list that moves in the last moment before the press, less than
+  half a second. When the button is in a toolbar, it does not see that you chose another
+  row meanwhile. With a voice service, which sees the screen all the time, it compares
+  nothing.
 - **Words that it missed.** Dardo can hear that you said something and not know what, or
   hear a "no" and not know to what. What you had asked for goes on then, and it asks
   before the next thing that sends, deletes, pays, closes or saves, and before it
@@ -111,6 +124,13 @@ What counts, above all:
   not count. It knows nothing of a call on a phone beside your Mac: mute it for that.
   Where others talk beside you, choose "Hold ⌃ to talk" under "Voice" in the settings:
   the microphone is closed until you do. Whoever talks at that moment is heard with you.
+  On Windows and Linux the microphone is open for as long as Dardo's terminal is, once you
+  have said yes to it. There Control twice only mutes it, because other programs have those
+  keys, too: to be heard again you type `unmute`, or keep Control down the second time, for
+  that long. On Wayland Control does nothing: Super+Enter mutes it, and lets it hear you
+  again. With the keys down it hears you for two minutes at most, because a desktop may
+  not say that they went up. It can take three seconds until it knows of a call, the
+  words go to whoever thinks, and `--stt off` never opens the microphone.
 - **Your silence.** What you did not ask for is on the screen for three seconds, or as
   many as you chose in the settings, and then it happens, unless you say anything but a
   yes or thanks. With "At once" in its place it just happens, and so it does once you
@@ -151,22 +171,30 @@ What counts, above all:
   costs something else by then. Of an app that says nothing of its buttons it can only
   compare the picture. With **Pay** turned on in the settings, what you asked it to pay
   happens after three seconds, or as many as you chose, unless you say anything but a
-  yes. With "Ask me" that switch does not count. Dardo knows that something costs money
-  by the words of the button and of the question around it, and by what you asked for: a
-  button that hides that it pays, in a request that never spoke of money, looks like any
-  other. When you told it of money and did not ask it to pay, as in "where can I buy
-  tickets?", it looks at the window, too. A button that says neither that it agrees to
-  something nor that it orders, sends or signs it goes without that yes there, unless a
-  price, a basket or a card is in sight or Dardo cannot read the window. A price that you
-  would have to scroll to is not in sight. What it costs is read from the button and its
-  question, and not from the rest of the page: look at the total yourself. What it writes
-  for you in a chat, a mail or a note, or to a program in a terminal, pays nothing by
-  itself, and sending it does not either: an agent that reads it there and can pay has to
-  ask you. A command in a terminal can pay, so it waits for that yes once you spoke of
-  money, and so does a plain yes that Dardo would give to a program that wants to pay.
-  Once you asked it to buy something, all that it answers in a chat or on a page waits for
-  that yes, unless they are your own words. What it answers a program in a terminal, or
-  one that you told it to talk to, does not: that program could take it for a yes.
+  yes. For an hour whatever can be the same payment once more waits for your yes all the
+  same. Dardo tells by the sum, the button, who gets it and your words, and by what the
+  model read on the page. When it closes, and when you choose another AI for it, it
+  forgets them and keeps only when the last one was: for the rest of that hour each
+  payment waits for your yes. With "Ask me" that switch does not count.
+  Dardo knows that something costs money by the words of the button
+  and of the question around it, and by what you asked for: a button that hides that it
+  pays, in a request that never spoke of money, looks like any other. When you told it of
+  money and did not ask it to pay, as in "where can I buy tickets?", it looks at the
+  window, too. A button that says neither that it agrees to something nor that it orders,
+  sends or signs it goes without that yes there, unless a price, a basket or a card is in
+  sight or Dardo cannot read the window. A price that you would have to scroll to is not
+  in sight. What it costs is read from the button and its question, and not from the rest
+  of the page: look at the total yourself. What it writes for you in a chat, a mail or a
+  note, or to a program in a terminal, pays nothing by itself, and sending it does not
+  either: an agent that reads it there and can pay has to ask you. A command in a terminal
+  can pay, so it waits for that yes once you spoke of money. A list, or a line that is no
+  sentence, counts as one, unless Dardo sees the box of Claude Code there, which reads it
+  as a text. What you dictated is yours while each whole sentence of yours is in it: one
+  that lost its "if" waits. So does a plain yes that Dardo would give to a program that
+  wants to pay. Once you asked it to buy something, all that it answers in a chat or on a
+  page waits for that yes, unless they are your own words. What it answers a program in a
+  terminal, or one that you told it to talk to, does not: that program could take it for a
+  yes.
 - **One yes for what repeats.** "Every 10 minutes ask Marta how it is going" asks you
   once, and then sends while nobody looks. It asks that only where all of the question
   stands on its card. With a message that is too long for it, and with each command in a
@@ -227,6 +255,8 @@ What counts, above all:
   counted or lack a number.
   No report has one. Only you can read these files, and so can a program that runs as
   you.
+- **What Codex keeps.** With a ChatGPT plan, Dardo takes Codex 0.162 or newer. An older one keeps what you
+  said and the picture of the screen in a log of its own, `~/.codex/logs_2.sqlite`, for ten days.
 - **Your recordings.** "Record my voice, for 7 days" in the settings is off until
   you turn it on. Then the sound of what you say lies on your disk, with the words
   that were understood: also a password that you say aloud, and what others say near

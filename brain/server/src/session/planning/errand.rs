@@ -1,6 +1,7 @@
 //! A request that a model does as it does things in Live: it writes the whole
 //! way at once, and looks again only where it has to.
 
+use std::convert::Infallible;
 use std::rc::{Rc, Weak};
 
 use dardo_kernel::job::unless;
@@ -10,7 +11,7 @@ use dardo_live::{Answer, Errand, Past, Reaches, for_ears, for_space, instruction
 use dardo_planner::{Briefing, Outcome};
 use dardo_protocol::{Label, Mode};
 use futures_util::StreamExt;
-use futures_util::future::{LocalBoxFuture, join};
+use futures_util::future::{LocalBoxFuture, join, pending};
 use futures_util::stream::LocalBoxStream;
 use tokio::sync::mpsc::unbounded_channel;
 use tokio::sync::oneshot;
@@ -23,6 +24,18 @@ use crate::session::spoken::Spoken;
 use crate::session::workplace::{Cut, cut};
 
 impl Planning {
+    /// Has one started for as long as the session goes on, and another one as soon as the user chooses that.
+    pub async fn stays_ready(&self) -> Infallible {
+        loop {
+            // Before that one starts, so that nothing they choose meanwhile is missed.
+            let mut news = self.place.config.chosen.follow();
+            self.get_ready().await;
+            if news.changed().await.is_err() {
+                pending().await
+            }
+        }
+    }
+
     /// Has a model started for what the user asks next.
     pub async fn get_ready(&self) {
         if let Some(mut model) = self.for_an_errand(false) {
@@ -48,6 +61,10 @@ impl Planning {
         // The user hears nothing of what another program asked for. The one that is ready was told that they do.
         let is_unheard = is_of_a_program && *aloud.lock();
         let ready = if is_unheard { None } else { self.next.take() };
+        let ready = ready.map(|mut model| {
+            model.renew();
+            model
+        });
         ready.or_else(|| {
             let text = instructions(place.terms.platform, Reaches::AsRequest);
             let text = match place.terms.can("tell") {
@@ -55,7 +72,9 @@ impl Planning {
                 false => text,
             };
             let system = move |space| for_ears(for_space(text.clone(), space), !is_unheard && *aloud.lock());
-            place.services.conversation(&place.config.provider, Box::new(system))
+            place
+                .services
+                .conversation(&place.config.now().provider, Box::new(system))
         })
     }
 
@@ -97,14 +116,15 @@ impl Planning {
         let errand = Errand {
             model: Box::new(Watched { model, begins }),
             finder: desk.finder(None),
-            online: egress::online_for(&place.config.provider, &place.config),
+            online: egress::online_for(&place.config.now().provider, &place.config),
             steps: place.config.most_turns() as usize,
             is_new,
             tongue: place.tongue(),
             more,
             past,
         };
-        let work = errand.run(about.into_iter().chain(hints).collect(), &title);
+        // In a box, or every future around it carries all that it needs, some of them several times.
+        let work = Box::pin(errand.run(about.into_iter().chain(hints).collect(), &title));
         // A request that interrupts this one must not wait until a model has
         // started for it. Before the first reply, that would slow this one down.
         let next = async {
@@ -112,6 +132,7 @@ impl Planning {
             self.get_ready().await;
         };
         let work = async {
+            self.opens(&spec).await;
             place.screen.begins().await;
             // Whoever worked until now may have done so behind their windows. This is about what they see.
             place.screen.turns_to_theirs().await;
@@ -222,6 +243,25 @@ mod tests {
 
     fn typed(words: &str) -> Wanted {
         Wanted::new(words, Origin::User)
+    }
+
+    /// Also when nobody asks it anything: the next order does not wait for its start. The session does that itself
+    /// for as long as it goes on.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn another_one_is_ready_as_soon_as_they_choose_it() {
+        let (world, kept) = world("drive", [""; 0]);
+        sleep(Duration::from_millis(1)).await;
+        assert_eq!(kept.readied.get(), 1);
+        for times in 2..5 {
+            world.place.config.tell();
+            sleep(Duration::from_millis(1)).await;
+            assert_eq!(kept.readied.get(), times);
+        }
+        assert_eq!(
+            world.services.told.borrow().len(),
+            1,
+            "the same one goes on where nothing is another"
+        );
     }
 
     #[tokio::test(flavor = "local", start_paused = true)]
@@ -904,6 +944,60 @@ mod tests {
         assert_eq!(hears()[made..], [false], "it has its own");
         ask(&world, typed("tidy up again")).await;
         assert_eq!(hears()[made..], [false, true], "theirs was still ready");
+    }
+
+    /// Nobody answers where it listens.
+    fn away() -> Reply {
+        let ollama = dardo_providers::find("ollama").unwrap();
+        let trouble = ollama.away("http://localhost:11434/v1");
+        ModelError::network("refused").means(trouble).into()
+    }
+
+    /// It may only be closed. What its words say needs nobody who thinks.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn whoever_thinks_is_opened_once_for_a_task() {
+        let (world, model) = world("drive", ["press tab", "DONE One."]);
+        for (words, turns, opened) in [("next tab", 0, 0), ("check the box", 2, 1)] {
+            ask(&world, typed(words)).await;
+            let all = world.services.opened.borrow().clone();
+            assert_eq!((model.turns(), all.len()), (turns, opened), "{all:?}");
+        }
+    }
+
+    /// Nobody knows when they closed it: in the middle of a task, or between two.
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn what_was_closed_is_opened_for_what_they_ask_alone() {
+        let gone = world::<Reply>("drive", (0..80).map(|_| away()));
+        let there = world("drive", ["DONE One."; 4]);
+        let asked = [
+            ("check the box", false),
+            ("check the box", true),
+            ("next tab", false),
+            ("check the box", true),
+            ("check the box", false),
+        ];
+        for (world, _) in [gone, there] {
+            for ((words, by_itself), opened) in asked.into_iter().zip([1, 1, 1, 1, 2]) {
+                let wanted = Wanted {
+                    by_itself,
+                    ..typed(words)
+                };
+                ask(&world, wanted).await;
+                assert_eq!(world.services.opened.borrow().len(), opened, "{words}");
+            }
+        }
+    }
+
+    #[tokio::test(flavor = "local", start_paused = true)]
+    async fn a_new_request_does_not_wait_until_it_is_open() {
+        let (world, model) = world("drive", ["DONE One."]);
+        world.services.opens_in.set(Duration::from_secs(60));
+        for words in ["check the box", "next tab"] {
+            world.session.planning.begin(typed(words)).await.unwrap();
+            sleep(Duration::from_secs(1)).await;
+        }
+        assert_eq!(world.app.lines(), ["press control+tab"]);
+        assert_eq!(model.turns(), 0);
     }
 
     /// The start of its program would be the longest part of it.

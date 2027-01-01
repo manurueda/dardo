@@ -240,8 +240,8 @@ tried_for.other = "حاولتُ من جديد لمدة {count} ثانية، وس
 
 # en: I can't hear you: the lid is closed
 lid.short = "لا أسمعك: الغطاء مغلق"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "عندما يكون الغطاء مغلقًا، يوقف هذا الـ Mac ميكروفونه. وصّل سماعة رأس، أو اختر ميكروفونًا آخر في الإعدادات، أو افتح الغطاء."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "عندما يكون الغطاء مغلقًا، يوقف هذا الـ Mac ميكروفونه. وصّل سماعة رأس، أو اختر ميكروفونًا آخر ضمن «عرض الخيارات»، أو افتح الغطاء."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "هذا الـ Mac بلا ميكروفون: وصّل واحدًا"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -270,6 +270,10 @@ waits_for_speech_model.short = "الاستماع بانتظار نموذج ال�
 waits_for_speech_model.full = "يجري تنزيل نموذج الكلام. به يحوّل هذا الـ Mac كلامك إلى نص."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "تعذّر تنزيل نموذج الكلام: {why}. سأعيد المحاولة تلقائيًا."
+# en: No speech model
+speech_model_stopped.short = "نموذج الكلام غير موجود"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "تعذّر تنزيل نموذج الكلام: {why}. توقفت عن المحاولة حتى لا أنزّله مرارًا وتكرارًا."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "يحتاج إلى {gigabytes} غيغابايت من المساحة الخالية على القرص"
 # en: the connection broke
@@ -410,8 +414,8 @@ choose_one = "اختيار"
 
 # en: Needs a paid Claude plan
 needs_claude = "يتطلب اشتراكًا مدفوعًا في Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "يتطلب Codex من OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "يتطلب تطبيق ChatGPT"
 # en: Needs Ollama
 needs_ollama = "يتطلب Ollama"
 # en: Get it
@@ -431,8 +435,31 @@ make_key = "إنشاء مفتاح"
 address = "عنوان خادمك"
 # en: No answer. Check the address
 no_answer = "لا رد. تحقّق من العنوان"
-# en: Which model?
-which_model = "أي نموذج؟"
+
+# en: Model and effort
+model_and_effort = "النموذج والجهد"
+# en: Model
+model = "النموذج"
+# en: Effort
+effort = "الجهد"
+# en: None
+not_at_all = "بدون"
+# en: Minimal
+minimal = "أدنى حد"
+# en: Low
+low = "منخفض"
+# en: Medium
+medium = "متوسط"
+# en: High
+high = "مرتفع"
+# en: Very high
+very_high = "مرتفع جدًا"
+# en: Highest
+highest = "الأقصى"
+# en: {name} (recommended)
+recommended = "{name} (موصى به)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "النموذج {model} غير متاح لك، لذلك يتابع {other} إلى أن تختار نموذجًا آخر."
 
 # en: Find another
 find_another = "البحث عن خدمة أخرى"
@@ -546,8 +573,8 @@ to_talk = "اضغط على {drawn_keys} للتحدث"
 asks = "إرسال بيانات استخدام مجهولة المصدر، دون صوت أو شاشة أو نص"
 # en: Done
 done = "تم"
-# en: Thank you. Change it in **Settings**.
-thanks = "شكرًا لك. يمكنك تغيير ذلك في **الإعدادات**."
+# en: Thank you. Change it under **See options**.
+thanks = "شكرًا لك. يمكنك تغيير ذلك ضمن **عرض الخيارات**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -709,8 +736,8 @@ without_asking = "ما يفعله دون أن يسألني"
 sends = "إرسال الرسائل"
 # en: Pay
 pays = "الدفع"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "فقط ما طلبته، ودائمًا مع 3 ثوانٍ لقول «إلغاء»"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "فقط ما طلبته، ودائمًا مع {seconds} لقول «إلغاء»"
 # en: Type passwords
 signs_in = "كتابة كلمات السر"
 
@@ -1675,6 +1702,10 @@ nothing_paid = "لم أدفع شيئًا: لم تعد عملية الدفع ظا
 may_be_paid = "ضغطتُ على {it} من قبل، ولا أعرف إن كان الدفع قد تم."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ضغطتُ على شيء من قبل، ولا أعرف إن كان الدفع قد تم."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "ضغطتُ على {it} من قبل، ويبدو أن الدفع قد تم."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "ضغطتُ على شيء من قبل، ويبدو أن الدفع قد تم."
 # en: This may run {command}.
 may_run = "قد يؤدي هذا إلى تنفيذ {command}."
 # en: This was hidden in codes.
@@ -2110,6 +2141,8 @@ read_the_report = "هذا البلاغ علني. اقرأه، ثم اضغط عل
 send_to_dardo = "إرسال إلى Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "أُرسلت. شكرًا لك."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "لا أستطيع تلوينه هنا، لذا أتركه خطوطًا."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2154,6 +2187,8 @@ only_a_script = "هذا النموذج يعيد نصًا جاهزًا فقط، �
 no_program = "لا يعثر Dardo على {name} في هذا الكمبيوتر. احصل عليه من هنا: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "لم يسجّل أحد الدخول إلى {name}. اكتب {command} في الوحدة الطرفية وسجّل الدخول."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "لم يسجّل أحد الدخول إلى {name}. افتح تطبيق {name} وسجّل الدخول."
 
 # en: {name} needs a key.
 no_key = "تحتاج خدمة {name} إلى مفتاح API."
@@ -2316,6 +2351,16 @@ ended = "توقّف {name} قبل أن يقول شيئًا. اكتب {command} �
 no_words = "وصل من {name} رد فارغ. اختر نموذجًا آخر."
 # en: {name} did not answer as it should: {said}
 odd = "لم يكن رد {name} كما ينبغي: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "إصدار {name} على هذا الكمبيوتر قديم جدًا بالنسبة إلى Dardo. احصل على الإصدار الجديد من هنا: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "لا يبدأ تشغيل {name}: في إعداداته على هذا الكمبيوتر خطأ. اختر نموذجًا آخر."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "اشتراكك في {name} أصغر مما يحتاج إليه Dardo. اختر هناك اشتراكًا أكبر، أو اختر نموذجًا آخر."
+# en: {name} closed before it said anything. Try again.
+closed = "توقّف {name} قبل أن يقول شيئًا. أعد المحاولة."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "إصدار {name} على هذا الكمبيوتر قديم جدًا بالنسبة إلى Dardo. اكتب {command} في الوحدة الطرفية."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "يصل الرد من {name}، لكن تعذّر على Dardo حفظ هذا الإعداد. {why}"
 
@@ -2694,6 +2739,13 @@ press_a_button.says = "اضغط على حفظ"
 press_a_button.first = "حيث يوجد هذا الزر"
 # en: works for any button or menu, by its name
 press_a_button.does = "يصلح ذلك لأي زر أو قائمة تسمّيها"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "ارسم لي زرافة"
+# en: with a paint program open
+draw_a_picture.first = "عندما يكون برنامج رسم مفتوحًا"
+# en: draws it there with the pointer
+draw_a_picture.does = "يرسمها هناك بالمؤشر"
 
 [learn.messages]
 # en: Messages

@@ -28,6 +28,8 @@ mod half_said;
 mod in_doubt;
 mod money;
 mod own_ai;
+mod own_texts;
+mod paid_again;
 mod unnamed;
 
 /// The user at their computer.
@@ -67,8 +69,9 @@ struct User {
     grows: Cell<bool>,
     /// The lines that wait for their end, each with what it lands on.
     held_back: RefCell<Vec<(String, Option<String>)>>,
-    /// What is typed stays unsent until a Return, as their app sees.
+    /// What is typed stays unsent until a Return, as their app sees. And how often it looked.
     unsent: Cell<bool>,
+    boxes: Cell<usize>,
     /// Whether they looked for a word, and whether they go on when a line waits for that.
     looked: Cell<Looked>,
     goes_on: Cell<bool>,
@@ -153,6 +156,7 @@ impl Confirm for User {
     }
 
     fn stays_unsent(&self) -> LocalBoxFuture<'_, bool> {
+        self.boxes.set(self.boxes.get() + 1);
         Box::pin(ready(self.unsent.get()))
     }
 
@@ -358,6 +362,7 @@ async fn a_reply_is_written_without_asking_and_sent_only_after_it() {
         let landing = Landing {
             targets: vec![target.clone().into()],
             held: held.into_iter().collect(),
+            ..Landing::default()
         };
         let verdict = gate
             .assess(&line(text), None, "Task: reply to Bob", &landing, true)
@@ -1612,6 +1617,42 @@ async fn on_a_pc_they_hear_of_a_click_that_nobody_can_name() {
         desk.user.asked_for.replace(asked);
         judged(&desk.gate_alone(), "", text, on).await;
         assert_eq!(desk.heard().pop().as_deref(), Some(last), "{platform:?}: {text}");
+    }
+}
+
+/// Firefox gave no answer about a page that had just opened, and "Pay 40 €" on it went through in silence. Money waits
+/// for a yes whatever they chose, and this may be money.
+#[tokio::test]
+async fn a_press_whose_app_gives_no_answer_waits_for_a_yes_whatever_they_chose() {
+    let asks_them = "asked: Press something without a name?";
+    for asks in [Asks::First, Asks::Announces, Asks::AtOnce, Asks::Never] {
+        for (text, silent, last) in [
+            ("click 5 5", true, asks_them),
+            ("double 5 5", true, asks_them),
+            ("drag 5 5 50 50", true, asks_them),
+            ("hold mouse", true, asks_them),
+            // They press nothing.
+            ("move 5 5", true, "allow move 5 5"),
+            ("scroll 5 5 0 9", true, "allow scroll 5 5 0 9"),
+            // Its app says that nothing there takes a click.
+            ("click 5 5", false, "allow click 5 5"),
+        ] {
+            let mut desk = quiet_desk();
+            desk.settings.asks = asks;
+            desk.user.asked_for.replace(AskedFor::in_words("open the report"));
+            let (gate, cmd) = (desk.gate_alone(), line(text));
+            let landing = Landing {
+                silent,
+                ..Landing::default()
+            };
+            let assessed = gate.assess(&cmd, None, "", &landing, true).await;
+            gate.finalize(&cmd, assessed).await;
+            assert_eq!(
+                desk.heard().pop().as_deref(),
+                Some(last),
+                "{asks:?}: {text}, silent: {silent}"
+            );
+        }
     }
 }
 

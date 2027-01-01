@@ -218,8 +218,8 @@ tried_for.other = "{count} సెకన్ల పాటు మళ్లీ ప�
 
 # en: I can't hear you: the lid is closed
 lid.short = "Mac మూసి ఉంది: నాకు వినిపించడం లేదు"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "మూసి ఉన్నప్పుడు ఈ Mac తన మైక్‌ను ఆఫ్ చేస్తుంది. హెడ్‌సెట్‌ను కనెక్ట్ చేయండి, Dardo సెట్టింగ్‌లలో మరో మైక్‌ను ఎంచుకోండి, లేదా Macను తెరవండి."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "మూసి ఉన్నప్పుడు ఈ Mac తన మైక్‌ను ఆఫ్ చేస్తుంది. హెడ్‌సెట్‌ను కనెక్ట్ చేయండి, “ఆప్షన్‌లు చూడండి”లో మరో మైక్‌ను ఎంచుకోండి, లేదా Macను తెరవండి."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "ఈ Macకు మైక్ లేదు: ఒకటి కనెక్ట్ చేయండి"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -248,6 +248,10 @@ waits_for_speech_model.short = "స్పీచ్ మోడల్ కోసం 
 waits_for_speech_model.full = "స్పీచ్ మోడల్ వస్తోంది. మీరు చెప్పేదాన్ని ఈ Mac దానితోనే టెక్స్ట్‌గా మారుస్తుంది."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "స్పీచ్ మోడల్ రాలేదు: {why}. నేనే మళ్లీ ప్రయత్నిస్తాను."
+# en: No speech model
+speech_model_stopped.short = "స్పీచ్ మోడల్ లేదు"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "స్పీచ్ మోడల్ రాలేదు: {why}. మళ్లీ మళ్లీ డౌన్‌లోడ్ కాకుండా, నేను ప్రయత్నించడం ఆపేశాను."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "దానికి డిస్క్‌లో {gigabytes} GB ఖాళీ స్థలం కావాలి"
 # en: the connection broke
@@ -388,8 +392,8 @@ choose_one = "ఎంచుకోండి"
 
 # en: Needs a paid Claude plan
 needs_claude = "పెయిడ్ Claude ప్లాన్ కావాలి"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI వారి Codex కావాలి"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT యాప్ కావాలి"
 # en: Needs Ollama
 needs_ollama = "Ollama కావాలి"
 # en: Get it
@@ -409,8 +413,31 @@ make_key = "కీ సృష్టించండి"
 address = "మీ సర్వర్ అడ్రస్"
 # en: No answer. Check the address
 no_answer = "జవాబు లేదు. అడ్రస్ సరిచూడండి"
-# en: Which model?
-which_model = "ఏ AI మోడల్?"
+
+# en: Model and effort
+model_and_effort = "మోడల్, ప్రయత్నం"
+# en: Model
+model = "మోడల్"
+# en: Effort
+effort = "ప్రయత్నం"
+# en: None
+not_at_all = "అస్సలు లేదు"
+# en: Minimal
+minimal = "కనిష్ఠం"
+# en: Low
+low = "తక్కువ"
+# en: Medium
+medium = "మధ్యస్థం"
+# en: High
+high = "ఎక్కువ"
+# en: Very high
+very_high = "చాలా ఎక్కువ"
+# en: Highest
+highest = "గరిష్ఠం"
+# en: {name} (recommended)
+recommended = "{name} (సిఫార్సు)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} మీకు అందుబాటులో లేదు, కాబట్టి మీరు మరో AI మోడల్‌ను ఎంచుకునే వరకు {other} కొనసాగిస్తుంది."
 
 # en: Find another
 find_another = "మరొకటి వెతకండి"
@@ -516,8 +543,8 @@ to_talk = "మాట్లాడటానికి {drawn_keys} నొక్క�
 asks = "అనామక వినియోగ డేటాను పంపాలి, వాయిస్, స్క్రీన్, టెక్స్ట్ లేకుండా"
 # en: Done
 done = "పూర్తయింది"
-# en: Thank you. Change it in **Settings**.
-thanks = "ధన్యవాదాలు. దీన్ని **సెట్టింగ్‌లు**లో మార్చవచ్చు."
+# en: Thank you. Change it under **See options**.
+thanks = "ధన్యవాదాలు. దీన్ని **ఆప్షన్‌లు చూడండి**లో మార్చవచ్చు."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -671,8 +698,8 @@ without_asking = "నన్ను అడగకుండా చేసేవి"
 sends = "మెసేజ్‌లు పంపడం"
 # en: Pay
 pays = "డబ్బు చెల్లించడం"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "మీరు అడిగినదానికి మాత్రమే చెల్లిస్తుంది, “cancel” (రద్దు చేయి) అని చెప్పడానికి ఎప్పుడూ 3 సెకన్లు ఇస్తుంది"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "మీరు అడిగినదానికి మాత్రమే చెల్లిస్తుంది, “cancel” (రద్దు చేయి) అని చెప్పడానికి ఎప్పుడూ {seconds} ఇస్తుంది"
 # en: Type passwords
 signs_in = "పాస్‌వర్డ్‌లు టైప్ చేయడం"
 
@@ -1567,6 +1594,10 @@ nothing_paid = "నేను ఏమీ చెల్లించలేదు: ఆ
 may_be_paid = "నేను ఇప్పటికే {it} నొక్కాను, కానీ డబ్బు చెల్లింపు జరిగిందో లేదో తెలియడం లేదు."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "నేను ఇప్పటికే ఒకదాన్ని నొక్కాను, కానీ డబ్బు చెల్లింపు జరిగిందో లేదో తెలియడం లేదు."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "నేను ఇప్పటికే {it} నొక్కాను, చెల్లింపు జరిగినట్లు అనిపిస్తోంది."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "నేను ఇప్పటికే ఒకదాన్ని నొక్కాను, చెల్లింపు జరిగినట్లు అనిపిస్తోంది."
 # en: This may run {command}.
 may_run = "ఇది {command} కమాండ్‌ను రన్ చేయవచ్చు."
 # en: This was hidden in codes.
@@ -1914,6 +1945,8 @@ read_the_report = "దీన్ని అందరూ చూడగలరు. చ
 send_to_dardo = "Dardoకు పంపండి"
 # en: Sent. Thanks.
 sent_to_dardo = "పంపించాను. ధన్యవాదాలు."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ఇక్కడ దీనికి రంగు నింపడం కుదరడం లేదు, కాబట్టి గీతలుగానే వదిలేస్తున్నాను."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -1958,6 +1991,8 @@ only_a_script = "ఈ మోడల్ ఒక స్క్రిప్ట్‌న
 no_program = "ఈ కంప్యూటర్‌లో {name} కనిపించలేదు. దాన్ని ఇక్కడ పొందండి: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name}లో ఎవరూ సైన్ ఇన్ చేయలేదు. టెర్మినల్‌లో {command} అని టైప్ చేసి, సైన్ ఇన్ చేయండి."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name}లో ఎవరూ సైన్ ఇన్ చేయలేదు. {name} యాప్‌ను తెరిచి, సైన్ ఇన్ చేయండి."
 
 # en: {name} needs a key.
 no_key = "{name} వాడటానికి API కీ కావాలి."
@@ -2080,6 +2115,16 @@ ended = "{name} ఏమీ చెప్పకుండానే ముగిస�
 no_words = "{name} ఇచ్చిన జవాబు ఖాళీగా ఉంది. మరో AI మోడల్‌ను ఎంచుకోండి."
 # en: {name} did not answer as it should: {said}
 odd = "{name} సరైన జవాబు ఇవ్వలేదు: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "ఈ కంప్యూటర్‌లోని {name} Dardoకు చాలా పాతది. కొత్తదాన్ని ఇక్కడ పొందండి: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} మొదలవడం లేదు: ఈ కంప్యూటర్‌లో దాని సెట్టింగ్‌లలో తప్పు ఉంది. మరో AI మోడల్‌ను ఎంచుకోండి."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "మీ {name} ప్లాన్ Dardoకు సరిపోదు. అక్కడ పెద్ద ప్లాన్‌ను, లేదా మరో AI మోడల్‌ను ఎంచుకోండి."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} ఏమీ చెప్పకుండానే ముగిసింది. మళ్లీ ప్రయత్నించండి."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "ఈ కంప్యూటర్‌లోని {name} Dardoకు చాలా పాతది. టెర్మినల్‌లో {command} అని టైప్ చేయండి."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} జవాబు ఇస్తోంది, కానీ Dardo ఈ సెట్టింగ్‌ను సేవ్ చేయలేకపోయింది. {why}"
 
@@ -2396,6 +2441,11 @@ other_window.first = "ఒక యాప్‌కు రెండు విండ�
 
 # en: where there is one
 press_a_button.first = "ఆ బటన్ ఉన్న చోట"
+
+# en: with a paint program open
+draw_a_picture.first = "బొమ్మలు గీసే యాప్ తెరిచి ఉన్నప్పుడు"
+# en: draws it there with the pointer
+draw_a_picture.does = "అక్కడ పాయింటర్‌తో జిరాఫీని గీస్తుంది"
 
 [learn.messages]
 # en: Messages

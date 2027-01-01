@@ -161,6 +161,9 @@ Guarda da solo, e ti avvisa appena ha scritto
 ## say.again.2.does
 Aspetta, e ti dice com’è andata
 
+## say.draw
+«Disegnami una giraffa»
+
 ## say.keep
 Ricordare
 
@@ -536,7 +539,7 @@ Un passo conta come fatto quando l’app lo mostra: il testo è nel suo campo, l
 È
 
 ## inside.is.with
-Un solo programma in Rust, 57 MB. Nessun server, nessun account, nessuna porta aperta
+Un solo programma in Rust, 59 MB. Nessun server, nessun account, nessuna porta aperta
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) (in inglese) segue una richiesta lungo tutto questo percorso, millisecondo per millisecondo.
@@ -549,6 +552,9 @@ Una registrazione vera, in inglese. La voce di un computer dice «Di’ ad Ana c
 
 ## cart.shows
 Una registrazione vera, in inglese. La voce di un computer dice «Metti nel carrello il più economico che arriva domani», e 1,7 secondi dopo l’ultima parola il bollitore giusto, fra sei, è nel carrello. Dardo dice: Aggiunto al carrello, è il più economico che arriva domani
+
+## giraffe.shows
+Una registrazione vera, in inglese. La voce di un computer dice «Disegnami una giraffa». Il puntatore prende il pennello di JS Paint, disegna la giraffa linea per linea e versa i colori. I 7,6 secondi in cui Claude ha pensato prima sono tagliati
 
 ## speed.clock
 A velocità reale, in un’unica ripresa ciascuno, su un MacBook con M3 Max. Dall’ultima parola alla fine: 1,5 e 1,7 secondi. A parlare è la voce di un computer, in inglese, e la chat e il negozio sono inventati.
@@ -597,7 +603,7 @@ I suoi limiti
 
 **È fatto per Claude.** Tutto quello che hai visto qui sopra è stato fatto con Claude, e quello che chiedi pesa sui limiti del tuo abbonamento. Al suo posto può pensare [un altro modello](#models), ma nessuno è stato ancora provato con un vero account o una vera chiave. Un piccolo modello locale, su un computer senza scheda grafica, ha portato a termine una richiesta in tre passi e nessuna delle altre cinque.
 
-**Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux è il contrario.
+**Puoi soltanto parlargli.** Non c’è un posto dove scrivere. Su Windows e Linux puoi fare tutte e due le cose.
 
 ## install.title
 Come si installa
@@ -668,7 +674,7 @@ Un abbonamento a Claude
 Un abbonamento a ChatGPT
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), con l’accesso già fatto
+L’[app ChatGPT](https://chatgpt.com/download) o [Codex CLI](https://github.com/openai/codex), con l’accesso già fatto
 
 ## models.own
 Un modello tuo
@@ -715,7 +721,7 @@ Domande
 
 **Perché una seconda freccia segue il mio puntatore?** È Dardo. La sua luce mostra se ti sente. Per nasconderla finché non ha qualcosa da dire, disattiva **Mostra la freccia accanto al mio mouse** nelle impostazioni.
 
-**Ce n’è uno per Windows o Linux?** C’è una prima versione di prova per tutti e due, in un terminale: tu scrivi, e la voce non c’è ancora. Nessuno ci ha ancora raccontato come va sul proprio computer. [Potresti cominciare tu]({root}docs/preview.md) (in inglese).
+**Ce n’è uno per Windows o Linux?** C’è una prima versione di prova per tutti e due, in un terminale: tu parli o scrivi, e lui risponde per iscritto. Nessuno ci ha ancora raccontato come va sul proprio computer. [Potresti cominciare tu]({root}docs/preview.md) (in inglese).
 
 ## privacy.title
 Privacy

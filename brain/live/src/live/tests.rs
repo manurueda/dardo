@@ -5,6 +5,7 @@ mod meanwhile;
 mod noises;
 mod orders;
 mod past;
+mod pictures;
 mod questions;
 mod requests;
 mod stops;

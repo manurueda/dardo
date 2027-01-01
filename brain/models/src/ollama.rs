@@ -2,12 +2,14 @@
 //! a model gets: it has 4,096 tokens on most computers, and what does not fit is
 //! left out without a word. What Dardo tells a model is longer than that.
 
+use std::cell::Cell;
+use std::mem;
 use std::rc::Rc;
 
 use async_stream::try_stream;
 use dardo_http::Http;
 use dardo_http::image::Base64;
-use dardo_kernel::config::{Access, is_loopback_url};
+use dardo_kernel::config::{Access, Env, is_loopback_url};
 use dardo_kernel::model::Space;
 use dardo_kernel::{Config, Frame, Model, ModelError, Role, StreamTiming, Turn};
 use dardo_providers::Provider;
@@ -35,12 +37,28 @@ pub struct Ollama {
     space: Space,
     /// `None`: as the model does by itself.
     think: Option<Value>,
+    /// What it is told in place of that, which it refused: the user chose for every model that they have there.
+    instead: Cell<Option<bool>>,
 }
 
 /// Any server at this port of this computer is Ollama, whatever they call it.
 pub fn is_at(address: &str) -> bool {
-    let port = Url::parse(address).ok().and_then(|url| url.port());
-    is_loopback_url(address) && port == Some(PORT)
+    is_at_port(address, PORT)
+}
+
+/// Whether the app of Ollama listens there once it is open: at that port, or at the one that they gave all apps. Any other
+/// is that of a container, for which it does nothing.
+pub fn opens_at(address: &str, env: &Env) -> bool {
+    let given = |place: &str| {
+        let host = place.split_once("://").map_or(place, |(_, host)| host);
+        host.split('/').next()?.rsplit_once(':')?.1.parse().ok()
+    };
+    is_at_port(address, env.get("OLLAMA_HOST").and_then(given).unwrap_or(PORT))
+}
+
+fn is_at_port(address: &str, port: u16) -> bool {
+    let there = Url::parse(address).ok().and_then(|url| url.port());
+    is_loopback_url(address) && there == Some(port)
 }
 
 impl Ollama {
@@ -52,17 +70,20 @@ impl Ollama {
             model: model.into(),
             endpoint: Endpoint::new(http, provider, model, access, "").asked_at(url),
             space: space_of(model),
-            think: thinking(model, config),
+            think: thinking(provider, model, config),
+            instead: Cell::new(None),
         }
     }
 
     fn body<'a>(&'a self, messages: Vec<Said<'a>>, max_tokens: u32) -> Body<'a> {
-        let thinks = self.think != Some(Value::Bool(false));
+        let instead = self.instead.get().map(Value::Bool);
+        let think = instead.or_else(|| self.think.clone());
+        let thinks = think != Some(Value::Bool(false));
         Body {
             model: &self.model,
             messages,
             stream: true,
-            think: self.think.as_ref(),
+            think,
             options: Options {
                 num_ctx: ROOM,
                 num_predict: max_tokens + if thinks { manners::ROOM } else { 0 },
@@ -71,7 +92,35 @@ impl Ollama {
         }
     }
 
+    /// Whether what it was told of thinking is what is wrong, and it can be told something else.
+    fn is_told_less(&self, why: &ModelError) -> bool {
+        let said = why.to_string();
+        let less = if said.contains("does not support thinking") {
+            false
+        } else if said.contains("think value") {
+            // Before its version 0.18 only very few of its models took a word for how much.
+            true
+        } else {
+            return false;
+        };
+        self.instead.replace(Some(less)) != Some(less)
+    }
+
     fn ask<'a>(&'a self, turn: Turn<'a>) -> impl Stream<Item = Result<String, ModelError>> + 'a {
+        try_stream! {
+            let mut is_asked = true;
+            while mem::take(&mut is_asked) {
+                for await piece in self.once(turn) {
+                    match piece {
+                        Err(why) if self.is_told_less(&why) => is_asked = true,
+                        piece => yield piece?,
+                    }
+                }
+            }
+        }
+    }
+
+    fn once<'a>(&'a self, turn: Turn<'a>) -> impl Stream<Item = Result<String, ModelError>> + 'a {
         let timing = turn.timing;
         try_stream! {
             let body = self.body(written(turn.messages, Said::new), turn.max_tokens);
@@ -114,8 +163,12 @@ impl Model for Ollama {
     fn warm(&self) -> LocalBoxFuture<'_, Result<(), ModelError>> {
         Box::pin(async move {
             // With as much room as the requests: otherwise it would read it again for them.
-            let nothing = self.body(vec![], 0);
-            self.endpoint.answer(&nothing).await.map(drop)
+            let reads = async || self.endpoint.answer(&self.body(vec![], 0)).await.map(drop);
+            let mut read = reads().await;
+            while read.as_ref().is_err_and(|why| self.is_told_less(why)) {
+                read = reads().await;
+            }
+            read
         })
     }
 
@@ -124,11 +177,13 @@ impl Model for Ollama {
     }
 }
 
-/// As the user has it in the settings: most would think for seconds before the first
-/// command.
-fn thinking(model: &str, config: &Config) -> Option<Value> {
-    let effort = config.reasoning_effort.trim();
-    if !config.ollama_thinks(model) || effort == "none" {
+/// As the user chose it, or has it in the settings: most would think for seconds before
+/// the first command.
+fn thinking(provider: &Provider, model: &str, config: &Config) -> Option<Value> {
+    let chosen = config.efforts.get(provider.id).map(|effort| effort.trim());
+    let chosen = chosen.filter(|effort| !effort.is_empty() && !config.is_quick);
+    let effort = chosen.unwrap_or(config.reasoning_effort.trim());
+    if chosen.is_none() && !config.ollama_thinks(model) || effort == "none" {
         return Some(false.into());
     }
     (!effort.is_empty()).then(|| effort.into())
@@ -152,7 +207,7 @@ struct Body<'a> {
     messages: Vec<Said<'a>>,
     stream: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
-    think: Option<&'a Value>,
+    think: Option<Value>,
     options: Options,
 }
 
@@ -189,7 +244,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::testing::{counted, frame, lines, made, made_anew, reply_to, sent, text_of};
+    use crate::testing::{counted, env, frame, lines, made, made_anew, reply_to, sent, settings, text_of};
 
     fn text(text: &str) -> Value {
         json!({"message": {"role": "assistant", "content": text}, "done": false})
@@ -313,6 +368,37 @@ mod tests {
         );
     }
 
+    /// They had another one think, and that one is gone.
+    #[tokio::test]
+    async fn a_model_that_cannot_think_so_is_asked_for_less() {
+        let refused = |why: &&str| Answer::status(400, json!({ "error": why }).to_string());
+        let ok = || lines(&[text("ok"), done()]);
+        let cannot = r#""llava" does not support thinking"#;
+        let has_no_word = r#"think value "high" is not supported for this model"#;
+        let ways = [
+            (vec![cannot], false),
+            (vec![has_no_word], true),
+            (vec![has_no_word, cannot], false),
+        ];
+        for ((why, thinks), is_read_first) in ways.iter().flat_map(|way| [(way, false), (way, true)]) {
+            let read = is_read_first.then(|| Answer::ok("{}"));
+            let server = StubServer::start(why.iter().map(refused).chain(read).chain([ok(), ok()]));
+            let mut config = settings("ollama:llava", server.url("/v1"), &[]);
+            config.efforts.insert("ollama".into(), "high".into());
+            let model = crate::make("ollama:llava", &config, &Http::new()).unwrap();
+            if is_read_first {
+                model.warm().await.unwrap();
+            }
+            for _ in 0..2 {
+                assert_eq!(text_of(&*model, &[]).await, "ok");
+            }
+            let asked: Vec<_> = sent(&server).iter().map(|body| body["think"].clone()).collect();
+            assert_eq!(asked[0], json!("high"));
+            let since = &asked[why.len()..];
+            assert!(since.iter().all(|think| *think == json!(thinks)), "{asked:?}");
+        }
+    }
+
     #[test]
     fn the_settings_decide_whether_it_thinks() {
         let with = |think, effort: &str| Config {
@@ -321,6 +407,7 @@ mod tests {
             ..Config::default()
         };
         let some = || Think::Models(vec!["m".into()]);
+        let ollama = dardo_providers::find("ollama").unwrap();
         for (config, expected) in [
             (Config::default(), Some(json!(false))),
             (with(Think::All(false), "high"), Some(json!(false))),
@@ -328,9 +415,19 @@ mod tests {
             (with(some(), " low "), Some(json!("low"))),
             (with(some(), "none"), Some(json!(false))),
         ] {
-            assert_eq!(thinking("m", &config), expected);
+            assert_eq!(thinking(ollama, "m", &config), expected);
         }
-        assert_eq!(thinking("other", &with(some(), "low")), Some(json!(false)));
+        assert_eq!(thinking(ollama, "other", &with(some(), "low")), Some(json!(false)));
+
+        // What they chose in the window counts before that, and it is for whoever thinks.
+        let mut config = with(some(), "low");
+        for (effort, expected) in [("high", json!("high")), ("none", json!(false))] {
+            config.efforts.insert("ollama".into(), effort.into());
+            assert_eq!(thinking(ollama, "other", &config), Some(expected));
+        }
+        config.efforts.insert("ollama".into(), "high".into());
+        config.is_quick = true;
+        assert_eq!(thinking(ollama, "other", &config), Some(json!(false)));
     }
 
     #[test]
@@ -343,5 +440,21 @@ mod tests {
         ] {
             assert_eq!(is_at(address), expected, "{address}");
         }
+    }
+
+    #[test]
+    fn its_app_listens_at_one_port() {
+        let (usual, other) = ("http://localhost:11434/v1", "http://localhost:11500/v1");
+        for (given, at_usual, at_other) in [
+            ("", true, false),
+            ("0.0.0.0", true, false),
+            ("0.0.0.0:11500", false, true),
+            ("http://127.0.0.1:11500/", false, true),
+        ] {
+            let env = env(&[("OLLAMA_HOST", given)]);
+            let found = (opens_at(usual, &env), opens_at(other, &env));
+            assert_eq!(found, (at_usual, at_other), "{given}");
+        }
+        assert!(!opens_at("https://ada.example:11434/v1", &Env::default()));
     }
 }

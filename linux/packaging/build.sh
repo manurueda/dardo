@@ -36,8 +36,19 @@ install -m 0644 "$HERE/README.txt" "$HERE/ai.dardo.app.desktop" "$ROOT/LICENSE" 
 # What others ask to go with their work in it.
 cargo run --quiet --locked --manifest-path "$ROOT/Cargo.toml" -p dardo-notices -- \
   "$OUT/$NAME/THIRD-PARTY-NOTICES.txt" -p dardo-linux --features pipewire
-if grep -rlF --binary-files=text -e "$HOME" -e "$ROOT" "$OUT/$NAME"; then
-  echo "these hold paths of this machine" >&2
+# Every home at GitHub has the same name, and the engine for speech was built in one of
+# them. It names its own folder there, and that is nobody's.
+named=$(grep -rohaE "($HOME|$ROOT)[A-Za-z0-9_./+-]*" "$OUT/$NAME" |
+  grep -vF "$HOME/work/ort-artifacts/" | sort -u | head -n 5 || true)
+if [ -n "$named" ]; then
+  printf 'the package holds paths of this machine\n%s\n' "$named" >&2
+  exit 1
+fi
+# Since 1.31 the engine for speech tells Microsoft what it does on each computer, when
+# Microsoft builds it. The one in here does not, and the README promises that.
+# https://github.com/microsoft/onnxruntime/blob/v1.31.0/docs/Privacy.md
+if grep -rqaF data.microsoft.com "$OUT/$NAME"; then
+  echo "an address for statistics of Microsoft is in the package" >&2
   exit 1
 fi
 # Without the name of whoever builds it.
@@ -54,5 +65,6 @@ if [ "${1:-}" = --try ]; then
   }
   start --version
   start doctor
+  start speech-model list
   start --fake --yes --provider fake:demo --text "show me what you do"
 fi

@@ -211,8 +211,8 @@ tried_for.other = "Tôi đã thử lại trong {count} giây và đang làm ti�
 
 # en: I can't hear you: the lid is closed
 lid.short = "Không nghe thấy bạn: nắp máy đang đóng"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Khi nắp máy đóng, máy Mac này tắt micrô của chính nó. Hãy kết nối tai nghe có micrô, chọn micrô khác trong Cài đặt, hoặc mở nắp máy."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Khi nắp máy đóng, máy Mac này tắt micrô của chính nó. Hãy kết nối tai nghe có micrô, chọn micrô khác trong “Xem tùy chọn”, hoặc mở nắp máy."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Máy Mac này không có micrô: hãy gắn thêm"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -241,6 +241,10 @@ waits_for_speech_model.short = "Đang chờ mô hình giọng nói"
 waits_for_speech_model.full = "Mô hình giọng nói đang được tải về. Nhờ có nó, máy Mac này chuyển lời bạn nói thành chữ."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "Không tải được mô hình giọng nói: {why}. Tôi sẽ tự thử lại."
+# en: No speech model
+speech_model_stopped.short = "Thiếu mô hình giọng nói"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "Không tải được mô hình giọng nói: {why}. Tôi đã ngừng thử để không phải tải đi tải lại."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "cần {gigabytes} GB trống trên ổ đĩa"
 # en: the connection broke
@@ -381,8 +385,8 @@ choose_one = "Chọn"
 
 # en: Needs a paid Claude plan
 needs_claude = "Cần gói Claude trả phí"
-# en: Needs Codex, from OpenAI
-needs_codex = "Cần có Codex của OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Cần có ứng dụng ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Cần có Ollama"
 # en: Get it
@@ -402,8 +406,31 @@ make_key = "Tạo khóa"
 address = "Địa chỉ máy chủ của bạn"
 # en: No answer. Check the address
 no_answer = "Không có trả lời. Hãy kiểm tra địa chỉ"
-# en: Which model?
-which_model = "Mô hình nào?"
+
+# en: Model and effort
+model_and_effort = "Mô hình và mức nỗ lực"
+# en: Model
+model = "Mô hình"
+# en: Effort
+effort = "Mức nỗ lực"
+# en: None
+not_at_all = "Không"
+# en: Minimal
+minimal = "Tối thiểu"
+# en: Low
+low = "Thấp"
+# en: Medium
+medium = "Trung bình"
+# en: High
+high = "Cao"
+# en: Very high
+very_high = "Rất cao"
+# en: Highest
+highest = "Cao nhất"
+# en: {name} (recommended)
+recommended = "{name} (nên dùng)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "Bạn không dùng được {model}, nên {other} làm tiếp cho đến khi bạn chọn mô hình khác."
 
 # en: Find another
 find_another = "Tìm dịch vụ khác"
@@ -507,8 +534,8 @@ to_talk = "Nhấn {drawn_keys} để nói"
 asks = "Gửi dữ liệu sử dụng ẩn danh, không có giọng nói, màn hình hay văn bản"
 # en: Done
 done = "Xong"
-# en: Thank you. Change it in **Settings**.
-thanks = "Cảm ơn bạn. Bạn có thể đổi trong **Cài đặt**."
+# en: Thank you. Change it under **See options**.
+thanks = "Cảm ơn bạn. Có thể đổi trong **Xem tùy chọn**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -660,8 +687,8 @@ without_asking = "Những việc Dardo làm mà không hỏi tôi"
 sends = "Gửi tin nhắn"
 # en: Pay
 pays = "Thanh toán"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Chỉ những gì bạn yêu cầu, và luôn có 3 giây để nói “hủy đi”"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Chỉ những gì bạn yêu cầu, và luôn có {seconds} để nói “hủy đi”"
 # en: Type passwords
 signs_in = "Gõ mật khẩu"
 
@@ -1538,6 +1565,10 @@ nothing_paid = "Tôi chưa thanh toán gì: phần thanh toán không còn trên
 may_be_paid = "Tôi đã bấm {it} rồi, nhưng không biết đã thanh toán được hay chưa."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Tôi đã bấm vào một chỗ rồi, nhưng không biết đã thanh toán được hay chưa."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Tôi đã bấm {it} rồi, và có vẻ đã thanh toán xong."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Tôi đã bấm vào một chỗ rồi, và có vẻ đã thanh toán xong."
 # en: This may run {command}.
 may_run = "Việc này có thể chạy {command}."
 # en: This was hidden in codes.
@@ -1863,6 +1894,8 @@ read_the_report = "Nội dung này công khai. Hãy đọc, rồi bấm Create."
 send_to_dardo = "Gửi cho Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Đã gửi. Cảm ơn bạn."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Ở đây tôi không tô màu được, nên tôi để nguyên các nét vẽ."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -1907,6 +1940,8 @@ only_a_script = "Mô hình này chỉ chạy lại một kịch bản, và chỉ
 no_program = "Không tìm thấy {name} trên máy tính này. Hãy tải về ở đây: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Chưa có ai đăng nhập vào {name}. Hãy gõ {command} trong terminal rồi đăng nhập."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Chưa có ai đăng nhập vào {name}. Hãy mở ứng dụng {name} rồi đăng nhập."
 
 # en: {name} needs a key.
 no_key = "{name} cần có khóa API."
@@ -2019,6 +2054,16 @@ ended = "{name} đã đóng mà chưa trả lời gì. Hãy gõ {command} trong 
 no_words = "Câu trả lời của {name} bị trống. Hãy chọn mô hình khác."
 # en: {name} did not answer as it should: {said}
 odd = "{name} trả lời không như mong đợi: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "{name} trên máy tính này quá cũ đối với Dardo. Hãy tải bản mới ở đây: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} không mở được: phần cài đặt của chương trình này trên máy tính có lỗi. Hãy chọn mô hình khác."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Gói {name} của bạn quá nhỏ đối với Dardo. Hãy chọn gói lớn hơn ở đó, hoặc chọn mô hình khác."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} đã đóng mà chưa trả lời gì. Hãy thử lại."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "{name} trên máy tính này quá cũ đối với Dardo. Hãy gõ {command} trong terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} có trả lời, nhưng Dardo không lưu được cài đặt này. {why}"
 
@@ -2387,6 +2432,13 @@ press_a_button.says = "Bấm Lưu"
 press_a_button.first = "ở nơi có nút đó"
 # en: works for any button or menu, by its name
 press_a_button.does = "nút hay menu nào cũng được, chỉ cần nói tên"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Vẽ cho tôi một con hươu cao cổ"
+# en: with a paint program open
+draw_a_picture.first = "khi đang mở một ứng dụng vẽ"
+# en: draws it there with the pointer
+draw_a_picture.does = "vẽ ngay ở đó bằng con trỏ"
 
 [learn.messages]
 # en: Messages

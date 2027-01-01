@@ -219,8 +219,8 @@ tried_for.other = "{count} ಸೆಕೆಂಡು ಮತ್ತೆ ಪ್ರಯತ
 
 # en: I can't hear you: the lid is closed
 lid.short = "Mac ಮುಚ್ಚಿದೆ: ನನಗೆ ಕೇಳಿಸುತ್ತಿಲ್ಲ"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "ಮುಚ್ಚಿರುವಾಗ ಈ Mac ತನ್ನ ಮೈಕ್ ಅನ್ನು ಆಫ್ ಮಾಡುತ್ತದೆ. ಹೆಡ್‌ಸೆಟ್ ಕನೆಕ್ಟ್ ಮಾಡಿ, Dardo ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬೇರೆ ಮೈಕ್ ಆರಿಸಿ, ಅಥವಾ Mac ಅನ್ನು ತೆರೆಯಿರಿ."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "ಮುಚ್ಚಿರುವಾಗ ಈ Mac ತನ್ನ ಮೈಕ್ ಅನ್ನು ಆಫ್ ಮಾಡುತ್ತದೆ. ಹೆಡ್‌ಸೆಟ್ ಕನೆಕ್ಟ್ ಮಾಡಿ, “ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ” ಎಂಬಲ್ಲಿ ಬೇರೆ ಮೈಕ್ ಆರಿಸಿ, ಅಥವಾ Mac ಅನ್ನು ತೆರೆಯಿರಿ."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "ಈ Mac ನಲ್ಲಿ ಮೈಕ್ ಇಲ್ಲ: ಒಂದು ಕನೆಕ್ಟ್ ಮಾಡಿ"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -249,6 +249,10 @@ waits_for_speech_model.short = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್‌ಗಾ�
 waits_for_speech_model.full = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಬರುತ್ತಿದೆ. ನೀವು ಹೇಳುವುದನ್ನು ಈ Mac ಅದರಿಂದಲೇ ಟೆಕ್ಸ್ಟ್ ಆಗಿ ಬದಲಾಯಿಸುತ್ತದೆ."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಬರಲಿಲ್ಲ: {why}. ನಾನೇ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತೇನೆ."
+# en: No speech model
+speech_model_stopped.short = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಇಲ್ಲ"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "ಸ್ಪೀಚ್ ಮಾಡೆಲ್ ಬರಲಿಲ್ಲ: {why}. ಅದನ್ನು ಮತ್ತೆ ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡದಿರಲು ನಾನು ಪ್ರಯತ್ನ ನಿಲ್ಲಿಸಿದ್ದೇನೆ."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "ಅದಕ್ಕೆ ಡಿಸ್ಕ್‌ನಲ್ಲಿ {gigabytes} GB ಖಾಲಿ ಜಾಗ ಬೇಕು"
 # en: the connection broke
@@ -389,8 +393,8 @@ choose_one = "ಆರಿಸಿ"
 
 # en: Needs a paid Claude plan
 needs_claude = "ಪೇಯ್ಡ್ Claude ಪ್ಲಾನ್ ಬೇಕು"
-# en: Needs Codex, from OpenAI
-needs_codex = "OpenAI ನ Codex ಬೇಕು"
+# en: Needs the ChatGPT app
+needs_chatgpt = "ChatGPT ಆ್ಯಪ್ ಬೇಕು"
 # en: Needs Ollama
 needs_ollama = "Ollama ಬೇಕು"
 # en: Get it
@@ -410,8 +414,31 @@ make_key = "ಕೀ ರಚಿಸಿ"
 address = "ನಿಮ್ಮ ಸರ್ವರ್‌ನ ವಿಳಾಸ"
 # en: No answer. Check the address
 no_answer = "ಉತ್ತರವಿಲ್ಲ. ವಿಳಾಸ ಪರಿಶೀಲಿಸಿ"
-# en: Which model?
-which_model = "ಯಾವ AI ಮಾಡೆಲ್?"
+
+# en: Model and effort
+model_and_effort = "ಮಾಡೆಲ್ ಮತ್ತು ಪ್ರಯತ್ನ"
+# en: Model
+model = "ಮಾಡೆಲ್"
+# en: Effort
+effort = "ಪ್ರಯತ್ನ"
+# en: None
+not_at_all = "ಇಲ್ಲವೇ ಇಲ್ಲ"
+# en: Minimal
+minimal = "ಕನಿಷ್ಠ"
+# en: Low
+low = "ಕಡಿಮೆ"
+# en: Medium
+medium = "ಮಧ್ಯಮ"
+# en: High
+high = "ಹೆಚ್ಚು"
+# en: Very high
+very_high = "ತುಂಬಾ ಹೆಚ್ಚು"
+# en: Highest
+highest = "ಗರಿಷ್ಠ"
+# en: {name} (recommended)
+recommended = "{name} (ಶಿಫಾರಸು)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} ನಿಮಗೆ ಲಭ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ ನೀವು ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸುವವರೆಗೆ {other} ಮುಂದುವರಿಸುತ್ತದೆ."
 
 # en: Find another
 find_another = "ಬೇರೆಯದನ್ನು ಹುಡುಕಿ"
@@ -517,8 +544,8 @@ to_talk = "ಮಾತನಾಡಲು {drawn_keys} ಒತ್ತಿ"
 asks = "ಅನಾಮಧೇಯ ಬಳಕೆಯ ಡೇಟಾ ಕಳುಹಿಸಿ, ಧ್ವನಿ, ಸ್ಕ್ರೀನ್, ಟೆಕ್ಸ್ಟ್ ಇಲ್ಲದೆ"
 # en: Done
 done = "ಆಯಿತು"
-# en: Thank you. Change it in **Settings**.
-thanks = "ಧನ್ಯವಾದಗಳು. ಇದನ್ನು **ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ** ಬದಲಾಯಿಸಿ."
+# en: Thank you. Change it under **See options**.
+thanks = "ಧನ್ಯವಾದಗಳು. ಬದಲಾಯಿಸಲು **ಆಯ್ಕೆಗಳನ್ನು ನೋಡಿ**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -672,8 +699,8 @@ without_asking = "ನನ್ನನ್ನು ಕೇಳದೆ ಮಾಡುವ ಕ�
 sends = "ಮೆಸೇಜ್ ಕಳುಹಿಸುವುದು"
 # en: Pay
 pays = "ಹಣ ಪಾವತಿಸುವುದು"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "ನೀವು ಕೇಳಿದ್ದಕ್ಕೆ ಮಾತ್ರ ಪಾವತಿಸುತ್ತದೆ, “cancel” (ರದ್ದು ಮಾಡು) ಎಂದು ಹೇಳಲು ಯಾವಾಗಲೂ 3 ಸೆಕೆಂಡು ಕೊಡುತ್ತದೆ"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "ನೀವು ಕೇಳಿದ್ದಕ್ಕೆ ಮಾತ್ರ ಪಾವತಿಸುತ್ತದೆ, “cancel” (ರದ್ದು ಮಾಡು) ಎಂದು ಹೇಳಲು ಯಾವಾಗಲೂ {seconds} ಕೊಡುತ್ತದೆ"
 # en: Type passwords
 signs_in = "ಪಾಸ್‌ವರ್ಡ್ ಟೈಪ್ ಮಾಡುವುದು"
 
@@ -1568,6 +1595,10 @@ nothing_paid = "ನಾನು ಏನನ್ನೂ ಪಾವತಿಸಿಲ್ಲ: 
 may_be_paid = "ನಾನು ಈಗಾಗಲೇ {it} ಒತ್ತಿದ್ದೇನೆ, ಆದರೆ ಹಣ ಪಾವತಿಯಾಗಿದೆಯೋ ಇಲ್ಲವೋ ಗೊತ್ತಾಗುತ್ತಿಲ್ಲ."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "ನಾನು ಈಗಾಗಲೇ ಒಂದನ್ನು ಒತ್ತಿದ್ದೇನೆ, ಆದರೆ ಹಣ ಪಾವತಿಯಾಗಿದೆಯೋ ಇಲ್ಲವೋ ಗೊತ್ತಾಗುತ್ತಿಲ್ಲ."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "ನಾನು ಈಗಾಗಲೇ {it} ಒತ್ತಿದ್ದೇನೆ, ಪಾವತಿ ಆಗಿರುವಂತೆ ತೋರುತ್ತದೆ."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "ನಾನು ಈಗಾಗಲೇ ಒಂದನ್ನು ಒತ್ತಿದ್ದೇನೆ, ಪಾವತಿ ಆಗಿರುವಂತೆ ತೋರುತ್ತದೆ."
 # en: This may run {command}.
 may_run = "ಇದು {command} ಕಮಾಂಡ್ ರನ್ ಮಾಡಬಹುದು."
 # en: This was hidden in codes.
@@ -1915,6 +1946,8 @@ read_the_report = "ಇದನ್ನು ಎಲ್ಲರೂ ನೋಡಬಹುದ�
 send_to_dardo = "Dardo ಗೆ ಕಳುಹಿಸಿ"
 # en: Sent. Thanks.
 sent_to_dardo = "ಕಳುಹಿಸಲಾಗಿದೆ. ಧನ್ಯವಾದಗಳು."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "ಇಲ್ಲಿ ಇದಕ್ಕೆ ಬಣ್ಣ ತುಂಬಲು ಆಗುತ್ತಿಲ್ಲ, ಆದ್ದರಿಂದ ಗೆರೆಗಳಲ್ಲೇ ಬಿಡುತ್ತೇನೆ."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -1959,6 +1992,8 @@ only_a_script = "ಈ ಮಾಡೆಲ್ ಒಂದು ಸ್ಕ್ರಿಪ್ಟ
 no_program = "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ {name} ಕಾಣಿಸುತ್ತಿಲ್ಲ. ಅದನ್ನು ಇಲ್ಲಿ ಪಡೆಯಿರಿ: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "{name} ಗೆ ಯಾರೂ ಸೈನ್ ಇನ್ ಮಾಡಿಲ್ಲ. ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ, ಸೈನ್ ಇನ್ ಮಾಡಿ."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "{name} ಗೆ ಯಾರೂ ಸೈನ್ ಇನ್ ಮಾಡಿಲ್ಲ. {name} ಆ್ಯಪ್ ತೆರೆದು, ಸೈನ್ ಇನ್ ಮಾಡಿ."
 
 # en: {name} needs a key.
 no_key = "{name} ಬಳಸಲು API ಕೀ ಬೇಕು."
@@ -2081,6 +2116,16 @@ ended = "{name} ಏನೂ ಹೇಳದೆ ಮುಗಿದುಹೋಯಿತು. 
 no_words = "{name} ಕೊಟ್ಟ ಉತ್ತರ ಖಾಲಿಯಾಗಿದೆ. ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
 # en: {name} did not answer as it should: {said}
 odd = "{name} ಸರಿಯಾದ ಉತ್ತರ ಕೊಡಲಿಲ್ಲ: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿರುವ {name} Dardoಗೆ ತುಂಬಾ ಹಳೆಯದು. ಹೊಸದನ್ನು ಇಲ್ಲಿ ಪಡೆಯಿರಿ: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} ಶುರುವಾಗುತ್ತಿಲ್ಲ: ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಅದರ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ತಪ್ಪಿದೆ. ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "ನಿಮ್ಮ {name} ಪ್ಲಾನ್ Dardoಗೆ ಸಾಕಾಗುವುದಿಲ್ಲ. ಅಲ್ಲಿ ದೊಡ್ಡ ಪ್ಲಾನ್ ಆರಿಸಿ, ಅಥವಾ ಬೇರೆ AI ಮಾಡೆಲ್ ಆರಿಸಿ."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} ಏನೂ ಹೇಳದೆ ಮುಗಿದುಹೋಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿರುವ {name} Dardoಗೆ ತುಂಬಾ ಹಳೆಯದು. ಟರ್ಮಿನಲ್‌ನಲ್ಲಿ {command} ಎಂದು ಟೈಪ್ ಮಾಡಿ."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} ಉತ್ತರ ಕೊಡುತ್ತಿದೆ, ಆದರೆ ಈ ಸೆಟ್ಟಿಂಗ್ ಸೇವ್ ಮಾಡಲು Dardo ಗೆ ಆಗಲಿಲ್ಲ. {why}"
 
@@ -2397,6 +2442,11 @@ other_window.first = "ಒಂದು ಆ್ಯಪ್‌ಗೆ ಎರಡು ವಿ�
 
 # en: where there is one
 press_a_button.first = "ಆ ಬಟನ್ ಇರುವಲ್ಲಿ"
+
+# en: with a paint program open
+draw_a_picture.first = "ಚಿತ್ರ ಬರೆಯುವ ಆ್ಯಪ್ ತೆರೆದಿರುವಾಗ"
+# en: draws it there with the pointer
+draw_a_picture.does = "ಅಲ್ಲಿ ಪಾಯಿಂಟರ್‌ನಿಂದ ಜಿರಾಫೆ ಬರೆಯುತ್ತದೆ"
 
 [learn.messages]
 # en: Messages

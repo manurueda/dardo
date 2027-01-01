@@ -1,6 +1,7 @@
 mod app;
 mod corners;
 mod hotkeys;
+mod keys;
 mod knows;
 mod list;
 mod listens;
@@ -60,6 +61,7 @@ const TESTS: &[Test] = tests! {
         a_click_on_a_sign_takes_a_second_away_or_adds_one
         the_arrows_set_the_seconds_and_other_keys_go_on
         voice_over_says_the_seconds_and_sets_them
+        voice_over_hears_that_tab_is_there
         who_reads_from_the_right_has_more_at_the_left
         a_sign_that_leads_nowhere_is_grey
         both_signs_are_sharp_also_with_few_pixels
@@ -74,7 +76,7 @@ const TESTS: &[Test] = tests! {
         nothing_of_ours_is_cut_off_in_the_box
         what_is_wrong_is_one_line_of_the_box
         voice_over_names_the_settings_and_how_to_quit
-what_was_used_is_heard_in_sentences
+        what_was_used_is_heard_in_sentences
         nothing_of_ours_is_cut_off_where_something_repeats
         voice_over_has_something_to_say_wherever_it_stops
         none_of_them_calls_itself_a_question
@@ -93,6 +95,7 @@ what_was_used_is_heard_in_sentences
         the_settings_need_no_scrolling;
     listens:
         a_press_on_a_card_chooses_it
+        a_card_that_the_app_does_not_take_holds_no_more
         the_arrows_go_from_card_to_card_and_choose
         who_hears_them_hears_one_choice_of_two
         the_ring_follows_what_they_say
@@ -104,8 +107,9 @@ what_was_used_is_heard_in_sentences
         the_light_goes_to_whoever_thinks_now
         the_arrows_go_from_key_to_key_and_choose_none
         a_key_that_they_paste_is_tried_and_nobody_reads_it
+        whoever_reads_from_the_right_can_write_at_once_too
         a_page_that_no_browser_opens_is_named_there
-        a_model_is_taken_from_a_menu
+        a_model_and_an_effort_are_chosen_from_menus
         each_state_fits_in_every_language_and_is_heard;
     place:
         somebody_new_says_where_they_use_it
@@ -119,6 +123,7 @@ what_was_used_is_heard_in_sentences
         a_card_opens_from_its_tile_and_esc_leads_back
         return_keeps_a_card_and_with_shift_it_is_another_line
         a_new_card_begins_with_its_name
+        tab_goes_from_field_to_field
         another_card_does_not_take_what_they_type
         those_that_nobody_needed_lie_under_their_heading
         a_secret_on_a_card_is_for_their_eyes_alone
@@ -149,7 +154,8 @@ what_was_used_is_heard_in_sentences
         the_box_grows_downwards_for_what_is_wrong
         the_arrows_and_return_do_what_they_do_in_a_menu
         the_blue_key_opens_the_settings
-        return_is_for_the_blue_key_under_the_pointer
+        return_and_space_are_for_the_blue_key_under_the_pointer
+        space_is_for_the_row_that_is_lit
         the_box_closes_with_esc_and_when_they_go_elsewhere
         the_click_that_closes_the_box_does_not_open_it_again
         the_app_behind_gets_the_keyboard_after_the_last_of_ours
@@ -186,6 +192,13 @@ what_was_used_is_heard_in_sentences
         the_program_ends_with_the_app
         the_agent_opens_a_window_while_the_program_runs
         the_app_opens_again_when_system_settings_quits_it;
+    keys:
+        the_page_goes_with_tab
+        tab_never_stops_at_a_bar
+        tab_finds_its_way_into_the_next_page;
+    speed:
+        what_the_box_says_is_laid_out_once
+        what_a_window_says_is_kept_while_it_is_open;
 };
 
 const MEASURES: &[Test] = tests! {

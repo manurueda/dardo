@@ -32,6 +32,9 @@ pub enum What {
     /// They have said it.
     Quiet,
     Types(String),
+    /// Dardo holds that they have finished, and that they said this. Only for a play that
+    /// [notes](crate::Player::notes_words) it.
+    Hears(String),
     Asks(Question),
     /// Whoever was asked last got the rest of a sentence, and nobody has told it this beginning.
     Misses(String),
@@ -156,6 +159,7 @@ impl Happened {
             What::Says(words) => format!("they say {}", quote(words)),
             What::Quiet => "quiet".into(),
             What::Types(words) => format!("they type {}", quote(words)),
+            What::Hears(words) => format!("the words are {}", quote(words)),
             What::Asks(question) => question.to_string(),
             What::Misses(half) => format!("and nobody has told it how that began: {}", quote(half)),
             What::Writes(question) => format!("{} writes", self.who(*question)),

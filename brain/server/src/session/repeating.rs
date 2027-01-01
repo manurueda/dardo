@@ -751,7 +751,7 @@ impl Turns<'_> {
 
     /// Whoever has a part in its turn. For a model on this computer that takes no internet.
     fn is_reached(&self, one: &Repeat) -> bool {
-        let config = &self.place.config;
+        let config = &self.place.config.now();
         let does_here = || egress::is_local(egress::Job::Planner, &config.provider, config);
         let looks_here = || {
             let looker = self.place.looker().ok().flatten();
@@ -966,6 +966,7 @@ impl Turns<'_> {
             asked: Some(AskedFor::by_itself().in_the_tongue_of(&one.wish.words())),
             trace: trace.clone(),
             one_yes: Some(one_yes.clone()),
+            by_itself: true,
             ..Wanted::new(job, Origin::Model)
         };
         let started = match self.planning.start(wanted) {

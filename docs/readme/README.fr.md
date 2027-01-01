@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## Ce que vous pouvez lui dire
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="Un vrai enregistrement, en anglais. Une voix d’ordinateur dit « Dessine-moi une girafe ». Le pointeur prend le pinceau de JS Paint, trace la girafe ligne par ligne et verse les couleurs. Les 7,6 secondes de réflexion de Claude, au début, sont coupées" width="38%"></picture>
 
 « Ouvre Notes »
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 « Toutes les 10 minutes, regarde si Ana a écrit »
 
-« Annuler »
+« Dessine-moi une girafe »
 
-<br clear="both">
+« Annuler »
 
 <details>
 <summary>D’autres choses à lui dire, et ce que fait Dardo</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 Il comprend 14 langues. « Ouvre Notes », « descends » et « appuie sur Enregistrer » se font tout de suite dans chacune d’elles. [Tout ce qu’il comprend](../../docs/REFERENCE.md#what-you-can-say) (en anglais).
+
+<br clear="both">
 
 ## Ce qui vous attend
 
@@ -173,7 +175,7 @@ De votre dernier mot jusqu’au moment où il dit que c’est fait. Sur des page
 
 **Il est fait pour Claude.** Tout ce que vous avez vu plus haut a été fait avec Claude, et ce que vous demandez compte dans les limites de votre abonnement. [Un autre modèle](#models) peut réfléchir à sa place, mais aucun n’a encore été essayé avec un vrai compte ou une vraie clé. Un petit modèle local, sur un ordinateur sans carte graphique, a réussi une demande en trois étapes et aucune des cinq autres.
 
-**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, c’est l’inverse.
+**Vous pouvez seulement lui parler.** Il n’y a pas d’endroit où écrire. Sous Windows et Linux, vous pouvez faire les deux.
 
 <a id="install"></a>
 
@@ -253,7 +255,7 @@ La deuxième ligne vous demande votre clé et l’enregistre dans le trousseau, 
 | Vous avez | `dardo use` | Il faut |
 |---|---|---|
 | Un abonnement Claude | `claude-code` | [Claude Code](https://code.claude.com), que l’app va chercher pour vous |
-| Un abonnement ChatGPT | `chatgpt` | [Codex CLI](https://github.com/openai/codex), avec votre session ouverte |
+| Un abonnement ChatGPT | `chatgpt` | L’[application ChatGPT](https://chatgpt.com/download) ou [Codex CLI](https://github.com/openai/codex), avec votre session ouverte |
 | Un modèle à vous | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | Un modèle qui voit les images, avec une longueur de contexte de 20 000 ou plus. Avec Ollama, Dardo s’en occupe |
 | Une clé d’API | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | La clé, que Dardo vous demande |
 
@@ -275,7 +277,7 @@ Parmi les modèles ouverts d’Ollama, Dardo préfère `qwen3-vl:4b-instruct`. U
 | 👀 **Il voit** | Une image de l’écran, et ce qui s’y trouve d’après macOS |
 | 🖱️ **Il agit** | De vrais clics et de vraies touches. Un clic prend 2 ms |
 | 🔁 **Il vérifie** | Une étape compte comme faite quand l’app le montre : le texte est dans son champ, l’onglet a disparu |
-| 🦀 **Il est** | Un seul programme en Rust, 57 Mo. Pas de serveur, pas de compte, pas de port ouvert |
+| 🦀 **Il est** | Un seul programme en Rust, 59 Mo. Pas de serveur, pas de compte, pas de port ouvert |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md) (en anglais) suit une demande tout au long de ce chemin, milliseconde par milliseconde.
 
@@ -354,7 +356,7 @@ C’est Dardo. Sa lumière montre s’il vous entend. Pour la cacher tant qu’i
 <details>
 <summary><b>Y en a-t-il un pour Windows ou Linux ?</b></summary>
 
-Il y a un premier aperçu des deux, dans un terminal : vous lui écrivez, il n’a pas encore de voix. Personne ne nous a encore dit ce que ça donne sur son propre ordinateur. [À vous d’ouvrir le bal](../../docs/preview.md) (en anglais).
+Il y a un premier aperçu des deux, dans un terminal : vous lui parlez ou vous lui écrivez, et il répond par écrit. Personne ne nous a encore dit ce que ça donne sur son propre ordinateur. [À vous d’ouvrir le bal](../../docs/preview.md) (en anglais).
 
 </details>
 

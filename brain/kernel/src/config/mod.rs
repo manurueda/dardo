@@ -8,6 +8,7 @@
 
 mod access;
 mod address;
+mod chosen;
 mod env;
 mod keys;
 mod layers;
@@ -15,6 +16,7 @@ mod load;
 mod remembered;
 mod shortcuts;
 mod to_do;
+mod typed;
 mod user_file;
 mod words;
 
@@ -41,7 +43,8 @@ use crate::vault::SavedKeys;
 pub use access::Access;
 pub(crate) use address::host_of;
 use address::usual_addresses;
-pub use address::{base_of, is_loopback, is_loopback_url};
+pub use address::{is_loopback, is_loopback_url};
+pub use chosen::{Chosen, Now, Refused, UNCHOSEN};
 pub use env::{Env, is_same_name};
 use keys::usual_variables;
 pub use keys::{KeyPlace, MissingKey, key_vendor, whose_key, whose_keys};
@@ -49,7 +52,8 @@ pub use load::Sources;
 pub use remembered::{Book, Card, MOST_OF_CARDS, Remembered};
 pub use shortcuts::{SpokenShortcut, SpokenShortcuts};
 pub use to_do::ToDo;
-pub use user_file::{Setting, has_its_own_talker, user_file, write_settings};
+pub use typed::{host_typed, typed_address};
+pub use user_file::{Setting, has_its_own_talker, is_in, user_file, word_in, write_settings};
 pub use words::Words;
 
 /// Who thinks and talks when the user names nobody: Claude Code, with the plan
@@ -129,6 +133,10 @@ pub struct Config {
     /// model allows any model of that vendor (`egress`).
     pub allowed_providers: Vec<String>,
     pub allowed_deciders: Vec<String>,
+    /// Which of its models thinks where nobody names one, and how much it is to, by the id of whoever offers it
+    /// (`dardo models`). Empty: what is recommended. What one can ask for is what its maker says, such as `low`.
+    pub models: BTreeMap<String, String>,
+    pub efforts: BTreeMap<String, String>,
 
     // The planner loop.
     /// Screenshots kept in memory.
@@ -197,6 +205,7 @@ pub struct Config {
     // Models that run as programs or servers of the user's.
     /// An absolute path; empty: a `codex` in a trusted folder.
     pub codex_bin: String,
+    /// Empty: as much as Dardo asks of that model by itself.
     pub codex_effort: String,
     pub ollama: Ollama,
     /// Sent to OpenAI-compatible servers when set, such as `none`.
@@ -243,6 +252,14 @@ pub struct Config {
     /// Whether there is internet. The app that starts a brain says it.
     #[serde(skip)]
     pub online: Online,
+    /// What the user chose of whoever thinks while the brain runs, and what was refused. The app that starts a
+    /// brain keeps it: see [`Config::now`].
+    #[serde(skip)]
+    pub chosen: Chosen,
+    /// Whoever runs with these has a small job beside the one who thinks, and answers at once: it thinks as little
+    /// as Dardo asks for by itself, however much the user wants of the other.
+    #[serde(skip)]
+    pub is_quick: bool,
     /// How much of their plan is used, as the program says that thinks on it.
     #[serde(skip)]
     pub limits: LimitsNow,
@@ -285,6 +302,8 @@ impl Default for Config {
             decider: "local".into(),
             allowed_providers: vec![],
             allowed_deciders: vec![],
+            models: BTreeMap::new(),
+            efforts: BTreeMap::new(),
             ring_size: 8,
             max_turns: 0,
             max_seconds: 0.0,
@@ -309,7 +328,7 @@ impl Default for Config {
             live_silence_ms: 300,
             works_while_talking: false,
             codex_bin: String::new(),
-            codex_effort: "low".into(),
+            codex_effort: String::new(),
             ollama: Ollama::default(),
             reasoning_effort: String::new(),
             runs_dir: "runs".into(),
@@ -326,6 +345,8 @@ impl Default for Config {
             open: Words::default(),
             asked: Arc::default(),
             online: Online::default(),
+            chosen: Chosen::default(),
+            is_quick: false,
             limits: LimitsNow::default(),
             tongue: Shared::default(),
             choose_in: Where::default(),

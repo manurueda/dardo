@@ -147,7 +147,7 @@ impl Runner {
 pub(super) fn windows(open: &[Open]) -> impl Iterator<Item = (&App, &AppWindow)> {
     let all = open
         .iter()
-        .flat_map(|Open { app, windows }| windows.iter().map(move |window| (app, window)));
+        .flat_map(|Open { app, windows, .. }| windows.iter().map(move |window| (app, window)));
     all.filter(|(app, window)| !is_private(&window.name, &app.name))
 }
 

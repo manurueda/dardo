@@ -13,7 +13,7 @@ use dardo_kernel::wire::Wire;
 use dardo_lines::Tables;
 use dardo_protocol::brain::{AxElement, Unseen};
 use dardo_protocol::ev;
-use dardo_system::{App, Desk, Mapping, Point, Process, Window};
+use dardo_system::{Answer, App, Desk, Mapping, Point, Process, Window};
 use tokio::sync::watch;
 use tokio::time::{Instant, timeout, timeout_at};
 
@@ -413,15 +413,19 @@ impl Screen {
     }
 
     /// What a click there would press, if the brain may see it. `leads`: of a link also
-    /// where it leads and which page it is on.
-    pub async fn under(&self, scope: Scope, place: Point, picture: Mapping, leads: bool) -> Option<AxElement> {
+    /// where it leads and which page it is on. An error: its app has not said, and it may
+    /// be anything. While something is hidden no line goes by a place.
+    pub async fn under(&self, scope: Scope, place: Point, picture: Mapping, leads: bool) -> Answer<AxElement> {
         let desk = self.desk.clone();
         let found = off_thread(move || match leads {
             true => under_with_link(&*desk, scope, place, picture),
             false => under(&*desk, scope, place, picture),
         })
         .await;
-        found.filter(|_| self.hides.get().is_none())
+        match self.hides.get() {
+            None => found,
+            Some(_) => Ok(None),
+        }
     }
 }
 

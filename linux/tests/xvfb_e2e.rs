@@ -15,7 +15,7 @@ use std::sync::mpsc::TryRecvError;
 use std::time::{Duration, Instant};
 use std::{env, fs, thread};
 
-use dardo_console::backend::{Accessibility, Capture, Deed, Frame, Input, One, SAYS_WITHIN};
+use dardo_console::backend::{Accessibility, Capture, Deed, Frame, Input, One, SAYS_WITHIN, last_word};
 use dardo_console::plan::{Mapping, plan};
 use dardo_console::privacy::{AxNode, CaptureScope, ProcessProbe, TargetBinding, element_table, plan_capture};
 use dardo_console::safety::{EVENT_TAG, UserEventKind};
@@ -27,12 +27,15 @@ use dardo_linux::ax::AtspiAx;
 use dardo_linux::desktop::whole_screen;
 use dardo_linux::display::DisplayServer;
 use dardo_linux::hands::{Hands, Locks, Server};
+use dardo_linux::keysyms;
 use dardo_linux::monitor::{Monitor, Touched};
 use dardo_linux::proc::ProcProbe;
 use dardo_linux::x11::{Seat, X11, X11Capture, start_monitor};
 use dardo_protocol::Mode;
 use dardo_protocol::brain::AxElement;
 use serde_json::Value;
+use x11rb::protocol::xkb::{ConnectionExt as _, Group};
+use x11rb::protocol::xproto::ModMask;
 
 /// The app it may see: a blue window.
 const APP: &str = "DARDO_FIXTURE_STATUS";
@@ -236,7 +239,7 @@ fn the_whole_screen_tells_what_a_click_would_press_and_what_has_the_keys() {
         (OTHER, "Press me", "button", false),
     ] {
         let there = middle_of(window, title);
-        let node = asked_for(title, || Ok(ax.one(there, &SCREEN).recv().unwrap()));
+        let node = asked_for(title, || Ok(last_word(&ax.one(there, &SCREEN), SAYS_WITHIN)));
         let owner = Some(binding(window));
         assert_eq!(
             (&*node.role, node.secure, node.owner),
@@ -278,7 +281,7 @@ fn a_busy_app_is_heard_once_it_goes_on_and_nobody_stands_still_for_it() {
     cover_the_app();
     let mut ax = whole_screen(DisplayServer::X11);
     let there = middle_of(APP, "Press me");
-    asked_for("Press me", || Ok(ax.one(there, &SCREEN).recv().unwrap()));
+    asked_for("Press me", || Ok(last_word(&ax.one(there, &SCREEN), SAYS_WITHIN)));
 
     signal(APP, "-STOP");
     let asked = Instant::now();
@@ -396,6 +399,98 @@ fn what_the_agent_types_is_not_taken_for_the_user() {
         });
         assert!(seen.iter().all(|event| event.tag == tag), "{drives}: {seen:?}");
     }
+}
+
+/// It is for the voice, on the left and on the right, and stops nothing.
+#[test]
+fn control_is_told_by_itself() {
+    if !enabled() {
+        return;
+    }
+    let touched = Touched::default();
+    let mut monitor = Monitor::start(|sender| start_monitor(sender, touched.clone(), false)).unwrap();
+    thread::sleep(Duration::from_millis(200));
+    let mut hands = Hands::new(seat()).unwrap();
+    post(&mut hands, "press control\npress rightcontrol", None).unwrap();
+    let mut seen = vec![];
+    wait_for("Control twice", || {
+        seen.extend(monitor.drain().unwrap().into_iter().map(|event| event.kind));
+        seen.len() >= 4
+    });
+    let press = [true, false].map(|down| UserEventKind::Control { down });
+    assert_eq!(seen, [press, press].concat());
+    assert!(!touched.take());
+    post(&mut hands, "press control+a", None).unwrap();
+    wait_for("another key", || touched.take());
+}
+
+/// As the user does to mute Dardo. With it, a letter would be a shortcut.
+#[test]
+fn a_text_waits_while_somebody_else_holds_control() {
+    if !enabled() {
+        return;
+    }
+    let mut hands = Hands::new(seat()).unwrap();
+    post(
+        &mut hands,
+        &format!("click {}\npress control+a", place(APP, "Name")),
+        None,
+    )
+    .unwrap();
+    // It takes two seconds.
+    let text = "Wait for me. ".repeat(20);
+    let mut user = seat();
+    let control = user.keyboard().unwrap().strokes(keysyms::CONTROL[1])[0].key;
+    let somebody = thread::spawn(move || {
+        user.rest(Duration::from_millis(700)).unwrap();
+        user.key(control, true).unwrap();
+        // The app can be behind with what came before that.
+        let mut written = vec![0];
+        wait_for("the text to stand still", || {
+            user.rest(Duration::from_secs(1)).unwrap();
+            written.push(name_in(APP).chars().count());
+            matches!(written[..], [.., before, now] if 0 < now && now == before)
+        });
+        user.key(control, false).unwrap();
+        user.rest(Duration::ZERO).unwrap();
+        written
+    });
+    assert_eq!(post(&mut hands, &format!("type \"{text}\""), None), Ok(()));
+    let written = somebody.join().unwrap();
+    assert!(written.last().unwrap() < &text.chars().count(), "{written:?}");
+    wait_for("the rest of it", || name_in(APP) == text);
+}
+
+/// Sticky keys do that when it is pressed twice, and then nobody holds it.
+fn control_stays(stays: bool) {
+    let (conn, _) = x11rb::connect(None).unwrap();
+    conn.xkb_use_extension(1, 0).unwrap().reply().unwrap();
+    let (none, control) = (ModMask::from(0u16), ModMask::CONTROL);
+    let locked = if stays { control } else { none };
+    let set = conn.xkb_latch_lock_state(256, control, locked, false, Group::M1, none, false, 0);
+    set.unwrap().check().unwrap();
+}
+
+#[test]
+fn a_text_waits_while_control_stays_without_a_finger() {
+    if !enabled() {
+        return;
+    }
+    let mut hands = Hands::new(seat()).unwrap();
+    post(
+        &mut hands,
+        &format!("click {}\npress control+a", place(APP, "Name")),
+        None,
+    )
+    .unwrap();
+    control_stays(true);
+    let somebody = thread::spawn(|| {
+        thread::sleep(Duration::from_millis(700));
+        control_stays(false);
+    });
+    assert_eq!(post(&mut hands, "type \"Wait for me.\"", None), Ok(()));
+    somebody.join().unwrap();
+    wait_for("all of it", || name_in(APP) == "Wait for me.");
 }
 
 fn use_layouts(names: &str) {

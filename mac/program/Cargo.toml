@@ -48,6 +48,7 @@ dardo-picture.workspace = true
 dardo-speech = { workspace = true, features = ["testing"] }
 dardo-stage = { workspace = true, features = ["testing"] }
 dardo-system = { workspace = true, features = ["testing"] }
+dardo-ui = { workspace = true, features = ["testing"] }
 dardo-update = { workspace = true, features = ["testing"] }
 dardo-usage = { workspace = true, features = ["testing"] }
 objc2-core-graphics.workspace = true
@@ -62,6 +63,10 @@ harness = false
 
 [[test]]
 name = "behind"
+harness = false
+
+[[test]]
+name = "pays"
 harness = false
 
 [[test]]

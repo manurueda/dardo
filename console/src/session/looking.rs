@@ -9,7 +9,7 @@ use dardo_protocol::brain::{AxElement, AxResult, FrameMeta};
 use dardo_protocol::{AxPlace, AxQuery, Mode, ev};
 
 use super::{Client, Terms};
-use crate::backend::{Answer, Backends, One, SAYS_WITHIN};
+use crate::backend::{Answer, Backends, NoAnswer, One, SAYS_SOON, SAYS_WITHIN, last_word};
 use crate::plan::Mapping;
 use crate::privacy::{
     AxNode, CapturePlan, can_be_read, element_table, owner_at, plan_capture, pressed_at, told_alone, without_secrets,
@@ -24,6 +24,10 @@ pub(super) const PICTURE_EVERY: Duration = Duration::from_secs(1);
 pub(super) const LOOK_AGAIN: Duration = Duration::from_millis(100);
 
 const PATIENCE: Duration = Duration::from_millis(1500);
+
+/// So long after it looked last, nothing shows them any more that it does. Until then they
+/// may go on, and to begin again takes a moment.
+const LOOKS_AWAY: Duration = Duration::from_secs(10);
 
 /// How often to look whether an app has said what an element is. A line of the brain waits for that.
 const LISTENS_EVERY: Duration = Duration::from_millis(10);
@@ -42,6 +46,8 @@ struct Look {
 pub(super) struct Silent {
     query: AxQuery,
     answer: Answer,
+    /// What it said first counts if it hangs then. `None`: not a word yet.
+    said: Option<Option<AxNode>>,
     until: Instant,
 }
 
@@ -122,8 +128,23 @@ impl Client {
         self.expects = Some(self.link.now() + PATIENCE);
     }
 
+    /// Whoever talks to it has it there all day, and most of that nothing goes on.
+    pub(super) fn looks_away_in_time(&mut self) {
+        if self.looked.is_some_and(|last| self.link.now() >= last + LOOKS_AWAY) {
+            self.looks_away();
+        }
+    }
+
+    /// Nothing goes on until they ask for something.
+    pub fn looks_away(&mut self) {
+        if self.looked.take().is_some() {
+            self.backends.capture.rest();
+        }
+    }
+
     /// `None`: nothing of the app it is bound to is on the screen.
     fn look(&mut self) -> Result<Option<Look>, String> {
+        self.looked = Some(self.link.now());
         let Terms { scope, max_width, .. } = &self.terms;
         let Backends { capture, probe, .. } = &mut self.backends;
         scope.check(probe.as_ref())?;
@@ -207,14 +228,20 @@ impl Client {
     /// Tells the brain what the apps have said by now. Returns when to look again.
     pub(super) fn heed_the_apps(&mut self) -> Option<Instant> {
         let now = self.link.now();
-        for app in mem::take(&mut self.silent) {
-            match app.answer.try_recv() {
-                Err(TryRecvError::Empty) if now < app.until => self.silent.push(app),
-                said => {
-                    let found = said.ok().flatten().map(|found| self.as_told(&found));
-                    self.tell_of(&app.query, Vec::from_iter(found), false);
+        for mut app in mem::take(&mut self.silent) {
+            let more = loop {
+                match app.answer.try_recv() {
+                    Ok(said) => app.said = Some(said),
+                    Err(more) => break more,
                 }
+            };
+            if more == TryRecvError::Empty && now < app.until {
+                self.silent.push(app);
+                continue;
             }
+            let said = app.said.ok_or(NoAnswer);
+            let found = said.map(|said| said.map(|found| self.as_told(&found)));
+            self.tell_of_one(&app.query, found);
         }
         (!self.silent.is_empty()).then(|| now + LISTENS_EVERY)
     }
@@ -226,25 +253,44 @@ impl Client {
         }
     }
 
+    /// What the brain is told that a click there would press: they may be asked about it next.
+    fn keep_in_mind(&mut self, query: &AxQuery, found: Option<&AxElement>) {
+        if let Some(at) = query.at {
+            self.told = found.map(|on| (at, on.clone()));
+        }
+    }
+
+    /// What a click there would press, if its app says it at once.
+    pub(super) fn under(&mut self, at: AxPlace) -> Option<AxElement> {
+        // Of an app that it is bound to there is the list.
+        if self.terms.scope.app().is_some() {
+            return self.listed_at(at).ok().flatten();
+        }
+        let found = last_word(&self.ask_the_app(Some(at)), SAYS_SOON)?;
+        Some(self.as_told(&found))
+    }
+
     /// What a click there would press of the app that it is bound to. `None`: nothing
     /// of its list is there, or the window of another one lies on it.
-    fn listed_at(&mut self, AxPlace { x, y, frame_seq }: AxPlace) -> Option<AxElement> {
-        let picture = *self.shown.find(frame_seq)?;
+    fn listed_at(&mut self, AxPlace { x, y, frame_seq }: AxPlace) -> Result<Option<AxElement>, NoAnswer> {
+        let picture = *self.shown.find(frame_seq).ok_or(NoAnswer)?;
         // In the background it does not matter what lies on it.
         if self.terms.mode != Mode::Background {
             let windows = self.backends.capture.windows();
             let owner = owner_at(&windows, picture.to_global((x, y)));
             if owner != self.terms.scope.binding() {
-                return None;
+                return Ok(None);
             }
         }
-        // An app that refuses to tell is one that does not say.
-        let (table, _) = self.elements(picture).ok()??;
-        pressed_at(table, (x, y))
+        let listed = self.elements(picture).map_err(|_| NoAnswer)?;
+        Ok(listed.and_then(|(table, _)| pressed_at(table, (x, y))))
     }
 
     /// The app by a name, one element, or all of the app that it is bound to.
     pub(super) fn list(&mut self, query: &AxQuery) -> Result<(), String> {
+        if self.waits_for_the_window(query) {
+            return Ok(());
+        }
         let is_one = query.at.is_some() || query.focus == Some(true);
         let is_bound = self.terms.scope.app().is_some();
         let (elements, more) = match (&query.opens, self.shown.last()) {
@@ -253,6 +299,7 @@ impl Client {
                 let app = Silent {
                     query: query.clone(),
                     answer: self.ask_the_app(query.at),
+                    said: None,
                     until: self.link.now() + SAYS_WITHIN,
                 };
                 // Everything goes on until it has said it.
@@ -261,21 +308,47 @@ impl Client {
                 return Ok(());
             }
             // There is its list, and nothing of any other is read.
-            (None, _) if is_one => (Vec::from_iter(query.at.and_then(|at| self.listed_at(at))), false),
+            (None, _) if is_one => {
+                let found = query.at.map_or(Ok(None), |at| self.listed_at(at));
+                self.tell_of_one(query, found);
+                return Ok(());
+            }
             (None, Some(picture)) => self.elements(picture)?.unwrap_or_default(),
             (None, None) => (vec![], true),
         };
-        self.tell_of(query, elements, more);
+        let truncated = more.then_some(true);
+        self.tell_of(
+            query,
+            AxResult {
+                elements,
+                truncated,
+                ..AxResult::default()
+            },
+        );
         Ok(())
     }
 
-    fn tell_of(&self, query: &AxQuery, elements: Vec<AxElement>, more: bool) {
-        let list = AxResult {
+    /// What a click there would press, or what has the keys.
+    fn tell_of_one(&mut self, query: &AxQuery, found: Result<Option<AxElement>, NoAnswer>) {
+        let silent = found.is_err().then_some(true);
+        let found = found.ok().flatten();
+        self.keep_in_mind(query, found.as_ref());
+        let elements = Vec::from_iter(found);
+        self.tell_of(
+            query,
+            AxResult {
+                elements,
+                silent,
+                ..AxResult::default()
+            },
+        );
+    }
+
+    fn tell_of(&self, query: &AxQuery, found: AxResult) {
+        let found = AxResult {
             query_id: query.query_id.clone(),
-            elements,
-            truncated: more.then_some(true),
-            ..AxResult::default()
+            ..found
         };
-        self.link.wire.tell(ev::AX_RESULT, &list);
+        self.link.wire.tell(ev::AX_RESULT, &found);
     }
 }

@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use dardo_eyes::{Hold, Shot};
 use dardo_hands::testing::{FakePoster, FakeWorkspace};
-use dardo_hands::{Input, Place, Refusal, Runner, To};
+use dardo_hands::{Input, Opened, Place, Refusal, Runner, To};
 use dardo_kernel::connection::Connection;
 use dardo_kernel::job::Job;
 use dardo_lines::Button;
@@ -16,7 +16,7 @@ use dardo_protocol::brain::{
     InputTextAppend, LiveStart, Paid, Unread, Unseen, encode_brain,
 };
 use dardo_protocol::{NackScope, NotDone, Payment, Say};
-use dardo_system::testing::{FakeDesk, FakeElement};
+use dardo_system::testing::{AT_A_PLACE, FakeDesk, FakeElement};
 use dardo_system::{Attribute, Display, Element as _, Handle, OwnWindows, Point, Process};
 use serde_json::{Value, json};
 use tokio::sync::oneshot;
@@ -927,14 +927,20 @@ async fn what_opens_while_they_talk_takes_the_pictures_along() {
     assert_eq!(told!(world, Told::LooksAt(display) => display), 2);
 }
 
-/// "Open the chat" is all that they asked, and its window needs longer than the line waits.
+/// "Open the chat" is all that they asked, and its window needs longer than the line waits
+/// for an app that lives in the menu bar.
 #[tokio::test(flavor = "local")]
 async fn what_comes_up_once_the_task_is_done_is_followed_too() {
     let mut world = with_two_displays(Mode::Drive).await;
     world
         .workspace
         .knows("chat", Place::App("/Applications/Chat.app".into()));
-    world.workspace.opens_in(CHAT, "Chat");
+    world.workspace.opens(Opened {
+        pid: CHAT,
+        name: "Chat".into(),
+        in_dock: false,
+        window: None,
+    });
     world.task(1, "active");
     world.line("c_1", "open \"Chat\"");
     assert!(world.result().await.ok);
@@ -1322,6 +1328,26 @@ async fn the_brain_learns_what_a_click_would_press() {
     assert_eq!((&*save.query_id, save.elements.len()), ("ax_1", 1));
     assert_eq!(save.elements[0].title.as_deref(), Some("Save"));
     assert_eq!((&*nothing.query_id, nothing.elements.len()), ("ax_2", 0));
+}
+
+/// Nobody is asked about a place with nothing in it, and there may be a "Pay 40 €".
+#[tokio::test(flavor = "local")]
+async fn the_brain_learns_that_an_app_has_not_said_what_a_click_would_press() {
+    async fn silent(world: &mut World) -> Option<bool> {
+        let at = json!({"x": 150, "y": 15, "frame_seq": 1});
+        world.says(ev::AX_QUERY, json!({"query_id": "ax_1", "at": at}));
+        let found = world.found().await;
+        assert!(found.elements.is_empty());
+        found.silent
+    }
+    let mut world = World::new(|_| {});
+    world.describe_editor();
+    world.seen().await;
+    assert_eq!(silent(&mut world).await, None, "nothing is there");
+    let busy = FakeElement::new("AXApplication").of(EDITOR);
+    let busy = busy.silent_on(AT_A_PLACE, Unanswered::NoReply);
+    world.desk.describe(EDITOR, busy);
+    assert_eq!(silent(&mut world).await, Some(true), "its app is busy");
 }
 
 /// An address can hold a key, so none goes out that nobody asked for.
@@ -1924,9 +1950,9 @@ async fn the_app_hears_the_voice_and_when_the_brain_is_gone() {
     let sound = media::encode(MediaKind::VoiceOut, 0.0, 1, &[1, 0, 254, 255]);
     world.brain.told.send(Message::Media(sound)).unwrap();
     world.brain.told.send(Message::Text("nonsense".into())).unwrap();
-    world.says(ev::SAY, json!(Say { text: "hello".into() }));
+    world.says(ev::SAY, json!(Say::from("hello")));
     assert_eq!(told!(world, Told::Voice(samples) => samples), [1, -2]);
-    assert_eq!(told!(world, Told::Says(text) => text), "hello");
+    assert_eq!(told!(world, Told::Says(said) => said.text), "hello");
     world.brain.told = unbounded_channel().0;
     told!(world, Told::Ended => ());
     soon(&mut world.work).await;

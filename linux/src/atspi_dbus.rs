@@ -5,6 +5,7 @@
 //! Only the end-to-end test runs this, against at-spi2-core and a GTK app.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -16,7 +17,7 @@ use zbus::blocking::{Connection, MessageIterator};
 use zbus::zvariant::{DynamicType, OwnedObjectPath, OwnedValue, Type, Value};
 use zbus::{MatchRule, block_on, message};
 
-use crate::atspi::{NodeInfo, ObjRef, Source, press_action_index, text_length};
+use crate::atspi::{NodeInfo, ObjRef, Source, is_a_press, press_action_index, text_length};
 
 const REGISTRY: &str = "org.a11y.atspi.Registry";
 const ROOT: &str = "/org/a11y/atspi/accessible/root";
@@ -31,9 +32,23 @@ const NOTHING: &str = "/org/a11y/atspi/null";
 /// ATSPI_COORD_TYPE_SCREEN and ATSPI_COORD_TYPE_WINDOW.
 const COORD_SCREEN: u32 = 0;
 const COORD_WINDOW: u32 = 1;
+/// Asked about a page for the first time, Firefox has said all of it after this long, also of a heavy one.
+const READY: Duration = Duration::from_millis(500);
+/// A Chrome that was woken tells of its page after a tenth of a second. So long it may still come, and who sleeps on for
+/// so long never wakes.
+const WAKES: Duration = Duration::from_secs(1);
+const SLEEPS: Duration = Duration::from_secs(3);
 
 fn e<E: std::fmt::Display>(err: E) -> String {
     format!("at-spi: {err}")
+}
+
+/// Nobody answered. An app that knows no such call says so.
+fn is_silence(err: &zbus::Error) -> bool {
+    match err {
+        zbus::Error::MethodError(name, ..) => name.as_str() == "org.freedesktop.DBus.Error.NoReply",
+        _ => true,
+    }
 }
 
 fn element((bus, path): (String, OwnedObjectPath)) -> Option<ObjRef> {
@@ -51,6 +66,18 @@ pub struct DbusSource {
     keys: Arc<Mutex<Option<ObjRef>>>,
     /// Until when somebody waits for an answer.
     end: Option<Instant>,
+    /// One of them did not come.
+    is_cut: Arc<AtomicBool>,
+    /// Since when a program is asked about its pages, by its name on the bus.
+    asked: Arc<Mutex<HashMap<String, Instant>>>,
+    /// The programs that were woken, by their names on the bus.
+    woken: Arc<Mutex<HashMap<String, Woken>>>,
+}
+
+/// Since when a program knows that somebody reads the screen, and whether it has told of more than its window by then.
+struct Woken {
+    since: Instant,
+    has_told: bool,
 }
 
 impl DbusSource {
@@ -91,6 +118,9 @@ impl DbusSource {
             pids: Arc::default(),
             keys: Arc::default(),
             end: None,
+            is_cut: Arc::default(),
+            asked: Arc::default(),
+            woken: Arc::default(),
         })
     }
 
@@ -135,10 +165,14 @@ impl DbusSource {
         R: DeserializeOwned + Type,
     {
         if self.end.is_some_and(|end| Instant::now() >= end) {
+            self.is_cut.store(true, Ordering::Relaxed);
             return Err(e("nobody waits for it any more"));
         }
         let bus = self.conn.inner();
         let reply = bus.call_method(Some(dest), path, Some(iface), method, body).await;
+        if reply.as_ref().is_err_and(is_silence) {
+            self.is_cut.store(true, Ordering::Relaxed);
+        }
         reply.map_err(e)?.body().deserialize::<R>().map_err(e)
     }
 
@@ -271,10 +305,67 @@ impl Source for DbusSource {
 
     fn until(&mut self, end: Instant) {
         self.end = Some(end);
+        self.is_cut = Arc::default();
+    }
+
+    fn is_cut(&self) -> bool {
+        self.is_cut.load(Ordering::Relaxed)
+    }
+
+    fn toolkit(&mut self, app: &ObjRef) -> String {
+        self.prop(&app.bus, ROOT, APPLICATION, "ToolkitName")
+            .unwrap_or_default()
+    }
+
+    fn is_new(&mut self, o: &ObjRef) -> bool {
+        let Ok(mut asked) = self.asked.lock() else { return false };
+        asked.entry(o.bus.clone()).or_insert_with(Instant::now).elapsed() < READY
+    }
+
+    fn is_empty(&mut self, o: &ObjRef) -> bool {
+        // How many there are may also count some that nobody can have.
+        let first = self.call(&o.bus, &o.path, ACCESSIBLE, "GetChildAtIndex", &(0i32,));
+        first.is_ok_and(|first| element(first).is_none())
+    }
+
+    /// Orca asks this of everything, and hardly anybody else does: Chrome takes it for the sign of a screen reader.
+    fn wake(&mut self, app: &ObjRef) -> bool {
+        let _: Result<HashMap<String, String>, _> = self.call(&app.bus, ROOT, ACCESSIBLE, "GetAttributes", &());
+        let Ok(mut woken) = self.woken.lock() else { return false };
+        // It sleeps again when nobody has asked it for a while.
+        let still = woken.get(&app.bus).filter(|one| !one.has_told);
+        let since = still.map_or_else(Instant::now, |one| one.since);
+        let has_told = false;
+        woken.insert(app.bus.clone(), Woken { since, has_told });
+        since.elapsed() < SLEEPS
+    }
+
+    fn is_waking(&mut self, o: &ObjRef) -> bool {
+        let Ok(mut woken) = self.woken.lock() else { return false };
+        woken.get_mut(&o.bus).is_some_and(|one| {
+            one.has_told = true;
+            one.since.elapsed() < WAKES
+        })
     }
 
     fn text(&mut self, o: &ObjRef, max: i32) -> Option<String> {
-        self.call(&o.bus, &o.path, TEXT, "GetText", &(0i32, max)).ok()
+        let read = |end: i32| self.call(&o.bus, &o.path, TEXT, "GetText", &(0i32, end)).ok();
+        let text: String = read(max)?;
+        if !text.is_empty() {
+            return Some(text);
+        }
+        // Firefox says nothing when it is asked for more than there is.
+        let count: i32 = self.prop(&o.bus, &o.path, TEXT, "CharacterCount").unwrap_or(0);
+        if (1..max).contains(&count) {
+            read(count)
+        } else {
+            Some(text)
+        }
+    }
+
+    fn can_press(&mut self, o: &ObjRef) -> bool {
+        let first: Result<String, _> = self.call(&o.bus, &o.path, ACTION, "GetName", &(0i32,));
+        first.is_ok_and(|name| is_a_press(&name))
     }
 
     fn do_action(&mut self, o: &ObjRef, preferred: &[&str]) -> Result<(), String> {

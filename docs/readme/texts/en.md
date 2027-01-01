@@ -161,6 +161,9 @@ Looks by itself, and tells you once she has
 ## say.again.2.does
 Waits, and tells you how it went
 
+## say.draw
+“Draw me a giraffe”
+
 ## say.keep
 Keep
 
@@ -536,7 +539,7 @@ A step counts as done when the app shows it: the text is in its field, the tab i
 Is
 
 ## inside.is.with
-One program in Rust, 57 MB. No server, no account, no open port
+One program in Rust, 59 MB. No server, no account, no open port
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) follows one request through all of it, millisecond by millisecond.
@@ -549,6 +552,9 @@ A real recording. A computer voice says “Tell Ana I’m ten minutes late”, a
 
 ## cart.shows
 A real recording. A computer voice says “Put the cheapest one that arrives tomorrow in my cart”, and 1.7 seconds after the last word the right one of six kettles is in the cart. Dardo says: Added Beacon to your cart, it’s the cheapest one arriving tomorrow
+
+## giraffe.shows
+A real recording. A computer voice says “Draw me a giraffe”. The pointer takes the brush of JS Paint, draws a giraffe line by line and pours the colors. The 7.6 seconds that Claude thought first are cut
 
 ## speed.clock
 Real speed, one take each, on a MacBook with an M3 Max. From the last word to the end: 1.5 and 1.7 seconds. A computer voice speaks, and the chat and the shop are made up.
@@ -597,7 +603,7 @@ Its limits
 
 **It is made for Claude.** What you saw above was all done with it, and what you ask counts toward the limits of your plan. [Another model](#models) can do the thinking, but none was tried with a real account or key yet. A small one of your own, on a computer without a graphics card, did an order of three steps and none of five others.
 
-**You can only talk to it.** There is no place to type. On Windows and Linux it is the other way round.
+**You can only talk to it.** There is no place to type. On Windows and Linux you can do both.
 
 ## install.title
 Install
@@ -668,7 +674,7 @@ A Claude plan
 A ChatGPT plan
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex), signed in
+The [ChatGPT app](https://chatgpt.com/download) or [Codex CLI](https://github.com/openai/codex), signed in
 
 ## models.own
 A model of your own
@@ -715,7 +721,7 @@ Questions
 
 **Why does a second arrow follow my pointer?** That is Dardo. Its light shows whether it hears you. To hide it until it has something to say, turn off **Show the arrow beside my mouse** in the settings.
 
-**Is there one for Windows or Linux?** There is a first preview of both, in a terminal: you type, and it has no voice yet. Nobody has told us yet how it does on a desktop of their own. [You could be the first]({root}docs/preview.md).
+**Is there one for Windows or Linux?** There is a first preview of both, in a terminal: you talk to it or type, and it answers in writing. Nobody has told us yet how it does on a desktop of their own. [You could be the first]({root}docs/preview.md).
 
 ## privacy.title
 Privacy

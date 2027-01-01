@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use dardo_ui::testing::Own;
 use dardo_ui::testing::page::*;
 use objc2::rc::Retained;
+use objc2::runtime::AnyObject;
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
 use objc2_app_kit::{
     NSAccessibility, NSAccessibilityIncrementorRole, NSControl, NSEvent, NSEventModifierFlags, NSEventType,
@@ -154,6 +155,17 @@ pub fn voice_over_says_the_seconds_and_sets_them(mtm: MainThreadMarker) {
     assert!(!view.accessibilityPerformIncrement(), "there are no more");
     assert!(view.accessibilityPerformDecrement());
     assert_eq!((&*stepper.says(), &*stepper.did()), ("9 seconds", "10 9 "));
+}
+
+pub fn voice_over_hears_that_tab_is_there(mtm: MainThreadMarker) {
+    let stepper = Stepper::new(3, mtm);
+    assert!(!stepper.view.isAccessibilityFocused());
+    assert!(stepper.shown.window.window.makeFirstResponder(Some(&stepper.view)));
+    assert!(stepper.view.isAccessibilityFocused());
+    // macOS 27 asks for the one that has it, and not whether it does.
+    // SAFETY: an object, or nobody.
+    let it: Option<Retained<AnyObject>> = unsafe { msg_send![&stepper.view, accessibilityFocusedUIElement] };
+    assert!(it.is_some_and(|it| it.downcast_ref() == Some(&*stepper.view)));
 }
 
 pub fn who_reads_from_the_right_has_more_at_the_left(mtm: MainThreadMarker) {

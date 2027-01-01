@@ -1,7 +1,7 @@
 //! What Windows says of a file, and where programs lie there. Who else may
 //! change it is decided in `rights`.
 
-use std::fs::OpenOptions;
+use std::fs::{OpenOptions, read_dir};
 use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::io::AsRawHandle;
 use std::path::{Component, Path, PathBuf, Prefix};
@@ -48,23 +48,55 @@ pub fn set_apart(command: &mut Command) {
     command.creation_flags(CREATE_NO_WINDOW.0);
 }
 
-/// Where the installer of Claude Code puts it, and npm its scripts.
+/// Where npm puts a program itself, in its `node_modules`.
+const BY_NPM: [(&str, &str); 3] = [
+    ("claude", r"@anthropic-ai\claude-code\bin"),
+    (
+        "codex",
+        r"@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin",
+    ),
+    (
+        "codex",
+        r"@openai\codex\node_modules\@openai\codex-win32-arm64\vendor\aarch64-pc-windows-msvc\bin",
+    ),
+];
+
+/// Where the installers of Claude Code and of Codex put them, and npm its scripts.
 pub fn usual(env: &Env) -> Vec<PathBuf> {
-    let of_npm = env.get("APPDATA").map(|folder| Path::new(folder).join("npm"));
+    let in_a = |variable, inside| Some(Path::new(env.get(variable)?).join(inside));
+    let of_codex = in_a("LOCALAPPDATA", r"Programs\OpenAI\Codex\bin");
     [env.home().join(".local").join("bin")]
         .into_iter()
-        .chain(of_npm)
+        .chain(of_codex)
+        .chain(in_a("APPDATA", "npm"))
         .collect()
 }
 
-/// The places in a folder where a program called so can be. Of Claude Code npm
+/// Where apps put what other programs may start: nobody else can start anything in the
+/// folder of an app that comes from the Store.
+pub fn apps(env: &Env) -> Vec<PathBuf> {
+    env.get("LOCALAPPDATA").map(PathBuf::from).into_iter().collect()
+}
+
+/// Where an app has put a program of its own that is called so: the ChatGPT app a Codex,
+/// one for each version of the app.
+pub fn in_an_app(name: &str, apps: &Path) -> Vec<PathBuf> {
+    if name != "codex" {
+        return vec![];
+    }
+    let bin = apps.join(r"OpenAI\Codex\bin");
+    let versions = read_dir(&bin).into_iter().flatten().flatten();
+    let folders = [bin].into_iter().chain(versions.map(|version| version.path()));
+    folders.map(|folder| folder.join("codex.exe")).collect()
+}
+
+/// The places in a folder where a program called so can be. Of Claude Code and Codex npm
 /// puts only scripts there, which need a shell, and the program itself below.
 pub fn called(name: &str, folder: &Path) -> Vec<PathBuf> {
     let file = format!("{name}.exe");
     let mut places = vec![folder.join(&file)];
-    if name == "claude" {
-        places.push(folder.join(r"node_modules\@anthropic-ai\claude-code\bin").join(file));
-    }
+    let by_npm = BY_NPM.iter().filter(|(of, _)| *of == name);
+    places.extend(by_npm.map(|(_, inside)| folder.join("node_modules").join(inside).join(&file)));
     places
 }
 
@@ -292,30 +324,59 @@ mod tests {
 
     /// By its installer, by npm and by a folder on PATH, which Windows calls Path.
     #[test]
-    fn claude_code_is_found_where_it_is_put() {
-        let home = tempfile::tempdir().unwrap();
-        let at = |folder: &str| home.path().join(folder);
-        let vars = [
-            ("USERPROFILE", home.path().to_path_buf()),
-            ("APPDATA", at("AppData")),
-            ("Path", at("tools")),
-        ];
-        let vars = vars.each_ref().map(|(name, path)| (*name, path.to_str().unwrap()));
-        let claude = || found(&Programs::new(&env(&vars)), "claude");
-        assert_eq!(claude(), None);
-        // Each comes before the one above it here.
-        const BY_NPM: &str = r"node_modules\@anthropic-ai\claude-code\bin";
-        for folder in [
-            format!(r"tools\{BY_NPM}"),
-            "tools".into(),
-            format!(r"AppData\npm\{BY_NPM}"),
-            r".local\bin".into(),
+    fn each_is_found_where_it_is_put() {
+        for (name, by_npm, installed) in [
+            ("claude", r"node_modules\@anthropic-ai\claude-code\bin", r".local\bin"),
+            (
+                "codex",
+                r"node_modules\@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin",
+                r"Local\Programs\OpenAI\Codex\bin",
+            ),
         ] {
-            // Beside what npm puts there, which is no program.
-            create_dir_all(at(&folder)).unwrap();
-            fs::write(at(&folder).join("claude.cmd"), "@exit 1").unwrap();
-            let path = tool(&at(&folder), "claude.exe");
-            assert_eq!(claude(), Some(path));
+            let home = tempfile::tempdir().unwrap();
+            let at = |folder: &str| home.path().join(folder);
+            let vars = [
+                ("USERPROFILE", home.path().to_path_buf()),
+                ("APPDATA", at("AppData")),
+                ("LOCALAPPDATA", at("Local")),
+                ("Path", at("tools")),
+            ];
+            let vars = vars.each_ref().map(|(name, path)| (*name, path.to_str().unwrap()));
+            let it = || found(&Programs::new(&env(&vars)), name);
+            assert_eq!(it(), None);
+            // Each comes before the one above it here.
+            for folder in [
+                format!(r"tools\{by_npm}"),
+                "tools".into(),
+                format!(r"AppData\npm\{by_npm}"),
+                installed.into(),
+            ] {
+                // Beside what npm puts there, which is no program.
+                create_dir_all(at(&folder)).unwrap();
+                fs::write(at(&folder).join(format!("{name}.cmd")), "@exit 1").unwrap();
+                let path = tool(&at(&folder), &format!("{name}.exe"));
+                assert_eq!(it(), Some(path));
+            }
+        }
+    }
+
+    /// Their folders have almost the same name.
+    #[test]
+    fn the_one_of_the_app_is_not_that_of_the_installer() {
+        let home = tempfile::tempdir().unwrap();
+        let local = home.path().join("Local");
+        let vars = [
+            ("USERPROFILE", home.path().to_str().unwrap()),
+            ("LOCALAPPDATA", local.to_str().unwrap()),
+        ];
+        // The second one is found before the first.
+        for (folder, expected) in [
+            (r"OpenAI\Codex\bin\0.180.0", true),
+            (r"Programs\OpenAI\Codex\bin", false),
+        ] {
+            tool(&local.join(folder), "codex.exe");
+            let codex = Programs::new(&env(&vars)).find("codex", None).unwrap();
+            assert_eq!(codex.is_from_an_app(), expected, "{folder}");
         }
     }
 

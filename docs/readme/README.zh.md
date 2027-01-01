@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## 你可以说什么
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="真实录屏（英语）。电脑合成的声音说“给我画一只长颈鹿”，指针就拿起 JS Paint 里的画笔，一笔一笔画出长颈鹿，再倒上颜色。之前 Claude 思考的 7.6 秒剪掉了" width="38%"></picture>
 
 “打开备忘录”
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 “每 10 分钟看看 Ana 有没有来信”
 
-“取消”
+“给我画一只长颈鹿”
 
-<br clear="both">
+“取消”
 
 <details>
 <summary>还能说什么，Dardo 会做什么</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 它听得懂 14 种语言。“打开备忘录”“往下翻”“点一下保存”，用哪一种说，都是说完就做。 [它听得懂的全部说法](../../docs/REFERENCE.md#what-you-can-say)（英文）。
+
+<br clear="both">
 
 ## 你能得到什么
 
@@ -173,7 +175,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 **它是照着 Claude 做的**。你在上面看到的，全都是用 Claude 做的；你让它做的事，都算进你那份订阅的用量。[别的模型](#models)也可以来思考，只是到目前为止，还没有一个用真实的账号或密钥试过。拿一个自己跑的小模型，在一台没有显卡的电脑上试，一个三步的指令做成了，另外五个一个都没做成。
 
-**你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上正好反过来。
+**你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上，说话和打字都行。
 
 <a id="install"></a>
 
@@ -253,7 +255,7 @@ dardo use openai
 | 你有 | `dardo use` | 还需要 |
 |---|---|---|
 | Claude 订阅 | `claude-code` | [Claude Code](https://code.claude.com)，应用会替你装好 |
-| ChatGPT 订阅 | `chatgpt` | [Codex CLI](https://github.com/openai/codex)，并且已经登录 |
+| ChatGPT 订阅 | `chatgpt` | [ChatGPT 应用](https://chatgpt.com/download)或 [Codex CLI](https://github.com/openai/codex)，并且已经登录 |
 | 你自己的模型 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 能看图、上下文长度至少 20,000 的模型。用 Ollama 的话，这个长度 Dardo 会替你设好 |
 | API 密钥 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | 密钥，Dardo 会问你要 |
 
@@ -275,7 +277,7 @@ Ollama 的开源模型里，Dardo 优先用 `qwen3-vl:4b-instruct`。这种大�
 | 👀 **看** | 一张屏幕截图，再加上 macOS 说屏幕上有什么 |
 | 🖱️ **做** | 真的点击，真的按键。点一下 2 毫秒 |
 | 🔁 **查** | 应用里看得到结果，这一步才算做完：文字进了输入框，标签页关掉了 |
-| 🦀 **本体** | 一个 Rust 程序，57 MB。没有服务器，不用账号，不开端口 |
+| 🦀 **本体** | 一个 Rust 程序，59 MB。没有服务器，不用账号，不开端口 |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md)（英文）跟着一个请求从头走到尾，一毫秒一毫秒地讲。
 
@@ -354,7 +356,7 @@ Dardo 在你的 Mac 上启动的，就是 Anthropic 原装的 `claude` 程序，
 <details>
 <summary><b>有 Windows 或 Linux 版吗？</b></summary>
 
-两个都有了第一个预览版，在终端里用：你打字，语音还没有。放到自己的电脑上用起来怎么样，还没有人告诉过我们。[你可以来当第一个](../../docs/preview.md)（英文）。
+两个都有了第一个预览版，在终端里用：你说话或者打字，它用文字回答。放到自己的电脑上用起来怎么样，还没有人告诉过我们。[你可以来当第一个](../../docs/preview.md)（英文）。
 
 </details>
 

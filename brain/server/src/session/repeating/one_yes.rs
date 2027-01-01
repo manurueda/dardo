@@ -434,7 +434,7 @@ impl OneYes {
             return true;
         };
         let now = match at {
-            Some(at) => client.under(at).await,
+            Some(at) => client.under(at).await.ok().flatten(),
             None => client.focused(place.clock, TELLS_WITHIN).await,
         };
         now.is_some_and(|now| is_still(on, &now) && !speaks_against(Some(&now), &[], &message.to, written))

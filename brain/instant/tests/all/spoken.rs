@@ -90,6 +90,15 @@ fn an_app_opens_by_its_name() {
                 "open \"Dardo's settings\"",
                 &["Open Dardo's settings.", "Open Dardo’s settings, please."],
             ),
+            // As the button under the icon calls them.
+            (
+                "open \"opciones de Dardo\"",
+                &["Abre las opciones de Dardo.", "Dardo, ábreme las opciones de Dardo."],
+            ),
+            (
+                "open \"Dardo's options\"",
+                &["Open Dardo's options.", "Open Dardo’s options, please."],
+            ),
             ("open \"historial de Dardo\"", &["Abre el historial de Dardo."]),
             ("open \"palabras de Dardo\"", &["Abre mis palabras de Dardo."]),
             ("open \"atajos de Dardo\"", &["Abre los atajos de Dardo."]),

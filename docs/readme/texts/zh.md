@@ -161,6 +161,9 @@ Mac 把话写成文字，声音不出你的 Mac。
 ## say.again.2.does
 等它结束，再告诉你结果
 
+## say.draw
+“给我画一只长颈鹿”
+
 ## say.keep
 记
 
@@ -536,7 +539,7 @@ Claude Sonnet 5.6，通过你自己的 Claude Code。整条路线一次写完，
 本体
 
 ## inside.is.with
-一个 Rust 程序，57 MB。没有服务器，不用账号，不开端口
+一个 Rust 程序，59 MB。没有服务器，不用账号，不开端口
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md)（英文）跟着一个请求从头走到尾，一毫秒一毫秒地讲。
@@ -549,6 +552,9 @@ Claude Sonnet 5.6，通过你自己的 Claude Code。整条路线一次写完，
 
 ## cart.shows
 真实录屏（英语）。电脑合成的声音说“明天能到的里面，挑最便宜的放进购物车”，话音落下 1.7 秒，六把水壶里对的那一把就已经在购物车里了。Dardo 说：已放进购物车，是明天能到的里面最便宜的
+
+## giraffe.shows
+真实录屏（英语）。电脑合成的声音说“给我画一只长颈鹿”，指针就拿起 JS Paint 里的画笔，一笔一笔画出长颈鹿，再倒上颜色。之前 Claude 思考的 7.6 秒剪掉了
 
 ## speed.clock
 都是真实速度、一镜到底，在一台 M3 Max 的 MacBook 上录的。从说完最后一个字到做好：1.5 秒和 1.7 秒。说话的是电脑合成的声音（英语），聊天和商店都是编的。
@@ -597,7 +603,7 @@ Claude Sonnet 5.6，通过你自己的 Claude Code。整条路线一次写完，
 
 **它是照着 Claude 做的**。你在上面看到的，全都是用 Claude 做的；你让它做的事，都算进你那份订阅的用量。[别的模型](#models)也可以来思考，只是到目前为止，还没有一个用真实的账号或密钥试过。拿一个自己跑的小模型，在一台没有显卡的电脑上试，一个三步的指令做成了，另外五个一个都没做成。
 
-**你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上正好反过来。
+**你只能跟它说话**。没有打字的地方。在 Windows 和 Linux 上，说话和打字都行。
 
 ## install.title
 安装
@@ -668,7 +674,7 @@ Claude 订阅
 ChatGPT 订阅
 
 ## models.chatgpt.needs
-[Codex CLI](https://github.com/openai/codex)，并且已经登录
+[ChatGPT 应用](https://chatgpt.com/download)或 [Codex CLI](https://github.com/openai/codex)，并且已经登录
 
 ## models.own
 你自己的模型
@@ -715,7 +721,7 @@ Ollama 的开源模型里，Dardo 优先用 `qwen3-vl:4b-instruct`。这种大�
 
 **为什么有第二个箭头跟着我的指针？** 那就是 Dardo。看它的光，就知道它听不听得见你。想让它有话说的时候才出来，就在设置里关掉**在鼠标旁边显示箭头**。
 
-**有 Windows 或 Linux 版吗？** 两个都有了第一个预览版，在终端里用：你打字，语音还没有。放到自己的电脑上用起来怎么样，还没有人告诉过我们。[你可以来当第一个]({root}docs/preview.md)（英文）。
+**有 Windows 或 Linux 版吗？** 两个都有了第一个预览版，在终端里用：你说话或者打字，它用文字回答。放到自己的电脑上用起来怎么样，还没有人告诉过我们。[你可以来当第一个]({root}docs/preview.md)（英文）。
 
 ## privacy.title
 隐私

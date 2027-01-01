@@ -278,6 +278,7 @@ impl Case {
         let landing = Landing {
             targets: self.targets.iter().map(|row| Arc::new(self.element(row))).collect(),
             held: holds(&self.planned),
+            ..Landing::default()
         };
         let (gate, _, decider) = self.gate(false);
         let verdict = gate.assess(cmd, None, &self.context, &landing, self.fast).await;

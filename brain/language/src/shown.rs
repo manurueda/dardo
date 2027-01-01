@@ -96,6 +96,18 @@ mod tests {
         }
     }
 
+    /// Whoever reads one of these looks for the button under the icon, by the words on it.
+    #[test]
+    fn who_is_sent_to_the_options_reads_what_the_button_says() {
+        for language in Written::all() {
+            let texts = language.texts();
+            let button = texts.menu_box.see_options;
+            let (thanks, lid) = (texts.usage.thanks, texts.notices.lid.full);
+            assert!(thanks.contains(&format!("**{button}**")), "{language:?}: {thanks}");
+            assert!(lid.contains(button), "{language:?}: {lid}");
+        }
+    }
+
     #[test]
     fn it_is_the_one_they_chose_or_else_the_first_of_their_computer_or_else_english() {
         for (chosen, languages, shown) in [

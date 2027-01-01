@@ -4,6 +4,7 @@
 //! reads the same line again. All of them do it with this crate.
 
 pub mod apps;
+pub mod boxes;
 pub mod buttons;
 pub mod called;
 pub mod closed;
@@ -22,6 +23,7 @@ pub mod links;
 mod names;
 mod number;
 mod order;
+pub mod outline;
 mod page;
 pub mod paths;
 mod place;

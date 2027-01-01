@@ -82,13 +82,14 @@ impl Element for Ours {
         false
     }
 
-    fn at(&self, point: Point) -> Option<Handle> {
+    fn ask_at(&self, point: Point) -> Answer<Handle> {
         let patience = self.patience;
-        self.on_main(move |element| {
+        let found = self.on_main(move |element| {
             let is_told = |found: &Handle| !is_private(found) && !is_over_the_screen(found);
-            let found = element.at(point).filter(is_told)?;
-            Some(Arc::new(Ours::new(found, patience)) as Handle)
-        })?
+            let ours = |found| Arc::new(Ours::new(found, patience)) as Handle;
+            element.ask_at(point).map(|found| found.filter(is_told).map(ours))
+        });
+        found.unwrap_or(Err(Unanswered::NoReply))
     }
 
     fn is(&self, other: &dyn Element) -> bool {

@@ -13,7 +13,7 @@ use super::arrows::Arrow;
 use super::drawn::Drawn;
 use super::faces::Face;
 use super::look::Theme;
-use super::mirror::{is_from_right, seen, turn};
+use super::mirror::seen;
 use super::private::for_all_eyes;
 use super::shapes::{area, within};
 use super::sheet::{Floor, Sheet};
@@ -159,10 +159,6 @@ impl Carded {
 
     fn writes_the_first(&self) {
         if let (Some(field), Some(window)) = (self.card.field(), self.all.window()) {
-            // It is new, and AppKit ends the writing when it gets its side after the keyboard.
-            if let Some(all) = window.contentView() {
-                turn(&field, is_from_right(&all));
-            }
             window.makeFirstResponder(Some(&field));
         }
     }

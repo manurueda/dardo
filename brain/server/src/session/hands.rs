@@ -9,7 +9,7 @@ use std::time::Duration;
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use dardo_gate::rules::{DANGEROUS, TOO_MUCH};
-use dardo_gate::{Action, Ask, AskedFor, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
+use dardo_gate::{Action, Ask, AskedFor, Came, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
 use dardo_kernel::{Frame, FrameRing, SessionClock};
 use dardo_lines::{Area, Command, Element, Hold, Page, Point, Verb, clean, sent};
@@ -95,7 +95,8 @@ impl RunHands {
     }
 
     /// They are asked about money. The request holds on to what follows it from then on.
-    fn money(&self, again: String, payment: Option<Payment>) -> Money {
+    /// `before`: see [`Ask::again`].
+    fn money(&self, again: String, payment: Option<Payment>, before: Option<Came>) -> Money {
         // The same yes, to a text.
         let Some(payment) = payment else {
             self.asked.tells_to_pay();
@@ -104,11 +105,12 @@ impl RunHands {
                 ..Money::default()
             };
         };
-        let is_next = self.asked.may_be_paid().is_some();
-        let may_be_paid = is_next || self.asked.was_refused();
+        let may_be_it = before.is_some_and(|came| came != Came::Nothing);
+        let is_next = may_be_it || self.asked.may_be_paid().is_some();
+        let may_be_paid = is_next || before.is_some() || self.asked.was_refused();
         let is_shown = self.terms.can("payments");
         let paying = is_shown.then(|| Rc::new(Paying::new(self.client.wire.clone(), may_be_paid)));
-        self.asked.pays(paying.clone(), payment.amount.clone());
+        self.asked.pays(paying.clone(), payment.clone());
         // With the sum its card would look like the one before. Without it the question stands
         // there, which says that this can be the second time.
         let payment = if is_next { Payment::default() } else { payment };
@@ -157,7 +159,7 @@ impl RunHands {
 
     /// What the line is on. What it types where a password, a card or a code belongs stays out of the record.
     fn notes(&self, cmd: &Command, verdict: &Verdict) {
-        self.trace.is_on(verdict.target.as_deref());
+        self.trace.is_on(verdict.shown());
         let writes = cmd.typed().is_some() || !cmd.keys().is_empty();
         match verdict.target.as_deref().filter(|_| writes) {
             Some(target) if is_password(target) => self.trace.hides_words(),
@@ -218,7 +220,14 @@ impl Hands for RunHands {
         }
         let client = self.client.clone();
         let frame_seq = frame.seq as u32;
-        Box::pin(async move { client.under(AxPlace { x, y, frame_seq }).await.map(Arc::new) })
+        Box::pin(async move {
+            let found = client.under(AxPlace { x, y, frame_seq }).await;
+            let silent = Element {
+                is_silent: true,
+                ..Element::default()
+            };
+            found.unwrap_or(Some(silent)).map(Arc::new)
+        })
     }
 
     fn command(&self, way: String) -> LocalBoxFuture<'static, Option<Arc<Element>>> {
@@ -324,7 +333,11 @@ impl Hands for RunHands {
         if pays {
             self.asked.presses_to_pay(line.on);
         }
-        let for_good = self.asked.does(&line.for_good);
+        // A dry run only says it.
+        let for_good = match self.mode.posts_nothing() {
+            true => Effects::new(),
+            false => self.asked.does(&line.for_good),
+        };
         let on = line.on;
         let one_yes = self.asked.one_yes();
         one_yes.iter().for_each(|one_yes| one_yes.runs());
@@ -351,10 +364,12 @@ impl Hands for RunHands {
                 self.asked.stays();
             }
             // After anything else that the app can say, it may be paid.
-            let was_not_pressed = matches!(
-                not_done,
-                Some(NotDone::StaleTarget | NotDone::ElementDisabled | NotDone::OnlyAfterTheEnd)
-            );
+            let was_not_pressed = match not_done {
+                Some(NotDone::StaleTarget | NotDone::ElementDisabled | NotDone::OnlyAfterTheEnd) => true,
+                // Another app would have got the key. What `open` opens may still come.
+                Some(NotDone::OpenTimeout) => !matches!(cmd.verb, Verb::Open { .. }),
+                _ => false,
+            };
             if was_not_pressed {
                 self.asked.did_not(&for_good);
             }
@@ -382,6 +397,7 @@ impl Hands for RunHands {
                 opened: opened(&result)
                     .filter(|_| matches!(cmd.verb, Verb::Open { .. } | Verb::Tab(_)) && self.mode == Mode::Drive),
                 stayed_behind: self.mode == Mode::Background && is_observed(&result, "stayed_behind"),
+                is_late: self.mode == Mode::Drive && is_observed(&result, "stayed_behind"),
                 was_open: is_observed(&result, "was_open"),
                 chosen: chosen(&result),
             })
@@ -414,6 +430,7 @@ impl Confirm for RunHands {
             .with_a_payment(self.asked.may_be_paid())
             .with_another_try(self.asked.was_refused() || self.asked.has_told_to_pay())
             .after_a_payment(self.asked.can_be_tried_again())
+            .with_earlier(self.asked.earlier())
             .in_doubt(self.asked.is_in_doubt())
             .let_go_unseen(self.asked.lets_unseen());
         match self.asked.is_on_their_list() {
@@ -495,7 +512,7 @@ impl Confirm for RunHands {
                         true => Silence::NoLater,
                         false => Silence::of(ask.by_itself),
                     };
-                    let money = ask.pays.map(|again| self.money(again, ask.payment));
+                    let money = ask.pays.map(|again| self.money(again, ask.payment, ask.again));
                     self.asked.asks_of_the_next(is_a_message);
                     let reply = self.client.asks(Some(id), says, silence, money, does, gone);
                     let reply = reply.await;
@@ -686,14 +703,16 @@ mod tests {
 
         /// Its lines are for what they want of this.
         fn working_for(theirs: Rc<Asked>, capabilities: &[&str], mode: &str) -> World {
+            World::agreed(theirs, json!({"mode": mode, "capabilities": capabilities}))
+        }
+
+        fn agreed(theirs: Rc<Asked>, mut asked: Value) -> World {
             let (out, app) = unbounded_channel();
             let clock = SessionClock::start();
             let wire = Wire::new("s".into(), clock, out);
             let client = Rc::new(Client::new(wire.into(), Arc::default(), Shared::default()));
-            let asked = json!({
-                "mode": mode, "modes": ["dry-run", "background", "drive", "guide"], "drive_consent": true,
-                "capabilities": capabilities,
-            });
+            asked["modes"] = json!(["dry-run", "background", "drive", "guide"]);
+            asked["drive_consent"] = json!(true);
             let asked = serde_json::from_value(asked).unwrap();
             let terms = Terms::agree(asked, true, &Config::default()).unwrap();
             let mut frame = Frame::new(*b"a frame", 100, 80, 0.0);
@@ -798,12 +817,38 @@ mod tests {
         };
         let (found, ()) = join(there, answer).await;
         assert_eq!(found.unwrap().title, "OK", "only its words");
-        let there = world.hands.under((40, 60), &world.frame);
-        assert_eq!(there.await, None, "it does not answer");
-        world.heard();
         let mut silent = World::new("drive");
         assert_eq!(silent.hands.under((40, 60), &silent.frame).await, None);
         assert!(silent.heard().is_empty());
+    }
+
+    /// Firefox gave no answer about a page that had just opened, which was taken for a place with nothing in it.
+    #[tokio::test(start_paused = true)]
+    async fn a_place_whose_app_gives_no_answer_is_no_empty_one() {
+        let (empty, silent) = (json!({"elements": []}), json!({"elements": [], "silent": true}));
+        for (platform, says, is_silent) in [
+            ("windows", Some(&silent), Some(true)),
+            ("linux", Some(&silent), Some(true)),
+            ("macos", Some(&silent), Some(true)),
+            ("windows", None, Some(true)),
+            ("macos", None, Some(true)),
+            ("windows", Some(&empty), None),
+            ("linux", Some(&empty), None),
+            ("macos", Some(&empty), None),
+        ] {
+            let asked = json!({"platform": platform, "mode": "drive", "capabilities": ["ax.at"]});
+            let mut world = World::agreed(Rc::default(), asked);
+            let there = world.hands.under((40, 60), &world.frame);
+            let answer = async {
+                tokio::task::yield_now().await;
+                let query = world.heard_of("ax.query").remove(0);
+                let Some(mut says) = says.cloned() else { return };
+                says["query_id"] = query["query_id"].clone();
+                world.client.listed(serde_json::from_value(says).unwrap());
+            };
+            let (found, ()) = join(there, answer).await;
+            assert_eq!(found.map(|found| found.is_silent), is_silent, "{platform}: {says:?}");
+        }
     }
 
     #[tokio::test(start_paused = true)]
@@ -982,13 +1027,14 @@ mod tests {
 
     #[tokio::test]
     async fn the_app_says_when_what_it_opened_stays_behind() {
-        for (mode, observed, stayed_behind) in [
-            ("background", json!({"stayed_behind": true}), true),
-            ("background", json!(null), false),
-            ("drive", json!({"stayed_behind": true}), false),
+        for (mode, observed, stayed_behind, is_late) in [
+            ("background", json!({"stayed_behind": true}), true, false),
+            ("background", json!(null), false, false),
+            ("drive", json!({"stayed_behind": true}), false, true),
+            ("drive", json!(null), false, false),
         ] {
             let ran = World::new(mode).run(&line("open \"Notes\""), observed).unwrap();
-            assert_eq!(ran.stayed_behind, stayed_behind, "{mode}");
+            assert_eq!((ran.stayed_behind, ran.is_late), (stayed_behind, is_late), "{mode}");
         }
     }
 

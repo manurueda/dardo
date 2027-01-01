@@ -13,6 +13,7 @@
 //! - Hidden subtrees (no SHOWING state) are skipped, and the walk is capped.
 
 mod around;
+mod boxed;
 mod focus;
 mod roles;
 #[cfg(test)]
@@ -78,12 +79,29 @@ pub trait Source {
     fn last_focused(&mut self) -> Option<ObjRef>;
     /// Nobody waits for an answer any longer than until then.
     fn until(&mut self, end: Instant);
+    /// One of these got no answer since then, or none in time: more may be there than anybody was told.
+    fn is_cut(&self) -> bool;
+    /// Who draws the windows of this application: "Chromium" for Chrome, Edge and each app that is one inside.
+    fn toolkit(&mut self, app: &ObjRef) -> String;
+    /// The program of this element was first asked about a page a moment ago.
+    fn is_new(&mut self, obj: &ObjRef) -> bool;
+    /// Nothing at all is in this element.
+    fn is_empty(&mut self, obj: &ObjRef) -> bool;
+    /// Lets a Chrome that sleeps know that somebody reads the screen. `false`: it was told so a while ago, and never
+    /// wakes.
+    fn wake(&mut self, app: &ObjRef) -> bool;
+    /// The program of this element tells of more than its window. `true`: it was woken a moment ago, and may show more
+    /// than it has told of.
+    fn is_waking(&mut self, obj: &ObjRef) -> bool;
     /// Text interface contents, at most `max` characters.
     fn text(&mut self, obj: &ObjRef, max: i32) -> Option<String>;
     /// Application name (the root accessible's Name), for `--private`.
     fn app_name(&mut self, app: &ObjRef) -> Option<String> {
         self.info(app).ok().map(|i| i.name)
     }
+    /// Whether it says itself that a click does something there: its own first action, and not the one of what is
+    /// around it.
+    fn can_press(&mut self, obj: &ObjRef) -> bool;
     /// Action.DoAction on the first action named in `preferred`. An element
     /// with none of them is refused: action 0 could be anything.
     fn do_action(&mut self, obj: &ObjRef, preferred: &[&str]) -> Result<(), String>;
@@ -111,6 +129,12 @@ pub const PRESS_ACTIONS: [&str; 12] = [
     "switch",
     "clickancestor",
 ];
+
+/// Whether an action of this name presses the element itself, and not what is around it.
+pub fn is_a_press(action: &str) -> bool {
+    let action = action.to_lowercase();
+    PRESS_ACTIONS.contains(&&*action) && action != "clickancestor"
+}
 
 /// How long a text is for the toolkit that takes it. It cuts it there.
 pub fn text_length(text: &str, toolkit: &str) -> usize {

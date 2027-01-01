@@ -16,9 +16,9 @@ use super::theirs::{THEIR_PAGE, said};
 use super::undo::One;
 use super::{Runner, no_app};
 use crate::brake::Ticket;
-use crate::open_now::{Goal, Open, apps_by_use, goals, names, what_is_open};
+use crate::open_now::{Goal, Open, apps_by_use, ask_again, goals, names, what_is_open};
 use crate::order::{Done, Refusal, Scope};
-use crate::tabs::{Tab, tabs_in};
+use crate::tabs::{SAYS_ALL_WITHIN, Tab, tabs_in};
 
 const NOT_THERE: &str = "it did not come to the front; look where it is and press it there";
 const IN_THE_DOCK: &str = "that window would come out of the Dock before the one that the user is in, so nothing was \
@@ -48,14 +48,15 @@ impl Runner {
             apps.truncate(1);
         }
         let is_it = |open: &str| matches!(wanted, Wanted::Named(name) if fit(name, open) == Some(Fit::BEST));
-        let open = what_is_open(&*self.desk, apps, is_it);
+        let mut open = what_is_open(&*self.desk, apps, is_it);
+        // An app that was busy can have it.
+        if ticket.holds() && the_one(wanted, &open).is_err() {
+            ask_again(&*self.desk, &mut open, SAYS_ALL_WITHIN, ticket);
+        }
         if !ticket.holds() {
             return Err(Refusal::new(NotDone::Interrupted));
         }
-        let (app, goal) = match wanted {
-            Wanted::Named(name) => meant(name, &open).ok_or_else(|| there_is(&open)),
-            Wanted::OfTheTerminal(nth) => at_place(*nth, open.first()),
-        }?;
+        let (app, goal) = the_one(wanted, &open)?;
         if scope.mode == Mode::DryRun {
             return Ok(Done::since(Instant::now()));
         }
@@ -203,11 +204,19 @@ pub(super) fn main_of(app: &Handle) -> Option<Handle> {
     app.element("AXMainWindow").or_else(|| app.element("AXFocusedWindow"))
 }
 
+/// The tab or the window that is wanted, of these.
+fn the_one<'a>(wanted: &Wanted, open: &'a [Open]) -> Result<(&'a App, Goal<'a>), Refusal> {
+    match wanted {
+        Wanted::Named(name) => meant(name, open).ok_or_else(|| there_is(open)),
+        Wanted::OfTheTerminal(nth) => at_place(*nth, open.first()),
+    }
+}
+
 /// Of those that fit equally well it is the one that was used last.
 fn meant<'a>(wanted: &str, open: &'a [Open]) -> Option<(&'a App, Goal<'a>)> {
     let goals = open
         .iter()
-        .flat_map(|Open { app, windows }| goals(app, windows).map(move |goal| (app, goal)));
+        .flat_map(|Open { app, windows, .. }| goals(app, windows).map(move |goal| (app, goal)));
     let fitting = goals.filter_map(|(app, goal)| Some((fit(wanted, goal.name)?, app, goal)));
     let (_, app, goal) = fitting.min_by_key(|(fit, ..)| *fit)?;
     Some((app, goal))
@@ -216,7 +225,7 @@ fn meant<'a>(wanted: &str, open: &'a [Open]) -> Option<(&'a App, Goal<'a>)> {
 /// The tab at that place of the front window. A window without a bar has one.
 fn at_place(nth: Nth, terminal: Option<&Open>) -> Result<(&App, Goal<'_>), Refusal> {
     let none = |why: String| Refusal::saying(NotDone::NoTab, &why);
-    let front = terminal.and_then(|Open { app, windows }| Some((app, windows.first()?)));
+    let front = terminal.and_then(|Open { app, windows, .. }| Some((app, windows.first()?)));
     let (app, front) = front.ok_or_else(|| none("no terminal has a window".into()))?;
     let counted = match nth {
         Nth::At(nth) => usize::from(nth),
@@ -241,7 +250,9 @@ fn at_place(nth: Nth, terminal: Option<&Open>) -> Result<(&App, Goal<'_>), Refus
 
 /// Nobody has the name. It says what a model can choose from: of every app some.
 fn there_is(open: &[Open]) -> Refusal {
-    let named = open.iter().map(|Open { app, windows }| (&*app.name, names(windows)));
+    let named = open
+        .iter()
+        .map(|Open { app, windows, .. }| (&*app.name, names(windows)));
     let named: Vec<_> = named.filter(|(_, names)| !names.is_empty()).take(NAMES).collect();
     let told = |most: usize| named.iter().map(|(_, names)| names.len().min(most)).sum::<usize>();
     let most = (1..=NAMES).rev().find(|most| told(*most) <= NAMES).unwrap_or(1);

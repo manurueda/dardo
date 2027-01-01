@@ -18,7 +18,7 @@ things are and which rules the code keeps.
   posts a real event. Time is tokio's paused clock.
 - On GitHub a Linux and a Windows run them, for each pull request. Of `mac/` the
   Linux tests the `app`, which has no windows, and what calls no macOS in `system`,
-  `eyes`, `hands`, `voice`, `update` and `stage`. The rest is only read there, by the
+  `eyes`, `hands`, `update` and `stage`. The rest is only read there, by the
   lints, and tested on a Mac before a release: if you change something in `mac/`,
   run `./check.sh` on yours.
 - What needs a real Mac runs only when you ask for it, with the screen unlocked
@@ -69,6 +69,14 @@ things are and which rules the code keeps.
 
   ```sh
   DARDO_MAC=1 cargo test -p dardo-hands --test behind
+  ```
+
+  One types after it has opened something: four small apps of its own, of which one
+  only starts another one, and one never shows. It has the front and the keys for
+  some seconds, and nobody may touch the Mac meanwhile:
+
+  ```sh
+  DARDO_MAC=1 cargo test -p dardo-hands --test late
   ```
 
   One works behind a window of its own that covers the screen and has the keys: in

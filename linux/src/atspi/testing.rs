@@ -1,7 +1,8 @@
 //! A made-up accessibility bus.
 
 use std::collections::HashMap;
-use std::time::Instant;
+use std::thread::sleep;
+use std::time::{Duration, Instant};
 
 use dardo_console::privacy::{ProcessProbe, TargetBinding};
 
@@ -17,6 +18,19 @@ pub struct FakeBus {
     pub parents: HashMap<ObjRef, ObjRef>,
     /// The last one that got the keys.
     pub keys: Option<ObjRef>,
+    /// They say that a click does something.
+    pub pressable: Vec<ObjRef>,
+    /// So long it takes to say what an element is.
+    pub takes: Duration,
+    /// Once it is asked whether a click does something, it says nothing more.
+    pub tires: bool,
+    pub is_tired: bool,
+    /// Who draws every window, and the applications that were told of a reader.
+    pub toolkit: &'static str,
+    pub is_new: bool,
+    pub woken: Vec<ObjRef>,
+    pub is_waking: bool,
+    pub sleeps_on: bool,
     pub text_reads: Vec<ObjRef>,
     pub info_reads: Vec<ObjRef>,
     pub acted: Vec<(String, ObjRef)>,
@@ -238,6 +252,10 @@ impl Source for FakeBus {
     }
     fn info(&mut self, o: &ObjRef) -> Result<NodeInfo, String> {
         self.info_reads.push(o.clone());
+        sleep(self.takes);
+        if self.is_tired {
+            return Err("busy".into());
+        }
         self.nodes.get(o).map(|n| n.0.clone()).ok_or("gone".into())
     }
     fn children(&mut self, o: &ObjRef) -> Result<Vec<ObjRef>, String> {
@@ -247,7 +265,7 @@ impl Source for FakeBus {
         let around = self.nodes.iter().find(|(_, node)| node.1.contains(o));
         Ok(self.parents.get(o).or(around.map(|(around, _)| around)).cloned())
     }
-    /// As GTK 3 does: the first one that is there, and of a tab its page.
+    /// As GTK 3 does: the first one that is there, and of a tab its page. And as Chrome: a page that has no place yet.
     fn at(&mut self, o: &ObjRef, [x, y]: [i32; 2], in_window: bool) -> Option<ObjRef> {
         let (info, inside, _) = self.nodes.get(o)?;
         let is_there = |child: &&ObjRef| {
@@ -256,7 +274,8 @@ impl Source for FakeBus {
                 false => info.extents,
             });
             let area = told.flatten();
-            area.is_some_and(|[left, top, w, h]| (left..left + w).contains(&x) && (top..top + h).contains(&y))
+            area == Some([0; 4])
+                || area.is_some_and(|[left, top, w, h]| (left..left + w).contains(&x) && (top..top + h).contains(&y))
         };
         match info.role {
             ROLE_PAGE_TAB => inside.first().cloned(),
@@ -267,10 +286,40 @@ impl Source for FakeBus {
         self.keys.clone()
     }
     fn until(&mut self, _: Instant) {}
+
+    fn is_cut(&self) -> bool {
+        self.is_tired
+    }
+
+    fn toolkit(&mut self, _: &ObjRef) -> String {
+        self.toolkit.into()
+    }
+
+    fn is_new(&mut self, _: &ObjRef) -> bool {
+        self.is_new
+    }
+
+    fn is_empty(&mut self, o: &ObjRef) -> bool {
+        self.nodes[o].1.is_empty()
+    }
+
+    fn wake(&mut self, app: &ObjRef) -> bool {
+        self.woken.push(app.clone());
+        !self.sleeps_on
+    }
+
+    fn is_waking(&mut self, _: &ObjRef) -> bool {
+        self.is_waking
+    }
     fn text(&mut self, o: &ObjRef, _max: i32) -> Option<String> {
         self.text_reads.push(o.clone());
         self.nodes.get(o).and_then(|n| n.2.clone())
     }
+    fn can_press(&mut self, o: &ObjRef) -> bool {
+        self.is_tired = self.tires;
+        self.pressable.contains(o)
+    }
+
     fn do_action(&mut self, o: &ObjRef, _preferred: &[&str]) -> Result<(), String> {
         self.acted.push(("press".into(), o.clone()));
         Ok(())

@@ -7,7 +7,7 @@ use std::sync::{Arc, LazyLock};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dardo_console::backend::{Accessibility, Answer, Deed, One, SAYS_SOON, SAYS_WITHIN};
+use dardo_console::backend::{Accessibility, Answer, Deed, NoAnswer, One, SAYS_SOON, SAYS_WITHIN};
 use dardo_console::plan::Mapping;
 use dardo_console::privacy::{AxNode, ProcessProbe, TargetBinding};
 use dardo_protocol::brain::AxElement;
@@ -40,24 +40,40 @@ enum Question {
 }
 
 impl Reader {
-    /// `end`: until when somebody waits for the answer.
-    fn answer(&mut self, question: Question, picture: &Mapping, end: Instant) -> Option<AxNode> {
-        let (src, probe) = (self.src.as_mut(), self.probe.as_ref());
-        src.until(end);
-        match question {
-            Question::At(place) => {
-                let window = self.windows.as_mut()?.window_at(place)?;
-                let apps = target_apps(src, window.owner, probe).ok()?;
-                under(src, probe, &apps, &window, place, picture)
-            }
-            Question::Keys => {
-                let front = match &mut self.windows {
-                    Some(windows) => Some(windows.window_in_front()?),
-                    None => None,
-                };
-                focus(src, probe, front.as_ref(), picture)
-            }
+    /// `end`: until when somebody waits for the answer. `first`: see [`under`].
+    fn answer(
+        &mut self,
+        question: Question,
+        picture: &Mapping,
+        end: Instant,
+        first: &dyn Fn(&AxNode),
+    ) -> Result<Option<AxNode>, NoAnswer> {
+        self.src.until(end);
+        let found = match question {
+            Question::At(place) => self.at(place, picture, first)?,
+            Question::Keys => self.keys(picture),
+        };
+        match found {
+            // Somebody did not answer, so it does not say that nothing is there.
+            None if self.src.is_cut() => Err(NoAnswer),
+            found => Ok(found),
         }
+    }
+
+    fn at(&mut self, place: [i32; 2], picture: &Mapping, first: &dyn Fn(&AxNode)) -> Result<Option<AxNode>, NoAnswer> {
+        let (src, probe) = (self.src.as_mut(), self.probe.as_ref());
+        let window = self.windows.as_mut().and_then(|windows| windows.window_at(place));
+        let Some(window) = window else { return Ok(None) };
+        let apps = target_apps(src, window.owner, probe).unwrap_or_default();
+        under(src, probe, &apps, &window, place, picture, first)
+    }
+
+    fn keys(&mut self, picture: &Mapping) -> Option<AxNode> {
+        let front = match &mut self.windows {
+            Some(windows) => Some(windows.window_in_front()?),
+            None => None,
+        };
+        focus(self.src.as_mut(), self.probe.as_ref(), front.as_ref(), picture)
     }
 }
 
@@ -88,8 +104,15 @@ impl WholeScreen {
         let (tell, answer) = channel();
         let (readers, picture, end) = (self.readers.clone(), *picture, Instant::now() + within);
         let asks = move || {
-            let reader = readers.as_ref().as_ref().map(|reader| reader());
-            let _ = tell.send(reader.and_then(|mut reader| reader.answer(question, &picture, end)));
+            let first = |node: &AxNode| drop(tell.send(Some(node.clone())));
+            let last = match &**readers {
+                Some(readers) => readers().answer(question, &picture, end, &first),
+                None => Ok(None),
+            };
+            // Without an answer not a word: it may be anything.
+            if let Ok(last) = last {
+                let _ = tell.send(last);
+            }
         };
         let _ = thread::Builder::new().name("dardo-element".into()).spawn(asks);
         answer
@@ -173,7 +196,8 @@ mod tests {
     }
 
     fn answer(reader: &mut Reader, question: Question) -> Option<String> {
-        reader.answer(question, &PICTURE, Instant::now())?.title
+        let found = reader.answer(question, &PICTURE, Instant::now(), &|_| ());
+        found.unwrap()?.title
     }
 
     #[test]
@@ -189,6 +213,23 @@ mod tests {
     #[test]
     fn where_nobody_says_where_a_window_is_nobody_knows_what_a_click_presses() {
         assert_eq!(answer(&mut reader(None), Question::At([120, 180])), None);
+    }
+
+    /// Firefox gave no answer about a "Pay 40 €", which went as a place with nothing in it.
+    #[test]
+    fn who_stops_answering_has_not_said_that_nothing_is_there() {
+        for (tires, said) in [(false, Ok(None)), (true, Err(NoAnswer))] {
+            let mut bus = FakeBus::fixture();
+            bus.put("/report", 29, "Report 12", [300, 200, 80, 20], &[]);
+            bus.show("/report");
+            bus.tires = tires;
+            let mut reader = Reader {
+                src: Box::new(bus),
+                ..reader(Some(Box::new(TwoWindows)))
+            };
+            let at = Question::At([310, 210]);
+            assert_eq!(reader.answer(at, &PICTURE, Instant::now(), &|_| ()), said, "{tires}");
+        }
     }
 
     /// The other app says nothing before the test lets it.

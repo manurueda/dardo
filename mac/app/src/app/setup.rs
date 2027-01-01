@@ -41,6 +41,12 @@ impl App {
         if let Some(open) = &self.open {
             open.heed(&settings);
         }
+        if settings.asks_more_than(&before) {
+            self.holds_back();
+        }
+        if (settings.countdown, settings.live) != (before.countdown, before.live) {
+            self.announces_again();
+        }
         if settings.talk != before.talk {
             // They were choosing it with Control down, and that is none of theirs any more.
             self.holds(Twice::Lost);

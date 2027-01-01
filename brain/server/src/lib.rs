@@ -15,6 +15,7 @@ use std::cell::Cell;
 use std::convert::Infallible;
 use std::io::{self, Write, stderr};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 
 use dardo_kernel::Config;
@@ -98,8 +99,24 @@ fn first_task_id() -> io::Result<Ids> {
     Ok(Rc::new(Cell::new(brain * TASKS_OF_A_BRAIN + 1)))
 }
 
-/// One line for whoever started the brain. The app keeps them as its log.
+static HAS_LOG: AtomicBool = AtomicBool::new(true);
+
+/// For a program that shows the user what its session is told, in the terminal where the
+/// lines for a log would go: they would read it twice.
+pub fn keep_no_log() {
+    HAS_LOG.store(false, Ordering::Relaxed);
+}
+
+/// One line for whoever started the brain, of what the app is told in other words, too.
+/// The app keeps them as its log.
 fn log(line: &str) {
+    if HAS_LOG.load(Ordering::Relaxed) {
+        warn(line);
+    }
+}
+
+/// The same of what nobody else tells.
+fn warn(line: &str) {
     // An app that is gone reads nothing any more.
     let _ = writeln!(stderr(), "{line}");
 }

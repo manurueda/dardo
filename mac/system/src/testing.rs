@@ -58,6 +58,8 @@ struct State {
 }
 
 const SHOW: &str = "AXScrollToVisible";
+/// Apple's question for what is at a place, for [`FakeElement::silent_on`].
+pub const AT_A_PLACE: &str = "AXUIElementCopyElementAtPosition";
 
 impl State {
     fn glide(&mut self) {
@@ -289,6 +291,16 @@ impl FakeElement {
     pub fn was_asked(&self, name: &str) -> bool {
         self.state().asked.contains(name)
     }
+
+    /// What is in it and at that place, or itself.
+    fn deepest(&self, point: Point) -> Option<Handle> {
+        let me: Handle = self.me.upgrade()?;
+        let hides = self.state().hides_what_is_in_it;
+        let deeper = me.children().into_iter().rev().find_map(|child| child.at(point));
+        // It says so for what hangs out of it as well.
+        let here = hides && deeper.is_some() || me.facts()?.area.is_some_and(|area| area.contains(point));
+        deeper.filter(|_| !hides).or(here.then_some(me))
+    }
 }
 
 impl Element for FakeElement {
@@ -400,14 +412,9 @@ impl Element for FakeElement {
         can
     }
 
-    /// The deepest one there.
-    fn at(&self, point: Point) -> Option<Handle> {
-        let me: Handle = self.me.upgrade()?;
-        let hides = self.state().hides_what_is_in_it;
-        let deeper = me.children().into_iter().rev().find_map(|child| child.at(point));
-        // It says so for what hangs out of it as well.
-        let here = hides && deeper.is_some() || me.facts()?.area.is_some_and(|area| area.contains(point));
-        deeper.filter(|_| !hides).or(here.then_some(me))
+    fn ask_at(&self, point: Point) -> Answer<Handle> {
+        let silent = self.state().silent.get(AT_A_PLACE).copied();
+        silent.map_or_else(|| Ok(self.deepest(point)), Err)
     }
 
     fn is(&self, other: &dyn Element) -> bool {
@@ -443,6 +450,8 @@ struct On {
     swipes: u32,
     visits: HashMap<i32, u32>,
     elements: HashMap<i32, Handle>,
+    patience: Duration,
+    getting_ready: bool,
     looks: usize,
     then: Option<Happens>,
 }
@@ -469,6 +478,9 @@ impl Default for FakeDesk {
                 swipes: 0,
                 visits: HashMap::new(),
                 elements: HashMap::new(),
+                // A machine that runs a thousand tests can stand still for seconds.
+                patience: Duration::MAX,
+                getting_ready: false,
                 looks: 0,
                 then: None,
             }),
@@ -522,6 +534,11 @@ impl FakeDesk {
         app.expect("it runs").path = Some(path.into());
     }
 
+    /// As an installer does once it has the password.
+    pub fn run_as_another_user(&self, pid: i32) {
+        self.on().starts.remove(&pid);
+    }
+
     /// It works in the background only.
     pub fn leave_the_dock(&self, pid: i32) {
         let mut on = self.on();
@@ -543,6 +560,16 @@ impl FakeDesk {
         let mut on = self.on();
         on.front = Some(pid);
         *on.visits.entry(pid).or_default() += 1;
+    }
+
+    /// An app that takes longer has given no answer. By default each has time.
+    pub fn wait_for(&self, patience: Duration) {
+        self.on().patience = patience;
+    }
+
+    /// Nobody asked its apps about a page before.
+    pub fn get_ready(&self, is_getting_ready: bool) {
+        self.on().getting_ready = is_getting_ready;
     }
 
     /// What the system says of who gets the keys. By default it does not.
@@ -705,8 +732,20 @@ impl Desk for FakeDesk {
         Some(Process { pid, started })
     }
 
+    fn runs(&self, pid: i32) -> bool {
+        self.on().apps.iter().any(|app| app.pid == pid)
+    }
+
     fn elements(&self, pid: i32) -> Handle {
         let known = self.on().elements.get(&pid).cloned();
         known.unwrap_or_else(|| FakeElement::new("AXApplication").of(pid))
+    }
+
+    fn patience(&self) -> Duration {
+        self.on().patience
+    }
+
+    fn is_getting_ready(&self, _pid: i32) -> bool {
+        self.on().getting_ready
     }
 }

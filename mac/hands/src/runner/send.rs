@@ -23,6 +23,7 @@ const LEFT_FRONT: &str = "the shared app left the front while typing; stopped an
 const LEFT_WINDOW: &str =
     "the user went to another window or tab of that app while typing, so only a part of it is there";
 
+const LEFT_THE_WINDOW: &str = "the window that it draws in ends there, or another one is over it";
 /// How long the app may take to come forward after a click, or before one.
 pub(super) const FORWARD: Duration = Duration::from_millis(500);
 
@@ -106,19 +107,36 @@ impl Runner {
         if !goes_on {
             return Err(Refusal::new(NotDone::Interrupted));
         }
+        if let Input::Same(at) = event.input
+            && !self.is_in_one(at, route.mouse)
+        {
+            return Err(Refusal::saying(NotDone::TargetChanged, LEFT_THE_WINDOW));
+        }
         if event.input.is_typed() && front.is_some_and(|app| !self.is_front(app)) {
             return Err(Refusal::saying(NotDone::TargetChanged, LEFT_FRONT));
         }
         let to = self.held.way(&event.input, route);
         self.poster.post(event, to)?;
         self.held.note(&event.input, to);
-        self.pace.take_if(|_| self.held.pressed().is_none());
+        if let Input::Down { .. } = event.input {
+            (self.went_down, self.pace) = (self.held.pressed(), None);
+        }
         Ok(())
     }
 
-    /// The app that the button went down in has seen where the pointer is. Whether to go on.
+    /// Whether a press there reaches the window that the picture is painted in.
+    fn is_in_one(&self, at: Point, to: To) -> bool {
+        let reached = match to {
+            To::System => self.desk.hit(at),
+            To::Process(app) => self.desk.clicked_in(app, at).map(|window| window.id),
+            To::Nowhere => return true,
+        };
+        reached.is_some() && reached == self.drawn_in
+    }
+
+    /// The app that the button went down in has seen where the pointer is, or that it went up. Whether to go on.
     fn is_taken(&mut self, ticket: &Ticket) -> bool {
-        let Some((at, to)) = self.held.pressed() else {
+        let Some((at, to)) = self.went_down else {
             return ticket.holds();
         };
         let desk = &*self.desk;
@@ -129,8 +147,8 @@ impl Runner {
                 .map(|window| window.pid)
                 .filter(|app| asks != Some(*app))
         };
-        let pace = self.pace.get_or_insert_with(|| Pace::of(to, clicked));
-        pace.wait(desk, ticket)
+        let pace = self.pace.get_or_insert_with(|| Pace::of(to, clicked, self.heard));
+        pace.wait(desk, ticket, &mut self.heard)
     }
 
     /// Keys for an app go to the window of it that has them, wherever the field

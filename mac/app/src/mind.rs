@@ -7,7 +7,9 @@ use std::path::Path;
 use std::rc::Rc;
 
 use dardo_kernel::Config;
-use dardo_kernel::config::{Book, Env, Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Words};
+use dardo_kernel::config::{
+    Book, Chosen as ChosenModels, Env, Remembered, SpokenShortcut, SpokenShortcuts, ToDo, Words,
+};
 use dardo_kernel::online::Online;
 use dardo_kernel::phrases::Phrases;
 use dardo_kernel::shared::Shared;
@@ -49,6 +51,8 @@ pub struct Mind {
     pub shown: Shared<Option<Written>>,
     /// They hear what they are answered.
     pub aloud: Shared<bool>,
+    /// Which model they chose while a brain runs, and what was refused, for every brain.
+    models: ChosenModels,
     /// What they were at the last choice.
     chosen: Learned,
     /// Nothing is left to do for this choice.
@@ -90,6 +94,7 @@ impl Mind {
             tongue: Shared::default(),
             shown: Shared::default(),
             aloud: Shared::default(),
+            models: ChosenModels::default(),
             chosen: Learned::default(),
             is_done: false,
         }
@@ -144,6 +149,11 @@ impl Mind {
         }
     }
 
+    /// Their settings file says from now on which model it is, and the brain that runs knows it.
+    pub fn leaves_model(&mut self) {
+        self.choice.model = None;
+    }
+
     /// They told it to forget all of it, since this was asked last.
     pub fn was_cleared(&self) -> bool {
         self.remembered.was_cleared()
@@ -179,7 +189,10 @@ impl Mind {
         config.choose_in = self.choose_in;
         config.shown = self.shown.clone();
         config.aloud = self.aloud.clone();
-        let config = Rc::new(config);
+        self.models.begins();
+        config.chosen = self.models.clone();
+        // A model that was refused does not begin again.
+        let config = Rc::new(config.now());
         Ok(Thinker {
             brain: self.brains.start(config.clone()),
             config,

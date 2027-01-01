@@ -1,10 +1,14 @@
 mod asking;
 mod blind;
+mod coming_back;
 mod opening;
+mod talking;
 
 use std::cell::{Cell, RefCell};
+use std::panic::{self, AssertUnwindSafe};
 use std::rc::Rc;
 use std::sync::mpsc::{Sender, channel};
+use std::sync::{Arc, Mutex};
 
 use dardo_lines::MAX_ELEMENTS;
 use dardo_protocol::brain::AxElement;
@@ -12,7 +16,7 @@ use serde_json::{Value, json};
 
 use super::looking::{LOOK_AGAIN, PICTURE_EVERY};
 use super::*;
-use crate::backend::{Accessibility, Answer, Capture, Deed, Frame, Input, One, SAYS_WITHIN};
+use crate::backend::{Accessibility, Answer, Capture, Deed, Frame, GoesOn, Input, One, SAYS_WITHIN};
 use crate::fakes::{self, FakeCapture, FakeHandles};
 use crate::plan::{Button, Mapping, PlannedEvent};
 use crate::privacy::{AxNode, CapturePlan, TargetBinding, WindowInfo};
@@ -27,7 +31,7 @@ struct World {
     brain: FakeBrain,
     fakes: FakeHandles,
     /// What the user does next.
-    user: Rc<RefCell<Vec<UserEvent>>>,
+    user: Arc<Mutex<Vec<UserEvent>>>,
 }
 
 fn world(mode: Mode, app: Option<&str>) -> World {
@@ -46,7 +50,7 @@ fn with(mode: Mode, app: Option<&str>, platform: Platform, change: impl FnOnce(&
         },
         None => CaptureScope::FullScreen { display: 1 },
     };
-    let user = Rc::new(RefCell::new(vec![]));
+    let user = Arc::new(Mutex::new(vec![]));
     let theirs = user.clone();
     let terms = Terms {
         client: "dardo-test/1".into(),
@@ -56,10 +60,16 @@ fn with(mode: Mode, app: Option<&str>, platform: Platform, change: impl FnOnce(&
         max_width: 1280,
         answers: true,
         asks_first: false,
+        talks: false,
         tongue: Tongue::default(),
     };
     World {
-        client: Client::new(terms, link, backends, Box::new(move || Ok(theirs.take()))),
+        client: Client::new(
+            terms,
+            link,
+            backends,
+            Box::new(move || Ok(mem::take(&mut *theirs.lock().unwrap()))),
+        ),
         brain,
         fakes,
         user,
@@ -105,7 +115,7 @@ impl World {
     }
 
     fn user_does(&self, kind: UserEventKind, t: f64) {
-        self.user.borrow_mut().push(UserEvent { kind, tag: 0, t });
+        self.user.lock().unwrap().push(UserEvent { kind, tag: 0, t });
     }
 
     fn escape_twice(&self) {
@@ -220,6 +230,7 @@ fn nothing_goes_by_itself_where_nobody_could_stop_it() {
         let terms = Terms {
             answers,
             asks_first: wants,
+            talks: false,
             ..world.client.terms.clone()
         };
         terms.greeting().confirmations
@@ -502,25 +513,28 @@ fn an_app_that_refuses_to_tell_of_an_element_ends_nothing() {
     }
 }
 
+/// An app that answers when the test lets it.
+#[derive(Clone, Default)]
+struct Busy(Rc<RefCell<Vec<Sender<Option<AxNode>>>>>);
+
+impl Accessibility for Busy {
+    fn tree(&mut self, _: TargetBinding, _: &Mapping) -> Result<Vec<AxNode>, String> {
+        Ok(vec![])
+    }
+    fn act(&mut self, _: TargetBinding, _: &AxElement, _: &Deed) -> Result<(), String> {
+        Ok(())
+    }
+    fn one(&mut self, _: One, _: &Mapping) -> Answer {
+        let (says, answer) = channel();
+        self.0.borrow_mut().push(says);
+        answer
+    }
+}
+
 /// Without its name nobody would be asked about a "Delete", so it is worth waiting for. The brain
 /// waits, and nothing else does.
 #[test]
 fn what_a_busy_app_says_comes_later_and_meanwhile_everything_goes_on() {
-    #[derive(Clone, Default)]
-    struct Busy(Rc<RefCell<Vec<Sender<Option<AxNode>>>>>);
-    impl Accessibility for Busy {
-        fn tree(&mut self, _: TargetBinding, _: &Mapping) -> Result<Vec<AxNode>, String> {
-            Ok(vec![])
-        }
-        fn act(&mut self, _: TargetBinding, _: &AxElement, _: &Deed) -> Result<(), String> {
-            Ok(())
-        }
-        fn one(&mut self, _: One, _: &Mapping) -> Answer {
-            let (says, answer) = channel();
-            self.0.borrow_mut().push(says);
-            answer
-        }
-    }
     let app = Busy::default();
     let mut world = with(Mode::Drive, None, Platform::Linux, |backends| {
         backends.ax = Box::new(app.clone());
@@ -531,7 +545,12 @@ fn what_a_busy_app_says_comes_later_and_meanwhile_everything_goes_on() {
         world.brain.told("ax.result").into_iter().map(said).collect::<Vec<_>>()
     };
     let click = json!({"at": {"x": 1, "y": 1, "frame_seq": 1}});
-    for (id, mut asks) in [("a", click.clone()), ("b", json!({"focus": true})), ("c", click)] {
+    for (id, mut asks) in [
+        ("a", click.clone()),
+        ("b", json!({"focus": true})),
+        ("c", click.clone()),
+        ("d", click),
+    ] {
         asks["query_id"] = json!(id);
         world.brain.say("ax.query", asks);
         world.client.pump(Duration::ZERO).unwrap();
@@ -542,21 +561,69 @@ fn what_a_busy_app_says_comes_later_and_meanwhile_everything_goes_on() {
 
     // Whoever answers first is told of first, and one of them has nobody left to answer.
     let mut asked = app.0.take();
-    asked[1]
-        .send(Some(node("button", "Delete", [300, 100, 80, 30])))
-        .unwrap();
-    drop(asked.pop());
+    let button = |name: &str| Some(node("button", name, [300, 100, 80, 30]));
+    asked[1].send(button("Report 12")).unwrap();
+    // It has said that much, and more is to come.
+    asked[3].send(button("Send")).unwrap();
+    world.client.pump(Duration::ZERO).unwrap();
+    assert_eq!(told(&mut world), []);
+    asked[1].send(button("Delete")).unwrap();
+    drop(asked.drain(1..3));
     world.client.pump(Duration::ZERO).unwrap();
     assert_eq!(
         told(&mut world),
         [(json!("b"), json!("Delete")), (json!("c"), Value::Null)]
     );
-
+    // An app that hangs then has said it all the same.
     world.wait(SAYS_WITHIN / 2);
-    assert_eq!(told(&mut world), [(json!("a"), Value::Null)]);
+    assert_eq!(
+        told(&mut world),
+        [(json!("a"), Value::Null), (json!("d"), json!("Send"))]
+    );
     assert!(asked[0].send(None).is_err(), "nobody waits for it any more");
     world.wait(SAYS_WITHIN);
     assert_eq!(told(&mut world), []);
+}
+
+/// Firefox gave no answer about a "Pay 40 €" on a page that had just opened, and the brain heard of a place with nothing
+/// in it: it was pressed without a question.
+#[test]
+fn an_app_that_gives_no_answer_is_told_apart_from_a_place_with_nothing_in_it() {
+    let button = || Some(node("button", "Pay 40 €", [300, 100, 80, 30]));
+    for query in [json!({"at": {"x": 1, "y": 1, "frame_seq": 1}}), json!({"focus": true})] {
+        // What the app says one after the other, and whether it hangs then.
+        for (says, hangs, title, silent) in [
+            (vec![], true, Value::Null, json!(true)),
+            (vec![], false, Value::Null, json!(true)),
+            (vec![None], false, Value::Null, Value::Null),
+            (vec![button()], false, json!("Pay 40 €"), Value::Null),
+            (vec![button()], true, json!("Pay 40 €"), Value::Null),
+        ] {
+            let app = Busy::default();
+            let mut world = with(Mode::Drive, None, Platform::Windows, |backends| {
+                backends.ax = Box::new(app.clone());
+            })
+            .at_work();
+            let mut asks = query.clone();
+            asks["query_id"] = json!("q");
+            world.brain.say("ax.query", asks);
+            world.client.pump(Duration::ZERO).unwrap();
+            let asked = app.0.take();
+            let case = format!("{query}: {says:?}, hangs: {hangs}");
+            says.into_iter().for_each(|said| asked[0].send(said).unwrap());
+            match hangs {
+                true => world.wait(SAYS_WITHIN),
+                false => drop(asked),
+            }
+            world.client.pump(Duration::ZERO).unwrap();
+            let told = world.brain.told("ax.result").remove(0);
+            assert_eq!(
+                (&told["elements"][0]["title"], &told["silent"]),
+                (&title, &silent),
+                "{case}"
+            );
+        }
+    }
 }
 
 /// By the list of the app that they picked. What has the keys may be of another
@@ -861,7 +928,8 @@ fn escape_twice_stops_it_until_it_is_asked_again() {
         );
         let results: Vec<Value> = heard[1..].iter().map(|(_, data)| data.clone()).collect();
         assert_eq!(outcomes(&results), ["bad_command: interrupted by the user"; 2]);
-        // Those were on their way.
+        // Those were on their way, and so was that it works.
+        world.is_at(Label::Working);
         assert_eq!(
             world.does(&["wait 9000", "press b"]),
             ["bad_command: stopped by the user"; 2]
@@ -991,13 +1059,12 @@ fn what_is_not_meant_for_the_agent_does_not_stop_it() {
 #[test]
 fn the_user_goes_before_the_next_line() {
     let mut world = world(Mode::Drive, None).at_work();
-    let looks = Rc::new(Cell::new(0));
-    let looked = looks.clone();
+    let mut looks = 0;
     // They use the mouse right after the first line.
     world.client.user = Box::new(move || {
-        looked.set(looked.get() + 1);
+        looks += 1;
         let kind = UserEventKind::MouseDown;
-        let is_then = looked.get() == 3;
+        let is_then = looks == 3;
         let event = is_then.then_some(UserEvent { kind, tag: 0, t: 1.0 });
         Ok(event.into_iter().collect())
     });
@@ -1062,6 +1129,29 @@ fn a_window_that_took_nothing_is_explained_to_the_user() {
     let words = world.client.words();
     assert!(words[0].contains("that place is covered"), "{words:?}");
     assert!(words[1].contains("the field you mean"), "{words:?}");
+}
+
+#[test]
+fn nothing_stays_held_when_it_breaks_in_the_middle_of_a_line() {
+    struct Breaks(Rc<Cell<u32>>);
+    impl Input for Breaks {
+        fn post(&mut self, _: &[PlannedEvent], _: Mode, _: Option<TargetBinding>) -> Result<(), String> {
+            panic!("a mistake in them (this one belongs to the test)")
+        }
+        fn let_go(&mut self) -> Result<Vec<String>, String> {
+            self.0.set(self.0.get() + 1);
+            Ok(vec![])
+        }
+    }
+    let let_go = Rc::new(Cell::new(0));
+    let hands = Breaks(let_go.clone());
+    let mut world = with(Mode::Drive, None, Platform::Linux, |backends| {
+        backends.input = Box::new(hands);
+    })
+    .at_work();
+    let_go.take();
+    let broke = panic::catch_unwind(AssertUnwindSafe(|| world.does(&["hold shift"])));
+    assert_eq!((broke.is_err(), let_go.get()), (true, 1));
 }
 
 #[test]

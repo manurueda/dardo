@@ -1,4 +1,5 @@
 mod again;
+mod awaited;
 mod behind;
 mod cancels;
 mod choose;
@@ -10,6 +11,7 @@ mod front;
 mod letters;
 mod loads;
 mod moves;
+mod pen;
 mod reads;
 mod same_tab;
 mod stays;
@@ -1270,6 +1272,67 @@ fn a_drag_waits_for_an_app_that_is_busy() {
     let sent = world.sent.sent();
     assert_eq!(sent.len(), 10 + 1);
     assert_eq!(sent[9].0, Input::Drag(Button::Left, to));
+}
+
+/// A page that is busy finds the pen down again, and never hears that it went up.
+#[test]
+fn a_pen_goes_down_again_when_the_app_has_seen_it_go_up() {
+    let mut world = world();
+    let app = || FakeElement::new("AXApplication").of(NOTES);
+    world
+        .desk
+        .describe(NOTES, app().silent_on("AXRole", Unanswered::NoReply));
+    let downs = |sent: &FakePoster| {
+        let is_down = |(input, _): &(Input, To)| matches!(input, Input::Down { .. });
+        sent.sent().iter().filter(|it| is_down(it)).count()
+    };
+    let (desk, sent, free) = (world.desk.clone(), world.sent.clone(), app());
+    let meanwhile = thread::spawn(move || {
+        // It is over the next place long before that.
+        thread::sleep(Duration::from_millis(300));
+        let so_far = downs(&sent);
+        desk.describe(NOTES, free);
+        so_far
+    });
+    let dots = Action::Trace(vec![vec![INSIDE], vec![Point::new(400.0, 300.0)]]);
+    assert!(world.act(dots, &everywhere(Mode::Drive)).is_ok());
+    let then = (meanwhile.join().unwrap(), downs(&world.sent));
+    assert_eq!(then, (1, 1));
+}
+
+/// A game, or the screen of another computer.
+#[test]
+fn an_app_that_never_answers_is_waited_for_in_one_stroke_of_an_order() {
+    let mut world = world();
+    let app = FakeElement::new("AXApplication").of(NOTES);
+    let app = app.silent_on("AXRole", Unanswered::NoReply);
+    world.desk.describe(NOTES, app.clone());
+    let dots = Action::Trace(vec![vec![INSIDE], vec![INSIDE.moved(9.0, 0.0)], vec![INSIDE]]);
+    let start = Instant::now();
+    assert!(world.act(dots.clone(), &everywhere(Mode::Drive)).is_ok());
+    let (took, asked) = (start.elapsed(), app.reads());
+    assert!(took < Duration::from_secs(4), "2 s, and not for each: {took:?}");
+    assert!(world.act(dots.clone(), &everywhere(Mode::Drive)).is_ok());
+    assert_eq!(app.reads(), asked + 3, "in the next line it is asked once for each");
+    world.runner.forget();
+    let _ = stops_at(1, &app, world.brake.clone());
+    assert_eq!(world.act(dots, &everywhere(Mode::Drive)), Err("interrupted"));
+    assert_eq!(app.reads(), asked + 4, "another order asks it again");
+}
+
+/// The Finder was just waking up when the first of two files was dragged.
+#[test]
+fn an_app_that_was_silent_in_one_drag_is_waited_for_in_the_next() {
+    let mut world = world();
+    let app = FakeElement::new("AXApplication").of(NOTES);
+    let app = app.silent_on("AXRole", Unanswered::NoReply);
+    world.desk.describe(NOTES, app.clone());
+    let (from, to) = (INSIDE, INSIDE.moved(9.0, 0.0));
+    let drag = Action::Drag { from, to };
+    assert!(world.act(drag.clone(), &everywhere(Mode::Drive)).is_ok());
+    let asked = app.clone().answering().reads();
+    assert!(world.act(drag, &everywhere(Mode::Drive)).is_ok());
+    assert!(app.reads() - asked > 10, "at each step: {}", app.reads() - asked);
 }
 
 #[test]

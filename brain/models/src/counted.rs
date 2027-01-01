@@ -65,6 +65,14 @@ impl Conversation for Counted<Box<dyn Conversation>> {
         self.model.ready()
     }
 
+    fn renew(&mut self) -> bool {
+        self.model.renew()
+    }
+
+    fn changed(&self) -> LocalBoxFuture<'static, ()> {
+        self.model.changed()
+    }
+
     fn ask<'a>(
         &'a mut self,
         text: &'a str,

@@ -30,8 +30,12 @@ pub trait Element: Send + Sync + 'static {
     fn set(&self, name: &str, value: Attribute) -> bool;
     fn actions(&self) -> Vec<String>;
     fn perform(&self, action: &str) -> bool;
-    /// The element the app says is at that place.
-    fn at(&self, point: Point) -> Option<Handle>;
+    /// The element the app says is at that place, for whoever must know a no from a silence.
+    fn ask_at(&self, point: Point) -> Answer<Handle>;
+    /// The same. `None`: the app knows of none there, or did not say.
+    fn at(&self, point: Point) -> Option<Handle> {
+        self.ask_at(point).ok().flatten()
+    }
     /// Of a web page: the element where its selection starts.
     fn at_caret(&self) -> Answer<Handle> {
         Ok(None)

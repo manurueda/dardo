@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 ## 이런 걸 부탁할 수 있어요
 
-<picture><source media="(max-width: 600px) and (prefers-color-scheme:dark)" srcset="../../assets/readme/cardphone-dark.svg"><source media="(max-width: 600px)" srcset="../../assets/readme/cardphone-light.svg"><source media="(prefers-color-scheme: dark)" srcset="../../assets/readme/card-dark.svg"><img align="right" src="../../assets/readme/card-light.svg" alt="" width="38%"></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="../../assets/readme/en/giraffe-still.webp"><img align="right" src="../../assets/readme/en/giraffe.webp" alt="실제로 찍은 영상이에요(영어). 컴퓨터 목소리가 “기린 그려 줘”라고 말하면, 포인터가 JS Paint의 붓을 잡고 기린을 한 줄씩 그린 다음 색을 부어요. 그 전에 Claude가 생각한 7.6초는 잘라 냈어요" width="38%"></picture>
 
 “메모 열어 줘”
 
@@ -60,9 +60,9 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 “10분마다 Ana한테서 연락 왔는지 봐 줘”
 
-“취소해 주세요”
+“기린 그려 줘”
 
-<br clear="both">
+“취소해 주세요”
 
 <details>
 <summary>더 시킬 수 있는 일과 Dardo가 하는 일</summary>
@@ -91,6 +91,8 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 </details>
 
 14개 언어를 알아들어요. “메모 열어 줘”, “아래로 스크롤해 줘”, “저장 눌러 줘”는 어떤 언어로 말해도 바로 돼요. [Dardo가 알아듣는 말 전부](../../docs/REFERENCE.md#what-you-can-say)(영어).
+
+<br clear="both">
 
 ## Dardo가 해 주는 일
 
@@ -173,7 +175,7 @@ https://github.com/user-attachments/assets/74662865-a951-405c-a98c-efa426aaf583
 
 **Claude에 맞춰 만들었어요.** 위에서 본 것은 모두 Claude로 한 거예요. 부탁한 일은 여러분 요금제의 사용 한도에 들어가요. [다른 모델](#models)에게 생각을 맡길 수도 있지만, 진짜 계정이나 API 키로 시험해 본 모델은 아직 하나도 없어요. 그래픽 카드가 없는 컴퓨터에서 직접 마련한 작은 모델 하나를 돌려 봤더니, 세 단계짜리 일 하나는 해냈지만 다른 일 다섯 개는 하나도 끝내지 못했어요.
 
-**말로만 시킬 수 있어요.** 글을 쓸 자리는 없어요. Windows와 Linux에서는 그 반대예요.
+**말로만 시킬 수 있어요.** 글을 쓸 자리는 없어요. Windows와 Linux에서는 말로도 글로도 시킬 수 있어요.
 
 <a id="install"></a>
 
@@ -253,7 +255,7 @@ dardo use openai
 | 가진 것 | `dardo use` | 필요한 것 |
 |---|---|---|
 | Claude 요금제 | `claude-code` | [Claude Code](https://code.claude.com). 앱이 받아 와요 |
-| ChatGPT 요금제 | `chatgpt` | [Codex CLI](https://github.com/openai/codex). 로그인해 두세요 |
+| ChatGPT 요금제 | `chatgpt` | [ChatGPT 앱](https://chatgpt.com/download)이나 [Codex CLI](https://github.com/openai/codex). 로그인해 두세요 |
 | 직접 마련한 모델 | `ollama`, `lmstudio`, `vllm`, `openai-compatible` … | 이미지를 볼 수 있고 컨텍스트 길이가 20,000 이상인 모델. Ollama라면 길이는 Dardo가 맞춰요 |
 | API 키 | `openai`, `anthropic`, `gemini`, `xai`, `mistral`, `openrouter` … | API 키. Dardo가 물어봐요 |
 
@@ -275,7 +277,7 @@ Ollama의 공개 모델 중에서 Dardo는 `qwen3-vl:4b-instruct`를 먼저 골�
 | 👀 **보기** | 화면 이미지, 그리고 화면에 무엇이 있는지 macOS가 알려 주는 내용 |
 | 🖱️ **동작** | 진짜 클릭과 진짜 키 입력. 클릭 한 번에 2밀리초 |
 | 🔁 **확인** | 앱에 나타나야 한 단계가 끝난 거예요. 글자가 칸에 들어갔다든지, 탭이 닫혔다든지 |
-| 🦀 **정체** | Rust로 쓴 57MB짜리 프로그램 하나. 서버도, 계정도, 열린 포트도 없어요 |
+| 🦀 **정체** | Rust로 쓴 59MB짜리 프로그램 하나. 서버도, 계정도, 열린 포트도 없어요 |
 
 [ARCHITECTURE.md](../../ARCHITECTURE.md)(영어)는 부탁 하나가 이 모든 곳을 지나가는 길을 1밀리초씩 따라가요.
 
@@ -354,7 +356,7 @@ Dardo는 말로 시키려고 만들었고, 브라우저와 터미널에서도 �
 <details>
 <summary><b>Windows나 Linux용도 있나요?</b></summary>
 
-둘 다 첫 시험판이 있어요. 터미널에서 돌아가고, 글로 시켜요. 목소리는 아직 없어요. 자기 컴퓨터에서 어땠는지 알려 준 사람이 아직 없으니, [첫 번째가 되어 보세요](../../docs/preview.md)(영어).
+둘 다 첫 시험판이 있어요. 터미널에서 돌아가고, 말이나 글로 시키면 글로 답해요. 자기 컴퓨터에서 어땠는지 알려 준 사람이 아직 없으니, [첫 번째가 되어 보세요](../../docs/preview.md)(영어).
 
 </details>
 

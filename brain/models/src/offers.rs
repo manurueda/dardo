@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use dardo_http::{Http, HttpError, Problem, json_body};
 use dardo_kernel::Config;
-use dardo_kernel::config::is_loopback_url;
+use dardo_kernel::config::{Env, is_loopback_url};
 use dardo_providers::{At, Found, NoList, Offered, Provider, Speaks, bare_model, find};
 use serde_json::Value;
 use tokio::time::Instant;
@@ -13,9 +13,12 @@ use tokio::time::Instant;
 use crate::anthropic;
 use crate::endpoint::{key_header, without_server};
 use crate::meant::Meant;
+pub use crate::ollama::opens_at;
+use crate::program::Programs;
 
-/// One on this computer answers at once, unless it is loading a model.
-const HERE: Duration = Duration::from_secs(2);
+/// One on this computer answers at once, unless it is loading a model or reads which it has:
+/// Ollama took more than two seconds for that on a Windows that had just got one.
+const HERE: Duration = Duration::from_secs(5);
 const ELSEWHERE: Duration = Duration::from_secs(10);
 
 /// Each stands in the name of a model that hears, speaks, draws, sorts or only does one
@@ -71,6 +74,14 @@ const WRITES_NOTHING: &[&str] = &[
     "wan",
     "whisper",
 ];
+
+/// Whether Ollama is on this computer as a command, as Homebrew brings it.
+pub fn has_ollama(env: &Env) -> bool {
+    Programs::new(env).find("ollama", None).is_some()
+}
+
+/// Everybody's words for how much a model thinks, the least first.
+const BY_DEPTH: [&str; 7] = ["none", "minimal", "low", "medium", "high", "xhigh", "max"];
 
 pub async fn look_at_ollama(config: &Config, http: &Http) -> Found {
     look(find("ollama").expect("it is in the table"), config, http).await
@@ -274,7 +285,44 @@ fn offered(provider: &Provider, words: &Words, model: &Value, twin: Option<&Valu
         names if names.is_empty() => id_of(model).into_iter().collect(),
         names => names,
     };
-    names.into_iter().map(|id| Offered { id: id.into(), sees }).collect()
+    // The least first, as a menu has them.
+    let rank = |effort: &String| BY_DEPTH.iter().position(|one| one == effort).unwrap_or(BY_DEPTH.len());
+    let mut efforts: Vec<_> = said.iter().flat_map(|model| efforts(model)).collect();
+    efforts.sort_by_key(rank);
+    efforts.dedup();
+    let offered = names.into_iter().map(|id| Offered {
+        id: id.into(),
+        sees,
+        efforts: efforts.clone(),
+    });
+    offered.collect()
+}
+
+/// As OpenRouter says it of a model, and whoever writes a list as they do. LM Studio has names of its own for it,
+/// and Ollama says only that a model can think.
+fn efforts(model: &Value) -> Vec<String> {
+    let can = &model["capabilities"];
+    if can
+        .as_array()
+        .is_some_and(|can| can.iter().any(|one| one == "thinking"))
+    {
+        return ["none", "low", "medium", "high"].map(String::from).into();
+    }
+    let said = [
+        &model["reasoning"]["supported_efforts"],
+        &can["reasoning"]["allowed_options"],
+    ];
+    let said = said
+        .into_iter()
+        .filter_map(Value::as_array)
+        .flatten()
+        .filter_map(Value::as_str);
+    let in_our_words = |effort| match effort {
+        "off" => "none",
+        "on" => "high",
+        effort => effort,
+    };
+    said.map(in_our_words).map(String::from).collect()
 }
 
 fn id_of(model: &Value) -> Option<&str> {
@@ -492,7 +540,11 @@ mod tests {
     }
 
     fn model(id: &str, sees: Option<bool>) -> Offered {
-        Offered { id: id.into(), sees }
+        Offered {
+            id: id.into(),
+            sees,
+            ..Offered::default()
+        }
     }
 
     fn asked(server: &StubServer) -> Vec<String> {
@@ -500,6 +552,26 @@ mod tests {
     }
 
     /// A second question goes out only to somebody who is there and gives no such list.
+    /// As Ollama 0.40.26 and llmster 0.1.6 of LM Studio wrote it on 31 December 2026.
+    #[tokio::test]
+    async fn a_server_that_says_which_models_think_is_heard() {
+        let ollama = r#"{"models": [
+            {"name": "qwen3:0.6b", "capabilities": ["completion", "tools", "thinking"]},
+            {"name": "qwen3-vl:4b-instruct", "capabilities": ["completion", "vision", "tools"]}]}"#;
+        let lm_studio = r#"{"models": [
+            {"type": "llm", "key": "qwen/qwen3-0.6b", "capabilities": {"vision": false, "trained_for_tool_use": true,
+                "reasoning": {"allowed_options": ["off", "on"], "default": "on"}}},
+            {"type": "llm", "key": "qwen/qwen3-vl-4b", "capabilities": {"vision": true, "trained_for_tool_use": true}}]}"#;
+        for (vendor, list, efforts) in [
+            ("ollama", ollama, "none low medium high"),
+            ("lmstudio", lm_studio, "none high"),
+        ] {
+            let (found, _) = found(vendor, [Answer::ok(list)], &[]).await;
+            let said = found.models.unwrap().into_iter().map(|one| one.efforts.join(" "));
+            assert_eq!(said.collect::<Vec<_>>(), [efforts, ""], "{vendor}");
+        }
+    }
+
     #[tokio::test]
     async fn the_list_that_says_more_is_asked_for_first() {
         let keys = [("OLLAMA_API_KEY", "k"), ("OPENAI_COMPATIBLE_API_KEY", "k")];
@@ -582,6 +654,30 @@ mod tests {
                 ["/api/v1/models", "/models"].map(|path| format!("{at}{path}"))
             );
         }
+    }
+
+    /// Whoever takes the question is there. It has only not read yet what it has.
+    #[cfg(unix)]
+    #[tokio::test(start_paused = true)]
+    async fn one_that_looks_for_its_models_first_is_there() {
+        use futures_util::future::join;
+        use tokio::time::advance;
+
+        use crate::testing::{stand_still, until};
+
+        let server = StubServer::start([Answer::ok(MODELS).after(Duration::from_millis(100))]);
+        let config = Config {
+            env: env(&[("DARDO_OLLAMA_BASE_URL", &server.url("/v1"))]),
+            ..Config::default()
+        };
+        let (http, clock) = (Http::new(), stand_still());
+        let time_passes = async {
+            until("it is asked", || server.requests().len() == 1).await;
+            advance(Duration::from_secs(4)).await;
+        };
+        let (found, ()) = join(look_at_ollama(&config, &http), time_passes).await;
+        drop(clock);
+        assert!(found.can_think(), "{found:?}");
     }
 
     /// The first one takes half of the time, and nobody answers the second one.
@@ -1109,5 +1205,16 @@ mod tests {
             // Here the user says that it is.
             assert_eq!(found("http://localhost:9999/v1"), Ok(vec![model("m", None)]), "{said}");
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn ollama_may_be_there_as_a_command() {
+        let home = tempfile::tempdir().unwrap();
+        crate::testing::script(&home.path().join(".local/bin"), "ollama", "exit 1");
+        assert!(has_ollama(&env(&[
+            ("HOME", home.path().to_str().unwrap()),
+            ("PATH", "")
+        ])));
     }
 }

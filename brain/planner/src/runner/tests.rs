@@ -76,6 +76,16 @@ async fn a_line_says_that_what_it_opened_stays_behind() {
     assert_eq!(log[1].to_string(), "press return (ok)");
 }
 
+/// The next line is for what is there now.
+#[tokio::test(start_paused = true)]
+async fn a_line_says_that_what_it_opened_has_not_come() {
+    let world = World::new(settings());
+    world.hands.is_late.set(true);
+    let log = on(&world, &["open \"Notes\"", "open \"Notes\""]).await;
+    let late = "open \"Notes\" (ok, but it has not come to the front yet)";
+    assert_eq!(log, [late, "open \"Notes\" (ok)"]);
+}
+
 /// Else it would wait for the page to load, or open it once more.
 #[tokio::test(start_paused = true)]
 async fn a_line_says_that_what_it_opens_was_open_already() {
@@ -730,6 +740,27 @@ async fn the_app_is_asked_only_what_a_line_needs() {
     }
 }
 
+/// The app lists what is on the screen a moment after each picture, and a pen changes it all the time.
+#[tokio::test(start_paused = true)]
+async fn a_stroke_waits_for_no_list_and_asks_what_is_there() {
+    for (line, waits_ms, there) in [
+        ("click 300 300", 300, 1),
+        (r#"drag "M300 300C310 340 320 360 400 400""#, 0, 2),
+        (r#"drag "M300 300ZM340 300Z""#, 0, 2),
+    ] {
+        let world = World {
+            elements: Rc::new(ElementStore::expecting()),
+            ..World::new(settings())
+        };
+        let start = Instant::now();
+        let log = on(&world, &[line]).await;
+        assert!(log[0].ends_with("(ok)"), "{log:?}");
+        let waited = (start.elapsed() - LINE_TAKES).as_millis() as u64;
+        assert!((waits_ms..waits_ms + 10).contains(&waited), "{line}: {waited}");
+        assert_eq!(world.hands.asked_there.get(), there, "{line}");
+    }
+}
+
 /// Then it also says what is there in the turn of a line: once, and never for one that lands on
 /// nothing.
 #[tokio::test(start_paused = true)]
@@ -804,6 +835,24 @@ async fn a_failed_line_ends_the_turn_and_tells_what_to_do_instead() {
         LocalSet::new().run_until(runner.act(&lines)).await.unwrap();
         assert!(runner.halt.stopped().is_some(), "{why}");
     }
+}
+
+/// What the line before opened is not in front. Nobody got the keys, and they can be
+/// written again once it is.
+#[tokio::test(start_paused = true)]
+async fn keys_for_an_app_that_has_not_come_are_as_if_nobody_had_written_them() {
+    let world = World::new(settings());
+    let why = "open_timeout: Chat is not in front, so nothing was typed or pressed";
+    world.hands.fails.borrow_mut().push_back(Some(why));
+    let runner = world.runner();
+    let lines = ["hold shift".to_owned(), "press return".into()];
+    let log = LocalSet::new().run_until(runner.act(&lines)).await.unwrap();
+    assert_eq!(log.len(), 1, "the rest was for the same app");
+    assert_eq!(runner.halt.stopped(), None);
+    assert!(runner.parts.gate.held().is_empty(), "Return alone may send something");
+    assert_eq!(runner.repeats.borrow().did(), None);
+    let news = runner.story.take_news();
+    assert!(news.last().unwrap().contains("Look for it"), "{news:?}");
 }
 
 /// A menu that closed, a list that moved: nothing was pressed, and the model
@@ -1058,6 +1107,46 @@ async fn what_they_let_go_runs_where_the_same_thing_is_there_still() {
     }
 }
 
+/// Its app gives a button no name, and they read "Go on" on it. That is what they said yes to, and nothing else is
+/// pressed, whether its place looks the same by then or not.
+#[tokio::test(start_paused = true)]
+async fn what_they_read_on_a_button_without_a_name_is_still_there() {
+    let reads = |words: &str| Element {
+        label: words.into(),
+        is_boxed: true,
+        ..element("AXButton", "")
+    };
+    let (sends, pays) = ("send Ana the photo", "buy two tickets for the play");
+    for (words, by_then, looks_the_same, ended) in [
+        (sends, "Go on", false, "(ok)"),
+        (sends, "Delete", false, "(error: stale_target)"),
+        (pays, "Go on", false, "(ok)"),
+        (pays, "Go on", true, "(ok)"),
+        (pays, "Go back", true, "(error: stale_target)"),
+    ] {
+        let mut world = World::new(settings());
+        world.may.sends = false;
+        world.user.asked_for.replace(AskedFor::in_words(words));
+        world.hands.reacts.set(false);
+        world.hands.there.replace(Some(reads("Go on").into()));
+        world.user.thinks.set(Duration::from_secs(3));
+        world.ring.push(screen(2, 0.0, None));
+        let changes = async {
+            sleep(Duration::from_secs(1)).await;
+            if !looks_the_same {
+                world
+                    .ring
+                    .push(screen(3, 1.0, Area::within(400, 300, 40, 40, 1000, 800)));
+            }
+            world.hands.there.replace(Some(reads(by_then).into()));
+        };
+        let (log, ()) = join(on(&world, &["click 420 320"]), changes).await;
+        let what = format!("{words}: {by_then}, {looks_the_same}: {log:?}");
+        assert!(log[0].ends_with(ended), "{what}");
+        assert_eq!(world.user.asked.borrow().len(), 1, "{what}");
+    }
+}
+
 /// It works in an app behind their windows. They look for the window that the question is about, and move it before they
 /// say yes: another button is at that place of the screen by then.
 #[tokio::test(start_paused = true)]
@@ -1125,6 +1214,68 @@ async fn a_place_without_a_name_is_looked_at_again_before_anybody_is_asked() {
         assert_eq!(on(&world, &["click 10 10"]).await, [ran], "{what}");
         assert_eq!(*world.user.asked.borrow(), asked, "{what}");
         assert_eq!(world.hands.asked_there.get(), looks, "{what}");
+    }
+}
+
+/// Firefox gave no answer about a page that had just opened, and "Pay 40 €" on it was pressed without a question. Of
+/// what it says a few seconds later nobody is asked more than of any other place.
+#[tokio::test(start_paused = true)]
+async fn they_are_asked_about_a_place_whose_app_stays_silent() {
+    let silent = || Element {
+        is_silent: true,
+        ..Element::default()
+    };
+    let (pay, report) = (element("AXButton", "Pay 40 €"), element("AXLink", "Open the report"));
+    let unnamed = "Press something without a name?";
+    for (told, after, asked) in [
+        (Some(silent()), 1, &[unnamed][..]),
+        (Some(pay.clone()), 2, &["Pay 40 €? Say “yes, pay”"]),
+        (Some(report.clone()), 2, &[]),
+        // Nothing there takes a click, and its app says so.
+        (None, 2, &[]),
+        (Some(report), 60, &[unnamed]),
+        (Some(pay), 60, &[unnamed]),
+    ] {
+        let world = World::new(settings());
+        world.user.asked_for.replace(AskedFor::in_words("open the report"));
+        world.hands.there.replace(Some(Arc::new(silent())));
+        let what = format!("{told:?} after {after} s");
+        let tells = async {
+            sleep(Duration::from_secs(after)).await;
+            world.hands.there.replace(told.map(Arc::new));
+        };
+        join(on(&world, &["click 10 10"]), tells).await;
+        assert_eq!(*world.user.asked.borrow(), asked, "{what}");
+        assert_eq!(world.hands.ran().len(), 1, "{what}");
+    }
+}
+
+/// Chrome says of a page that comes that nothing is there, and then what is.
+#[tokio::test(start_paused = true)]
+async fn a_place_that_is_empty_for_a_moment_after_a_silence_is_not_taken_for_empty() {
+    let pay = "Pay 40 €? Say “yes, pay”";
+    // Silent and then empty for so many ms, before the button is told of.
+    for (silent, empty, asked) in [
+        (300, 700, &[pay][..]),
+        (300, 1900, &[pay]),
+        (4000, 3000, &["Press something without a name?"]),
+        (300, 2500, &[]),
+    ] {
+        let world = World::new(settings());
+        world.user.asked_for.replace(AskedFor::in_words("open the report"));
+        let is_silent = Element {
+            is_silent: true,
+            ..Element::default()
+        };
+        world.hands.there.replace(Some(Arc::new(is_silent)));
+        let tells = async {
+            sleep(Duration::from_millis(silent)).await;
+            world.hands.there.replace(None);
+            sleep(Duration::from_millis(empty)).await;
+            world.hands.there.replace(Some(Arc::new(element("AXButton", "Pay 40 €"))));
+        };
+        join(on(&world, &["click 10 10"]), tells).await;
+        assert_eq!(*world.user.asked.borrow(), asked, "{silent} ms and {empty} ms");
     }
 }
 

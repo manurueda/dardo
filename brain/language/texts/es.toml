@@ -224,8 +224,8 @@ tried_for.other = "Lo he vuelto a intentar durante {count} segundos, y sigo"
 
 # en: I can't hear you: the lid is closed
 lid.short = "No te oigo: la tapa está cerrada"
-# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone in Settings, or open the lid.
-lid.full = "Con la tapa cerrada, este Mac apaga su propio micrófono. Conecta unos auriculares, elige otro micrófono en Ajustes o abre la tapa."
+# en: With the lid closed, this Mac turns its own microphone off. Connect a headset, pick another microphone under “See options”, or open the lid.
+lid.full = "Con la tapa cerrada, este Mac apaga su propio micrófono. Conecta unos auriculares, elige otro micrófono en «Ver opciones» o abre la tapa."
 # en: This Mac has no microphone: connect one
 no_microphone.short = "Este Mac no tiene micrófono: conecta uno"
 # en: This Mac has no microphone. Connect one, or a headset that has one.
@@ -254,6 +254,10 @@ waits_for_speech_model.short = "Aún no te oigo: falta el modelo de voz"
 waits_for_speech_model.full = "El modelo de voz está en camino. Con él, este Mac pone por escrito lo que dices."
 # en: The speech model did not come: {why}. I try again by myself.
 speech_model_failed = "El modelo de voz no ha llegado: {why}. Lo vuelvo a intentar yo solo."
+# en: No speech model
+speech_model_stopped.short = "Falta el modelo de voz"
+# en: The speech model did not come: {why}. I stopped trying, so that I do not download it again and again.
+speech_model_stopped.full = "El modelo de voz no ha llegado: {why}. Ya no lo intento más, para no descargarlo una y otra vez."
 # en: it needs {gigabytes} GB of free space on the disk
 speech_model_needs_room = "necesita {gigabytes} GB libres en el disco"
 # en: the connection broke
@@ -394,8 +398,8 @@ choose_one = "Elegir"
 
 # en: Needs a paid Claude plan
 needs_claude = "Necesita un plan de pago de Claude"
-# en: Needs Codex, from OpenAI
-needs_codex = "Necesita Codex, de OpenAI"
+# en: Needs the ChatGPT app
+needs_chatgpt = "Necesita la aplicación de ChatGPT"
 # en: Needs Ollama
 needs_ollama = "Necesita Ollama"
 # en: Get it
@@ -415,8 +419,31 @@ make_key = "Crear una"
 address = "Dirección de tu servidor"
 # en: No answer. Check the address
 no_answer = "No contesta. Mira la dirección"
-# en: Which model?
-which_model = "¿Qué modelo?"
+
+# en: Model and effort
+model_and_effort = "Modelo y esfuerzo"
+# en: Model
+model = "Modelo"
+# en: Effort
+effort = "Esfuerzo"
+# en: None
+not_at_all = "Ninguno"
+# en: Minimal
+minimal = "Mínimo"
+# en: Low
+low = "Bajo"
+# en: Medium
+medium = "Medio"
+# en: High
+high = "Alto"
+# en: Very high
+very_high = "Muy alto"
+# en: Highest
+highest = "Máximo"
+# en: {name} (recommended)
+recommended = "{name} (recomendado)"
+# en: {model} is not available to you, so {other} goes on until you choose another.
+goes_on_with = "{model} no está disponible para ti, así que sigue {other} hasta que elijas otro modelo."
 
 # en: Find another
 find_another = "Buscar otro"
@@ -522,8 +549,8 @@ to_talk = "Pulsa {drawn_keys} para hablar"
 asks = "Enviar datos de uso anónimos, sin voz, pantalla ni texto"
 # en: Done
 done = "Listo"
-# en: Thank you. Change it in **Settings**.
-thanks = "Gracias. Lo cambias en **Ajustes**."
+# en: Thank you. Change it under **See options**.
+thanks = "Gracias. Lo cambias en **Ver opciones**."
 
 [sharing]
 # en: Your screen and your voice stay on this Mac.
@@ -677,8 +704,8 @@ without_asking = "Lo que hace sin preguntarme"
 sends = "Enviar mensajes"
 # en: Pay
 pays = "Pagar"
-# en: Only what you asked for, always with 3 seconds to say “cancel”
-how_it_pays = "Solo lo que le pides, siempre con 3 segundos para decir «cancela»"
+# en: Only what you asked for, always with {seconds} to say “cancel”
+how_it_pays = "Solo lo que le pides, siempre con {seconds} para decir «cancela»"
 # en: Type passwords
 signs_in = "Escribir contraseñas"
 
@@ -1611,6 +1638,10 @@ nothing_paid = "No he pagado nada: el pago ya no está en la pantalla."
 may_be_paid = "Ya he pulsado {it} y no sé si se ha pagado."
 # en: I have pressed something already, and I can't tell whether it was paid.
 may_be_paid_unnamed = "Ya he pulsado algo y no sé si se ha pagado."
+# en: I have pressed {it} already, and it seems to be paid.
+seems_paid = "Ya he pulsado {it} y parece que se ha pagado."
+# en: I have pressed something already, and it seems to be paid.
+seems_paid_unnamed = "Ya he pulsado algo y parece que se ha pagado."
 # en: This may run {command}.
 may_run = "Esto puede ejecutar {command}."
 # en: This was hidden in codes.
@@ -1958,6 +1989,8 @@ read_the_report = "Es público. Léelo y pulsa Create."
 send_to_dardo = "Enviar a Dardo"
 # en: Sent. Thanks.
 sent_to_dardo = "Enviado. Gracias."
+# en: I can't fill it with color here, so I leave it in lines.
+no_colors = "Aquí no puedo rellenarlo de color, así que lo dejo en líneas."
 
 [went_wrong]
 # en: Took too long, so I stopped
@@ -2002,6 +2035,8 @@ only_a_script = "Este modelo solo repite un guion, y lo hace en un ensayo. Pon u
 no_program = "Dardo no encuentra {name} en este ordenador. Consíguelo aquí: {page}"
 # en: Nobody is signed in to {name}. Type {command} in a terminal and sign in.
 no_sign_in = "Nadie ha iniciado sesión en {name}. Escribe {command} en un terminal e inicia sesión."
+# en: Nobody is signed in to {name}. Open the {name} app and sign in.
+no_sign_in_app = "Nadie ha iniciado sesión en {name}. Abre la aplicación de {name} e inicia sesión."
 
 # en: {name} needs a key.
 no_key = "{name} necesita una clave."
@@ -2124,6 +2159,16 @@ ended = "{name} se ha cerrado sin decir nada. Escribe {command} en un terminal y
 no_words = "{name} ha contestado sin decir nada. Elige otro modelo."
 # en: {name} did not answer as it should: {said}
 odd = "{name} no ha contestado como debería: {said}"
+# en: {name} on this computer is too old for Dardo. Get the new one here: {page}
+too_old = "El {name} de este ordenador es demasiado antiguo para Dardo. Consigue el nuevo aquí: {page}"
+# en: {name} does not start: its settings on this computer have a mistake. Take another model.
+bad_settings = "{name} no arranca: sus ajustes en este ordenador tienen un error. Elige otro modelo."
+# en: Your {name} plan is too small for Dardo. Take a larger one there, or another model.
+not_in_plan = "Tu plan de {name} se queda corto para Dardo. Elige allí uno mayor, u otro modelo."
+# en: {name} closed before it said anything. Try again.
+closed = "{name} se ha cerrado sin decir nada. Inténtalo otra vez."
+# en: {name} on this computer is too old for Dardo. Type {command} in a terminal.
+too_old_update = "El {name} de este ordenador es demasiado antiguo para Dardo. Escribe {command} en un terminal."
 # en: {name} answers, but Dardo could not save your choice. {why}
 not_kept = "{name} contesta, pero Dardo no ha podido guardar tu elección. {why}"
 
@@ -2494,6 +2539,13 @@ press_a_button.says = "Pulsa Guardar"
 press_a_button.first = "donde lo haya"
 # en: works for any button or menu, by its name
 press_a_button.does = "vale para cualquier botón o menú, por su nombre"
+
+# en: Draw me a giraffe
+draw_a_picture.says = "Dibújame una jirafa"
+# en: with a paint program open
+draw_a_picture.first = "con un programa de dibujo abierto"
+# en: draws it there with the pointer
+draw_a_picture.does = "la dibuja ahí con el puntero"
 
 [learn.messages]
 # en: Messages

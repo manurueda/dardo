@@ -74,6 +74,7 @@ mod tests {
         let offered = |(id, sees): &(&str, Option<bool>)| Offered {
             id: id.to_string(),
             sees: *sees,
+            ..Offered::default()
         };
         let pulled: Vec<_> = pulled.iter().map(offered).collect();
         that_see(&pulled).into_iter().map(String::from).collect()

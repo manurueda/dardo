@@ -17,6 +17,7 @@ use regex::Regex;
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::efforts::room;
 use crate::endpoint::{Ending, Endpoint, count, reason, shown};
 use crate::prompt::{said, system, written};
 
@@ -43,12 +44,13 @@ pub enum Piece {
 }
 
 impl Service {
-    pub fn new(http: &Http, provider: &Provider, model: &str, access: Access<'_>) -> Service {
+    /// `effort`: how much the user wants it to think. `None`: as little as it can.
+    pub fn new(http: &Http, provider: &Provider, model: &str, access: Access<'_>, effort: Option<&str>) -> Service {
         let model = bare_model(model);
         let path = format!("/models/{model}:streamGenerateContent?alt=sse");
         Service {
             endpoint: Endpoint::new(http, provider, model, access, &path),
-            thinking: Cell::new(least_thinking(model)),
+            thinking: Cell::new(effort.and_then(chosen).or_else(|| least_thinking(model))),
         }
     }
 
@@ -213,12 +215,32 @@ fn least_thinking(model: &str) -> Option<Thinking> {
     }
 }
 
+/// `None`: none of its models has such a level.
+fn chosen(effort: &str) -> Option<Thinking> {
+    let levels = ["minimal", "low", "medium", "high", "xhigh"];
+    levels
+        .into_iter()
+        .find(|level| *level == effort)
+        .map(Thinking::ThinkingLevel)
+}
+
+/// What a model that has levels thinks at while the user has chosen none.
+pub fn by_itself(model: &str) -> &'static str {
+    match least_thinking(model) {
+        Some(Thinking::ThinkingLevel(level)) => level,
+        // Nothing is said to it then, and its maker has set that.
+        _ => "high",
+    }
+}
+
 /// The limit for `max_tokens` of text from a model that may think.
 fn output_limit(max_tokens: u32, thinking: Option<Thinking>) -> u32 {
-    if matches!(thinking, Some(NONE | MINIMAL)) {
-        return max_tokens;
-    }
-    max_tokens.max((max_tokens + THINKING_ROOM).min(MAX_OUTPUT))
+    let room = match thinking {
+        Some(NONE | MINIMAL) => return max_tokens,
+        Some(Thinking::ThinkingLevel(level)) => room(level),
+        _ => THINKING_ROOM,
+    };
+    max_tokens.max((max_tokens + room).min(MAX_OUTPUT))
 }
 
 #[derive(Serialize)]
@@ -284,8 +306,8 @@ impl<'a> Content<'a> {
 pub struct Gemini(Service);
 
 impl Gemini {
-    pub fn new(http: &Http, provider: &Provider, model: &str, access: Access<'_>) -> Gemini {
-        Gemini(Service::new(http, provider, model, access))
+    pub fn new(http: &Http, provider: &Provider, model: &str, access: Access<'_>, effort: Option<&str>) -> Gemini {
+        Gemini(Service::new(http, provider, model, access, effort))
     }
 }
 
@@ -534,6 +556,8 @@ mod tests {
             (600, Some(MINIMAL), 600),
             (600, Some(LOW), 2648),
             (600, None, 2648),
+            (600, Some(Thinking::ThinkingLevel("medium")), 4696),
+            (600, Some(Thinking::ThinkingLevel("xhigh")), 16_984),
             (MAX_OUTPUT - 10, Some(LOW), MAX_OUTPUT),
             (MAX_OUTPUT + 100, None, MAX_OUTPUT + 100),
         ] {

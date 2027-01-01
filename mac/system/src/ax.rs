@@ -291,11 +291,11 @@ impl Element for Node {
         self.may_be_told() && is_done(unsafe { self.element.perform_action(&CFString::from_str(action)) })
     }
 
-    fn at(&self, point: Point) -> Option<Handle> {
+    fn ask_at(&self, point: Point) -> Answer<Handle> {
         let (x, y) = (point.x as f32, point.y as f32);
         // SAFETY: an element comes out.
         let found = unsafe { copied(|out| self.element.copy_element_at_position(x, y, out)) };
-        found.ok().map(|element| self.found(element))
+        found.map_or_else(unanswered, |element| Ok(Some(self.found(element))))
     }
 
     fn at_caret(&self) -> Answer<Handle> {
@@ -372,6 +372,26 @@ impl Element for Node {
     fn as_any(&self) -> &dyn Any {
         self
     }
+}
+
+/// For measuring: what the app answers about a place, or the number of its error.
+pub fn raw_at(pid: i32, at: Point) -> Result<Handle, i32> {
+    let app = Node::app(pid).patient_throughout(1.0);
+    let (x, y) = (at.x as f32, at.y as f32);
+    // SAFETY: an element comes out.
+    let found = unsafe { copied(|out| app.element.copy_element_at_position(x, y, out)) };
+    found.map(|element| app.found(element)).map_err(|error| error.0)
+}
+
+/// For measuring: all that an element says it can tell.
+pub fn raw_names(element: &dyn Element) -> Vec<String> {
+    let Some(node) = node(element) else {
+        return vec![];
+    };
+    // SAFETY: an array of strings comes out.
+    let names: Result<CFRetained<CFArray<CFString>>, _> =
+        unsafe { copied(|out| node.element.copy_attribute_names(out)) };
+    names.map_or(Vec::new(), |names| names.iter().map(|name| name.to_string()).collect())
 }
 
 fn node(element: &dyn Element) -> Option<&Node> {

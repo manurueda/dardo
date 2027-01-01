@@ -79,5 +79,9 @@ mod tests {
         assert!(!process.is_running());
         assert_eq!(Process::of(-1), None);
         assert_eq!(Process::program(-1), None);
+
+        // The first one of every Mac, which is not of this user.
+        assert_eq!(Process::of(1), None);
+        assert_eq!(Process::program(1), Some("/sbin/launchd".into()));
     }
 }

@@ -6,7 +6,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use dardo_console::backend::{Answer, Backends, One, SAYS_WITHIN};
+use dardo_console::backend::{Answer, Backends, One, SAYS_WITHIN, last_word};
 use dardo_console::plan::{Button, Mapping, PlannedEvent};
 use dardo_console::privacy::AxNode;
 use dardo_protocol::Mode;
@@ -48,7 +48,7 @@ impl Screen {
     }
 
     pub fn at(&mut self, place: [f64; 2]) -> Option<AxNode> {
-        self.asks_at(place).recv().ok()?
+        last_word(&self.asks_at(place), SAYS_WITHIN)
     }
 
     fn asks_at(&mut self, place: [f64; 2]) -> Answer {
@@ -75,7 +75,7 @@ impl Screen {
 }
 
 /// Where a window of [`open_window`] is.
-const THERE: [f64; 2] = [700.0, 530.0];
+pub const THERE: [f64; 2] = [700.0, 530.0];
 
 /// The next question finds the app of [`open_window`] in the middle of something, as one that saves a file: it tells
 /// that it has the question, and goes on once it hears.
@@ -231,7 +231,7 @@ fn a_busy_app_is_heard_once_it_goes_on_and_nobody_stands_still_for_it() {
         has_it.recv_timeout(SAYS_WITHIN).ok()?;
         thread::sleep(Duration::from_millis(400));
         go_on.send(()).ok()?;
-        let says = answer.recv().unwrap();
+        let says = answer.recv().ok()?;
         // The brain waits no longer. A computer that was too slow says nothing of the app, so it is asked again.
         (asked.elapsed() < SAYS_WITHIN).then_some(says)
     });

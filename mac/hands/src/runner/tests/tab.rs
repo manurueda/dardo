@@ -371,6 +371,24 @@ fn an_app_that_hangs_holds_nobody_up() {
     let start = Instant::now();
     assert!(world.drives_to("audio").is_ok());
     assert!(start.elapsed() < Duration::from_millis(200), "{:?}", start.elapsed());
+    // Nor is it waited for to the end when nobody has the name.
+    let start = Instant::now();
+    assert!(why(world.drives_to("taxes")).starts_with("no_tab: "));
+    assert!(start.elapsed() < Duration::from_secs(5), "{:?}", start.elapsed());
+}
+
+/// A browser that loads a page answers nobody for a moment.
+#[test]
+fn an_app_that_is_busy_for_a_moment_has_its_tabs_all_the_same() {
+    let (mut world, chats, tabs) = tabbed();
+    let asked = AtomicUsize::new(0);
+    let _ = chats.meanwhile(move || {
+        if asked.fetch_add(1, Ordering::Relaxed) == 0 {
+            thread::sleep(Duration::from_millis(700));
+        }
+    });
+    world.drives_to("audio").unwrap();
+    assert_eq!(tabs[0].done(), ["AXPress"]);
 }
 
 #[test]

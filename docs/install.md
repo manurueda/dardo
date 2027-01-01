@@ -43,12 +43,13 @@ When it is ready, the user says “open Notes”, and Notes opens.
 
 ## On Windows
 
-This is a first preview, in a terminal: the user types what they want, and Dardo cannot hear them
+This is a first preview, in a terminal: the user says or types what they want, and Dardo cannot talk
 yet. [preview.md](https://raw.githubusercontent.com/manurueda/dardo/main/docs/preview.md) says what it
 can do. Work in PowerShell, not in WSL: a Claude Code or Codex inside WSL does not count.
 
 1. **See that the PC fits.** `$env:PROCESSOR_ARCHITECTURE` says `AMD64`.
-2. **Get it and unpack it.** An older Dardo in that folder makes way for the new one.
+2. **Get it and unpack it.** An older Dardo in that folder makes way for the new one. The files stay
+   together: `dardo.exe` alone cannot hear the user.
 
    ```powershell
    $dir = "$env:LOCALAPPDATA\Programs\Dardo"
@@ -65,14 +66,16 @@ can do. Work in PowerShell, not in WSL: a Claude Code or Codex inside WSL does n
      they start it all the same, with “More info” and “Run anyway”, is up to them. Where Smart App
      Control is on, it does not start. That stays on.
    - The first time Dardo asks who should think: they type the number of one that it lists.
-   - Dardo says who gets to see their screen, and that it uses their mouse and keyboard. If they
-     agree, they type `y`. Never type it for them.
-   - Then they type what they want, such as: open Notepad and write a shopping list. Esc twice stops
-     it.
+   - Dardo says who gets to see their screen, that it uses their mouse and keyboard, and that it
+     listens to their microphone. If they agree, they type `y`. Never type it for them.
+   - Then Dardo fetches a speech model, once: 481 MB. They can type meanwhile.
+   - Once it says that it is listening, they say what they want, or type it, such as: open Notepad and
+     write a shopping list. Esc twice stops it, and so does the word “stop”. Control twice mutes the
+     microphone, until they type `unmute`.
 
 ## On Linux
 
-This is a first preview, in a terminal: the user types what they want, and Dardo cannot hear them
+This is a first preview, in a terminal: the user says or types what they want, and Dardo cannot talk
 yet. [preview.md](https://raw.githubusercontent.com/manurueda/dardo/main/docs/preview.md) says what it
 can do.
 
@@ -96,10 +99,13 @@ can do.
 6. **Tell the user what is theirs to do.**
    - In a terminal of their own they type `~/.local/opt/Dardo-for-Linux/dardo`.
    - The first time Dardo asks who should think: they type the number of one that it lists.
-   - Dardo says who gets to see their screen, and that it uses their mouse and keyboard. If they
-     agree, they type `y`. Never type it for them.
-   - Then they type what they want, such as: open the text editor and write a shopping list. Esc
-     twice stops it.
+   - Dardo says who gets to see their screen, that it uses their mouse and keyboard, and that it
+     listens to their microphone. If they agree, they type `y`. Never type it for them.
+   - Then Dardo fetches a speech model, once: 481 MB. They can type meanwhile.
+   - Once it says that it is listening, they say what they want, or type it, such as: open the text
+     editor and write a shopping list. Esc twice stops it, and so does the word “stop”. Control twice
+     mutes the microphone, until they type `unmute`. On Wayland those keys do nothing: Super+Backspace
+     stops it, and Super+Enter mutes the microphone and opens it again.
 
 ## What it thinks with
 
@@ -109,9 +115,10 @@ they can sign in, in their browser: never do it for them, and never ask them for
 - **A Claude plan,** through Claude Code. `claude auth status` says whether somebody is signed in, and with
   `claude auth login` the user signs in. Without Claude Code, install it: `curl -fsSL https://claude.ai/install.sh | bash`
   on a Mac or on Linux, `irm https://claude.ai/install.ps1 | iex` on Windows.
-- **A ChatGPT plan,** through the Codex CLI. `codex login status` says whether somebody is signed in, and
-  with `codex login` the user signs in. Without the CLI, [its own page](https://github.com/openai/codex) says
-  how to get it.
+- **A ChatGPT plan,** through the Codex that the ChatGPT app brings, or the Codex CLI: Dardo takes the newer one.
+  Take 0.179 or newer: with an older one the model also reads the user's own rules for programming (`AGENTS.md`).
+  The user signs in once, in the app or with `codex login`, and `codex login status` says whether somebody is
+  signed in. Without either, get [the app](https://chatgpt.com/download).
 - **A model on this computer** that sees pictures, in Ollama: `ollama list` names those that are there.
 - **A server of their own, or a service that they have a key for,** such as OpenAI. `dardo models`, which you
   run as you run `dardo doctor`, names them all. The user gives the key by themselves: on a Mac on the first page of

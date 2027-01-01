@@ -202,6 +202,12 @@ impl Settings {
     /// As short and as long as it can be.
     pub const COUNTDOWN: RangeInclusive<u8> = 1..=10;
 
+    /// How many seconds they have to stop money that goes by itself. However short all
+    /// else is, that is no less than three.
+    pub fn countdown_of_money(&self) -> u8 {
+        self.countdown.max(3)
+    }
+
     pub fn before(&self) -> Before {
         match (self.ask_first, self.ultra_fast) {
             (true, _) => Before::Asks,
@@ -213,6 +219,12 @@ impl Settings {
     pub fn act(&mut self, before: Before) {
         self.ask_first = before == Before::Asks;
         self.ultra_fast = before == Before::AtOnce;
+    }
+    /// Something asks now that went by itself before.
+    pub fn asks_more_than(&self, before: &Settings) -> bool {
+        let goes = |settings: &Settings| [!settings.ask_first, settings.sends, settings.pays, settings.signs_in];
+        let mut each = goes(before).into_iter().zip(goes(self));
+        each.any(|(went, goes)| went && !goes)
     }
 
     /// Or it hears them all the time, also when they had muted it.
