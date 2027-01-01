@@ -1,6 +1,6 @@
 //! What there is at a place of an app.
 
-use crate::element::{Attribute, Element, Handle};
+use crate::element::{Answer, Attribute, Element, Handle, Unanswered};
 use crate::place::{Point, Rect};
 
 /// The most elements to look at: a web page has tens of thousands.
@@ -22,7 +22,21 @@ impl dyn Element {
     /// it does not know, or knows only a container, the smallest element
     /// there.
     pub fn under(&self, place: Point) -> Option<Handle> {
-        let answer = self.at(place).and_then(|element| {
+        self.on_top(self.at(place), place)
+    }
+
+    /// The same. An error: it is busy or hangs, and there may be anything. It
+    /// is asked nothing more then, for whoever asks waits.
+    pub fn ask_under(&self, place: Point) -> Answer<Handle> {
+        match self.ask_at(place) {
+            Err(Unanswered::NoReply) => Err(Unanswered::NoReply),
+            told => Ok(self.on_top(told.ok().flatten(), place)),
+        }
+    }
+
+    /// `told`: what it says is there.
+    fn on_top(&self, told: Option<Handle>, place: Point) -> Option<Handle> {
+        let answer = told.and_then(|element| {
             let facts = element.facts()?;
             // An app that is not in front can answer with its menu bar.
             let is_there = facts.role == "AXApplication" || facts.area.is_some_and(|area| area.contains(place));
@@ -63,7 +77,7 @@ mod tests {
     use std::sync::Arc;
 
     use super::*;
-    use crate::testing::FakeElement;
+    use crate::testing::{AT_A_PLACE, FakeElement};
 
     const HERE: Point = Point::new(15.0, 15.0);
 
@@ -110,5 +124,18 @@ mod tests {
         assert_eq!(title(app.under(HERE)).as_deref(), Some("OK"), "the smallest there");
         assert_eq!(title(app.under(Point::new(100.0, 100.0))).as_deref(), Some("window"));
         assert!(app.under(Point::new(900.0, 900.0)).is_none());
+    }
+
+    /// Whoever asks may think of a silence as of a place with nothing in it.
+    #[test]
+    fn an_app_that_is_busy_is_asked_nothing_more() {
+        let button = placed("AXButton", "Pay 40 €", 10.0);
+        let busy = placed("AXApplication", "app", 500.0).around(&[button]);
+        let app: Handle = busy.clone().silent_on(AT_A_PLACE, Unanswered::NoReply);
+        assert_eq!(app.ask_under(HERE).err(), Some(Unanswered::NoReply));
+        assert_eq!(busy.reads(), 0, "each question waits a second");
+        // It cannot tell, and its windows can.
+        let app: Handle = busy.silent_on(AT_A_PLACE, Unanswered::Failed);
+        assert!(app.ask_under(HERE).is_ok());
     }
 }

@@ -291,11 +291,11 @@ impl Element for Node {
         self.may_be_told() && is_done(unsafe { self.element.perform_action(&CFString::from_str(action)) })
     }
 
-    fn at(&self, point: Point) -> Option<Handle> {
+    fn ask_at(&self, point: Point) -> Answer<Handle> {
         let (x, y) = (point.x as f32, point.y as f32);
         // SAFETY: an element comes out.
         let found = unsafe { copied(|out| self.element.copy_element_at_position(x, y, out)) };
-        found.ok().map(|element| self.found(element))
+        found.map_or_else(unanswered, |element| Ok(Some(self.found(element))))
     }
 
     fn at_caret(&self) -> Answer<Handle> {

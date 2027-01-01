@@ -11,7 +11,7 @@ use base64::prelude::BASE64_STANDARD;
 use dardo_gate::rules::{DANGEROUS, TOO_MUCH};
 use dardo_gate::{Action, Ask, AskedFor, Came, Confirm, Effects, Looked, Reply, Verdict, hides, is_password};
 use dardo_instant::Last;
-use dardo_kernel::{Frame, FrameRing, Platform, SessionClock};
+use dardo_kernel::{Frame, FrameRing, SessionClock};
 use dardo_lines::{Area, Command, Element, Hold, Page, Point, Verb, clean, sent};
 use dardo_planner::{
     Copied, Hands, Line, LineId, Marks, Posted, Ran, Report, Unseen, may_bring_another_page, moves_focus,
@@ -220,15 +220,13 @@ impl Hands for RunHands {
         }
         let client = self.client.clone();
         let frame_seq = frame.seq as u32;
-        // The app for the Mac does not tell one from the other.
-        let tells_silence = self.terms.platform != Platform::Macos;
         Box::pin(async move {
             let found = client.under(AxPlace { x, y, frame_seq }).await;
             let silent = Element {
                 is_silent: true,
                 ..Element::default()
             };
-            found.unwrap_or_else(|_| tells_silence.then_some(silent)).map(Arc::new)
+            found.unwrap_or(Some(silent)).map(Arc::new)
         })
     }
 
@@ -866,17 +864,17 @@ mod tests {
 
     /// Firefox gave no answer about a page that had just opened, which was taken for a place with nothing in it.
     #[tokio::test(start_paused = true)]
-    async fn on_a_pc_a_place_whose_app_gives_no_answer_is_no_empty_one() {
+    async fn a_place_whose_app_gives_no_answer_is_no_empty_one() {
         let (empty, silent) = (json!({"elements": []}), json!({"elements": [], "silent": true}));
         for (platform, says, is_silent) in [
             ("windows", Some(&silent), Some(true)),
             ("linux", Some(&silent), Some(true)),
+            ("macos", Some(&silent), Some(true)),
             ("windows", None, Some(true)),
+            ("macos", None, Some(true)),
             ("windows", Some(&empty), None),
             ("linux", Some(&empty), None),
-            // Its app tells neither from the other.
             ("macos", Some(&empty), None),
-            ("macos", None, None),
         ] {
             let asked = json!({"platform": platform, "mode": "drive", "capabilities": ["ax.at"]});
             let mut world = World::agreed(Rc::default(), asked);

@@ -1075,7 +1075,8 @@ mod tests {
         let focus = focus(&desk.elements(KEEPER), Some("com.bitwarden.desktop")).unwrap();
         let expected = ("AXTextField", "", Some(Hidden::Filled));
         assert_eq!((&*focus.role, &*focus.title, focus.hidden), expected);
-        let here = under(&desk, Scope::App(KEEPER), PANEL.center(), picture()).unwrap();
+        let here = under(&desk, Scope::App(KEEPER), PANEL.center(), picture());
+        let here = here.unwrap().unwrap();
         assert_eq!(
             (here.title.as_deref(), here.hidden),
             (Some("Keeper"), Some(Hidden::Filled))

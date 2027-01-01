@@ -367,7 +367,8 @@ mod own_windows {
 
         /// The app that gets a click there.
         fn owner(&self, element: &AxElement) -> Option<String> {
-            under(&*self.desk, self.whose(), self.place(element), self.picture())?.app
+            let there = under(&*self.desk, self.whose(), self.place(element), self.picture());
+            there.ok().flatten()?.app
         }
 
         /// Of our own, for whoever reads why something is missing.

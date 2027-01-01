@@ -323,7 +323,7 @@ pub struct App {
     pub takes: Cell<Duration>,
     pub draws_in: Cell<Duration>,
     /// What it says is at every place, and what has the keys. `None`: it does
-    /// not answer.
+    /// not answer. Null: nothing is there.
     pub there: RefCell<Option<Value>>,
     /// What was there at first is no longer, as when its page has closed.
     pub gone: Cell<bool>,
@@ -343,6 +343,8 @@ pub struct App {
     pub apps: RefCell<Vec<&'static str>>,
     /// How long it takes to say so.
     pub tells_in: Cell<Duration>,
+    /// How much longer for all but what is at a place: a list of a long page.
+    pub lists_in: Cell<Duration>,
     /// What a line opens does not come to the front.
     pub stays_behind: Cell<bool>,
     /// At most a page takes the keys of a line.
@@ -479,7 +481,13 @@ impl App {
                 self.place.client.listed(serde_json::from_value(told).unwrap());
             } else if kind == "ax.query" {
                 sleep(self.tells_in.get()).await;
-                let one = |element: &RefCell<Option<Value>>| element.borrow().clone().map(|element| vec![element]);
+                if data["at"].is_null() {
+                    sleep(self.lists_in.get()).await;
+                }
+                let one = |element: &RefCell<Option<Value>>| {
+                    let told = element.borrow().clone()?;
+                    Some(if told.is_null() { vec![] } else { vec![told] })
+                };
                 let elements = match data["opens"].as_str() {
                     Some(name) => {
                         let id = |app: &&str| match app.split_once(": ") {
@@ -717,6 +725,7 @@ impl World {
             clicked: RefCell::default(),
             apps: RefCell::default(),
             tells_in: Cell::default(),
+            lists_in: Cell::default(),
             at_work: RefCell::default(),
             silent: RefCell::default(),
             says_yes: Cell::default(),

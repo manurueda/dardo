@@ -7,7 +7,7 @@ use dardo_lines::boxes::{self, App, Kind, Named, Shown};
 use dardo_lines::buttons::plain;
 use dardo_lines::closed::is_closed_page;
 use dardo_protocol::brain::{AxElement, Hidden};
-use dardo_system::{Desk, Facts, Handle, Mapping, Point};
+use dardo_system::{Answer, Desk, Facts, Handle, Mapping, Point};
 
 use super::context::{NAME, cut, dialog_around, is_panel, name, own_name};
 use super::walk::{Around, describe, is_only_named};
@@ -48,24 +48,32 @@ const FRAME: [&str; 4] = [
 
 /// The control or the field that takes the click, and its app, without what is
 /// written in it. What only [goes by the name](boxed) of a button is one, too.
-/// `None`: there is none, or nothing says what it is.
-pub fn under(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping) -> Option<AxElement> {
+/// `None`: there is none, or nothing says what it is. An error: its app has not
+/// answered, and it may be anything.
+pub fn under(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping) -> Answer<AxElement> {
     find(desk, scope, place, picture, false)
 }
 
 /// The same, and of a link where it leads and which page it is on. Its app is asked
 /// more for that, and an address can hold a key: only for whoever wants to know.
-pub fn under_with_link(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping) -> Option<AxElement> {
+pub fn under_with_link(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping) -> Answer<AxElement> {
     find(desk, scope, place, picture, true)
 }
 
 /// `leads`: whether a link says where it leads.
-fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bool) -> Option<AxElement> {
-    let app = app_there(desk, scope, place)?;
+fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bool) -> Answer<AxElement> {
+    let Some(app) = app_there(desk, scope, place) else {
+        return Ok(None);
+    };
     if let Some(closed) = closed(desk, app) {
-        return Some(closed);
+        return Ok(Some(closed));
     }
-    let there = desk.elements(app).under(place);
+    let there = desk.elements(app).ask_under(place)?;
+    Ok(takes_it(desk, app, there, picture, leads))
+}
+
+/// What takes a click on this, which is at the top there.
+fn takes_it(desk: &dyn Desk, app: i32, there: Option<Handle>, picture: Mapping, leads: bool) -> Option<AxElement> {
     if there.as_ref().is_some_and(is_on_a_closed_page) {
         return Some(AxElement {
             app: bundle_of(desk, app),
@@ -378,8 +386,8 @@ mod tests {
 
     use dardo_lines::buttons::{Does, does};
     use dardo_lines::itself;
-    use dardo_system::testing::{FakeDesk, FakeElement};
-    use dardo_system::{Attribute, Display, Rect};
+    use dardo_system::testing::{AT_A_PLACE, FakeDesk, FakeElement};
+    use dardo_system::{Attribute, Display, Rect, Unanswered};
 
     use super::*;
 
@@ -415,12 +423,12 @@ mod tests {
     }
 
     fn click_on(desk: &FakeDesk, scope: Scope) -> Option<AxElement> {
-        under(desk, scope, HERE, DISPLAY.picture_of(DISPLAY.area, 720))
+        under(desk, scope, HERE, DISPLAY.picture_of(DISPLAY.area, 720)).unwrap()
     }
 
     /// The same, when the brain asks where a link leads.
     fn follow_on(desk: &FakeDesk, scope: Scope) -> Option<AxElement> {
-        under_with_link(desk, scope, HERE, DISPLAY.picture_of(DISPLAY.area, 720))
+        under_with_link(desk, scope, HERE, DISPLAY.picture_of(DISPLAY.area, 720)).unwrap()
     }
 
     /// Where what takes a click here leads, and which page it is on.
@@ -466,6 +474,22 @@ mod tests {
         let own = std::process::id() as i32;
         desk.open_window(4, own, area(0.0));
         assert_eq!(app_there(front(own), 25.0), Some(own), "also in one of Dardo");
+    }
+
+    /// It may be "Pay 40 €", and the brain presses an empty place without a question.
+    #[test]
+    fn an_app_that_is_busy_has_not_said_that_nothing_is_there() {
+        let picture = DISPLAY.picture_of(DISPLAY.area, 720);
+        let desk = desk_with(EDITOR, page(&[]));
+        for asks in [under, under_with_link] {
+            assert_eq!(asks(&desk, Scope::App(EDITOR), HERE, picture), Ok(None));
+        }
+        let busy = some("AXApplication", 900.0).silent_on(AT_A_PLACE, Unanswered::NoReply);
+        desk.describe(EDITOR, busy);
+        for asks in [under, under_with_link] {
+            let told = asks(&desk, Scope::App(EDITOR), HERE, picture);
+            assert_eq!(told, Err(Unanswered::NoReply));
+        }
     }
 
     #[test]

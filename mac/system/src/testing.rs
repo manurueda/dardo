@@ -59,6 +59,8 @@ struct State {
 }
 
 const SHOW: &str = "AXScrollToVisible";
+/// Apple's question for what is at a place, for [`FakeElement::silent_on`].
+pub const AT_A_PLACE: &str = "AXUIElementCopyElementAtPosition";
 
 impl State {
     fn glide(&mut self) {
@@ -290,6 +292,16 @@ impl FakeElement {
     pub fn was_asked(&self, name: &str) -> bool {
         self.state().asked.contains(name)
     }
+
+    /// What is in it and at that place, or itself.
+    fn deepest(&self, point: Point) -> Option<Handle> {
+        let me: Handle = self.me.upgrade()?;
+        let hides = self.state().hides_what_is_in_it;
+        let deeper = me.children().into_iter().rev().find_map(|child| child.at(point));
+        // It says so for what hangs out of it as well.
+        let here = hides && deeper.is_some() || me.facts()?.area.is_some_and(|area| area.contains(point));
+        deeper.filter(|_| !hides).or(here.then_some(me))
+    }
 }
 
 impl Element for FakeElement {
@@ -401,14 +413,9 @@ impl Element for FakeElement {
         can
     }
 
-    /// The deepest one there.
-    fn at(&self, point: Point) -> Option<Handle> {
-        let me: Handle = self.me.upgrade()?;
-        let hides = self.state().hides_what_is_in_it;
-        let deeper = me.children().into_iter().rev().find_map(|child| child.at(point));
-        // It says so for what hangs out of it as well.
-        let here = hides && deeper.is_some() || me.facts()?.area.is_some_and(|area| area.contains(point));
-        deeper.filter(|_| !hides).or(here.then_some(me))
+    fn ask_at(&self, point: Point) -> Answer<Handle> {
+        let silent = self.state().silent.get(AT_A_PLACE).copied();
+        silent.map_or_else(|| Ok(self.deepest(point)), Err)
     }
 
     fn is(&self, other: &dyn Element) -> bool {

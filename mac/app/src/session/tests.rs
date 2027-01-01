@@ -16,7 +16,7 @@ use dardo_protocol::brain::{
     InputTextAppend, LiveStart, Paid, Unread, Unseen, encode_brain,
 };
 use dardo_protocol::{NackScope, NotDone, Payment, Say};
-use dardo_system::testing::{FakeDesk, FakeElement};
+use dardo_system::testing::{AT_A_PLACE, FakeDesk, FakeElement};
 use dardo_system::{Attribute, Display, Element as _, Handle, OwnWindows, Point, Process};
 use serde_json::{Value, json};
 use tokio::sync::oneshot;
@@ -1328,6 +1328,26 @@ async fn the_brain_learns_what_a_click_would_press() {
     assert_eq!((&*save.query_id, save.elements.len()), ("ax_1", 1));
     assert_eq!(save.elements[0].title.as_deref(), Some("Save"));
     assert_eq!((&*nothing.query_id, nothing.elements.len()), ("ax_2", 0));
+}
+
+/// Nobody is asked about a place with nothing in it, and there may be a "Pay 40 €".
+#[tokio::test(flavor = "local")]
+async fn the_brain_learns_that_an_app_has_not_said_what_a_click_would_press() {
+    async fn silent(world: &mut World) -> Option<bool> {
+        let at = json!({"x": 150, "y": 15, "frame_seq": 1});
+        world.says(ev::AX_QUERY, json!({"query_id": "ax_1", "at": at}));
+        let found = world.found().await;
+        assert!(found.elements.is_empty());
+        found.silent
+    }
+    let mut world = World::new(|_| {});
+    world.describe_editor();
+    world.seen().await;
+    assert_eq!(silent(&mut world).await, None, "nothing is there");
+    let busy = FakeElement::new("AXApplication").of(EDITOR);
+    let busy = busy.silent_on(AT_A_PLACE, Unanswered::NoReply);
+    world.desk.describe(EDITOR, busy);
+    assert_eq!(silent(&mut world).await, Some(true), "its app is busy");
 }
 
 /// An address can hold a key, so none goes out that nobody asked for.

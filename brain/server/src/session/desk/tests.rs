@@ -1051,6 +1051,7 @@ async fn a_click_nobody_can_name_is_judged_by_what_they_said() {
         ("show me the calendar", 0),
     ] {
         let (world, live) = world(json!({"mode": "drive", "capabilities": ["ax.at"]}), judged_by_words());
+        world.app.there.replace(Some(Value::Null));
         world.app.says_yes.set(true);
         let desk = desk(&world, &live).await;
         desk.tell(heard(says, false));
