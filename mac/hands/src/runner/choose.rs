@@ -3,8 +3,10 @@
 use std::process;
 use std::time::Instant;
 
+use dardo_lines::keys::{Closes, closes, combo};
 use dardo_protocol::{Mode, NotDone};
 
+use super::ending::Ending;
 use super::tab::{NAMES, listed};
 use super::{Runner, no_app, stays};
 use crate::brake::Ticket;
@@ -37,10 +39,19 @@ impl Runner {
         match () {
             () if scope.mode == Mode::DryRun => Ok(done),
             () if !ticket.holds() => Err(Refusal::new(NotDone::Interrupted)),
-            () if command.choose() => Ok(done),
+            () if command.choose() => {
+                self.ending = is_quit(command.keys.as_deref()).then(|| Ending::of(app, Closes::App));
+                Ok(done)
+            }
             () => Err(Refusal::new(NotDone::StaleTarget)),
         }
     }
+}
+
+/// The command that ends the app, whatever its language calls it.
+fn is_quit(keys: Option<&str>) -> bool {
+    let keys = keys.and_then(|keys| combo(keys, false));
+    keys.is_some_and(|keys| closes(&keys) == Some(Closes::App))
 }
 
 /// It says what a model can choose from.

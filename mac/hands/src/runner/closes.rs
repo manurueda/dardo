@@ -106,7 +106,7 @@ impl Runner {
     }
 
     /// The numbers of those that somebody sees, the front one first.
-    fn windows_of(&self, app: Process) -> Vec<u32> {
+    pub(super) fn windows_of(&self, app: Process) -> Vec<u32> {
         let windows = self.desk.windows().into_iter();
         let its_own = windows.filter(|window| window.pid == app.pid && window.is_ordinary());
         its_own.map(|window| window.id).collect()

@@ -184,13 +184,13 @@ impl Runner {
 }
 
 /// A menu is one of the app in front, too.
-fn is_for_the_front(order: &Order, scope: &Scope) -> bool {
+pub(super) fn is_for_the_front(order: &Order, scope: &Scope) -> bool {
     let is_whole = scope.mode == Mode::Drive && scope.app.is_none();
     presses_in_front(order, scope) || is_whole && matches!(order, Order::Choose(_))
 }
 
 /// The line itself says which app gets the next keys.
-fn goes_elsewhere(order: &Order) -> bool {
+pub(super) fn goes_elsewhere(order: &Order) -> bool {
     match order {
         Order::Open(_) | Order::Read(_) | Order::Tab(_) | Order::Use(_) => true,
         Order::Act(Action::Press(keys)) => is_for_another(keys),

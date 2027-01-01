@@ -6,6 +6,7 @@ mod choose;
 mod chosen;
 mod closes;
 mod early;
+mod ending;
 mod files;
 mod front;
 mod letters;

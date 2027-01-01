@@ -436,6 +436,8 @@ struct On {
     /// How many apps were ever opened, and when each of these was.
     opened: u64,
     starts: HashMap<i32, u64>,
+    /// Those that run no more, and that macOS still tells of.
+    ended: HashSet<i32>,
     front: Option<i32>,
     typing: Answer<i32>,
     types_in_secret: bool,
@@ -462,6 +464,7 @@ impl Default for FakeDesk {
                 apps: Vec::new(),
                 opened: 0,
                 starts: HashMap::new(),
+                ended: HashSet::new(),
                 front: None,
                 typing: Err(Unanswered::NoReply),
                 types_in_secret: false,
@@ -509,6 +512,7 @@ impl FakeDesk {
             program: Some(name.into()),
             in_dock: true,
         });
+        on.ended.remove(&pid);
         on.opened += 1;
         let start = on.opened;
         on.starts.insert(pid, start);
@@ -532,6 +536,15 @@ impl FakeDesk {
         let mut on = self.on();
         let app = on.apps.iter_mut().find(|app| app.pid == pid);
         app.expect("it runs").in_dock = false;
+    }
+
+    /// With its windows. For a moment macOS still names it as the one in front.
+    pub fn end(&self, pid: i32) {
+        let mut on = self.on();
+        on.windows.retain(|window| window.pid != pid);
+        on.elements.remove(&pid);
+        on.starts.remove(&pid);
+        on.ended.insert(pid);
     }
 
     /// With its windows.
@@ -711,7 +724,8 @@ impl Desk for FakeDesk {
     }
 
     fn runs(&self, pid: i32) -> bool {
-        self.on().apps.iter().any(|app| app.pid == pid)
+        let on = self.on();
+        on.apps.iter().any(|app| app.pid == pid) && !on.ended.contains(&pid)
     }
 
     fn elements(&self, pid: i32) -> Handle {

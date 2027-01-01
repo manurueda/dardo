@@ -17,6 +17,7 @@ mod copies;
 mod draft;
 mod early;
 mod element;
+mod ending;
 mod files;
 mod letters;
 mod menu;
@@ -48,6 +49,7 @@ use dardo_undo::Taken;
 use self::awaited::Awaited;
 use self::bar::Seen;
 use self::copies::Asks;
+use self::ending::Ending;
 use self::theirs::WorksIn;
 use self::to_see::Left;
 pub use self::to_see::ToSee;
@@ -125,6 +127,7 @@ pub struct Runner {
     /// When one last brought an app to the front.
     brought: Option<Instant>,
     awaited: Option<Awaited>,
+    ending: Option<Ending>,
     /// The window that the last click has to bring there by itself.
     late: Option<Window>,
     /// Where the last click was, which may have opened a menu.
@@ -171,6 +174,7 @@ impl Runner {
             scrolled: None,
             brought: None,
             awaited: None,
+            ending: None,
             late: None,
             clicked: None,
             echo: Echo::default(),
@@ -193,6 +197,7 @@ impl Runner {
     /// `sends`: the order is there to send what is written.
     fn begin(&mut self, order: &Order, scope: &Scope, sends: bool, ticket: &Ticket) -> Result<Done, Refusal> {
         let keeping = self.keeping.take();
+        self.lets_it_end(order, scope, ticket);
         // What a line may change is looked at next, and that is in the app that opens.
         self.go_to_the_opened(order, scope, ticket)?;
         let acts = acts(scope.mode) && ticket.holds();
@@ -243,6 +248,7 @@ impl Runner {
             self.note_click(order);
         }
         let (closing, moving) = (self.closing_of(order, scope), self.moving_of(order, scope));
+        let closes = self.closes_in_front(order, scope);
         let picture = self.picture_of(order, scope);
         let done = match order {
             _ if scope.mode == Mode::Guide => Err(Refusal::saying(NotDone::GuideMode, GUIDE)),
@@ -272,7 +278,7 @@ impl Runner {
         if done.opened.is_some() {
             self.brought = Some(Instant::now());
         }
-        match (pick, closing, moving, picture) {
+        let done = match (pick, closing, moving, picture) {
             (Some(pick), ..) if self.has_closed(&pick.menu, ticket) => {
                 // A picture may show the choice before the list says it.
                 let at = Instant::now();
@@ -283,7 +289,11 @@ impl Runner {
             (_, _, Some(moving), _) => self.sees_it_move(&moving, done, ticket),
             (.., Some(picture)) => self.sees_it_taken(picture, done, ticket),
             _ => Ok(done),
+        }?;
+        if let Some((app, what)) = closes {
+            self.ending = self.may_end(app, what);
         }
+        Ok(done)
     }
 
     pub fn held(&self) -> Vec<String> {
@@ -314,6 +324,7 @@ impl Runner {
         self.begun = None;
         self.clicked = None;
         self.awaited = None;
+        self.ending = None;
     }
 
     /// What comes now goes on in the app that was in `front` when they `asked` for
