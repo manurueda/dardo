@@ -84,7 +84,7 @@ mod on_top {
 
         fn is_pressed_there(&self, element: &AxElement) -> bool {
             self.pressed(element)
-            .is_some_and(|pressed| Self::names(&pressed) == Self::names(element))
+                .is_some_and(|pressed| Self::names(&pressed) == Self::names(element))
         }
 
         fn press(&self, at: Point) {
