@@ -45,6 +45,11 @@ const PATIENCE: Duration = Duration::from_secs(20);
 const TAKES: Duration = Duration::from_secs(45);
 /// For the window of the user to come to the front. A slow Mac takes three seconds.
 const BY_ITSELF: Duration = Duration::from_secs(5);
+/// So often the model may have to write something again, and so long wait for
+/// the next picture of a page. On a Mac with 250 programs in a queue a page
+/// needed 2 and 9 seconds. One that Dardo could not see for a while took 11.
+const REFUSED: u32 = 2;
+const BLIND: Duration = Duration::from_secs(10);
 /// What was on its way then has come.
 const SETTLES: Duration = Duration::from_millis(700);
 /// Pictures of what went wrong go into the folder that this names: only those of our own apps.
@@ -347,7 +352,7 @@ struct Came {
     name: &'static str,
     /// The app says so itself.
     is_done: bool,
-    /// The model got a picture that shows it.
+    /// The model got a picture that shows it, and each one in time.
     is_seen: bool,
     /// What did not stay with the user.
     lost: Vec<String>,
@@ -371,11 +376,7 @@ impl Came {
             say(self.is_seen),
             say(self.lost.is_empty()),
             self.took.as_secs_f64(),
-            if self.saw.again > 0 {
-                format!("it looked {} times more", self.saw.again)
-            } else {
-                String::new()
-            }
+            self.saw.notes()
         )
     }
 }
@@ -459,10 +460,11 @@ impl World {
         sleep(SETTLES).await;
         let saw = self.sees.end();
         let events = self.events(&thing.at);
+        let in_time = saw.refused <= REFUSED && (saw.waited < BLIND || matches!(thing.at, At::Chat));
         let mut came = Came {
             name: thing.name,
             is_done: events.get(before..).is_some_and(|new| new.join(", ") == thing.wants),
-            is_seen: saw.it_is_done && saw.alone != thing.closes,
+            is_seen: saw.it_is_done && saw.alone != thing.closes && in_time,
             lost: self.lost(),
             took,
             saw,

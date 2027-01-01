@@ -2,6 +2,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 use dardo_kernel::model::Turn;
 use dardo_kernel::{Conversation, Frame, Model, ModelError, StreamTiming};
@@ -183,6 +184,15 @@ pub struct Saw {
     pub steps: usize,
     /// How often it looked again for what was not there yet.
     pub again: u32,
+    /// What it wrote last, when something of it has to be seen first.
+    wrote: String,
+    /// So often Dardo did nothing of that: it saw nothing any more, or
+    /// something else in that place.
+    pub refused: u32,
+    /// The longest time from a reply to the next question, and since when it
+    /// is this one.
+    pub waited: Duration,
+    replied: Option<Instant>,
     /// The lamp of the app is in a picture that the model got.
     pub it_is_done: bool,
     /// The pictures were of the app alone.
@@ -191,6 +201,35 @@ pub struct Saw {
     pub last: Option<Vec<u8>>,
     /// What it wrote each time, the app that the picture showed alone, and the end of what it was told.
     pub talk: Vec<String>,
+}
+
+impl Saw {
+    /// What a model does without, and a person waits for.
+    pub fn notes(&self) -> String {
+        let times = |what: &str, times: u32| (times > 0).then(|| format!("{what} {times} times"));
+        let waited = format!("waited {:.1} s", self.waited.as_secs_f64());
+        let all = [
+            times("looked again", self.again),
+            times("refused", self.refused),
+            Some(waited),
+        ];
+        all.into_iter().flatten().collect::<Vec<_>>().join(", ")
+    }
+
+    /// Nothing of what it wrote last was done, and a real model writes it again.
+    fn is_refused(&self, told: &str) -> bool {
+        let line = self.wrote.lines().next().unwrap_or_default();
+        // The last time: a conversation has those from before as well.
+        let came = told.rmatch_indices(line).find_map(|(at, _)| {
+            let after = told[at + line.len()..].split(['\n', ';']).next()?;
+            after.rfind(" (").map(|at| &after[at..])
+        });
+        let is_refused = |came: &str| {
+            let whys = [" (error: held", " (error: stale_target"];
+            whys.iter().any(|why| came.starts_with(why))
+        };
+        !line.is_empty() && came.is_some_and(is_refused)
+    }
 }
 
 #[derive(Default)]
@@ -214,8 +253,13 @@ impl Sees {
         if let Some((_, saw)) = &mut *self.now.borrow_mut() {
             let shows = frame.and_then(|frame| frame.details().as_ref()?.app.clone());
             let end = told.char_indices().rev().take(HEARD).last().map_or(0, |(at, _)| at);
-            saw.talk
-                .push(format!("{writes:?} after {:?}, shown {shows:?}", &told[end..]));
+            let waited = saw.replied.map_or(Duration::ZERO, |replied| replied.elapsed());
+            saw.talk.push(format!(
+                "{writes:?} after {waited:.1?} and {:?}, shown {shows:?}",
+                &told[end..]
+            ));
+            saw.waited = saw.waited.max(waited);
+            saw.replied = Some(Instant::now());
         }
         writes
     }
@@ -232,6 +276,11 @@ impl Sees {
         if saw.steps == 0 {
             saw.steps = 1;
             return task.opens.clone();
+        }
+        if saw.is_refused(told) {
+            saw.steps -= 1;
+            saw.refused += 1;
+            saw.wrote.clear();
         }
         let is_alone = frame.is_some_and(|frame| frame.details().as_ref().is_some_and(|of| of.app.is_some()));
         // A picture of the screen shows nothing of ours: the user's window covers it. What has these colours there is
@@ -256,6 +305,7 @@ impl Sees {
                 saw.alone = is_alone;
                 saw.it_is_done = act.is_none();
                 saw.steps += 1;
+                saw.wrote.clone_from(&lines);
                 lines
             }
             None if saw.again < LOOKS => {
