@@ -33,6 +33,9 @@ struct Page {
     seen: Option<Handle>,
     on_top: Option<Handle>,
     is_at_work: bool,
+    /// From one pause in its work to the next, when the last one was, and what it
+    /// was asked since then. It looks only in a pause.
+    pauses: Option<(Duration, Instant, Option<Handle>)>,
 }
 
 #[derive(Default)]
@@ -232,6 +235,14 @@ impl FakeElement {
     /// That page does not answer, or does again.
     pub fn at_work(self: Arc<Self>, is_at_work: bool) -> Arc<Self> {
         self.change(|state| state.page.as_mut().expect("it asks one").is_at_work = is_at_work)
+    }
+
+    /// That page works in tasks as long as this, and looks between two of them. What
+    /// it was asked last is then what it has found.
+    pub fn in_tasks_of(self: Arc<Self>, each: Duration) -> Arc<Self> {
+        self.change(|state| {
+            state.page.as_mut().expect("it asks one").pauses = Some((each, Instant::now(), None));
+        })
     }
 
     /// On that page this is on top, whatever comes after it.
@@ -440,19 +451,26 @@ impl Element for FakeElement {
     fn ask_at(&self, point: Point) -> Answer<Handle> {
         let silent = self.state().silent.get(AT_A_PLACE).copied();
         let found = silent.map_or_else(|| Ok(self.deepest(point)), Err)?;
-        let Some(page) = self.state().page.clone() else {
+        let Some(mut page) = self.state().page.clone() else {
             return Ok(found);
         };
+        if let Some((each, since, asked)) = &mut page.pauses {
+            if since.elapsed() >= *each {
+                page.seen = asked.take();
+                *since = Instant::now();
+            }
+            *asked = found.clone();
+        }
         let is_there = |one: &Handle| {
             one.facts()
                 .and_then(|facts| facts.area)
                 .is_some_and(|area| area.contains(point))
         };
         let before = page.seen.clone().filter(is_there);
-        if !page.is_at_work {
-            let seen = page.on_top.clone().filter(is_there).or_else(|| found.clone());
-            self.state().page = Some(Page { seen, ..page });
+        if !page.is_at_work && page.pauses.is_none() {
+            page.seen = page.on_top.clone().filter(is_there).or_else(|| found.clone());
         }
+        self.state().page = Some(page);
         Ok(before.or(found))
     }
 

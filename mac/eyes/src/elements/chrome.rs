@@ -23,8 +23,8 @@ const ASKS_EVERY: Duration = Duration::from_millis(20);
 /// A page that has not looked by then is at work.
 const LOOKS_WITHIN: Duration = Duration::from_millis(400);
 
-/// So long it takes at most once it is seen to look, and where nothing shows whether
-/// it does.
+/// So long it is given at least once it is seen to look, and where nothing shows
+/// whether it does.
 const LOOKS: Duration = Duration::from_millis(60);
 
 /// So far from a button begins what is beside it.
@@ -68,7 +68,8 @@ fn anew(app: i32, root: &Handle, shown: Rect, place: Point, said: &Handle) -> An
         sleep(LOOKS);
         return ask(root, place);
     }
-    let mut end = Instant::now() + LOOKS_WITHIN;
+    let begun = Instant::now();
+    let mut end = begun + LOOKS_WITHIN;
     let mut turns = sides.iter().cycle();
     let mut around = None;
     loop {
@@ -78,7 +79,9 @@ fn anew(app: i32, root: &Handle, shown: Rect, place: Point, said: &Handle) -> An
         let is_around = area.is_some_and(|area| sides.iter().any(|side| area.contains(*side)));
         if is_around && around.is_none() {
             has_looked(app, true);
-            end = Instant::now() + LOOKS;
+            // A page that works in tasks looks at this place only in its next pause, and a
+            // card that can be pressed may have a button in it.
+            end = Instant::now() + LOOKS.max(begun.elapsed() * 2);
         }
         match (is_around, around.is_some()) {
             (true, _) => around = now,
@@ -216,6 +219,19 @@ mod tests {
         chrome.page.clone().around(&[next, button("Pay 40 €")]);
         assert_eq!(chrome.says(), Err(Unanswered::NoReply));
         chrome.is_at_work(false);
+        assert_eq!(chrome.says(), named("Pay 40 €"));
+    }
+
+    /// It looked beside the button in one pause, and looks at the button in the next.
+    #[test]
+    fn a_button_in_a_card_is_told_by_a_page_that_works_in_tasks() {
+        let next = button("Next");
+        let chrome = Chrome::new(506, slice::from_ref(&next));
+        assert_eq!(chrome.says(), named("Next"));
+        let card = of_chrome("AXButton", Rect::new(102.0, 102.0, 300.0, 200.0)).titled("Rome");
+        let card = card.around(&[button("Pay 40 €")]);
+        chrome.page.clone().around(&[next, card]);
+        chrome.app.clone().in_tasks_of(Duration::from_millis(100));
         assert_eq!(chrome.says(), named("Pay 40 €"));
     }
 
