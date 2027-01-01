@@ -1,7 +1,7 @@
 //! What a click at a place would press. Nobody lists the elements of a whole
 //! screen, and the brain asks the user before it presses "Delete".
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use dardo_lines::boxes::{self, App, Kind, Named, Shown};
 use dardo_lines::buttons::plain;
@@ -78,14 +78,23 @@ fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bo
     if let Some(closed) = closed(desk, app) {
         return Ok(Some(closed));
     }
+    let asked = Instant::now();
     let there = desk.elements(app).ask_under(place)?;
-    let tell = |there: Option<Handle>| match takes_it(desk, app, there.clone(), picture, leads) {
+    let tell = |there: Option<Handle>| match takes_it(desk, app, there.clone(), picture, leads)? {
         None if there.is_some_and(|there| is_yet_to_tell(desk, app, &there)) => Err(Unanswered::NoReply),
         found => Ok(found),
     };
-    match tell(there.clone())? {
-        None => there.and_then(|there| in_its_page(&there, place)).map_or(Ok(None), |part| tell(Some(part))),
-        found => Ok(found),
+    let found = match tell(there.clone())? {
+        None => there
+            .and_then(|there| in_its_page(&there, place))
+            .map_or(Ok(None), |part| tell(Some(part)))?,
+        found => found,
+    };
+    // It left a question without an answer, and half of it is none: an "OK" may
+    // be that of "Delete 3 files?".
+    match asked.elapsed() >= desk.patience() {
+        true => Err(Unanswered::NoReply),
+        false => Ok(found),
     }
 }
 
@@ -171,13 +180,13 @@ fn is_loading(page: &Handle) -> bool {
 }
 
 /// What takes a click on this, which is at the top there.
-fn takes_it(desk: &dyn Desk, app: i32, there: Option<Handle>, picture: Mapping, leads: bool) -> Option<AxElement> {
+fn takes_it(desk: &dyn Desk, app: i32, there: Option<Handle>, picture: Mapping, leads: bool) -> Answer<AxElement> {
     if there.as_ref().is_some_and(is_on_a_closed_page) {
-        return Some(AxElement {
+        return Ok(Some(AxElement {
             app: bundle_of(desk, app),
             hidden: Some(Hidden::Filled),
             ..with_role(WEB_AREA)
-        });
+        }));
     }
     let (boxes, clicked) = there.clone().map(outwards).unwrap_or_default();
     let clicked = clicked.map(|(element, facts)| {
@@ -188,7 +197,7 @@ fn takes_it(desk: &dyn Desk, app: i32, there: Option<Handle>, picture: Mapping, 
         && facts.role == icons::ROLE
         && !is_ours(app)
     {
-        return icons::describe(facts, || icons::name_of(&desk.apps(), app), picture);
+        return Ok(icons::describe(facts, || icons::name_of(&desk.apps(), app), picture));
     }
     let tell = |element: &Handle, facts: &Facts, written: Option<String>| {
         let around = Around {
@@ -204,8 +213,11 @@ fn takes_it(desk: &dyn Desk, app: i32, there: Option<Handle>, picture: Mapping, 
             let is_control = clicked.is_some();
             let is_nameless = clicked.as_ref().is_none_or(|(_, facts)| name(facts).is_empty());
             let (element, facts) = match clicked {
-                Some((element, facts)) => (element, with_what_is_on_it(&boxes, facts)),
-                None => boxed(boxes)?,
+                Some((element, facts)) => (element, with_what_is_on_it(&boxes, facts)?),
+                None => match boxed(boxes)? {
+                    Some(found) => found,
+                    None => return Ok(None),
+                },
             };
             let written = is_only_named(&facts).then(|| element.value()).flatten();
             // Their app does not say that this is its name.
@@ -220,7 +232,9 @@ fn takes_it(desk: &dyn Desk, app: i32, there: Option<Handle>, picture: Mapping, 
             // It goes by what is on it, and its app does not say so.
             let is_boxed = is_nameless && !name(&facts).is_empty();
             let around = || Some(name_around(&element)).filter(|name| !name.is_empty());
-            let found = tell(&element, &facts, written).or_else(by_its_words)?;
+            let Some(found) = tell(&element, &facts, written).or_else(by_its_words) else {
+                return Ok(None);
+            };
             let found = AxElement {
                 boxed: found.boxed.or(is_boxed.then_some(true)),
                 ancestor: found
@@ -234,10 +248,10 @@ fn takes_it(desk: &dyn Desk, app: i32, there: Option<Handle>, picture: Mapping, 
             }
         }
     };
-    Some(AxElement {
+    Ok(Some(AxElement {
         app: bundle_of(desk, app),
         ..found
-    })
+    }))
 }
 
 /// With where that link leads and which page it is on: the nearest one around it, which
@@ -265,7 +279,7 @@ pub fn clicked(desk: &dyn Desk, scope: Scope, place: Point) -> Option<Handle> {
     let there = desk.elements(app_there(desk, scope, place)?).under(place)?;
     let takes = |there: Handle| {
         let (boxes, clicked) = outwards(there);
-        clicked.or_else(|| boxed(boxes)).map(|(element, _)| element)
+        clicked.or_else(|| boxed(boxes).ok()?).map(|(element, _)| element)
     };
     takes(there.clone()).or_else(|| takes(in_its_page(&there, place)?))
 }
@@ -287,8 +301,10 @@ fn outwards(there: Handle) -> (Vec<Found>, Option<Found>) {
 /// What a page made a button and its browser calls a box, a picture or a text:
 /// `<div onclick>Delete</div>`. The brain hears of it as a button: it asks
 /// before it presses one of this name.
-fn boxed(mut boxes: Vec<Found>) -> Option<Found> {
-    let Named { nth, name, does, also } = name_of(&boxes)?;
+fn boxed(mut boxes: Vec<Found>) -> Answer<Found> {
+    let Some(Named { nth, name, does, also }) = name_of(&boxes)? else {
+        return Ok(None);
+    };
     let (element, facts) = boxes.swap_remove(nth);
     let mut button = Facts {
         role: "AXButton".into(),
@@ -303,19 +319,22 @@ fn boxed(mut boxes: Vec<Found>) -> Option<Found> {
     {
         *place = also;
     }
-    Some((element, that_does(button, does)))
+    Ok(Some((element, that_does(button, does))))
 }
 
 /// A picture on a link can do something else than the link: the bin on the row
 /// of a mail. The brain hears both names.
-fn with_what_is_on_it(boxes: &[Found], facts: Facts) -> Facts {
+fn with_what_is_on_it(boxes: &[Found], facts: Facts) -> Result<Facts, Unanswered> {
     // What is written on it is its name.
     let has_a_picture = boxes.first().is_some_and(|(_, facts)| facts.role != TEXT);
-    let on_it = (facts.is_control() && has_a_picture).then(|| name_of(boxes)).flatten();
-    match on_it {
+    let on_it = match facts.is_control() && has_a_picture {
+        true => name_of(boxes)?,
+        false => None,
+    };
+    Ok(match on_it {
         Some(Named { does, .. }) => that_does(facts, does),
         None => facts,
-    }
+    })
 }
 
 /// Goes by this name as well: no button has a placeholder. The brain knows a word
@@ -331,7 +350,7 @@ fn that_does(facts: Facts, does: String) -> Facts {
 }
 
 /// Which of these [goes by the name of a button](boxes::name_of), and what that says.
-fn name_of(found: &[Found]) -> Option<Named> {
+fn name_of(found: &[Found]) -> Answer<Named> {
     let shown = |(_, facts): &Found| Shown {
         kind: match facts.role.as_str() {
             TEXT => Kind::Text,
@@ -347,7 +366,11 @@ fn name_of(found: &[Found]) -> Option<Named> {
         found,
         is_late: &is_late,
     };
-    boxes::name_of(&found.iter().map(shown).collect::<Vec<_>>(), &mut asked)
+    match boxes::name_of(&found.iter().map(shown).collect::<Vec<_>>(), &mut asked) {
+        // What it had no time to say may be "Pay 40 €".
+        None if is_late() => Err(Unanswered::NoReply),
+        named => Ok(named),
+    }
 }
 
 /// These elements, and whether it is too late to ask for more.
@@ -527,6 +550,12 @@ mod tests {
         under(desk, scope, HERE, DISPLAY.picture_of(DISPLAY.area, 720)).unwrap()
     }
 
+    /// The same, with why its app has not said it.
+    fn told(inside: Arc<FakeElement>) -> Answer<AxElement> {
+        let desk = desk_with(EDITOR, inside);
+        under(&desk, Scope::App(EDITOR), HERE, DISPLAY.picture_of(DISPLAY.area, 720))
+    }
+
     /// The same, when the brain asks where a link leads.
     fn follow_on(desk: &FakeDesk, scope: Scope) -> Option<AxElement> {
         under_with_link(desk, scope, HERE, DISPLAY.picture_of(DISPLAY.area, 720)).unwrap()
@@ -649,11 +678,22 @@ mod tests {
         let title = |inside| click(inside).and_then(|on| on.title);
         let boxed = some("AXGroup", 300.0).around(&[some("AXTable", 700.0), pay()]);
         assert_eq!(title(only_the_page(&[boxed])).as_deref(), Some("Pay 40 €"));
-        assert!(is_silent(only_the_page(&[of_chrome(some("AXGroup", 300.0)).around(&[])])), "a frame");
+        assert!(
+            is_silent(only_the_page(&[of_chrome(some("AXGroup", 300.0)).around(&[])])),
+            "a frame"
+        );
         let elsewhere = FakeElement::new("AXButton").placed(Rect::new(600.0, 600.0, 40.0, 40.0));
         assert_eq!(click(only_the_page(&[elsewhere])), None);
-        assert_eq!(click(only_the_page(&[some("AXStaticText", 40.0)])), None, "it takes no click");
-        assert_eq!(click(page(&[pay()]).answering_for_all()), None, "no other browser does that");
+        assert_eq!(
+            click(only_the_page(&[some("AXStaticText", 40.0)])),
+            None,
+            "it takes no click"
+        );
+        assert_eq!(
+            click(page(&[pay()]).answering_for_all()),
+            None,
+            "no other browser does that"
+        );
     }
 
     /// Until the process of that page has come. Mail says the same of some places for good.
@@ -943,7 +983,8 @@ mod tests {
     fn an_app_that_is_slow_to_answer_is_not_asked_for_every_text() {
         let slow = |_| reads("Ana").meanwhile(|| sleep(Duration::from_millis(200)));
         let texts: Vec<_> = (0..20).map(slow).collect();
-        assert_eq!(click(page(&[pressable(&texts)])), None);
+        let found = told(page(&[pressable(&texts)]));
+        assert_eq!(found, Err(Unanswered::NoReply), "the next one may be \"Pay 40 €\"");
         let asked: usize = texts.iter().map(|text| text.reads()).sum();
         assert!(asked < 20, "{asked}");
     }
@@ -1090,6 +1131,17 @@ mod tests {
         let ok = some("AXButton", 20.0).titled("OK");
         let found = click(some("AXSheet", 300.0).around(&[question, ok]));
         assert_eq!(found.unwrap().dialog.as_deref(), Some("Delete it?"));
+    }
+
+    /// One question without an answer, and that "OK" is only an "OK".
+    #[test]
+    fn half_of_an_answer_is_none() {
+        let sheet = some("AXSheet", 300.0).around(&[some("AXButton", 20.0).titled("OK")]);
+        let busy = sheet.silent_on("AXRole", Unanswered::NoReply);
+        let desk = desk_with(EDITOR, busy.meanwhile(|| sleep(Duration::from_millis(30))));
+        desk.wait_for(Duration::from_millis(30));
+        let found = under(&desk, Scope::App(EDITOR), HERE, DISPLAY.picture_of(DISPLAY.area, 720));
+        assert_eq!(found, Err(Unanswered::NoReply));
     }
 
     #[test]

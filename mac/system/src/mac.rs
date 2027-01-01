@@ -27,9 +27,8 @@ use crate::place::{Display, Point, Rect};
 use crate::process::Process;
 use crate::visits::visits;
 
-/// How long an app may take to answer about one of its elements.
-const PATIENCE: Duration = Duration::from_secs(1);
-/// And one that is only one of many.
+/// How long an app that is only one of many may take to answer about one of
+/// its elements.
 const GLANCE: Duration = Duration::from_millis(200);
 
 pub struct Mac;
@@ -219,7 +218,7 @@ impl Desk for Mac {
     }
 
     fn elements(&self, pid: i32) -> Handle {
-        root_of(pid, PATIENCE)
+        root_of(pid, self.patience())
     }
 
     fn glance(&self, pid: i32) -> Handle {

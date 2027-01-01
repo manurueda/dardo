@@ -455,6 +455,7 @@ struct On {
     swipes: u32,
     visits: HashMap<i32, u32>,
     elements: HashMap<i32, Handle>,
+    patience: Duration,
     looks: usize,
     then: Option<Happens>,
 }
@@ -483,6 +484,8 @@ impl Default for FakeDesk {
                 swipes: 0,
                 visits: HashMap::new(),
                 elements: HashMap::new(),
+                // A machine that runs a thousand tests can stand still for seconds.
+                patience: Duration::MAX,
                 looks: 0,
                 then: None,
             }),
@@ -572,6 +575,11 @@ impl FakeDesk {
         let mut on = self.on();
         on.front = Some(pid);
         *on.visits.entry(pid).or_default() += 1;
+    }
+
+    /// An app that takes longer has given no answer. By default each has time.
+    pub fn wait_for(&self, patience: Duration) {
+        self.on().patience = patience;
     }
 
     /// What the system says of who gets the keys. By default it does not.
@@ -752,5 +760,9 @@ impl Desk for FakeDesk {
     fn elements(&self, pid: i32) -> Handle {
         let known = self.on().elements.get(&pid).cloned();
         known.unwrap_or_else(|| FakeElement::new("AXApplication").of(pid))
+    }
+
+    fn patience(&self) -> Duration {
+        self.on().patience
     }
 }
