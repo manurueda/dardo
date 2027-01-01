@@ -2,6 +2,7 @@
 //! agent to act on, a search, and what has the keys. The apps are asked and may
 //! hang: call these from a thread that can wait.
 
+mod chrome;
 mod context;
 mod icons;
 mod on_top;

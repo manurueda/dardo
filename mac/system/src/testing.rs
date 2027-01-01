@@ -27,6 +27,14 @@ pub struct FakeElement {
     reads: AtomicUsize,
 }
 
+/// Of an app that keeps the last thing that its page found.
+#[derive(Clone, Default)]
+struct Page {
+    seen: Option<Handle>,
+    on_top: Option<Handle>,
+    is_at_work: bool,
+}
+
 #[derive(Default)]
 struct State {
     pid: i32,
@@ -48,6 +56,7 @@ struct State {
     form: Option<fn(&str) -> String>,
     is_busy_after: bool,
     hides_what_is_in_it: bool,
+    page: Option<Page>,
     meanwhile: Option<Arc<dyn Fn() + Send + Sync>>,
     actions: Vec<String>,
     /// Where it is on its way into view, each after some time, and when that
@@ -213,6 +222,21 @@ impl FakeElement {
     /// Its app does not say what is at a place in it, only that it is this one.
     pub fn answering_for_all(self: Arc<Self>) -> Arc<Self> {
         self.change(|state| state.hides_what_is_in_it = true)
+    }
+
+    /// Says of a place what its page found there the last time, and asks it then.
+    pub fn asking_its_page(self: Arc<Self>) -> Arc<Self> {
+        self.change(|state| state.page = Some(Page::default()))
+    }
+
+    /// That page does not answer, or does again.
+    pub fn at_work(self: Arc<Self>, is_at_work: bool) -> Arc<Self> {
+        self.change(|state| state.page.as_mut().expect("it asks one").is_at_work = is_at_work)
+    }
+
+    /// On that page this is on top, whatever comes after it.
+    pub fn with_on_top(self: Arc<Self>, on_top: Arc<FakeElement>) -> Arc<Self> {
+        self.change(|state| state.page.as_mut().expect("it asks one").on_top = Some(on_top))
     }
 
     /// What happens each time its app thinks about an answer.
@@ -415,7 +439,21 @@ impl Element for FakeElement {
 
     fn ask_at(&self, point: Point) -> Answer<Handle> {
         let silent = self.state().silent.get(AT_A_PLACE).copied();
-        silent.map_or_else(|| Ok(self.deepest(point)), Err)
+        let found = silent.map_or_else(|| Ok(self.deepest(point)), Err)?;
+        let Some(page) = self.state().page.clone() else {
+            return Ok(found);
+        };
+        let is_there = |one: &Handle| {
+            one.facts()
+                .and_then(|facts| facts.area)
+                .is_some_and(|area| area.contains(point))
+        };
+        let before = page.seen.clone().filter(is_there);
+        if !page.is_at_work {
+            let seen = page.on_top.clone().filter(is_there).or_else(|| found.clone());
+            self.state().page = Some(Page { seen, ..page });
+        }
+        Ok(before.or(found))
     }
 
     fn is(&self, other: &dyn Element) -> bool {

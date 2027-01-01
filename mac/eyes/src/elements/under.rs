@@ -11,7 +11,7 @@ use dardo_system::{Answer, Attribute, Desk, Facts, Handle, Mapping, Point, Unans
 
 use super::context::{NAME, cut, dialog_around, is_panel, name, own_name};
 use super::walk::{Around, describe, is_only_named};
-use super::{bundle_of, icons, is_ours};
+use super::{bundle_of, chrome, icons, is_ours};
 use crate::budget::{Budget, after};
 use crate::closed::closed;
 use crate::secrets::{Scope, WEB_AREA, as_it_was, is_on_a_closed_page};
@@ -40,7 +40,7 @@ const TEXT: &str = "AXStaticText";
 const AREA: &str = "AXScrollArea";
 
 /// Chrome, and whatever is made of it, has one for each thing of a page.
-const OF_CHROME: &str = "ChromeAXNodeId";
+pub(super) const OF_CHROME: &str = "ChromeAXNodeId";
 
 /// And its preview, and the apps that it makes of a page.
 const SAFARI: &str = "com.apple.Safari";
@@ -82,7 +82,7 @@ fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bo
         return Ok(Some(closed));
     }
     let asked = Instant::now();
-    let there = desk.elements(app).ask_under(place)?;
+    let there = chrome::newest(desk, app, place)?;
     let tell = |there: Option<Handle>| match takes_it(desk, app, there.clone(), picture, leads)? {
         None if there.is_some_and(|there| is_yet_to_tell(desk, app, &there)) => Err(Unanswered::NoReply),
         found => Ok(found),
@@ -1280,8 +1280,9 @@ mod tests {
             let found = asks(&desk_with(EDITOR, page.clone()), Scope::App(EDITOR)).unwrap();
             assert_eq!((&*found.role, found.link, found.page), (role, None, None));
             assert!(!control.was_asked("AXURL") && !page.was_asked("AXURL"), "{role}");
-            // As often as before anybody asked where a link leads.
-            assert_eq!([control.reads(), page.reads()], [6, 4], "{role}");
+            // As often as before anybody asked where a link leads, and once whether
+            // Chrome says it.
+            assert_eq!([control.reads(), page.reads()], [7, 4], "{role}");
         }
     }
 

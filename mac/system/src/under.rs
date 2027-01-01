@@ -34,8 +34,8 @@ impl dyn Element {
         }
     }
 
-    /// `told`: what it says is there.
-    fn on_top(&self, told: Option<Handle>, place: Point) -> Option<Handle> {
+    /// The same, of what it said is there.
+    pub fn on_top(&self, told: Option<Handle>, place: Point) -> Option<Handle> {
         let answer = told.and_then(|element| {
             let facts = element.facts()?;
             // An app that is not in front can answer with its menu bar.
