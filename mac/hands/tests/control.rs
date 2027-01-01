@@ -22,6 +22,7 @@ fn main() {
 
 #[cfg(target_os = "macos")]
 mod control {
+    use std::collections::BTreeSet;
     use std::ffi::c_void;
     use std::ptr::{NonNull, null_mut};
     use std::sync::{Arc, mpsc};
@@ -167,8 +168,8 @@ mod control {
         NSApplication::sharedApplication(main);
         nobody_gets_ours();
         let desk: &dyn Desk = &Mac;
-        let shown = || (desk.windows().len(), desk.front());
-        let before = shown();
+        let ids = || -> BTreeSet<u32> { desk.windows().iter().map(|window| window.id).collect() };
+        let (before, front) = (ids(), desk.front());
         let mut world = World::new();
         it_is_told_in_a_moment(&mut world);
         whoever_talks_is_told_of(&mut world);
@@ -176,7 +177,9 @@ mod control {
         what_is_too_short_says_nothing(&mut world);
         the_second_time_is_what_it_was(&mut world);
         no_app_keeps_a_key_from_it(&mut world);
-        assert_eq!(shown(), before, "all of it did nothing else");
+        // One of macOS may go meanwhile: before 26, the mark that the screen was recorded a moment ago.
+        assert!(ids().is_subset(&before), "something has opened");
+        assert_eq!(desk.front(), front, "all of it did nothing else");
         what_the_hands_press_ends_nothing(&mut world, main);
         println!("all of it works");
     }
