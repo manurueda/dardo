@@ -6,7 +6,7 @@ use std::time::Duration;
 use dardo_system::{Answer, Attribute, Handle, Rect, Unanswered};
 
 use super::ask::{WEB_AREA, ask, element, place_of};
-use crate::budget::after;
+use crate::budget::{Budget, after};
 
 /// At so many places of a page its app is asked what is there, until one tells which page it is: a field can be scrolled
 /// away.
@@ -61,14 +61,21 @@ pub(super) struct Tabs<'a> {
     app: &'a Handle,
     /// After such a silence it is busy.
     busy: Duration,
+    /// So much it is asked about what is around a field. Then it is busy, too.
+    pub asks: Budget<'a>,
     known: Vec<(Within, Option<bool>)>,
 }
 
 impl<'a> Tabs<'a> {
     pub fn of(app: &'a Handle) -> Tabs<'a> {
+        Tabs::asked(app, Budget::new(usize::MAX, &|| false))
+    }
+
+    pub fn asked(app: &'a Handle, asks: Budget<'a>) -> Tabs<'a> {
         Tabs {
             app,
             busy: BUSY,
+            asks,
             known: vec![],
         }
     }
@@ -82,8 +89,8 @@ impl<'a> Tabs<'a> {
         if let Some((_, is_in_front)) = self.known.iter().find(|(known, _)| known.is_with(within)) {
             return Ok(*is_in_front);
         }
-        let says = |place: Result<Rect, Unanswered>| match self.there(place?)? {
-            Some(there) => is_on(page, &within.window, there),
+        let mut says = |place: Result<Rect, Unanswered>| match there(self.app, self.busy, place?)? {
+            Some(there) => is_on(page, &within.window, there, &mut self.asks),
             None => Ok(None),
         };
         // One that its page has removed says no place and does not count: a code can have had a box for each digit.
@@ -95,23 +102,23 @@ impl<'a> Tabs<'a> {
         self.known.push((within.clone(), is_in_front));
         Ok(is_in_front)
     }
+}
 
-    /// What its app says is at that place. It says nothing where nothing is, and nothing either while it is busy.
-    fn there(&self, place: Rect) -> Answer<Handle> {
-        let is_late = after(self.busy);
-        let there = self.app.at(place.center());
-        let hangs = || matches!(self.app.ask(&["AXRole"]).first(), Some(Err(Unanswered::NoReply)));
-        match there {
-            // After a long silence no picture waits for the answer to another question.
-            None if is_late() || hangs() => Err(Unanswered::NoReply),
-            there => Ok(there),
-        }
+/// What its app says is at that place. It says nothing where nothing is, and nothing either while it is busy.
+fn there(app: &Handle, busy: Duration, place: Rect) -> Answer<Handle> {
+    let is_late = after(busy);
+    let there = app.at(place.center());
+    let hangs = || matches!(app.ask(&["AXRole"]).first(), Some(Err(Unanswered::NoReply)));
+    match there {
+        // After a long silence no picture waits for the answer to another question.
+        None if is_late() || hangs() => Err(Unanswered::NoReply),
+        there => Ok(there),
     }
 }
 
 /// Whether what is at a place is on that page, and not on another one of the same window. `Ok(None)`: it is on none, as a
 /// bar of the browser that a field was scrolled under, or in another window that lies over this one.
-fn is_on(page: &Handle, window: &Handle, there: Handle) -> Answer<bool> {
+fn is_on(page: &Handle, window: &Handle, there: Handle, asks: &mut Budget) -> Answer<bool> {
     let (mut is_on_another, mut is_in_the_window) = (false, false);
     let mut next = Some(there);
     while let Some(around) = next {
@@ -119,6 +126,9 @@ fn is_on(page: &Handle, window: &Handle, there: Handle) -> Answer<bool> {
             return Ok(Some(true));
         }
         is_in_the_window |= around.is(&**window);
+        if !asks.take() {
+            return Err(Unanswered::NoReply);
+        }
         let [role, parent] = ask(&around, ["AXRole", "AXParent"]);
         is_on_another |= matches!(role, Ok(Some(Attribute::Text(role))) if role == WEB_AREA);
         next = match element(parent) {

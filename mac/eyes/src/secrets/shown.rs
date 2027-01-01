@@ -10,6 +10,7 @@ use dardo_system::{Facts, Handle, Rect, Unanswered};
 use super::ask::{WEB_AREA, place_of};
 use super::names::Names;
 use super::tabs::{Tabs, Within};
+use crate::budget::Budget;
 
 /// More than all pages that somebody has open.
 const MOST: usize = 64;
@@ -244,16 +245,17 @@ impl Shown {
     }
 
     /// Where those with dots are that a look did not come to, for it had no
-    /// more time. While their app does not answer they are where they were.
-    pub(super) fn missed(&self, app: &Handle) -> Vec<Rect> {
+    /// more time. While their app does not answer they are where they were,
+    /// and so are those that it was not asked for any more.
+    pub(super) fn missed(&self, app: &Handle, asks: Budget) -> Vec<Rect> {
         let pid = app.pid();
         let is_missed = |field: &&Field| !field.is_open && field.last == Last::Missed && field.element.pid() == pid;
         let missed: Vec<Field> = self.fields().iter().filter(is_missed).cloned().collect();
-        let (mut tabs, mut places, mut is_busy) = (Tabs::of(app), vec![], false);
+        let (mut tabs, mut places, mut is_busy) = (Tabs::asked(app, asks), vec![], false);
         for field in &missed {
             let on_its_page = missed.iter().filter(|other| other.within.is_with(&field.within));
             let on_its_page = on_its_page.map(|other| &other.element);
-            let place = match is_busy {
+            let place = match is_busy || !tabs.asks.take() {
                 true => Err(Unanswered::NoReply),
                 false => match tabs.is_in_front(&field.within, on_its_page) {
                     Ok(Some(false)) => Ok(None),

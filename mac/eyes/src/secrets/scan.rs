@@ -2,6 +2,7 @@
 //! and codes that were sent. As many as can be found: an app that hides one hides it from here.
 
 use std::collections::HashSet;
+use std::time::Duration;
 
 use dardo_lines::secrets::Secret;
 use dardo_system::{Attribute, Facts, Handle, Rect, Unanswered};
@@ -9,10 +10,14 @@ use dardo_system::{Attribute, Facts, Handle, Rect, Unanswered};
 use super::ask::{WEB_AREA, area, ask, elements, kind};
 use super::shown::{Field, Shown};
 use super::tabs::Within;
-use crate::budget::Budget;
+use crate::budget::{Budget, after};
 use crate::closed::is_a_closed_page;
 
 pub(super) const ELEMENTS: usize = 1500;
+/// A look that ended early asks so much more, and for so long at most, where the passwords are that it did not come
+/// to. Another app can be in front by now, and nobody looks through that one meanwhile.
+const ASKS: usize = 200;
+const ENDS: Duration = Duration::from_millis(300);
 
 /// Those next to each other.
 struct Siblings {
@@ -138,7 +143,7 @@ pub(super) fn scan(app: &Handle, mut budget: Budget, shown: &Shown) -> (Vec<Rect
     let is_new = shown.saw(app.pid(), names, found, is_whole);
     match is_whole {
         true => shown.was_in(&looked_into),
-        false => areas.extend(shown.missed(app)),
+        false => areas.extend(shown.missed(app, Budget::new(ASKS, &after(ENDS)))),
     }
     (areas, is_new)
 }

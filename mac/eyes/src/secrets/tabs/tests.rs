@@ -140,6 +140,21 @@ fn a_tab_behind_leaves_nothing_black_over_one_that_nobody_looks_through_to_its_e
     assert_eq!(browser.is_looked_through(2), [BESIDE]);
 }
 
+/// An app that needs 0.2 s for each answer would be asked for a minute what is around a field. Nobody looks through
+/// another app meanwhile.
+#[test]
+fn a_look_that_ended_early_does_not_go_on_for_long() {
+    let password = FakeElement::new("AXTextField").placed(BESIDE);
+    let password = password.with("AXSubrole", text("AXSecureTextField"));
+    let group = |inside: &Arc<FakeElement>| FakeElement::new("AXGroup").placed(VIEW).around(slice::from_ref(inside));
+    let inner = (0..300).fold(password.clone(), |inside, _| group(&inside));
+    let (browser, outer) = (Browser::new(), group(&inner));
+    browser.goes_to(&page(slice::from_ref(&outer)));
+    assert!(!outer.was_asked("AXParent"));
+    assert_eq!(browser.is_looked_through(2), [BESIDE]);
+    assert!(!outer.was_asked("AXParent"), "all the way up to the page");
+}
+
 // Which of its fields speaks for a page
 
 #[test]
