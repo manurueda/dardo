@@ -86,7 +86,7 @@ fn find(desk: &dyn Desk, scope: Scope, place: Point, picture: Mapping, leads: bo
 /// Whether its app has more to tell of this, where nothing takes a click. A browser shows a page
 /// before it tells of it, for two seconds when it has 10,000 rows. Until then there is only what
 /// that page is in, with nothing in it that has a size: the area in the window, the frame in
-/// another page, or a page that still loads. What is gone by now was of the page before this one.
+/// another page, or a page that still loads itself. What is gone by now was of the page before.
 fn is_yet_to_tell(desk: &dyn Desk, app: i32, there: &Handle) -> bool {
     let told = there.ask(&["AXRole", "AXSubrole", "AXChildren"]);
     let [Ok(Some(Attribute::Text(role))), Ok(subrole), Ok(inside)] = &told[..] else {
@@ -114,17 +114,22 @@ fn is_yet_to_tell(desk: &dyn Desk, app: i32, there: &Handle) -> bool {
     if !is_empty {
         return false;
     }
-    let pages = there.clone().outwards().take(PAGE);
-    let mut pages = pages.filter(|(_, facts)| facts.role == WEB_AREA);
+    let is_in_a_page = || {
+        let mut around = there.clone().outwards().take(PAGE);
+        around.any(|(_, facts)| facts.role == WEB_AREA)
+    };
     match &**role {
         // Any other app says of an empty area that nothing is in it. Firefox says so of the one
         // of a page too, and calls it unknown.
         AREA => inside.is_none_or(|inside| !inside.is_empty()) || subrole == "AXUnknown",
         // Of the one where its first page comes Safari does not even say that it is empty.
         "AXGroup" if inside.is_none() => bundle_of(desk, app).is_some_and(|bundle| bundle.starts_with(SAFARI)),
-        // Chrome calls the boxes with nothing in them empty, and not its frames.
-        "AXGroup" => subrole.is_empty() && there.get(OF_CHROME).is_some() && pages.next().is_some(),
-        WEB_AREA => pages.any(|(page, _)| is_loading(&page)),
+        // Chrome calls the boxes with nothing in them empty, and not its frames nor what can
+        // have the keys.
+        "AXGroup" => {
+            subrole.is_empty() && there.get(OF_CHROME).is_some() && !there.can_set("AXFocused") && is_in_a_page()
+        }
+        WEB_AREA => is_loading(there),
         _ => false,
     }
 }
@@ -595,6 +600,7 @@ mod tests {
         assert!(is_silent(in_a_page(frame(&[page_to_come()]))));
         assert!(!is_silent(in_a_page(frame(&[page(&[])]))));
         assert!(!is_silent(in_a_page(called("AXEmptyGroup", frame(&[])))), "a box");
+        assert!(!is_silent(in_a_page(frame(&[]).taking(&["AXFocused"]))), "one that can have the keys");
         assert!(!is_silent(frame(&[])), "no page is around it");
         let of_another = some("AXGroup", 300.0).around(&[]);
         assert!(!is_silent(in_a_page(of_another)), "no frame of Firefox");
