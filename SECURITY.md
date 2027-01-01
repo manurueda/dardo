@@ -93,9 +93,7 @@ What counts, above all:
   tells other programs what is on it. Dardo waits for that before it presses there, up to
   five seconds, and then asks you, whatever you have turned on. So it does with an app that
   gives no answer. Before a Return it waits up to fifteen seconds until the browser says
-  which button has the keyboard, and then presses it without a question. On Linux, apps that
-  are built on Chrome tell nothing of their pages at all. There it presses at a place without
-  a question, also where a button pays.
+  which button has the keyboard, and then presses it without a question.
 - **The same button in every row.** Before Dardo deletes, sends or pays, it compares what
   stands beside the button with what the AI saw there. When a list has moved since, it
   presses nothing, and the AI looks again. It compares pictures: it cannot tell rows that

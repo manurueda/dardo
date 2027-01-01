@@ -278,13 +278,32 @@ fn innermost(src: &mut dyn Source, from: ObjRef, said: &Said) -> ObjRef {
     for _ in 0..MAX_DEPTH {
         let next = src
             .at(&here, said.place, said.in_window)
-            .or_else(|| page_of(src, &here));
+            .or_else(|| page_of(src, &here))
+            .filter(|next| *next != here)
+            .or_else(|| below(src, &here, said));
         match next {
-            Some(next) if next != here => here = next,
-            _ => break,
+            Some(next) => here = next,
+            None => break,
         }
     }
     here
+}
+
+/// What is there below an empty panel. An app that is a browser inside has one
+/// over its page, as large as its window: a "Pay 40 €" was pressed as a place
+/// with nothing in it.
+fn below(src: &mut dyn Source, panel: &ObjRef, said: &Said) -> Option<ObjRef> {
+    src.info(panel).ok().filter(|info| info.role == ROLE_PANEL)?;
+    if src.toolkit(panel) != "Chromium" || !src.is_empty(panel) {
+        return None;
+    }
+    let around = src.parent(panel).ok()??;
+    // The last one is on top.
+    let beside = src.children(&around).ok()?.into_iter().rev();
+    beside.filter(|one| one != panel).find_map(|one| {
+        let there = src.at(&one, said.place, said.in_window);
+        there.filter(|there| *there != one)
+    })
 }
 
 /// The page that shows in a notebook of GTK 3, which only tells of its tabs.
@@ -728,6 +747,26 @@ mod tests {
         bus.keys = Some(obj(":1.5", "/more/delete"));
         assert_eq!(name(click(&mut bus, [320, 170])).as_deref(), Some("Delete"));
         assert_eq!(click(&mut bus, [120, 180]), Some(go()), "beside it");
+    }
+
+    /// Each app that is a browser inside has an empty panel over its page.
+    #[test]
+    fn a_page_below_an_empty_panel_is_found() {
+        let all = WINDOW.inside;
+        let mut bus = FakeBus::fixture();
+        bus.put("/pay", BUTTON, "Pay 40 €", [300, 250, 100, 30], &[]);
+        bus.put("/page", 95, "Tickets", all, &["/pay"]);
+        bus.put("/view", ROLE_PANEL, "", all, &["/page"]);
+        bus.put("/empty", ROLE_PANEL, "", all, &[]);
+        bus.put("/both", ROLE_PANEL, "", all, &["/empty", "/view"]);
+        bus.show("/both");
+        for (toolkit, what) in [("Chromium", Some("Pay 40 €")), ("GAIL", None)] {
+            bus.toolkit = toolkit;
+            let found = name(click(&mut bus, [320, 260]));
+            assert_eq!(found.as_deref(), what, "{toolkit}");
+        }
+        bus.toolkit = "Chromium";
+        assert_eq!(click(&mut bus, [150, 350]), None, "nothing is there on the page");
     }
 
     /// GTK 3 only tells of its tabs.
