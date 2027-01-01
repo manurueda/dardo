@@ -272,7 +272,10 @@ impl Forecast {
             (false, _) => {
                 let on = |at| match listed(at) {
                     Some(shown) if only_shows(&shown) => with_a_box(shown, ask(Where::Under(at))),
-                    Some(element) => vec![known(element)],
+                    // The app for the Mac looks itself before it presses.
+                    Some(element) if self.platform == Platform::Macos => vec![known(element)],
+                    // Something may lie over it that the list has not, or has as well.
+                    Some(element) => vec![or_else(Some(ask(Where::Under(at)).shared()), known(element))],
                     None => vec![ask(Where::Under(at)).shared()],
                 };
                 // A drag also presses where it starts. That counts in a window of
@@ -591,6 +594,30 @@ mod tests {
             planned = forecast.plan(&line_in(text, &form), Some(&form), report, nothing);
         }
         names(&planned)
+    }
+
+    /// A layer had come over "Next", with a "Pay 40 €" at the same place. The list has both there.
+    #[test]
+    fn on_a_pc_the_app_says_what_is_at_the_place_of_a_button_of_the_list() {
+        let pays: fn(Where) -> Asked = |_| {
+            let button = Element {
+                title: "Pay 40 €".into(),
+                ..Element::default()
+            };
+            ready(Some(Arc::new(button))).boxed_local()
+        };
+        for (platform, ask, name) in [
+            (Platform::Windows, pays, "Pay 40 €"),
+            (Platform::Linux, pays, "Pay 40 €"),
+            // It cannot say.
+            (Platform::Windows, nothing, "Send"),
+            (Platform::Macos, pays, "Send"),
+        ] {
+            let (form, mut forecast) = (form(), Forecast::new(platform));
+            let click = line_in("click 10 55", &form);
+            let planned = forecast.plan(&click, Some(&form), &Report::default(), ask);
+            assert_eq!(names(&planned), [name], "{platform:?}");
+        }
     }
 
     #[test]
