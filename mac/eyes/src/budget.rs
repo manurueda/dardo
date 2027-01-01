@@ -21,9 +21,13 @@ impl<'a> Budget<'a> {
     }
 }
 
+/// A machine that runs a thousand tests can stand still for seconds, and the app that is played in one
+/// of them is not slow for that.
+const PATIENCE: u32 = if cfg!(test) { 10 } else { 1 };
+
 /// Whether that much time has passed since now.
 pub(crate) fn after(time: Duration) -> impl Fn() -> bool {
-    let end = Instant::now() + time;
+    let end = Instant::now() + time * PATIENCE;
     move || Instant::now() >= end
 }
 

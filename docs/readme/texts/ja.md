@@ -539,7 +539,7 @@ Claude Sonnet 5.6。お使いのClaude Codeを通して動きます。<br>最後
 正体
 
 ## inside.is.with
-Rustで書いた57MBのプログラム1つ。サーバーなし、アカウントなし、開いたポートなし
+Rustで書いた59MBのプログラム1つ。サーバーなし、アカウントなし、開いたポートなし
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md)（英語）では、1つの頼みごとがこの全部を通っていく様子を、1ミリ秒ずつ追っています。

@@ -539,7 +539,7 @@ Un paso cuenta como hecho cuando la app lo muestra: el texto está en su campo, 
 Es
 
 ## inside.is.with
-Un programa en Rust, de 57 MB. Sin servidor, sin cuenta y sin puertos abiertos
+Un programa en Rust, de 59 MB. Sin servidor, sin cuenta y sin puertos abiertos
 
 ## inside.more
 [ARCHITECTURE.md]({root}ARCHITECTURE.md) (en inglés) sigue una petición por todo ese camino, milisegundo a milisegundo.

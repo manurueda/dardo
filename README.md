@@ -277,7 +277,7 @@ Of the open models in Ollama, Dardo prefers `qwen3-vl:4b-instruct`. A model of t
 | 👀 **Sees** | A picture of the screen, and what macOS says is on it |
 | 🖱️ **Acts** | Real clicks and real keys. A click takes 2 ms |
 | 🔁 **Checks** | A step counts as done when the app shows it: the text is in its field, the tab is gone |
-| 🦀 **Is** | One program in Rust, 57 MB. No server, no account, no open port |
+| 🦀 **Is** | One program in Rust, 59 MB. No server, no account, no open port |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) follows one request through all of it, millisecond by millisecond.
 

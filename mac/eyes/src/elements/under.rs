@@ -725,7 +725,7 @@ mod tests {
 
     #[test]
     fn an_app_that_is_slow_to_answer_is_not_asked_for_every_text() {
-        let slow = |_| reads("Ana").meanwhile(|| sleep(Duration::from_millis(50)));
+        let slow = |_| reads("Ana").meanwhile(|| sleep(Duration::from_millis(200)));
         let texts: Vec<_> = (0..20).map(slow).collect();
         assert_eq!(click(page(&[pressable(&texts)])), None);
         let asked: usize = texts.iter().map(|text| text.reads()).sum();
