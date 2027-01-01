@@ -154,7 +154,7 @@ fn what_has_ended_with_its_window_has_nothing_left_to_close() {
         ends(desk);
     };
     for (ends, why) in [(window_first, "first"), (window_last, "last")] {
-        for (keys, done) in [("q", Ok(())), ("w", Err("target_changed"))] {
+        for (keys, done) in [("q", Ok(())), ("w", Err("stale_target"))] {
             let why = format!("its window goes {why}, {keys}");
             let mut world = with_a_terminal();
             has_the_keys(&world.desk, "Plan");

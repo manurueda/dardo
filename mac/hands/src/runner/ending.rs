@@ -98,7 +98,8 @@ impl Runner {
                     Closes::App => return Ok(Some(Done::since(Instant::now()))),
                     Closes::Window => {
                         self.let_go();
-                        return Err(Refusal::saying(NotDone::TargetChanged, HAS_ENDED));
+                        // Nothing was pressed, so whoever wrote it may go on.
+                        return Err(Refusal::saying(NotDone::StaleTarget, HAS_ENDED).unless_stopped(ticket));
                     }
                 }
             }
