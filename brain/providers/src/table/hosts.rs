@@ -1073,4 +1073,23 @@ pub const HOSTS: &[Provider] = &[
         start: Some("openai/gpt-6-luna"),
         ..ROW
     },
+    // docs.aiapi.network/api-reference/chat-completions: some of its models think even when they
+    // are asked not to.
+    Provider {
+        id: "aiapi-network",
+        also: &["aiapi"],
+        name: "AI API (aiapi.network)",
+        company: "aiapi.network",
+        passes_on: true,
+        at: At::Web("https://api.aiapi.network/v1"),
+        key: key(
+            "aiapi-network",
+            "aiapi.network",
+            &["AIAPI_NETWORK_API_KEY"],
+            "https://aiapi.network/keys",
+        ),
+        thinking: NONE_IF_HEEDED,
+        start: Some("glm-5.3-flash"),
+        ..ROW
+    },
 ];
