@@ -1,0 +1,117 @@
+{
+  "seen": "2027-01-02",
+  "pages": [
+    "https://docs.aiapi.network/api-reference/chat-completions.md",
+    "https://docs.aiapi.network/streaming.md",
+    "https://docs.aiapi.network/api-reference/models.md",
+    "https://docs.aiapi.network/api-reference/errors.md",
+    "live 2 January"
+  ],
+  "address": "https://api.aiapi.network/v1",
+  "model": "glm-5.3-flash",
+  "points": "pixels",
+  "asks": {
+    "path": "/v1/chat/completions",
+    "headers": { "authorization": "Bearer KEY", "content-type": "application/json" },
+    "has": {
+      "model": "glm-5.3-flash",
+      "messages": [
+        { "role": "system", "content": "SYS" },
+        { "role": "user", "content": [{ "type": "image_url" }, { "type": "text", "text": "What do you see?" }] }
+      ],
+      "stream": true,
+      "max_tokens": 6144,
+      "stream_options": { "include_usage": true },
+      "reasoning_effort": "none"
+    },
+    "picture": "/messages/1/content/0/image_url/url"
+  },
+  "answers": [
+    { "id": "req_1", "object": "chat.completion.chunk", "created": 1798800000, "model": "glm-5.3-flash", "choices": [{ "index": 0, "delta": { "role": "assistant", "content": "click" }, "finish_reason": null }] },
+    { "id": "req_1", "object": "chat.completion.chunk", "created": 1798800000, "model": "glm-5.3-flash", "choices": [{ "index": 0, "delta": { "content": " 412 233" }, "finish_reason": null }] },
+    { "id": "req_1", "object": "chat.completion.chunk", "created": 1798800000, "model": "glm-5.3-flash", "choices": [{ "index": 0, "delta": {}, "finish_reason": "stop" }] },
+    ": ping",
+    { "id": "req_1", "object": "chat.completion.chunk", "created": 1798800000, "model": "glm-5.3-flash", "choices": [], "usage": { "prompt_tokens": 1200, "completion_tokens": 40, "total_tokens": 1240, "prompt_tokens_details": { "cached_tokens": 800 }, "completion_tokens_details": { "reasoning_tokens": 28 }, "cost_usd": 0 } },
+    "data: [DONE]"
+  ],
+  "says": "click 412 233",
+  "tokens": { "read": 1200, "kept": 800, "wrote": 40 },
+  "goes_on": { "/messages/2": { "role": "assistant", "content": "click 412 233" }, "/messages/3/role": "user" },
+  "list": {
+    "path": "/v1/models",
+    "body": {
+      "object": "list",
+      "data": [
+        { "id": "glm-5.3-flash", "object": "model", "created": 0, "owned_by": "Z.ai", "name": "glm-5.3-flash", "lab": "Z.ai", "type": "text", "price_usd": {}, "list_price_usd": {}, "context_length": 1048576, "max_output_tokens": 131072, "features": ["tools", "reasoning", "vision"] },
+        { "id": "ours-image-1", "object": "model", "created": 0, "owned_by": "ours", "name": "ours-image-1", "lab": "ours", "type": "image", "price_usd": {}, "list_price_usd": {} }
+      ]
+    },
+    "offers": ["glm-5.3-flash"],
+    "leaves_out": ["ours-image-1"]
+  },
+  "refuses": [
+    {
+      "of": "live 2 January",
+      "status": 401,
+      "body": { "error": { "type": "authentication_error", "code": "invalid_api_key", "message": "The API key is not valid." }, "request_id": "req_1" },
+      "trouble": "BadKey"
+    },
+    {
+      "of": "live 2 January",
+      "status": 401,
+      "body": { "error": { "type": "authentication_error", "code": "invalid_api_key", "message": "The API key is not valid." }, "request_id": "req_1" },
+      "asked": "list",
+      "trouble": "BadKey"
+    },
+    {
+      "of": "https://docs.aiapi.network/api-reference/errors.md",
+      "status": 402,
+      "body": { "error": { "type": "billing_error", "code": "key_limit_reached", "message": "This request could cost more than what is left of the monthly limit of this key or its parent key." }, "request_id": "req_1" },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.aiapi.network/api-reference/errors.md",
+      "status": 402,
+      "body": { "error": { "type": "billing_error", "code": "insufficient_credit", "message": "There is too little credit for it." }, "request_id": "req_1" },
+      "trouble": "NoMoney"
+    },
+    {
+      "of": "https://docs.aiapi.network/api-reference/errors.md",
+      "status": 403,
+      "body": { "error": { "type": "permission_error", "code": "model_not_allowed", "message": "It is not for this key." }, "request_id": "req_1" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.aiapi.network/api-reference/errors.md",
+      "status": 404,
+      "body": { "error": { "type": "not_found_error", "code": "model_not_found", "message": "It is not there." }, "request_id": "req_1" },
+      "trouble": "NoModel"
+    },
+    {
+      "of": "https://docs.aiapi.network/api-reference/errors.md",
+      "status": 429,
+      "headers": { "retry-after": "20" },
+      "body": { "error": { "type": "rate_limit_error", "code": "rate_limit_exceeded", "message": "Too much at once." }, "request_id": "req_1" },
+      "trouble": "NoMore",
+      "wait": 20
+    },
+    {
+      "of": "https://docs.aiapi.network/api-reference/errors.md",
+      "status": 502,
+      "body": { "error": { "type": "api_error", "code": "upstream_error", "message": "The model failed." }, "request_id": "req_1" },
+      "trouble": "Busy"
+    },
+    {
+      "of": "https://docs.aiapi.network/api-reference/errors.md",
+      "status": 503,
+      "body": { "error": { "type": "overloaded_error", "code": "temporarily_unavailable", "message": "Too much to do for a moment." }, "request_id": "req_1" },
+      "trouble": "Busy"
+    }
+  ],
+  "not_found": [
+    "which models of its list see: it says so with the word `vision` in `features`, which Dardo does not read there, so those that only read are offered, too",
+    "how its image, audio and video models are told from the others: it says so in `type`, which Dardo does not read there, so one whose name does not tell it is offered, too",
+    "what it says of a conversation that is too long",
+    "what it says of a picture for a model that takes none"
+  ]
+}
